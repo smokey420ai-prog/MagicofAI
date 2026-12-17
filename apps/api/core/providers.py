@@ -1,0 +1,1180 @@
+"""Real provider adapters for the model gateway (Part XIV §69–§70).
+
+CREDENTIAL-GATED, FREE BUILD ONLY
+----------------------------------
+Every adapter is enabled ONLY when its API key / base URL env var is set
+(see ``core/config.py``). With no key set the adapter reports itself
+unavailable and the gateway falls back to the existing honestly-labelled
+stub — no paid API is ever called, no money is ever spent, and no
+credentials are ever read from a connected account or credential store.
+Environment variables only. Key values are never returned, logged, or
+stored; the public ``provider_status()`` output reports only
+``configured: true/false`` plus model names.
+
+Common interface
+----------------
+All adapters expose the same capability methods — ``generate_text``,
+``generate_image``, ``synthesize_speech`` (bytes), ``transcribe`` — each
+returning a :class:`ProviderResult` with ``provider``, ``model``,
+``cost_cents`` (real cost when the provider reports usage, otherwise a
+published-price *estimate* flagged by ``cost_estimated=True``), and
+``latency_ms``. Capabilities an adapter does not support raise
+:class:`ProviderNotSupportedError`; a missing key raises
+:class:`ProviderUnavailableError`; a failed call raises
+:class:`ProviderError`. The gateway treats all three as "try the next
+route".
+
+Pricing in ``PRICING_USD`` is published list pricing as of Dec 2026 and
+is used ONLY to estimate costs — it is not a quote and may be stale.
+ElevenLabs v4/v4 Turbo rates come from the draft integration plan
+(``docs/eleven-v4-voice-integration-plan.md``) and are secondary-source
+only; verify against ElevenLabs' official pricing before committing spend.
+
+FREE TIERS (verified Dec 2026, see ``docs/INTELLIGENCE-SOURCES.md``)
+----------------------------------------------------------------------
+- Gemini free tier — 2.5 Flash / 2.5 Flash-Lite (per-model quotas).
+  This is the default FREE hosted text route (Dec 10, 2026: Groq was
+  dropped entirely per owner direction — see ``docs/INTELLIGENCE-SOURCES.md`` §20).
+- Ollama — free local runtime, no key.
+- ElevenLabs free plan — 10,000 credits/mo (~10 min v4), non-commercial
+  only, NO cloning: demo use only.
+- PAID ONLY, never free: OpenAI API (no signup credits, $5 minimum
+  prepay), Hugging Face Inference (no free credits on Free accounts —
+  calls return HTTP 402 until credits are bought), fal.ai (pay-per-output
+  only, no ongoing free tier). These adapters are credential-gated and
+  labelled ``paid_only`` in provider status; never present them as free.
+"""
+
+from __future__ import annotations
+
+import base64
+import datetime as dt
+import time
+from dataclasses import dataclass, field
+from typing import Any, Iterator
+
+import httpx
+
+from .config import settings
+
+# --------------------------------------------------------------------------
+# Errors
+# --------------------------------------------------------------------------
+
+
+class ProviderError(Exception):
+    """A provider call failed (network, HTTP error, malformed response)."""
+
+
+class ProviderUnavailableError(ProviderError):
+    """Adapter not configured (no API key / base URL) — gateway falls back."""
+
+
+class ProviderNotSupportedError(ProviderError):
+    """Adapter does not offer this capability."""
+
+
+# --------------------------------------------------------------------------
+# Result
+# --------------------------------------------------------------------------
+
+
+@dataclass
+class ProviderResult:
+    """Standard result from any adapter capability call."""
+
+    provider: str
+    model: str
+    text: str | None = None  # generated text, or a media URL (images)
+    data: bytes | None = None  # raw media bytes (image / audio)
+    mime_type: str | None = None
+    cost_cents: int = 0  # real cost when usage is reported, else estimate
+    cost_estimated: bool = True  # False only when the provider reported usage
+    latency_ms: int = 0
+    usage: dict[str, Any] = field(default_factory=dict)
+    stub: bool = False  # always False for real providers
+
+    def audio_b64(self) -> str | None:
+        if self.data is None:
+            return None
+        return base64.b64encode(self.data).decode("ascii")
+
+    def image_data_uri(self) -> str | None:
+        if self.data is None:
+            return None
+        mime = self.mime_type or "image/png"
+        return f"data:{mime};base64," + base64.b64encode(self.data).decode("ascii")
+
+
+# --------------------------------------------------------------------------
+# Pricing (published list prices, Dec 2026 — ESTIMATES ONLY, see module doc)
+# --------------------------------------------------------------------------
+# Keys: (provider, model). Values: USD per unit.
+#   input_per_mtok / output_per_mtok — text models, per 1M tokens
+#   per_image                       — flat per generated image
+#   per_1k_chars                    — TTS, per 1,000 characters
+#   per_minute / per_hour           — transcription, audio length
+PRICING_USD: dict[tuple[str, str], dict[str, float]] = {
+    ("openai", "gpt-4o-mini"): {"input_per_mtok": 0.15, "output_per_mtok": 0.60},
+    ("openai", "gpt-4o"): {"input_per_mtok": 2.50, "output_per_mtok": 10.00},
+    ("openai", "dall-e-3"): {"per_image": 0.04},
+    ("openai", "tts-1"): {"per_1k_chars": 0.015},
+    ("openai", "tts-1-hd"): {"per_1k_chars": 0.030},
+    ("openai", "whisper-1"): {"per_minute": 0.006},
+    ("gemini", "gemini-2.5-flash"): {"input_per_mtok": 0.30, "output_per_mtok": 2.50},
+    ("gemini", "gemini-2.5-flash-image"): {"per_image": 0.039},
+    # OpenRouter :free models and NVIDIA NIM prototyping cost $0 — the "*"
+    # fallback covers every :free / NIM model id (roster verified live Dec 10, 2026).
+    ("openrouter", "*"): {"input_per_mtok": 0.0, "output_per_mtok": 0.0},
+    ("nvidia-nim", "*"): {"input_per_mtok": 0.0, "output_per_mtok": 0.0},
+    ("fal.ai", "fal-ai/flux/schnell"): {"per_image": 0.003},
+    ("fal.ai", "fal-ai/flux-pro"): {"per_image": 0.05},
+    # ElevenLabs v4 rates are secondary-source (see module doc); list prices.
+    ("elevenlabs", "eleven_v4"): {"per_1k_chars": 0.08},
+    ("elevenlabs", "eleven_v4_turbo"): {"per_1k_chars": 0.04},
+    ("ollama", "*"): {},  # local inference: free
+    ("huggingface", "*"): {},  # HF Inference pricing varies by model; recorded as $0 estimate
+}
+
+
+def _usd_to_cents(usd: float) -> int:
+    return max(0, round(usd * 100))
+
+
+def _token_cost_cents(provider: str, model: str, usage: dict[str, Any],
+                      prompt_chars: int = 0) -> tuple[int, bool]:
+    """Cost in cents from provider-reported token usage (real) or a
+    character-based token estimate (flagged as estimated)."""
+    pricing = PRICING_USD.get((provider, model)) or PRICING_USD.get((provider, "*")) or {}
+    in_tok = usage.get("prompt_tokens") or usage.get("input_tokens")
+    out_tok = usage.get("completion_tokens") or usage.get("output_tokens")
+    if in_tok is not None or out_tok is not None:
+        usd = ((in_tok or 0) * pricing.get("input_per_mtok", 0)
+               + (out_tok or 0) * pricing.get("output_per_mtok", 0)) / 1_000_000
+        return _usd_to_cents(usd), False
+    if "per_1k_chars" in pricing:
+        return _usd_to_cents(pricing["per_1k_chars"] * prompt_chars / 1000), True
+    # Estimate tokens as ~4 chars per token when the provider gave no usage.
+    est_in = max(1, prompt_chars // 4)
+    usd = est_in * pricing.get("input_per_mtok", 0) / 1_000_000
+    return _usd_to_cents(usd), True
+
+
+def _chars_cost_cents(provider: str, model: str, n_chars: int) -> int:
+    pricing = PRICING_USD.get((provider, model)) or {}
+    return _usd_to_cents(pricing.get("per_1k_chars", 0) * n_chars / 1000)
+
+
+def _flat_cost_cents(provider: str, model: str, key: str = "per_image") -> int:
+    pricing = PRICING_USD.get((provider, model)) or {}
+    return _usd_to_cents(pricing.get(key, 0))
+
+
+def _estimate_tokens(text: str) -> int:
+    return max(1, len(text) // 4)
+
+
+# --------------------------------------------------------------------------
+# Base adapter
+# --------------------------------------------------------------------------
+
+#: Capability names used across adapters and the gateway.
+CAPABILITIES = ("text", "image", "speech", "transcribe")
+
+HTTP_TIMEOUT_S = 120.0
+
+
+class BaseProvider:
+    """One real provider. Subclasses implement the capabilities they offer."""
+
+    name: str = ""  # registry key, e.g. "openai"
+    display_name: str = ""
+    capabilities: frozenset[str] = frozenset()
+    #: capability -> default model
+    default_models: dict[str, str] = {}
+    #: shown in provider status when this adapter is not configured.
+    not_configured_note: str = "No API key configured — stub behaviour"
+    #: True when the provider has NO usable free tier (OpenAI, fal.ai, HF).
+    #: Shown in provider status; never present a paid-only provider as free.
+    paid_only: bool = False
+    #: Human-readable free-tier terms when one exists (None = no free tier).
+    free_tier: str | None = None
+
+    # -- availability ------------------------------------------------------
+    def is_configured(self) -> bool:
+        raise NotImplementedError
+
+    def require_configured(self) -> None:
+        if not self.is_configured():
+            raise ProviderUnavailableError(
+                f"Provider '{self.name}' is not configured: set its API key env var "
+                "(see .env.example); gateway will fall back to the stub."
+            )
+
+    # -- public status (never includes secrets) ----------------------------
+    def status(self) -> dict[str, Any]:
+        return {
+            "provider": self.name,
+            "display_name": self.display_name,
+            "configured": self.is_configured(),
+            "capabilities": sorted(self.capabilities) if self.is_configured() else [],
+            "models": dict(self.default_models) if self.is_configured() else {},
+            "paid_only": self.paid_only,
+            "free_tier": self.free_tier,
+            "note": None if self.is_configured() else self.not_configured_note,
+        }
+
+    # -- capabilities (override what you support) ---------------------------
+    def generate_text(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        raise ProviderNotSupportedError(f"{self.name} does not support text generation")
+
+    def generate_image(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        raise ProviderNotSupportedError(f"{self.name} does not support image generation")
+
+    def synthesize_speech(self, text: str, voice_id: str | None = None,
+                          model: str | None = None, **kwargs: Any) -> ProviderResult:
+        raise ProviderNotSupportedError(f"{self.name} does not support speech synthesis")
+
+    def synthesize_speech_stream(self, text: str, voice_id: str | None = None,
+                                 model: str | None = None, **kwargs: Any) -> Iterator[bytes]:
+        raise ProviderNotSupportedError(f"{self.name} does not support speech streaming")
+
+    def transcribe(self, audio_bytes: bytes, filename: str = "audio.mp3",
+                   model: str | None = None, **kwargs: Any) -> ProviderResult:
+        raise ProviderNotSupportedError(f"{self.name} does not support transcription")
+
+    # -- health --------------------------------------------------------------
+    def health_check(self) -> dict[str, Any]:
+        """Cheap liveness probe. Never raises; returns ok/latency/detail."""
+        started = time.monotonic()
+        try:
+            self.require_configured()
+            ok, detail = self._probe()
+        except ProviderUnavailableError as exc:
+            return {"provider": self.name, "ok": False, "latency_ms": 0,
+                    "detail": str(exc)}
+        except Exception as exc:  # noqa: BLE001 - health must never raise
+            return {"provider": self.name, "ok": False,
+                    "latency_ms": int((time.monotonic() - started) * 1000),
+                    "detail": f"probe failed: {exc}"}
+        return {"provider": self.name, "ok": ok,
+                "latency_ms": int((time.monotonic() - started) * 1000), "detail": detail}
+
+    def _probe(self) -> tuple[bool, str]:
+        raise NotImplementedError
+
+    # -- HTTP helpers ---------------------------------------------------------
+    @staticmethod
+    def _client() -> httpx.Client:
+        # Default trust_env (use the ambient proxy): direct connections do
+        # NOT work in this sandbox — the egress proxy is mandatory (direct
+        # HTTPS fails with SSL WRONG_VERSION_NUMBER) — so provider calls
+        # must go through the proxy when one is configured. The old
+        # trust_env=False workaround only hid a different bug: httpx
+        # 0.28.1 choked on bracketed IPv6 entries in no_proxy
+        # (``[::1]`` -> mount ``all://*[::1]`` -> ``Invalid port: ':1]'``),
+        # which ``core/__init__.py`` now normalizes at import. If client
+        # construction still fails (a differently malformed proxy env),
+        # fall back to direct so the gateway can report honestly instead
+        # of crashing the call.
+        try:
+            return httpx.Client(timeout=HTTP_TIMEOUT_S)
+        except Exception:  # noqa: BLE001 - malformed proxy env; direct fallback
+            return httpx.Client(timeout=HTTP_TIMEOUT_S, trust_env=False)
+
+    @staticmethod
+    def _raise_for_response(resp: httpx.Response, provider: str) -> None:
+        if resp.status_code < 400:
+            return
+        body = resp.text[:500]
+        raise ProviderError(f"{provider} HTTP {resp.status_code}: {body}")
+
+
+# --------------------------------------------------------------------------
+# OpenAI-compatible (OpenAI itself + any OpenAI-compatible endpoint)
+# --------------------------------------------------------------------------
+
+
+class OpenAICompatibleAdapter(BaseProvider):
+    """Chat completions, images, TTS and Whisper over an OpenAI-compatible API.
+
+    PAID ONLY — the OpenAI API has no usable free tier (no signup credits,
+    $5 minimum prepay). Never present it as a free dependency.
+    """
+
+    name = "openai"
+    display_name = "OpenAI"
+    capabilities = frozenset({"text", "image", "speech", "transcribe"})
+    default_models = {"text": "gpt-4o-mini", "image": "dall-e-3",
+                      "speech": "tts-1", "transcribe": "whisper-1"}
+    paid_only = True
+    not_configured_note = ("Paid only — no free tier ($5 minimum prepay). "
+                           "No API key configured — stub behaviour")
+
+    def __init__(self, base_url: str | None = None, api_key: str | None = None):
+        self.base_url = (base_url or settings.OPENAI_BASE_URL).rstrip("/")
+        self.api_key = api_key if api_key is not None else settings.OPENAI_API_KEY
+
+    def is_configured(self) -> bool:
+        return bool(self.api_key)
+
+    def _headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self.api_key}"}
+
+    def _probe(self) -> tuple[bool, str]:
+        with self._client() as client:
+            resp = client.get(f"{self.base_url}/models", headers=self._headers(),
+                              timeout=10.0)
+        if resp.status_code == 200:
+            return True, "GET /models OK"
+        return False, f"GET /models returned HTTP {resp.status_code}"
+
+    def generate_text(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = model or self.default_models["text"]
+        started = time.monotonic()
+        payload = {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": kwargs.get("temperature", 0.7),
+            "max_tokens": kwargs.get("max_tokens", 2048),
+        }
+        with self._client() as client:
+            resp = client.post(f"{self.base_url}/chat/completions",
+                               headers=self._headers(), json=payload)
+        self._raise_for_response(resp, self.name)
+        body = resp.json()
+        text = body["choices"][0]["message"]["content"] or ""
+        usage = body.get("usage", {}) or {}
+        cost, estimated = _token_cost_cents(self.name, model, usage, len(prompt))
+        return ProviderResult(provider=self.name, model=model, text=text,
+                              cost_cents=cost, cost_estimated=estimated,
+                              latency_ms=int((time.monotonic() - started) * 1000),
+                              usage={"prompt_tokens": usage.get("prompt_tokens"),
+                                     "completion_tokens": usage.get("completion_tokens")})
+
+    def generate_image(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = model or self.default_models["image"]
+        started = time.monotonic()
+        payload = {"model": model, "prompt": prompt,
+                   "size": kwargs.get("size", "1024x1024"), "n": 1}
+        if model == "dall-e-3":
+            payload["response_format"] = "b64_json"
+        with self._client() as client:
+            resp = client.post(f"{self.base_url}/images/generations",
+                               headers=self._headers(), json=payload)
+        self._raise_for_response(resp, self.name)
+        item = resp.json()["data"][0]
+        cost = _flat_cost_cents(self.name, model)
+        latency = int((time.monotonic() - started) * 1000)
+        if item.get("b64_json"):
+            data = base64.b64decode(item["b64_json"])
+            return ProviderResult(provider=self.name, model=model, data=data,
+                                  mime_type="image/png", cost_cents=cost,
+                                  latency_ms=latency)
+        return ProviderResult(provider=self.name, model=model, text=item.get("url"),
+                              cost_cents=cost, latency_ms=latency)
+
+    def synthesize_speech(self, text: str, voice_id: str | None = None,
+                          model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = model or self.default_models["speech"]
+        started = time.monotonic()
+        payload = {"model": model, "input": text, "voice": voice_id or "alloy"}
+        with self._client() as client:
+            resp = client.post(f"{self.base_url}/audio/speech",
+                               headers=self._headers(), json=payload)
+        self._raise_for_response(resp, self.name)
+        return ProviderResult(provider=self.name, model=model, data=resp.content,
+                              mime_type="audio/mpeg",
+                              cost_cents=_chars_cost_cents(self.name, model, len(text)),
+                              latency_ms=int((time.monotonic() - started) * 1000),
+                              usage={"characters": len(text)})
+
+    def transcribe(self, audio_bytes: bytes, filename: str = "audio.mp3",
+                   model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = model or self.default_models["transcribe"]
+        started = time.monotonic()
+        with self._client() as client:
+            resp = client.post(
+                f"{self.base_url}/audio/transcriptions", headers=self._headers(),
+                data={"model": model},
+                files={"file": (filename, audio_bytes, "audio/mpeg")},
+            )
+        self._raise_for_response(resp, self.name)
+        text = resp.json().get("text", "")
+        return ProviderResult(provider=self.name, model=model, text=text,
+                              cost_cents=0, cost_estimated=True,
+                              latency_ms=int((time.monotonic() - started) * 1000))
+
+
+# --------------------------------------------------------------------------
+# Google Gemini
+# --------------------------------------------------------------------------
+
+
+class GeminiAdapter(BaseProvider):
+    """Google Gemini via the Generative Language REST API (API-key auth).
+
+    Free tier exists (Flash / Flash-Lite, per-model quotas); Flash-Lite
+    is the recommended free fallback. Dec 2026: Gemini 2.5 Flash/Pro are
+    deprecated and Google auto-routes them (2.5 Flash → 3.5 Flash-Lite,
+    2.5 Pro → 3.8 Flash), so the 2.5 default below still resolves — but
+    verify the current free models in AI Studio, since Google no longer
+    publishes a fixed per-model limit table (limits are per-project).
+    Free-tier prompts may be used to improve Google's products.
+    """
+
+    name = "gemini"
+    display_name = "Google Gemini"
+    capabilities = frozenset({"text", "image"})
+    default_models = {"text": "gemini-3.5-flash-lite", "image": "gemini-2.5-flash-image"}
+    free_tier = ("Free tier: Gemini Flash / Flash-Lite (per-model quotas; Flash-Lite is the free fallback; "
+                 "2.5 models auto-route to 3.5 Flash-Lite / 3.8 Flash from Dec 1, 2026 — verify in AI Studio)")
+    _API = "https://generativelanguage.googleapis.com/v1beta"
+
+    def is_configured(self) -> bool:
+        return bool(settings.GEMINI_API_KEY)
+
+    def _probe(self) -> tuple[bool, str]:
+        with self._client() as client:
+            resp = client.get(f"{self._API}/models",
+                              params={"key": settings.GEMINI_API_KEY, "pageSize": 1},
+                              timeout=10.0)
+        if resp.status_code == 200:
+            return True, "GET /models OK"
+        return False, f"GET /models returned HTTP {resp.status_code}"
+
+    def _generate_content(self, model: str, prompt: str, **kwargs: Any) -> tuple[dict, int]:
+        started = time.monotonic()
+        payload: dict[str, Any] = {"contents": [{"parts": [{"text": prompt}]}]}
+        if kwargs.get("generation_config"):
+            payload["generationConfig"] = kwargs["generation_config"]
+        with self._client() as client:
+            resp = client.post(
+                f"{self._API}/models/{model}:generateContent",
+                params={"key": settings.GEMINI_API_KEY}, json=payload)
+        self._raise_for_response(resp, self.name)
+        return resp.json(), int((time.monotonic() - started) * 1000)
+
+    @staticmethod
+    def _parts_text(body: dict) -> str:
+        parts = (body.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+        return "".join(p.get("text", "") for p in parts)
+
+    def generate_text(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = model or self.default_models["text"]
+        body, latency = self._generate_content(model, prompt, **kwargs)
+        usage_meta = body.get("usageMetadata", {}) or {}
+        usage = {"prompt_tokens": usage_meta.get("promptTokenCount"),
+                 "completion_tokens": usage_meta.get("candidatesTokenCount")}
+        cost, estimated = _token_cost_cents(self.name, model, usage, len(prompt))
+        return ProviderResult(provider=self.name, model=model,
+                              text=self._parts_text(body), cost_cents=cost,
+                              cost_estimated=estimated, latency_ms=latency, usage=usage)
+
+    def generate_image(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = model or self.default_models["image"]
+        body, latency = self._generate_content(model, prompt, **kwargs)
+        parts = (body.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+        for part in parts:
+            inline = part.get("inlineData") or part.get("inline_data")
+            if inline and inline.get("data"):
+                data = base64.b64decode(inline["data"])
+                return ProviderResult(provider=self.name, model=model, data=data,
+                                      mime_type=inline.get("mimeType", "image/png"),
+                                      cost_cents=_flat_cost_cents(self.name, model),
+                                      latency_ms=latency)
+        text = self._parts_text(body)
+        if text:
+            return ProviderResult(provider=self.name, model=model, text=text,
+                                  cost_cents=_flat_cost_cents(self.name, model),
+                                  latency_ms=latency)
+        raise ProviderError("gemini image model returned no image data")
+
+
+# --------------------------------------------------------------------------
+# OpenRouter (OpenAI-compatible, free :free models)
+# --------------------------------------------------------------------------
+
+
+class OpenRouterAdapter(OpenAICompatibleAdapter):
+    """OpenRouter — one key for many providers' free ``:free`` models.
+
+    Free tier, no card: 20 req/min, 50 req/day. 1,000/day only after a
+    one-time $10 top-up — this build NEVER spends it and NEVER builds on
+    1,000/day. The ``:free`` roster churns frequently and is read live
+    from https://openrouter.ai/api/v1/models (public, no key) — never
+    hard-code the roster as permanent. Default model below was verified
+    on the live roster Dec 10, 2026 (11 :free models, incl.
+    ``google/gemma-4-31b-it:free`` and
+    ``nvidia/nemotron-3.5-super-vl:free``).
+    """
+
+    name = "openrouter"
+    display_name = "OpenRouter"
+    capabilities = frozenset({"text"})
+    default_models = {"text": "meta/muse-ember-1.1:free"}
+    paid_only = False
+    free_tier = ("Free :free models: 20 req/min, 50 req/day, no card. "
+                 "1,000/day needs a one-time $10 top-up — never spent by this build")
+    not_configured_note = ("Free :free models available (no card). "
+                           "No API key configured — stub behaviour")
+
+    def __init__(self) -> None:
+        super().__init__(base_url="https://openrouter.ai/api/v1",
+                         api_key=settings.OPENROUTER_API_KEY)
+
+    def is_configured(self) -> bool:
+        return bool(settings.OPENROUTER_API_KEY)
+
+    def generate_text(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        # The current free default is a reasoning model: on structured
+        # prompts it can spend >4k completion tokens reasoning before it
+        # emits any visible content (verified Dec 11, 2026 — the resume
+        # prompt returned empty content at both 2048 and 4096 caps, and
+        # real content at 8192). A larger cap does not force longer
+        # answers; it only prevents a truncated, empty result.
+        kwargs.setdefault("max_tokens", 8192)
+        return super().generate_text(prompt, model=model, **kwargs)
+
+
+# --------------------------------------------------------------------------
+# NVIDIA NIM (OpenAI-compatible, free for prototyping)
+# --------------------------------------------------------------------------
+
+
+class NvidiaNimAdapter(OpenAICompatibleAdapter):
+    """NVIDIA NIM (build.nvidia.com) — OpenAI-compatible chat.
+
+    Free for PROTOTYPING / testing / evaluation ONLY — not production
+    (trial terms; prompts may be recorded; phone verification required).
+    No card: up to 40 RPM, 10,000 requests/day per account. The model
+    list is public (GET /v1/models, no key); the default below was
+    verified on the live list Dec 10, 2026 (33 models). Because the
+    terms forbid production use, this adapter is a research/prototype
+    path — never the default route for user-facing generation.
+    """
+
+    name = "nvidia-nim"
+    display_name = "NVIDIA NIM"
+    capabilities = frozenset({"text"})
+    default_models = {"text": "nvidia/nemotron-3.5-lightning-30b-a3b"}
+    paid_only = False
+    free_tier = ("Free for prototyping/testing only (NOT production), no card: "
+                 "up to 40 RPM, 10,000 req/day; phone verification required")
+    not_configured_note = ("Free prototyping tier available (no card). "
+                           "No API key configured — stub behaviour")
+
+    def __init__(self) -> None:
+        super().__init__(base_url="https://integrate.api.nvidia.com/v1",
+                         api_key=settings.NVIDIA_API_KEY)
+
+    def is_configured(self) -> bool:
+        return bool(settings.NVIDIA_API_KEY)
+
+
+# --------------------------------------------------------------------------
+# Cloudflare Workers AI (REST API — NOT OpenAI-compatible)
+# --------------------------------------------------------------------------
+
+
+CLOUDFLARE_DEFAULT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+
+
+class CloudflareAdapter(BaseProvider):
+    """Cloudflare Workers AI via the REST API.
+
+    ``POST /client/v4/accounts/{account_id}/ai/run/{model}`` with
+    ``{"messages": [...]}``; the reply is ``{"result": {"response": "..."}}``.
+    Free tier: 10,000 Neurons/day, no card.
+
+    LIVE (Dec 10, 2026): the third token supplied verifies 200, the models
+    list returns 200 (52 models), and a real inference run returned 200
+    with a real reply ("Hi") using ``@cf/qwen/qwen2.5-coder-32b-instruct``
+    (the default below). The model roster is read LIVE from the API
+    (``list_models``) — never hard-code it: ``@cf/meta/llama-3-8b-instruct``
+    and ``@cf/meta/llama-3.2-1b-instruct`` are deprecated (410), and some
+    catalog models are not on the Workers Free plan (403). ``generate_text``
+    retries once with a live-listed model when the requested model is
+    deprecated or not on the free plan.
+    """
+
+    name = "cloudflare_workers_ai"
+    display_name = "Cloudflare Workers AI"
+    capabilities = frozenset({"text"})
+    default_models = {"text": CLOUDFLARE_DEFAULT_MODEL}
+    paid_only = False
+    free_tier = ("Free: 10,000 Neurons/day, no card. Token must be a Workers AI "
+                 "API token (dashboard: AI -> Workers AI -> REST API -> Create token)")
+    not_configured_note = ("Cloudflare Workers AI not configured — set "
+                           "CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID.")
+
+    def is_configured(self) -> bool:
+        return bool(settings.CLOUDFLARE_API_TOKEN and settings.CLOUDFLARE_ACCOUNT_ID)
+
+    def list_models(self) -> list[dict[str, Any]]:
+        """Live Workers AI model list for this account (id, name, task).
+        The roster churns and some models are deprecated / not on the free
+        plan — always read it live instead of hard-coding model names."""
+        self.require_configured()
+        with self._client() as client:
+            resp = client.get(
+                f"https://api.cloudflare.com/client/v4/accounts/"
+                f"{settings.CLOUDFLARE_ACCOUNT_ID}/ai/models/search",
+                headers={"Authorization": f"Bearer {settings.CLOUDFLARE_API_TOKEN}"},
+                timeout=30.0)
+        self._raise_for_response(resp, self.name)
+        return [{"model_id": m.get("name"), "name": m.get("name"),
+                 "task": (m.get("task") or {}).get("name")}
+                for m in (resp.json().get("result") or [])]
+
+    def resolve_model(self, model: str | None = None, exclude: str | None = None) -> str:
+        """Pick a model to generate with: the requested one if given, else
+        the verified default when the live list carries it, else the first
+        live-listed text-generation model, else the default constant.
+        ``exclude`` skips a model that just failed (410/403 retry).
+        A stale live-list fetch never breaks generation — it falls back."""
+        if model and model != exclude:
+            return model
+        try:
+            live = [m["model_id"] for m in self.list_models() if m.get("model_id")]
+        except Exception:  # noqa: BLE001 - live list is best-effort
+            return CLOUDFLARE_DEFAULT_MODEL
+        live = [m for m in live if m != exclude]
+        if CLOUDFLARE_DEFAULT_MODEL in live:
+            return CLOUDFLARE_DEFAULT_MODEL
+        for candidate in live:
+            if "llama-3.1-8b" in candidate or "qwen" in candidate:
+                return candidate
+        return live[0] if live else CLOUDFLARE_DEFAULT_MODEL
+
+    def _probe(self) -> tuple[bool, str]:
+        # Two steps, like the KeyForge tester: the token must be valid AND
+        # able to use Workers AI on this account. A valid-but-unscoped
+        # token (Dec 10, 2026: fresh cfut_ token verifies 200 but gets 403
+        # on the models list) is NOT live.
+        with self._client() as client:
+            resp = client.get("https://api.cloudflare.com/client/v4/user/tokens/verify",
+                              headers={"Authorization": f"Bearer {settings.CLOUDFLARE_API_TOKEN}"},
+                              timeout=10.0)
+        if resp.status_code != 200 or (resp.json().get("success") is not True):
+            return False, f"GET /user/tokens/verify returned HTTP {resp.status_code}"
+        with self._client() as client:
+            resp2 = client.get(
+                f"https://api.cloudflare.com/client/v4/accounts/{settings.CLOUDFLARE_ACCOUNT_ID}/ai/models/search",
+                headers={"Authorization": f"Bearer {settings.CLOUDFLARE_API_TOKEN}"},
+                timeout=10.0)
+        if resp2.status_code != 200 or (resp2.json().get("success") is not True):
+            return False, (f"token valid but Workers AI models search returned "
+                           f"HTTP {resp2.status_code} (token needs Workers AI permission "
+                           f"from the same account, or the Account ID is wrong)")
+        return True, "Workers AI reachable (token valid + models listed)"
+
+    def generate_text(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = self.resolve_model(model)
+        started = time.monotonic()
+        url = (f"https://api.cloudflare.com/client/v4/accounts/"
+               f"{settings.CLOUDFLARE_ACCOUNT_ID}/ai/run/{model}")
+        with self._client() as client:
+            resp = client.post(url,
+                               headers={"Authorization": f"Bearer {settings.CLOUDFLARE_API_TOKEN}",
+                                        "Content-Type": "application/json"},
+                               json={"messages": [{"role": "user", "content": prompt}]},
+                               timeout=60)
+            if resp.status_code in (403, 410):
+                # Deprecated model (410) or not on the Workers Free plan
+                # (403): retry once with a different live-listed model.
+                fallback = self.resolve_model(exclude=model)
+                if fallback and fallback != model:
+                    model = fallback
+                    resp = client.post(
+                        f"https://api.cloudflare.com/client/v4/accounts/"
+                        f"{settings.CLOUDFLARE_ACCOUNT_ID}/ai/run/{model}",
+                        headers={"Authorization": f"Bearer {settings.CLOUDFLARE_API_TOKEN}",
+                                 "Content-Type": "application/json"},
+                        json={"messages": [{"role": "user", "content": prompt}]},
+                        timeout=60)
+        self._raise_for_response(resp, self.name)
+        result = resp.json().get("result") or {}
+        raw = result.get("response")
+        if raw is None:
+            choices = result.get("choices") or []
+            if choices:
+                raw = (choices[0].get("message") or {}).get("content") or choices[0].get("text")
+        # Some models return a bare number or JSON value instead of a
+        # string (found live Dec 13, 2026: int/list crashed .strip()
+        # downstream). Coerce to text, never crash.
+        if isinstance(raw, str):
+            text = raw
+        elif raw is None:
+            text = ""
+        else:
+            import json as _json
+            text = _json.dumps(raw)
+        return ProviderResult(provider=self.name, model=model, text=text,
+                              cost_cents=0, cost_estimated=True,
+                              latency_ms=int((time.monotonic() - started) * 1000),
+                              usage={})
+
+
+# --------------------------------------------------------------------------
+# fal.ai (image generation via the synchronous fal.run endpoint)
+# --------------------------------------------------------------------------
+
+
+class FalAdapter(BaseProvider):
+    """fal.ai image models (FLUX family) via the synchronous fal.run API.
+
+    PAID ONLY — no ongoing free tier (pay-per-output only). Never present
+    it as a free dependency.
+    """
+
+    name = "fal.ai"
+    display_name = "fal.ai"
+    capabilities = frozenset({"image"})
+    default_models = {"image": "fal-ai/flux/schnell"}
+    paid_only = True
+    not_configured_note = ("Paid only — no ongoing free tier (pay-per-output). "
+                           "No API key configured — stub behaviour")
+    _API = "https://fal.run"
+
+    def is_configured(self) -> bool:
+        return bool(settings.FAL_KEY)
+
+    def _headers(self) -> dict[str, str]:
+        return {"Authorization": f"Key {settings.FAL_KEY}"}
+
+    def _probe(self) -> tuple[bool, str]:
+        # fal.ai has no public unauthenticated status endpoint; any HTTP
+        # response from the API host proves reachability (key not validated).
+        with self._client() as client:
+            resp = client.get(f"{self._API}/", timeout=10.0)
+        return True, f"fal.run reachable (HTTP {resp.status_code}); key not validated by probe"
+
+    def generate_image(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = model or self.default_models["image"]
+        started = time.monotonic()
+        payload = {"prompt": prompt,
+                   "image_size": kwargs.get("image_size", "square_hd"),
+                   "num_images": 1}
+        with self._client() as client:
+            resp = client.post(f"{self._API}/{model}", headers=self._headers(), json=payload)
+        self._raise_for_response(resp, self.name)
+        images = resp.json().get("images") or []
+        if not images:
+            raise ProviderError("fal.ai returned no images")
+        url = images[0].get("url")
+        return ProviderResult(provider=self.name, model=model, text=url,
+                              cost_cents=_flat_cost_cents(self.name, model),
+                              latency_ms=int((time.monotonic() - started) * 1000),
+                              usage={"image_url": url})
+
+
+# --------------------------------------------------------------------------
+# ElevenLabs v4 / v4 Turbo (TTS, voices, cloning)
+# --------------------------------------------------------------------------
+
+#: Default voice when none is chosen (Rachel — ElevenLabs' public sample voice).
+ELEVENLABS_DEFAULT_VOICE_ID = "EXAVITQu4vr4xnSDxMaL"  # "Sarah" — a PREMADE voice.
+# The previous default ("Rachel", 21m00Tcm4TlvDq8ikWAM) is a LIBRARY voice:
+# free accounts get HTTP 402 "Free users cannot use library voices via the
+# API" for it (verified live Dec 10, 2026). Premade voices work on the free
+# plan. synthesize_speech / synthesize_speech_stream also fall back to the
+# first premade voice if a 402 is ever returned for the default again.
+ELEVENLABS_V4 = "eleven_v4"  # expressive / long-form: audiobook + voice studios
+ELEVENLABS_V4_TURBO = "eleven_v4_turbo"  # realtime: assistant voice-out
+#: v4 caps a single request at 10,000 characters (draft plan).
+ELEVENLABS_MAX_CHARS_PER_REQUEST = 10_000
+
+
+class ElevenLabsAdapter(BaseProvider):
+    """ElevenLabs v4 / v4 Turbo text-to-speech, voice list and voice cloning.
+
+    Free plan: 10,000 credits/mo (~10 min v4), non-commercial only, NO
+    cloning — demo use only. Cloning needs a paid ElevenLabs plan AND the
+    Creator plan here (callers must tier-gate first).
+    """
+
+    name = "elevenlabs"
+    display_name = "ElevenLabs"
+    capabilities = frozenset({"speech"})
+    default_models = {"speech": ELEVENLABS_V4_TURBO}
+    free_tier = ("Free plan: 10,000 credits/mo (~10 min v4), non-commercial only, "
+                 "no cloning — demo use only")
+    _API = "https://api.elevenlabs.io/v1"
+
+    def is_configured(self) -> bool:
+        return bool(settings.ELEVENLABS_API_KEY)
+
+    def _headers(self) -> dict[str, str]:
+        return {"xi-api-key": settings.ELEVENLABS_API_KEY,
+                "Content-Type": "application/json"}
+
+    def _probe(self) -> tuple[bool, str]:
+        with self._client() as client:
+            resp = client.get(f"{self._API}/user",
+                              headers={"xi-api-key": settings.ELEVENLABS_API_KEY},
+                              timeout=10.0)
+        if resp.status_code == 200:
+            sub = resp.json().get("subscription", {}) or {}
+            tier = sub.get("tier") or "unknown"
+            return True, f"GET /user OK (subscription tier: {tier})"
+        return False, f"GET /user returned HTTP {resp.status_code}"
+
+    def resolve_model(self, long_form: bool = False, model: str | None = None) -> str:
+        """v4 for long-form/audiobook, configured default (v4 Turbo) otherwise."""
+        if model:
+            return model
+        if long_form:
+            return ELEVENLABS_V4
+        return settings.ELEVENLABS_VOICE_MODEL or ELEVENLABS_V4_TURBO
+
+    def _first_premade_voice_id(self) -> str | None:
+        """First premade voice on the account. Premade voices work on the
+        free plan; library voices return 402 paid_plan_required for free
+        accounts (verified live Dec 10, 2026)."""
+        try:
+            for v in self.list_voices():
+                if v.get("category") == "premade" and v.get("voice_id"):
+                    return v["voice_id"]
+        except Exception:  # noqa: BLE001 - fallback is best-effort
+            return None
+        return None
+
+    def _is_library_voice_402(self, resp: Any) -> bool:
+        return resp.status_code == 402 and "paid_plan_required" in (resp.text or "")
+
+    def synthesize_speech(self, text: str, voice_id: str | None = None,
+                          model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = self.resolve_model(long_form=kwargs.get("long_form", False), model=model)
+        voice_id = voice_id or ELEVENLABS_DEFAULT_VOICE_ID
+        if len(text) > ELEVENLABS_MAX_CHARS_PER_REQUEST:
+            raise ProviderError(
+                f"ElevenLabs v4 caps one request at {ELEVENLABS_MAX_CHARS_PER_REQUEST} "
+                f"characters (got {len(text)}); chunk the text first (see providers.chunk_text_for_tts)."
+            )
+        started = time.monotonic()
+        payload = {"model_id": model, "text": text,
+                   "output_format": kwargs.get("output_format", "mp3_44100_128")}
+        with self._client() as client:
+            resp = client.post(f"{self._API}/text-to-speech/{voice_id}",
+                               headers=self._headers(), json=payload)
+            if self._is_library_voice_402(resp):
+                fallback = self._first_premade_voice_id()
+                if fallback and fallback != voice_id:
+                    voice_id = fallback
+                    resp = client.post(f"{self._API}/text-to-speech/{voice_id}",
+                                       headers=self._headers(), json=payload)
+        self._raise_for_response(resp, self.name)
+        return ProviderResult(provider=self.name, model=model, data=resp.content,
+                              mime_type="audio/mpeg",
+                              cost_cents=_chars_cost_cents(self.name, model, len(text)),
+                              latency_ms=int((time.monotonic() - started) * 1000),
+                              usage={"characters": len(text), "voice_id": voice_id})
+
+    def synthesize_speech_stream(self, text: str, voice_id: str | None = None,
+                                 model: str | None = None, **kwargs: Any) -> Iterator[bytes]:
+        """Streaming TTS for the realtime assistant voice-out hook
+        (``/ws/assistant`` — the FEATURES worker calls this helper).
+        Yields MP3 byte chunks as they arrive."""
+        self.require_configured()
+        model = self.resolve_model(long_form=kwargs.get("long_form", False), model=model)
+        voice_id = voice_id or ELEVENLABS_DEFAULT_VOICE_ID
+        payload = {"model_id": model, "text": text,
+                   "output_format": kwargs.get("output_format", "mp3_44100_128")}
+        try:
+            with self._client() as client:
+                with client.stream("POST", f"{self._API}/text-to-speech/{voice_id}/stream",
+                                   headers=self._headers(), json=payload) as resp:
+                    if resp.status_code == 402:
+                        # Library voice on a free account: read the error,
+                        # then retry once with the first premade voice.
+                        body = resp.read().decode("utf-8", "replace")
+                        if "paid_plan_required" in body:
+                            fallback = self._first_premade_voice_id()
+                            if fallback and fallback != voice_id:
+                                voice_id = fallback
+                                resp.close()
+                                stream_ctx = client.stream(
+                                    "POST", f"{self._API}/text-to-speech/{voice_id}/stream",
+                                    headers=self._headers(), json=payload)
+                                resp = stream_ctx.__enter__()
+                    self._raise_for_response(resp, self.name)
+                    yield from resp.iter_bytes(chunk_size=4096)
+        except httpx.HTTPError as exc:
+            raise ProviderError(f"elevenlabs stream failed: {exc}") from exc
+
+    def list_voices(self) -> list[dict[str, Any]]:
+        """All voices on the account (id, name, category, labels)."""
+        self.require_configured()
+        with self._client() as client:
+            resp = client.get(f"{self._API}/voices",
+                              headers={"xi-api-key": settings.ELEVENLABS_API_KEY},
+                              timeout=30.0)
+        self._raise_for_response(resp, self.name)
+        return [{"voice_id": v.get("voice_id"), "name": v.get("name"),
+                 "category": v.get("category"), "labels": v.get("labels", {})}
+                for v in resp.json().get("voices", [])]
+
+    def create_voice_clone(self, name: str, audio_files: list[tuple[str, bytes]],
+                           description: str = "") -> dict[str, Any]:
+        """Clone a voice from audio samples (v4 cloning needs ~10s of audio).
+        ``audio_files``: list of (filename, bytes). Returns the new voice record.
+        Voice cloning is a Creator-plan feature — callers must tier-gate first —
+        AND needs a paid ElevenLabs plan: the free plan has NO cloning.
+        """
+        self.require_configured()
+        files = [("files", (fname, data, "audio/mpeg")) for fname, data in audio_files]
+        with self._client() as client:
+            resp = client.post(
+                f"{self._API}/voices/add",
+                headers={"xi-api-key": settings.ELEVENLABS_API_KEY},
+                data={"name": name, "description": description},
+                files=files, timeout=120.0)
+        self._raise_for_response(resp, self.name)
+        return resp.json()
+
+
+def chunk_text_for_tts(text: str, max_chars: int = 9_000) -> list[str]:
+    """Split long text (audiobooks) into <= ``max_chars`` chunks on sentence
+    boundaries so each chunk fits one ElevenLabs v4 request."""
+    import re
+
+    sentences = re.split(r"(?<=[.!?])\s+", text.strip())
+    chunks: list[str] = []
+    current = ""
+    for sentence in sentences:
+        if len(current) + len(sentence) + 1 > max_chars and current:
+            chunks.append(current)
+            current = sentence
+        else:
+            current = f"{current} {sentence}".strip() if current else sentence
+    if current:
+        chunks.append(current)
+    # Any single over-long sentence gets hard-split.
+    out: list[str] = []
+    for chunk in chunks:
+        while len(chunk) > max_chars:
+            out.append(chunk[:max_chars])
+            chunk = chunk[max_chars:]
+        if chunk:
+            out.append(chunk)
+    return out
+
+
+def synthesize_speech_stream(text: str, voice_id: str | None = None,
+                             model: str | None = None, **kwargs: Any) -> Iterator[bytes]:
+    """Module-level helper for the realtime assistant voice-out hook
+    (``/ws/assistant``). Streams MP3 chunks from ElevenLabs v4 Turbo.
+    Raises :class:`ProviderUnavailableError` when no key is configured."""
+    yield from ElevenLabsAdapter().synthesize_speech_stream(
+        text, voice_id=voice_id, model=model, **kwargs)
+
+
+# --------------------------------------------------------------------------
+# Hugging Face Inference (router API)
+# --------------------------------------------------------------------------
+
+
+class HuggingFaceAdapter(BaseProvider):
+    """Hugging Face Inference Providers — OpenAI-compatible chat + image models.
+
+    PAID ONLY for inference — no free inference credits on Free accounts
+    (calls return HTTP 402 until credits are bought). Never present it as
+    a free dependency.
+    """
+
+    name = "huggingface"
+    display_name = "Hugging Face"
+    capabilities = frozenset({"text", "image"})
+    default_models = {"text": "meta-llama/Llama-3.1-8B-Instruct",
+                      "image": "black-forest-labs/FLUX.1-schnell"}
+    paid_only = True
+    not_configured_note = ("Paid only — no free inference credits on Free accounts "
+                           "(calls 402 until credits are bought). "
+                           "No token configured — stub behaviour")
+    _ROUTER = "https://router.huggingface.co"
+
+    def is_configured(self) -> bool:
+        return bool(settings.HF_TOKEN)
+
+    def _headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {settings.HF_TOKEN}"}
+
+    def _probe(self) -> tuple[bool, str]:
+        with self._client() as client:
+            resp = client.get("https://huggingface.co/api/models",
+                              headers=self._headers(),
+                              params={"limit": 1}, timeout=10.0)
+        if resp.status_code == 200:
+            return True, "GET /api/models OK"
+        return False, f"GET /api/models returned HTTP {resp.status_code}"
+
+    def generate_text(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = model or self.default_models["text"]
+        started = time.monotonic()
+        payload = {"model": model, "messages": [{"role": "user", "content": prompt}],
+                   "max_tokens": kwargs.get("max_tokens", 1024)}
+        with self._client() as client:
+            resp = client.post(f"{self._ROUTER}/v1/chat/completions",
+                               headers=self._headers(), json=payload)
+        self._raise_for_response(resp, self.name)
+        body = resp.json()
+        text = body["choices"][0]["message"]["content"] or ""
+        usage = body.get("usage", {}) or {}
+        cost, estimated = _token_cost_cents(self.name, model, usage, len(prompt))
+        return ProviderResult(provider=self.name, model=model, text=text,
+                              cost_cents=cost, cost_estimated=estimated,
+                              latency_ms=int((time.monotonic() - started) * 1000),
+                              usage={"prompt_tokens": usage.get("prompt_tokens"),
+                                     "completion_tokens": usage.get("completion_tokens")})
+
+    def generate_image(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = model or self.default_models["image"]
+        started = time.monotonic()
+        with self._client() as client:
+            resp = client.post(f"{self._ROUTER}/models/{model}",
+                               headers=self._headers(), json={"inputs": prompt})
+        self._raise_for_response(resp, self.name)
+        return ProviderResult(provider=self.name, model=model, data=resp.content,
+                              mime_type=resp.headers.get("content-type", "image/png"),
+                              cost_cents=0, cost_estimated=True,
+                              latency_ms=int((time.monotonic() - started) * 1000),
+                              usage={"note": "HF Inference pricing varies by model; $0 estimate recorded"})
+
+
+# --------------------------------------------------------------------------
+# Ollama (local, free — no key; live only when the server runs)
+# --------------------------------------------------------------------------
+
+
+class OllamaAdapter(BaseProvider):
+    """Local Ollama server. Free; ``is_configured`` only means a base URL is
+    set — calls fail (and the gateway falls back) when no server runs."""
+
+    name = "ollama"
+    display_name = "Ollama (local)"
+    capabilities = frozenset({"text"})
+    default_models = {"text": "llama3.1"}
+    free_tier = "Free local runtime — no key, no account"
+    not_configured_note = ("Set OLLAMA_BASE_URL to enable local inference — "
+                           "free, no key; live only while the server runs")
+
+    def is_configured(self) -> bool:
+        # The config default (http://localhost:11434) must NOT enable Ollama
+        # by itself — otherwise every fresh install would try a local server
+        # that isn't running and lose deterministic stub behaviour. Opt in
+        # by explicitly setting OLLAMA_BASE_URL in the environment.
+        import os
+
+        return bool(os.environ.get("OLLAMA_BASE_URL"))
+
+    def _base(self) -> str:
+        return settings.OLLAMA_BASE_URL.rstrip("/")
+
+    def _probe(self) -> tuple[bool, str]:
+        try:
+            with self._client() as client:
+                resp = client.get(f"{self._base()}/api/tags", timeout=5.0)
+        except httpx.ConnectError:
+            return False, f"No Ollama server at {self._base()}"
+        if resp.status_code == 200:
+            models = [m.get("name") for m in resp.json().get("models", [])]
+            return True, f"Ollama up; models: {', '.join(models) or 'none pulled'}"
+        return False, f"GET /api/tags returned HTTP {resp.status_code}"
+
+    def generate_text(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = model or self.default_models["text"]
+        started = time.monotonic()
+        payload = {"model": model, "messages": [{"role": "user", "content": prompt}],
+                   "stream": False}
+        try:
+            with self._client() as client:
+                resp = client.post(f"{self._base()}/api/chat", json=payload)
+        except httpx.ConnectError as exc:
+            raise ProviderError(f"ollama not reachable at {self._base()}: {exc}") from exc
+        self._raise_for_response(resp, self.name)
+        body = resp.json()
+        return ProviderResult(provider=self.name, model=model,
+                              text=body.get("message", {}).get("content", ""),
+                              cost_cents=0, cost_estimated=False,
+                              latency_ms=int((time.monotonic() - started) * 1000),
+                              usage={"eval_count": body.get("eval_count")})
+
+
+# --------------------------------------------------------------------------
+# Registry
+# --------------------------------------------------------------------------
+
+ADAPTERS: dict[str, type[BaseProvider]] = {
+    "openai": OpenAICompatibleAdapter,
+    "gemini": GeminiAdapter,
+    "openrouter": OpenRouterAdapter,
+    "nvidia-nim": NvidiaNimAdapter,
+    "cloudflare_workers_ai": CloudflareAdapter,
+    "fal.ai": FalAdapter,
+    "elevenlabs": ElevenLabsAdapter,
+    "huggingface": HuggingFaceAdapter,
+    "ollama": OllamaAdapter,
+}
+
+#: Stub route provider -> real adapter name (gateway routing-table mapping).
+STUB_TO_REAL: dict[str, str] = {
+    "openai-stub": "openai",
+    "fal.ai-stub": "fal.ai",
+    "elevenlabs-stub": "elevenlabs",
+    # No real adapter yet: anthropic-stub, stability-stub, runway-stub.
+}
+
+
+def get_adapter(name: str) -> BaseProvider:
+    """Adapter instance by registry name; raises KeyError for unknown names."""
+    return ADAPTERS[name]()
+
+
+def configured_adapters() -> dict[str, BaseProvider]:
+    """Only the adapters whose credentials are set (Ollama: base URL set)."""
+    return {name: cls() for name, cls in ADAPTERS.items() if cls().is_configured()}
+
+
+def provider_status() -> list[dict[str, Any]]:
+    """Public provider status — configured true/false + model names only.
+    NEVER includes key values or any part of a key."""
+    return [cls().status() for cls in ADAPTERS.values()]
+
+
+def health_check(name: str) -> dict[str, Any]:
+    """Live health probe for one provider (by registry name)."""
+    return get_adapter(name).health_check()
+
+
+__all__ = [
+    "ADAPTERS",
+    "STUB_TO_REAL",
+    "BaseProvider",
+    "ProviderError",
+    "ProviderNotSupportedError",
+    "ProviderResult",
+    "ProviderUnavailableError",
+    "chunk_text_for_tts",
+    "configured_adapters",
+    "get_adapter",
+    "health_check",
+    "provider_status",
+    "synthesize_speech_stream",
+    "ELEVENLABS_DEFAULT_VOICE_ID",
+    "ELEVENLABS_MAX_CHARS_PER_REQUEST",
+    "ELEVENLABS_V4",
+    "ELEVENLABS_V4_TURBO",
+]

@@ -1,0 +1,550 @@
+"""KeyForge — integration catalog, Secure Vault, connection tester
+(V4 §§19, 37; GOD §12).
+
+Honesty rules (the whole point of KeyForge):
+- A row is "available" ONLY after a real successful provider call.
+  ``needs_setup`` means the capability is absent, not that a button
+  will invent it. KeyForge NEVER fabricates a third-party key and never
+  bypasses a paid plan, approval gate, quota, or identity check.
+- The vault is ENV-MANAGED Fernet encryption (``KEYFORGE_VAULT_KEY``,
+  falling back to a key derived from ``SECRET_KEY``). It is labeled
+  honestly as env-managed encryption — NOT KMS. Raw secrets are never
+  stored, logged, or returned by any API; only metadata + a ciphertext
+  reference live in the DB.
+- Internal app-owned keys: secret shown ONCE at creation, stored only
+  as a sha256 hash.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import os
+import secrets
+import time
+
+import httpx
+from cryptography.fernet import Fernet, InvalidToken
+from sqlalchemy.orm import Session
+
+import db_models as m
+
+from .config import settings
+from .security import hash_token
+
+# ---------------------------------------------------------------------- vault
+_VAULT_KEY_ENV = "KEYFORGE_VAULT_KEY"
+
+
+def _vault_fernet() -> Fernet:
+    """Env-managed Fernet key. ``KEYFORGE_VAULT_KEY`` (a Fernet key) wins;
+    otherwise derive one from SECRET_KEY via PBKDF2-HMAC-SHA256 — still
+    env-managed, still server-side only. Rotate by setting the env var
+    (old ciphertexts become unreadable — re-store them)."""
+    raw = os.environ.get(_VAULT_KEY_ENV) or getattr(settings, "KEYFORGE_VAULT_KEY", "") or ""
+    if raw:
+        try:
+            return Fernet(raw.encode() if isinstance(raw, str) else raw)
+        except Exception:
+            pass  # fall through to the derived key
+    derived = hashlib.pbkdf2_hmac(
+        "sha256", settings.SECRET_KEY.encode(), b"keyforge-vault-v1", 200_000, dklen=32
+    )
+    return Fernet(base64.urlsafe_b64encode(derived))
+
+
+def vault_key_source() -> str:
+    if os.environ.get(_VAULT_KEY_ENV) or getattr(settings, "KEYFORGE_VAULT_KEY", ""):
+        return "env_var"
+    return "derived_from_secret_key"
+
+
+def encrypt_secret(plaintext: str) -> str:
+    return _vault_fernet().encrypt(plaintext.encode()).decode()
+
+
+def decrypt_secret(ciphertext: str | None) -> str | None:
+    if not ciphertext:
+        return None
+    try:
+        return _vault_fernet().decrypt(ciphertext.encode()).decode()
+    except (InvalidToken, ValueError):
+        return None
+
+
+# -------------------------------------------------------------------- catalog
+# Seeded provider directory (V4 §37.6 families). ``status`` is the
+# CATALOG state (what is known), not a live connection claim.
+# pricing_terms is quoted as published Dec 2026 — re-check before use.
+CATALOG: list[dict] = [
+    # --- real free integrations first (seeded as testable) ---
+    # NOTE (Dec 10, 2026): Groq was dropped entirely per owner direction
+    # ("Don't use Groq no more") — no Groq entry here, so KeyForge never
+    # offers it. Gemini (free) is the primary free provider now.
+    {"provider": "tavily", "display_name": "Tavily", "category": "research",
+     "auth_type": "api_key", "docs_url": "https://tavily.com/docs",
+     "scopes": ["search", "extract"],
+     "pricing_terms": "Free: 1,000 credits/mo, no card.",
+     "region": "global", "status": "discovered"},
+    # --- model APIs (paid-only unless noted) ---
+    {"provider": "openai", "display_name": "OpenAI", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://platform.openai.com/docs",
+     "scopes": ["chat", "image", "audio"],
+     "pricing_terms": "Paid-only: no free tier in practice ($5 minimum prepay).",
+     "region": "global", "status": "discovered"},
+    {"provider": "anthropic", "display_name": "Anthropic", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://docs.anthropic.com",
+     "scopes": ["chat"],
+     "pricing_terms": "Paid-only.",
+     "region": "global", "status": "discovered"},
+    {"provider": "google_ai", "display_name": "Google AI (Gemini)", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://ai.google.dev/gemini-api/docs",
+     "scopes": ["chat", "embedding", "vision"],
+     "pricing_terms": "PRIMARY FREE PROVIDER (Dec 10, 2026): free tier per model (Flash/Lite, no card); Pro models not free.",
+     "region": "global", "status": "discovered"},
+    {"provider": "huggingface", "display_name": "Hugging Face", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://huggingface.co/docs/inference-providers",
+     "scopes": ["inference", "hub"],
+     "pricing_terms": "No free inference credits on a Free account (ended autumn 2026). Hub API free.",
+     "region": "global", "status": "discovered"},
+    # --- image / video / voice ---
+    {"provider": "fal.ai", "display_name": "fal.ai", "category": "image",
+     "auth_type": "api_key", "docs_url": "https://fal.ai/docs",
+     "scopes": ["image", "video", "3d"],
+     "pricing_terms": "Paid-only: pay-per-output, no ongoing free tier.",
+     "region": "global", "status": "discovered"},
+    {"provider": "elevenlabs", "display_name": "ElevenLabs", "category": "voice",
+     "auth_type": "api_key", "docs_url": "https://elevenlabs.io/docs",
+     "scopes": ["tts", "voice_clone"],
+     "pricing_terms": "Free plan non-commercial only; cloning needs a paid plan.",
+     "region": "global", "status": "discovered"},
+    {"provider": "heygen", "display_name": "HeyGen", "category": "video",
+     "auth_type": "api_key", "docs_url": "https://docs.heygen.com",
+     "scopes": ["avatar_video"],
+     "pricing_terms": "Paid-only.",
+     "region": "global", "status": "discovered"},
+    # --- design / productivity / commerce / dev ---
+    {"provider": "canva", "display_name": "Canva", "category": "design",
+     "auth_type": "oauth", "docs_url": "https://www.canva.dev/docs/connect/",
+     "scopes": ["design"], "pricing_terms": "OAuth app; plan limits apply.",
+     "region": "global", "status": "discovered"},
+    {"provider": "figma", "display_name": "Figma", "category": "design",
+     "auth_type": "oauth", "docs_url": "https://www.figma.com/developers/api",
+     "scopes": ["design"], "pricing_terms": "OAuth app; plan limits apply.",
+     "region": "global", "status": "discovered"},
+    {"provider": "notion", "display_name": "Notion", "category": "productivity",
+     "auth_type": "oauth", "docs_url": "https://developers.notion.com",
+     "scopes": ["pages", "databases"], "pricing_terms": "OAuth integration; plan limits apply.",
+     "region": "global", "status": "discovered"},
+    {"provider": "slack", "display_name": "Slack", "category": "productivity",
+     "auth_type": "oauth", "docs_url": "https://api.slack.com",
+     "scopes": ["chat", "channels"], "pricing_terms": "OAuth app; plan limits apply.",
+     "region": "global", "status": "discovered"},
+    {"provider": "github", "display_name": "GitHub", "category": "dev",
+     "auth_type": "oauth", "docs_url": "https://docs.github.com/en/rest",
+     "scopes": ["repo"], "pricing_terms": "OAuth app / PAT; free for public repos.",
+     "region": "global", "status": "discovered"},
+    {"provider": "vercel", "display_name": "Vercel", "category": "dev",
+     "auth_type": "oauth", "docs_url": "https://vercel.com/docs/rest-api",
+     "scopes": ["deployments"], "pricing_terms": "OAuth integration; plan limits apply.",
+     "region": "global", "status": "discovered"},
+    {"provider": "stripe", "display_name": "Stripe", "category": "commerce",
+     "auth_type": "api_key", "docs_url": "https://docs.stripe.com/api",
+     "scopes": ["payments"], "pricing_terms": "Paid service (fees per transaction). Owner account + keys required.",
+     "region": "global", "status": "discovered"},
+    {"provider": "coingecko", "display_name": "CoinGecko", "category": "finance",
+     "auth_type": "none", "docs_url": "https://docs.coingecko.com/reference/introduction",
+     "scopes": ["market_data"],
+     "pricing_terms": "Free public API for basic read-only market data; no key.",
+     "region": "global", "status": "discovered"},
+    {"provider": "exa", "display_name": "Exa", "category": "research",
+     "auth_type": "api_key", "docs_url": "https://docs.exa.ai",
+     "scopes": ["search"],
+     "pricing_terms": "Free: $10 credit/mo.",
+     "region": "global", "status": "discovered"},
+    {"provider": "supabase", "display_name": "Supabase", "category": "dev",
+     "auth_type": "api_key", "docs_url": "https://supabase.com/docs",
+     "scopes": ["database", "auth", "storage"],
+     "pricing_terms": "Free tier exists; candidate only — not the current architecture.",
+     "region": "global", "status": "discovered"},
+    # --- best free AI intelligence (researched Dec 8, 2026; re-checked
+    # Dec 10, 2026; see docs/INTELLIGENCE-SOURCES.md §17 + §18). Pricing
+    # terms are quoted as published Dec 2026 — free tiers change often, so
+    # the Brain Core reads live status from KeyForge/provider checks at
+    # runtime and NEVER treats these published limits as permanent. ---
+    {"provider": "openrouter", "display_name": "OpenRouter", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://openrouter.ai/docs",
+     "scopes": ["chat"],
+     "pricing_terms": "Free models (:free): 20 req/min, 50 req/day free. 1,000/day only after a one-time $10 top-up — NOT spent by this build. Roster read live from the API; verified 11 :free models Dec 10, 2026.",
+     "region": "global", "status": "discovered"},
+    {"provider": "nvidia-nim", "display_name": "NVIDIA NIM", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://build.nvidia.com",
+     "scopes": ["chat"],
+     "pricing_terms": "Free for prototyping/testing ONLY (not production), no card: up to 40 RPM, 10,000 req/day; phone verification required. Model list verified live (33 models) Dec 10, 2026.",
+     "region": "global", "status": "discovered"},
+    {"provider": "ollama", "display_name": "Ollama (local)", "category": "model",
+     "auth_type": "none", "docs_url": "https://ollama.com/docs",
+     "scopes": ["chat"],
+     "pricing_terms": "Free local open models; no key, no rate limits, private. Hardware-bound; live only while the server runs (localhost:11434).",
+     "region": "global", "status": "discovered"},
+    {"provider": "cloudflare_workers_ai", "display_name": "Cloudflare Workers AI", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://developers.cloudflare.com/workers-ai/",
+     "scopes": ["chat", "image"],
+     "pricing_terms": "Free: 10,000 Neurons/day (published Dec 2026). LIVE Dec 10, 2026 — token verifies 200, 52 models listed, real inference reply (@cf/qwen/qwen2.5-coder-32b-instruct). Model roster is read live from the API; some catalog models are deprecated (410) or not on the Workers Free plan (403).",
+     "region": "global", "status": "discovered"},
+    {"provider": "pollinations", "display_name": "Pollinations.ai", "category": "image",
+     "auth_type": "none", "docs_url": "https://pollinations.ai",
+     "scopes": ["image", "text"],
+     "pricing_terms": "Free image + text generation, no key, no account (published Dec 2026). Best free no-key image gen.",
+     "region": "global", "status": "discovered"},
+    {"provider": "ai_horde", "display_name": "AI Horde", "category": "image",
+     "auth_type": "none", "docs_url": "https://aihorde.net",
+     "scopes": ["image"],
+     "pricing_terms": "Free anonymous image generation (SD models); slow, queue-based.",
+     "region": "global", "status": "discovered"},
+    {"provider": "edge_tts", "display_name": "Edge TTS (Microsoft)", "category": "voice",
+     "auth_type": "none", "docs_url": "https://github.com/rany2/edge-tts",
+     "scopes": ["tts"],
+     "pricing_terms": "Free, no key, 400+ neural voices (published Dec 2026). Non-commercial use per Microsoft's service terms.",
+     "region": "global", "status": "discovered"},
+    {"provider": "kokoro", "display_name": "Kokoro TTS", "category": "voice",
+     "auth_type": "none", "docs_url": "https://github.com/hexgrad/Kokoro-82M",
+     "scopes": ["tts"],
+     "pricing_terms": "Open-source TTS, 82M params, CPU, offline, commercial-safe (Apache 2.0). Local install required.",
+     "region": "global", "status": "discovered"},
+]
+
+MODEL_CATALOG_SEED: list[dict] = [
+    {"provider": "openrouter", "model": "meta/muse-ember-1.1:free", "capability": "chat", "tier": "free",
+     "status": "verified", "cost_notes": "Free :free model, 20 RPM / 50 req/day; roster read live, verified Dec 10, 2026.", "context_window": 1048576},
+    {"provider": "openrouter", "model": "google/gemma-4-31b-it:free", "capability": "chat", "tier": "free",
+     "status": "verified", "cost_notes": "Free :free model, 20 RPM / 50 req/day; roster read live, verified Dec 10, 2026.", "context_window": 262144},
+    {"provider": "nvidia-nim", "model": "nvidia/nemotron-3.5-lightning-30b-a3b", "capability": "chat", "tier": "free",
+     "status": "verified", "cost_notes": "Free for prototyping/testing only (not production); up to 40 RPM, 10,000 req/day; verified on the public model list Dec 10, 2026.", "context_window": None},
+    {"provider": "google_ai", "model": "gemini-2.5-flash", "capability": "chat", "tier": "free",
+     "status": "verified", "cost_notes": "AI Studio free tier, no card; primary free provider (Dec 10, 2026). Needs a key.", "context_window": 1048576},
+    {"provider": "google_ai", "model": "gemini-2.5-flash-lite", "capability": "chat", "tier": "free",
+     "status": "catalogued", "cost_notes": "AI Studio free tier; needs a key.", "context_window": 1048576},
+    {"provider": "openai", "model": "gpt-4o", "capability": "chat", "tier": "paid",
+     "status": "catalogued", "cost_notes": "Paid-only; no free tier.", "context_window": 128000},
+    {"provider": "fal.ai", "model": "fal-ai/flux/schnell", "capability": "image", "tier": "paid",
+     "status": "catalogued", "cost_notes": "Pay-per-output $0.003/MP.", "context_window": None},
+    {"provider": "elevenlabs", "model": "eleven_v4_turbo", "capability": "voice", "tier": "paid",
+     "status": "catalogued", "cost_notes": "Free plan non-commercial only.", "context_window": None},
+]
+
+
+def seed_catalog(db: Session, owner: m.User) -> int:
+    """Seed the provider directory + model catalog (idempotent)."""
+    created = 0
+    for entry in CATALOG:
+        row = db.query(m.Integration).filter(m.Integration.provider == entry["provider"]).first()
+        if row is None:
+            db.add(m.Integration(owner_id=owner.id, **entry))
+            created += 1
+    for entry in MODEL_CATALOG_SEED:
+        row = db.query(m.ModelCatalog).filter(
+            m.ModelCatalog.provider == entry["provider"],
+            m.ModelCatalog.model == entry["model"]).first()
+        if row is None:
+            db.add(m.ModelCatalog(**entry))
+            created += 1
+    db.commit()
+    return created
+
+
+def _audit(db: Session, owner: m.User, action: str, resource_type: str,
+           resource_id: str, details: dict | None = None, status: str = "success") -> None:
+    db.add(m.AuditLog(user_id=owner.id, action=action, resource_type=resource_type,
+                      resource_id=resource_id, details=details or {}, status=status))
+    db.commit()
+
+
+def _health(db: Session, integration: m.Integration, state: str,
+            latency_ms: int | None, detail: str) -> m.IntegrationHealth:
+    row = m.IntegrationHealth(integration_id=integration.id, provider=integration.provider,
+                              state=state, latency_ms=latency_ms, detail=detail[:500])
+    db.add(row)
+    db.commit()
+    return row
+
+
+# --------------------------------------------------------------------- tester
+def _test_tavily(secret: str) -> tuple[bool, int | None, str]:
+    started = time.monotonic()
+    try:
+        r = httpx.post("https://api.tavily.com/search",
+                       json={"api_key": secret, "query": "test", "max_results": 1},
+                       timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            return True, ms, "Tavily responded 200 (search succeeded)"
+        return False, ms, f"Tavily responded HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"Tavily request failed: {exc}"
+
+
+def _test_coingecko() -> tuple[bool, int | None, str]:
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://api.coingecko.com/api/v3/ping", timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            return True, ms, "CoinGecko ping 200 (public API reachable, no key)"
+        return False, ms, f"CoinGecko responded HTTP {r.status_code}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"CoinGecko request failed: {exc}"
+
+
+def _test_openrouter(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: list models. Success = authenticated + reachable."""
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://openrouter.ai/api/v1/models",
+                      headers={"Authorization": f"Bearer {secret}"}, timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            free = [m for m in r.json().get("data", []) if m.get("id", "").endswith(":free")]
+            return True, ms, f"OpenRouter responded 200 ({len(free)} :free models listed)"
+        return False, ms, f"OpenRouter responded HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"OpenRouter request failed: {exc}"
+
+
+def _test_nvidia_nim(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: list models. Success = authenticated + reachable."""
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://integrate.api.nvidia.com/v1/models",
+                      headers={"Authorization": f"Bearer {secret}"}, timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            return True, ms, f"NVIDIA NIM responded 200 ({len(r.json().get('data', []))} models listed)"
+        return False, ms, f"NVIDIA NIM responded HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"NVIDIA NIM request failed: {exc}"
+
+
+def _test_google_ai(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: list Gemini models. Success = authenticated + reachable.
+
+    Added Dec 10, 2026 — Gemini is the primary free provider now (Groq
+    dropped per owner direction), so KeyForge needs a real tester for the
+    user's Google AI key live-test after the build lands.
+    """
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://generativelanguage.googleapis.com/v1beta/models",
+                      params={"key": secret}, timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            return True, ms, f"Gemini responded 200 ({len(r.json().get('models', []))} models listed)"
+        return False, ms, f"Gemini responded HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"Gemini request failed: {exc}"
+
+
+def _test_elevenlabs(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: GET /v1/user (account info). Success = authenticated +
+    reachable. Added Dec 10, 2026 — the user's ElevenLabs key is live, so
+    KeyForge needs a real tester for the owner page to show it as
+    available instead of needs_setup. Free plan: 10k credits/mo,
+    non-commercial, NO cloning — the tester only proves the key works,
+    not that cloning is unlocked (cloning needs a paid ElevenLabs plan).
+    """
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://api.elevenlabs.io/v1/user",
+                      headers={"xi-api-key": secret}, timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            sub = (r.json().get("subscription") or {}).get("tier", "unknown")
+            return True, ms, f"ElevenLabs responded 200 (subscription tier: {sub})"
+        return False, ms, f"ElevenLabs responded HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"ElevenLabs request failed: {exc}"
+
+
+
+def _test_cloudflare(secret: str) -> tuple[bool, int | None, str]:
+    """Real call, two steps: (1) GET /client/v4/user/tokens/verify — the
+    token is valid; (2) GET /client/v4/accounts/{id}/ai/models/search —
+    the token can actually use Workers AI on the configured account.
+    BOTH must pass. Added Dec 10, 2026 — the first token the user supplied
+    was REJECTED by Cloudflare (401 on step 1); the fresh token (cfut_
+    prefix) passes step 1 (200) but FAILS step 2 (403 on models search,
+    401 on inference, token sees 0 accounts) — it is a valid token that
+    was not created with Workers AI permission, or the Account ID belongs
+    to a different account. A valid token alone does NOT make Cloudflare
+    live; only a Workers AI-scoped token from the same account does. The
+    tester validates the TOKEN plus Workers AI access; it needs
+    CLOUDFLARE_ACCOUNT_ID from settings for step 2.
+    """
+    started = time.monotonic()
+    try:
+        # 30s (not 15s): under a loaded VM the egress proxy can be slow
+        # and a 15s timeout turned a fake-token check into a flaky
+        # failure in the full suite (Dec 10, 2026 — the tester still
+        # returns passed=False on timeout, so a slow network never
+        # flips a bad token to "available").
+        r = httpx.get("https://api.cloudflare.com/client/v4/user/tokens/verify",
+                      headers={"Authorization": f"Bearer {secret}"}, timeout=30)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code != 200 or (r.json().get("success") is not True):
+            return False, ms, f"Cloudflare token invalid: HTTP {r.status_code}: {r.text[:200]}"
+        from core.config import settings as _settings
+        account_id = (_settings.CLOUDFLARE_ACCOUNT_ID or "").strip()
+        if not account_id:
+            return False, ms, ("Cloudflare token is valid, but no CLOUDFLARE_ACCOUNT_ID is "
+                               "configured — Workers AI access cannot be checked")
+        r2 = httpx.get(f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/models/search",
+                       headers={"Authorization": f"Bearer {secret}"}, timeout=30)
+        ms2 = int((time.monotonic() - started) * 1000)
+        if r2.status_code != 200 or (r2.json().get("success") is not True):
+            return False, ms2, (f"Cloudflare token is valid but cannot use Workers AI on this "
+                                f"account: models search HTTP {r2.status_code} — token needs Workers AI "
+                                f"permission from the same account, or the Account ID is wrong: "
+                                f"{r2.text[:200]}")
+        models = (r2.json().get("result") or [])
+        return True, ms2, f"Cloudflare Workers AI live ({len(models)} models listed)"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"Cloudflare request failed: {exc}"
+
+
+# provider -> (env var that may hold the key, tester)
+# NOTE (Dec 10, 2026): no "groq" entry — Groq dropped per owner direction.
+_TESTERS = {
+    "google_ai": ("GEMINI_API_KEY", _test_google_ai),
+    "tavily": ("TAVILY_API_KEY", _test_tavily),
+    "elevenlabs": ("ELEVENLABS_API_KEY", _test_elevenlabs),
+    "cloudflare_workers_ai": ("CLOUDFLARE_API_TOKEN", _test_cloudflare),
+    "coingecko": (None, lambda _secret: _test_coingecko()),
+    "openrouter": ("OPENROUTER_API_KEY", _test_openrouter),
+    "nvidia-nim": ("NVIDIA_API_KEY", _test_nvidia_nim),
+}
+
+
+def test_integration(db: Session, owner: m.User, integration: m.Integration) -> dict:
+    """Run an authenticated test call. Sets ``test_passed`` ONLY on a real
+    success; a failed test leaves the integration disabled and records
+    the provider's response. No secret is ever written to the health row
+    or the audit log."""
+    secret_ref = (db.query(m.SecretReference)
+                  .filter(m.SecretReference.integration_id == integration.id)
+                  .order_by(m.SecretReference.created_at.desc()).first())
+    secret = decrypt_secret(secret_ref.ciphertext) if secret_ref else None
+    env_var, tester = _TESTERS.get(integration.provider, (None, None))
+    if secret is None and env_var:
+        secret = os.environ.get(env_var) or getattr(settings, env_var, "") or None
+    if tester is None:
+        detail = (f"No live tester for {integration.provider} yet — test is "
+                  "not implemented, so the integration stays needs_setup. "
+                  "Configure via the provider's official setup flow.")
+        _health(db, integration, "needs_setup", None, detail)
+        _audit(db, owner, "keyforge.test.unsupported", "integration",
+               str(integration.id), {"provider": integration.provider})
+        return {"provider": integration.provider, "passed": False,
+                "state": "needs_setup", "detail": detail}
+    if secret is None:
+        detail = (f"No credential stored for {integration.provider} — "
+                  "test cannot run. Add a credential through the setup flow; "
+                  "KeyForge never invents one.")
+        _health(db, integration, "needs_setup", None, detail)
+        integration.status = "awaiting_owner_authorization"
+        db.commit()
+        return {"provider": integration.provider, "passed": False,
+                "state": "needs_setup", "detail": detail}
+    passed, latency_ms, detail = tester(secret)
+    state = "available" if passed else "failed"
+    _health(db, integration, state, latency_ms, detail)
+    if passed:
+        integration.status = "test_passed"
+        integration.last_tested_at = _now()
+        integration.last_test_error = None
+        if secret_ref is not None:
+            secret_ref.last_used_at = _now()
+    else:
+        integration.status = "connector_configured" if integration.status in ("test_passed", "enabled") else integration.status
+        integration.last_test_error = detail[:500]
+    db.commit()
+    _audit(db, owner, "keyforge.test", "integration", str(integration.id),
+           {"provider": integration.provider, "passed": passed}, status="success" if passed else "failure")
+    return {"provider": integration.provider, "passed": passed, "state": state,
+            "latency_ms": latency_ms, "detail": detail}
+
+
+def _now():
+    import datetime as dt
+    return dt.datetime.now(dt.timezone.utc)
+
+
+# ------------------------------------------------------------ internal keys
+def create_internal_key(db: Session, owner: m.User, *, name: str, environment: str,
+                        role: str, scopes: list[str] | None = None,
+                        quota: int | None = None, expires_at=None) -> tuple[m.ApiKeyMetadata, str]:
+    """Create an internal app-owned key. Returns (metadata, secret) — the
+    secret is shown ONCE to the caller and never stored."""
+    raw = f"moai_{environment[:4]}_{secrets.token_urlsafe(24)}"
+    prefix = raw[:16]
+    meta = m.ApiKeyMetadata(
+        key_prefix=prefix, key_hash=hash_token(raw), name=name,
+        environment=environment, role=role, scopes=scopes or [],
+        quota=quota, expires_at=expires_at, created_by=owner.email,
+    )
+    db.add(meta)
+    db.commit()
+    db.refresh(meta)
+    _audit(db, owner, "keyforge.key.create", "api_key", str(meta.id),
+           {"name": name, "environment": environment, "role": role, "prefix": prefix})
+    return meta, raw
+
+
+def verify_internal_key(db: Session, raw: str) -> m.ApiKeyMetadata | None:
+    """Look up an internal key by its secret (constant-time compare)."""
+    prefix = raw[:16]
+    row = db.query(m.ApiKeyMetadata).filter(m.ApiKeyMetadata.key_prefix == prefix).first()
+    if row is None or row.status != "active":
+        return None
+    if not hmac.compare_digest(row.key_hash, hash_token(raw)):
+        return None
+    if row.expires_at is not None and row.expires_at < _now():
+        return None
+    row.usage_count += 1
+    db.commit()
+    return row
+
+
+def integration_out(row: m.Integration, health_state: str | None = None) -> dict:
+    return {
+        "id": str(row.id),
+        "provider": row.provider,
+        "display_name": row.display_name,
+        "category": row.category,
+        "auth_type": row.auth_type,
+        "docs_url": row.docs_url,
+        "scopes": row.scopes,
+        "pricing_terms": row.pricing_terms,
+        "region": row.region,
+        "status": row.status,
+        "capability_state": health_state or _capability_from_status(row.status),
+        "enabled_features": row.enabled_features,
+        "cost_limits": row.cost_limits,
+        "last_tested_at": row.last_tested_at.isoformat() if row.last_tested_at else None,
+        "last_test_error": row.last_test_error,
+    }
+
+
+def _capability_from_status(status: str) -> str:
+    return {
+        "discovered": "needs_setup",
+        "requirements_known": "needs_setup",
+        "awaiting_owner_authorization": "needs_setup",
+        "credential_created": "connected_not_tested",
+        "securely_stored": "connected_not_tested",
+        "connector_configured": "connected_not_tested",
+        "test_passed": "available",
+        "enabled": "available",
+        "degraded": "failed",
+        "expired": "unavailable",
+        "revoked": "unavailable",
+    }.get(status, "needs_setup")
