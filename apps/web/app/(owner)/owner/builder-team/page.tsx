@@ -1,0 +1,25 @@
+import { BuilderTeamClient } from "@/components/BuilderTeamClient";
+
+export const metadata = { title: "Builder Agent Team" };
+
+/* Owner-only builder team (Dec 13, 2026): agents that help build and
+   work on the app and website, with tasks, tests, voices, and ongoing
+   duties that continue after launch. Enforced server-side. */
+export default function Page() {
+  return (
+    <div className="relative space-y-8">
+      <section className="text-center">
+        <p className="hud-chip">Owner · Builder Team</p>
+        <h1 className="mx-auto mt-4 max-w-2xl text-4xl font-black uppercase leading-none tracking-tight sm:text-5xl">
+          <span className="galaxy-heading">Builder Agent Team</span>
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-slate-400">
+          Five agents building and testing Magic of AI with you — Builder,
+          Tester, Researcher, Designer and Release. They keep working after
+          launch. Members never see this page.
+        </p>
+      </section>
+      <BuilderTeamClient />
+    </div>
+  );
+}

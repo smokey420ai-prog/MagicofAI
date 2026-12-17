@@ -1,0 +1,42 @@
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import { accounts } from "@/lib/mock";
+import Sidebar from "@/components/Sidebar";
+import TopBar from "@/components/TopBar";
+import BottomNav from "@/components/BottomNav";
+import AppBackground from "@/components/AppBackground";
+
+/** User App shell: sidebar + top bar (with owner role switcher) around every user page.
+ *  BottomNav is the persistent Cinely-style floating nav (Home / Explore /
+ *  + Create / Rewards / My Movies / More) — it replaces the old MobileNav here.
+ *  The sidebar is untouched and keeps working on desktop. */
+export default function UserLayout({ children }: { children: React.ReactNode }) {
+  const session = getSession();
+  if (!session.role) redirect("/sign-in");
+
+  const account = accounts.find((a) => a.email === session.user?.email);
+  const name = session.user?.name ?? account?.name ?? "Creator";
+  const email = session.user?.email ?? account?.email ?? "";
+  const initials =
+    account?.initials ?? name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const view = session.view ?? session.role;
+
+  return (
+    <div className="min-h-screen">
+      <AppBackground />
+      <TopBar
+        title="User App"
+        userName={name}
+        userEmail={email}
+        initials={initials}
+        role={session.role}
+        view={view}
+      />
+      <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 pb-28 sm:px-6 lg:pb-28">
+        <Sidebar section="user" isOwner={session.role === "owner"} />
+        <main className="min-w-0 flex-1">{children}</main>
+      </div>
+      <BottomNav isOwner={session.role === "owner"} />
+    </div>
+  );
+}

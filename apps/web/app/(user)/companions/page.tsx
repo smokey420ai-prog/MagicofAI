@@ -1,0 +1,20 @@
+import AvatarRosterClient from "@/components/AvatarRosterClient";
+
+export const metadata = { title: "Companions — Magic of AI" };
+
+/**
+ * Companion Maker — the 21-avatar roster (V4 §5/§39, original
+ * designs only) + likeness/voice consent records. Character Forge
+ * and Avatar Maker cover building; this page is the roster.
+ */
+export default function CompanionsPage() {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="page-title">🤝 Companions</h1>
+        <p className="page-sub">21 original companions — pick one, customize it, and it remembers your projects</p>
+      </div>
+      <AvatarRosterClient />
+    </div>
+  );
+}
