@@ -1,0 +1,12 @@
+{
+  "proposal_id": "4b40a8e8-60a0-4280-a72d-8104137fbd8b",
+  "version": 1,
+  "title": "Add a free Tavily search client for R&D agents",
+  "files": [
+    {
+      "path": "apps/api/core/rd_search.py",
+      "action": "create",
+      "existed": false
+    }
+  ]
+}

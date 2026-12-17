@@ -1,0 +1,12 @@
+{
+  "proposal_id": "9e84a018-f440-45b9-a3e1-41d9c61baee3",
+  "version": 2,
+  "title": "Record the recommended free video stack",
+  "files": [
+    {
+      "path": "apps/api/core/rd_video.py",
+      "action": "create",
+      "existed": false
+    }
+  ]
+}

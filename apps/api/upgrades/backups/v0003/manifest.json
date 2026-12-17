@@ -1,0 +1,13 @@
+{
+  "proposal_id": "c5968c04-3d75-4184-947b-a37c907ebf6c",
+  "version": 3,
+  "title": "RD test: billing comment",
+  "files": [
+    {
+      "path": "apps/api/routers/billing.py",
+      "action": "modify",
+      "existed": true,
+      "backup_rel": "apps/api/routers/billing.py.orig"
+    }
+  ]
+}

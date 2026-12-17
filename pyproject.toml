@@ -1,0 +1,39 @@
+# Magic of AI — FastAPI backend deployment (separate Vercel project,
+# root directory = repo root, FastAPI framework preset).
+# Dependencies mirror apps/api/requirements.txt + packages/db/requirements.txt
+# (minus uvicorn: Vercel's Python runtime serves the ASGI app itself).
+# Keep the three files' pins in sync.
+
+[project]
+name = "magic-of-ai-api"
+version = "0.1.0"
+description = "Magic of AI FastAPI backend (Vercel serverless deployment)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.141.1",
+    "sqlalchemy==2.1.1",
+    "alembic==1.20.0",
+    "pydantic==2.13.5",
+    "pydantic-settings==2.15.0",
+    "itsdangerous==2.2.0",
+    "httpx==0.28.1",
+    "cryptography==51.0.1",
+    "langgraph==1.2.25",
+    "pillow==13.0.0",
+    "psycopg[binary]==3.3.6",
+    "python-dotenv==1.2.3",
+]
+
+# Vercel FastAPI preset: entrypoint is the ASGI app object.
+# apps/api/main.py bootstraps sys.path (apps/api + packages/db) at
+# import time, so its `core.*` / `routers.*` / `db_models` imports
+# resolve when imported as apps.api.main.
+[tool.vercel]
+entrypoint = "apps.api.main:app"
+
+# Runs after dependencies are installed, before deploy, with the
+# project's environment variables available (DATABASE_URL = Neon).
+# Applies Alembic migrations and the idempotent production seed
+# (no users — the owner registers himself on the live site).
+[tool.vercel.scripts]
+build = "python scripts/vercel_migrate.py"

@@ -1,0 +1,6 @@
+# AI Creator of Life — database package dependencies
+# SQLAlchemy 2.0 typed ORM, Alembic migrations, Postgres driver, env loading.
+sqlalchemy==2.1.1
+alembic==1.20.0
+psycopg[binary]==3.3.6
+python-dotenv==1.2.3
