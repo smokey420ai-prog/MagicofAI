@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "note": "Golden prompts for Brain Core routing \u2014 staged by the Upgrade core, verified by the test gate.",
+  "prompts": {
+    "code": "Build working code; verify with a real test run before calling it working.",
+    "research": "Research first (Tavily/RAG/KeyForge), then code from what was learned.",
+    "upgrade": "Scan, stage as a proposal, pass the gate, apply only per the approval rules."
+  }
+}

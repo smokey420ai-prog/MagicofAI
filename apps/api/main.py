@@ -1,0 +1,186 @@
+"""Magic of AI — FastAPI backend entrypoint.
+
+Run from the repo root::
+
+    PYTHONPATH=$REPO_ROOT/packages/db uvicorn main:app --app-dir apps/api --reload
+
+or simply from inside ``apps/api`` (this module bootstraps ``sys.path`` so
+``import db_models`` resolves to ``packages/db/db_models`` either way)::
+
+    cd apps/api && uvicorn main:app --reload
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+
+# --- path bootstrap: make `db_models` (packages/db) importable -------------
+_THIS_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_THIS_DIR, "..", ".."))
+for _p in (_THIS_DIR, os.path.join(_REPO_ROOT, "packages", "db")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+# ----------------------------------------------------------------------------
+
+from contextlib import asynccontextmanager  # noqa: E402
+
+from fastapi import FastAPI, Request  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+
+import db_models as m  # noqa: E402
+from core.config import settings  # noqa: E402
+from core.deps import SessionLocal, init_db, is_prod_or_serverless, maybe_seed, should_init_db  # noqa: E402
+from core.tracing import CorrelationIdMiddleware  # noqa: E402
+from routers import agent_factory, agents, analytics, assistant, auth, billing, brain, brain_learning, characters, cloudmine, code, consent, cost, evals, feed, finance, gateway, graph, keyforge, learning, makers, marketplace, mfa, nexus, owner, pipeline, planning, promo, rag, rd, rules, search, self_repair, services, studios, subscriptions, support, tools, trading, users, v11, vision, voice, wallpapers, worlds  # noqa: E402
+import ws  # noqa: E402
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Schema: local/dev keeps create_all-on-startup; in prod / on
+    # Vercel serverless, Alembic migrations run at build time
+    # (scripts/vercel_migrate.py), so cold starts skip create_all
+    # unless INIT_DB_ON_STARTUP=true forces it.
+    if should_init_db():
+        init_db()
+    # Demo seed only when SEED_DEMO=true (never in production: the
+    # owner registers himself on the live site to set his password).
+    result = maybe_seed()
+    if result.get("seeded"):
+        print(f"[startup] seeded demo data: {result}")
+    # Brain Core 2-hour self-update cycle (in-process asyncio scheduler).
+    # HONEST LIMIT: it runs only while the app is running — it cannot run
+    # while the app is off. On serverless there is no long-lived process,
+    # so the scheduler is not started in prod / on Vercel at all; cycles
+    # there need an external trigger (e.g. Vercel Cron hitting an owner
+    # endpoint), which is not wired yet.
+    scheduler_started = False
+    if not is_prod_or_serverless():
+        try:
+            from core import brain_cycle
+            brain_cycle.start_cycle_scheduler(settings.OWNER_EMAIL)
+            scheduler_started = True
+        except Exception:
+            pass
+    yield
+    if scheduler_started:
+        try:
+            from core import brain_cycle
+            brain_cycle.stop_cycle_scheduler()
+        except Exception:
+            pass
+
+
+def create_app() -> FastAPI:
+    # User-facing OpenAPI title is "Magic of AI API". settings.APP_NAME
+    # (core/config.py) still carries the legacy default and is not
+    # overridden here — see the rebrand follow-up for config.py.
+    # Debug never on in prod / on Vercel, even if DEBUG is left unset
+    # (settings default is True for local dev).
+    app = FastAPI(title="Magic of AI API",
+                  debug=settings.DEBUG and not is_prod_or_serverless(),
+                  lifespan=lifespan)
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    # Correlation IDs on every response (V4 §17 / GOD §16).
+    app.add_middleware(CorrelationIdMiddleware)
+
+    # Security + Copyright core (#51): audit-log every 403 on an
+    # owner-only surface (brain, R&D, agents, promo, finance, owner,
+    # KeyForge). The user/role is resolved best-effort; a logging
+    # failure never changes the response.
+    _OWNER_ONLY_PREFIXES = ("/v1/brain", "/rd", "/agents", "/promo", "/finance", "/owner", "/v1/keyforge")
+
+    @app.middleware("http")
+    async def _audit_owner_denials(request: Request, call_next):
+        response = await call_next(request)
+        if response.status_code == 403 and any(request.url.path.startswith(p) for p in _OWNER_ONLY_PREFIXES):
+            try:
+                from core import security
+                db = SessionLocal()
+                try:
+                    user = None
+                    try:
+                        user = security.get_current_user(request, db)
+                    except Exception:
+                        user = None
+                    db.add(m.AuditLog(
+                        user_id=user.id if user else None, action="access_denied",
+                        resource_type="owner_only", resource_id=request.url.path,
+                        details={"path": request.url.path, "method": request.method},
+                        status="failure"))
+                    db.commit()
+                finally:
+                    db.close()
+            except Exception:
+                pass
+        return response
+
+    # REST routers
+    app.include_router(auth.router)
+    app.include_router(users.router)
+    app.include_router(feed.router)
+    app.include_router(assistant.router)
+    app.include_router(studios.router)
+    app.include_router(marketplace.router)
+    app.include_router(billing.router)
+    app.include_router(subscriptions.router)
+    app.include_router(gateway.router)
+    app.include_router(characters.router)
+    app.include_router(evals.router)
+    app.include_router(cost.router)
+    app.include_router(owner.router)
+    app.include_router(rag.router)
+    app.include_router(search.router)
+    app.include_router(search.rec_router)
+    app.include_router(graph.router)
+    app.include_router(planning.router)
+    app.include_router(analytics.router)
+    app.include_router(rules.router)
+    app.include_router(tools.router)
+    app.include_router(agents.router)
+    app.include_router(voice.router)
+    app.include_router(vision.router)
+    app.include_router(pipeline.router)
+    app.include_router(rd.router)
+    app.include_router(promo.router)
+    app.include_router(finance.router)
+
+    # V4 + PERSONAL GOD AI delta routers (all under /v1)
+    app.include_router(nexus.router)
+    app.include_router(keyforge.router)
+    app.include_router(agent_factory.router)
+    app.include_router(code.router)
+    app.include_router(self_repair.router)
+    app.include_router(cloudmine.router)
+    app.include_router(trading.router)
+    app.include_router(services.router)
+    app.include_router(learning.router)
+    app.include_router(support.router)
+    app.include_router(mfa.router)
+    app.include_router(worlds.router)
+    app.include_router(wallpapers.router)
+    app.include_router(makers.router)
+    app.include_router(consent.router)
+    app.include_router(v11.router)
+    app.include_router(brain.router)
+    app.include_router(brain_learning.router)
+
+    # WebSocket routes
+    app.include_router(ws.router)
+
+    @app.get("/health", tags=["system"])
+    def health():
+        return {"status": "ok", "env": settings.ENV}
+
+    return app
+
+
+app = create_app()

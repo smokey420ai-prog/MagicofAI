@@ -1,0 +1,479 @@
+"""AI Wallpaper Maker + customizable backgrounds (Dec 11, 2026).
+
+Owner direction: AI can make backgrounds for all users so they can
+change their app background to whatever they like, plus an AI
+Wallpaper Maker that makes phone wallpapers — all in the Galaxy
+theme, app + website (same PWA codebase).
+
+Generation is REAL only, through the already-wired free provider:
+Pollinations (``image.pollinations.ai``, free, no key, no account —
+verified live Dec 10, 2026; see ``core/brain_image_media.py``).
+Classic API limits, stated honestly to users: JPEG, max 768px on the
+long side, small Pollinations logo may appear, anonymous use is
+rate-limited (one image at a time, >=45s apart per IP) — over-limit
+or unreachable-provider errors surface as honest API errors and never
+create a wallpaper row or a fake image.
+
+Preset backgrounds are pure CSS Galaxy nebula gradients (zero
+provider calls, instant) so every signed-in user — free tier
+included — can change their background. The current choice persists
+per user in ``user_preferences.preferences["background"]``.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import random
+import urllib.parse
+import uuid
+
+import httpx
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
+import db_models as m
+
+from . import plans
+
+PROVIDER = "pollinations"
+LICENSE = (
+    "Pollinations free generation (Classic API, keyless) — images are free to use "
+    "and may carry a small Pollinations logo; see pollinations.ai terms."
+)
+PROVIDER_NOTE = (
+    "Generated free via Pollinations (no key). Free tier: JPEG, max 768px on the "
+    "long side, a small Pollinations logo may appear."
+)
+
+# aspect -> (width, height); long side capped at the free tier's 768px.
+ASPECTS: dict[str, tuple[int, int]] = {
+    "9:16": (432, 768),
+    "9:19.5": (354, 768),
+    "16:9": (768, 432),
+}
+#: Aspects every Wallpaper Maker user gets; the rest need Creator.
+STARTER_ASPECTS: frozenset[str] = frozenset({"9:16"})
+
+STYLES: dict[str, dict[str, str]] = {
+    "galaxy": {
+        "label": "Galaxy",
+        "suffix": "deep-space galaxy, violet and cyan nebula, glowing stars, cinematic, ultra detailed",
+    },
+    "nebula": {
+        "label": "Nebula",
+        "suffix": "colorful nebula clouds, cosmic dust, pink and purple gas, stars, dreamy space art",
+    },
+    "cosmic-anime": {
+        "label": "Cosmic Anime",
+        "suffix": "anime style, cosmic sky, glowing stars, vibrant colors, detailed illustration",
+    },
+    "cyberpunk": {
+        "label": "Cyberpunk",
+        "suffix": "cyberpunk, neon violet and cyan glow, futuristic city lights, cinematic",
+    },
+    "nature": {
+        "label": "Nature",
+        "suffix": "breathtaking nature landscape, golden light, ultra detailed photography",
+    },
+    "ocean": {
+        "label": "Ocean",
+        "suffix": "deep ocean, bioluminescent glow, waves under a starry sky, serene, ultra detailed",
+    },
+    "abstract": {
+        "label": "Abstract",
+        "suffix": "abstract flowing light ribbons, violet pink and cyan gradients, dark background, elegant",
+    },
+    "minimal": {
+        "label": "Minimal",
+        "suffix": "minimalist, soft gradient, lots of negative space, calm, elegant wallpaper",
+    },
+}
+DEFAULT_STYLE = "galaxy"
+
+# Galaxy preset backgrounds — CSS gradients in the theme tokens
+# (--acol-violet #7c3aed, --acol-pink #d946ef, --acol-cyan #22d3ee,
+# --acol-blue #3b82f6 on --acol-bg #07070f). Zero provider calls.
+PRESETS: list[dict[str, str]] = [
+    {
+        "id": "violet-nebula",
+        "name": "Violet Nebula",
+        "description": "The signature Magic of AI nebula — violet clouds over deep space.",
+        "css": (
+            "radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,58,237,0.45), transparent),"
+            "radial-gradient(ellipse 55% 40% at 90% 110%, rgba(34,211,238,0.18), transparent),"
+            "radial-gradient(ellipse 55% 40% at 10% 110%, rgba(217,70,239,0.22), transparent),"
+            "linear-gradient(180deg, #0a0a18 0%, #07070f 100%)"
+        ),
+    },
+    {
+        "id": "cyan-deep-space",
+        "name": "Cyan Deep Space",
+        "description": "Cold blue depths with a cyan tech glow.",
+        "css": (
+            "radial-gradient(ellipse 70% 45% at 80% 0%, rgba(34,211,238,0.32), transparent),"
+            "radial-gradient(ellipse 60% 50% at 10% 100%, rgba(59,130,246,0.28), transparent),"
+            "linear-gradient(180deg, #060a18 0%, #04060f 100%)"
+        ),
+    },
+    {
+        "id": "pink-supernova",
+        "name": "Pink Supernova",
+        "description": "A supernova burst in nebula pink and purple.",
+        "css": (
+            "radial-gradient(circle at 50% 30%, rgba(217,70,239,0.42), transparent 55%),"
+            "radial-gradient(ellipse 60% 40% at 85% 100%, rgba(168,85,247,0.3), transparent),"
+            "linear-gradient(180deg, #12071c 0%, #07070f 100%)"
+        ),
+    },
+    {
+        "id": "aurora-galaxy",
+        "name": "Aurora Galaxy",
+        "description": "Aurora ribbons drifting over a violet galaxy.",
+        "css": (
+            "linear-gradient(115deg, transparent 30%, rgba(52,211,153,0.22) 45%, rgba(34,211,238,0.26) 55%, transparent 72%),"
+            "radial-gradient(ellipse 75% 45% at 50% -10%, rgba(124,58,237,0.35), transparent),"
+            "linear-gradient(180deg, #071018 0%, #05070f 100%)"
+        ),
+    },
+    {
+        "id": "golden-stardust",
+        "name": "Golden Stardust",
+        "description": "Warm golden stardust over a dark violet sky.",
+        "css": (
+            "radial-gradient(ellipse 65% 45% at 70% 10%, rgba(245,197,66,0.26), transparent),"
+            "radial-gradient(ellipse 55% 40% at 15% 100%, rgba(124,58,237,0.3), transparent),"
+            "linear-gradient(180deg, #100c14 0%, #07070f 100%)"
+        ),
+    },
+    {
+        "id": "midnight-void",
+        "name": "Midnight Void",
+        "description": "Near-black void with the faintest violet rim — maximum calm.",
+        "css": (
+            "radial-gradient(ellipse 90% 55% at 50% 115%, rgba(124,58,237,0.16), transparent),"
+            "linear-gradient(180deg, #05050c 0%, #030308 100%)"
+        ),
+    },
+    {
+        "id": "emerald-cosmos",
+        "name": "Emerald Cosmos",
+        "description": "Emerald nebula with cyan starlight.",
+        "css": (
+            "radial-gradient(ellipse 70% 50% at 20% 0%, rgba(16,185,129,0.3), transparent),"
+            "radial-gradient(ellipse 55% 40% at 90% 105%, rgba(34,211,238,0.2), transparent),"
+            "linear-gradient(180deg, #06120e 0%, #050a0c 100%)"
+        ),
+    },
+    {
+        "id": "crimson-eclipse",
+        "name": "Crimson Eclipse",
+        "description": "A crimson eclipse glow behind violet shadow.",
+        "css": (
+            "radial-gradient(circle at 50% 22%, rgba(244,63,94,0.36), transparent 50%),"
+            "radial-gradient(ellipse 60% 45% at 50% 110%, rgba(124,58,237,0.28), transparent),"
+            "linear-gradient(180deg, #140710 0%, #07070f 100%)"
+        ),
+    },
+    # Continue-build 10 (Dec 14, 2026, MAGICOFAAI-7): 4 more presets,
+    # backing the 4 new Phone Studio theme packs. Free for everyone.
+    {
+        "id": "solar-flare",
+        "name": "Solar Flare",
+        "description": "Amber solar fire curling over a violet horizon.",
+        "css": (
+            "radial-gradient(circle at 50% 108%, rgba(245,158,11,0.42), transparent 55%),"
+            "radial-gradient(ellipse 70% 45% at 50% -10%, rgba(244,63,94,0.24), transparent),"
+            "linear-gradient(180deg, #120a10 0%, #07070f 100%)"
+        ),
+    },
+    {
+        "id": "frozen-nebula",
+        "name": "Frozen Nebula",
+        "description": "Ice-blue nebula crystals in deep frozen space.",
+        "css": (
+            "radial-gradient(ellipse 75% 50% at 25% 0%, rgba(125,211,252,0.34), transparent),"
+            "radial-gradient(ellipse 55% 40% at 90% 105%, rgba(99,102,241,0.26), transparent),"
+            "linear-gradient(180deg, #050b16 0%, #03060f 100%)"
+        ),
+    },
+    {
+        "id": "royal-amethyst",
+        "name": "Royal Amethyst",
+        "description": "Regal amethyst purple with a gold crown glow.",
+        "css": (
+            "radial-gradient(ellipse 70% 45% at 50% -8%, rgba(168,85,247,0.42), transparent),"
+            "radial-gradient(ellipse 50% 35% at 85% 108%, rgba(245,197,66,0.2), transparent),"
+            "linear-gradient(180deg, #0e0618 0%, #06030f 100%)"
+        ),
+    },
+    {
+        "id": "ocean-of-stars",
+        "name": "Ocean of Stars",
+        "description": "A starry ocean horizon under teal nebula waves.",
+        "css": (
+            "linear-gradient(180deg, transparent 55%, rgba(20,184,166,0.2) 100%),"
+            "radial-gradient(ellipse 80% 45% at 50% -10%, rgba(45,212,191,0.28), transparent),"
+            "linear-gradient(180deg, #041014 0%, #03080d 100%)"
+        ),
+    },
+]
+PRESETS_BY_ID: dict[str, dict[str, str]] = {p["id"]: p for p in PRESETS}
+
+
+# ------------------------------------------------------------------ helpers
+def _utcnow() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def generations_today(db: Session, user: m.User) -> int:
+    """AI background + wallpaper generations since UTC midnight."""
+    start = _utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+    return (
+        db.query(m.Wallpaper)
+        .filter(m.Wallpaper.user_id == user.id, m.Wallpaper.created_at >= start)
+        .count()
+    )
+
+
+def generation_cap(db: Session, user: m.User) -> int | None:
+    """Daily generation cap for the user's tier (None = unlimited)."""
+    return plans.limits_for_tier(plans.get_user_tier(db, user)).get(
+        "wallpaper_generations_per_day"
+    )
+
+
+def require_generation_budget(db: Session, user: m.User) -> None:
+    """Raise 429 when the user has used today's generation allowance."""
+    cap = generation_cap(db, user)
+    if cap is None:
+        return
+    used = generations_today(db, user)
+    if used >= cap:
+        tier = plans.get_user_tier(db, user)
+        upgrade = (
+            " Creator ($10/mo) raises it to 50/day."
+            if tier == "starter"
+            else ""
+        )
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=(
+                f"Daily AI generation limit reached ({used}/{cap} today). "
+                f"It resets at midnight UTC.{upgrade}"
+            ),
+        )
+
+
+def _fetch_pollinations(prompt: str, width: int, height: int) -> tuple[bytes, str, str]:
+    """Real Pollinations call. Returns (image_bytes, content_type, url).
+
+    Raises HTTPException with an honest message on any failure —
+    nothing is faked and no row is created by the caller.
+    """
+    seed = random.randint(1, 2_147_483_647)
+    # No `model` param: model=flux returns HTTP 503 on the keyless
+    # Classic API (verified live Dec 11, 2026); the default model
+    # serves real JPEGs at the requested portrait sizes.
+    url = (
+        "https://image.pollinations.ai/prompt/"
+        + urllib.parse.quote(prompt[:400])
+        + f"?width={width}&height={height}&seed={seed}"
+    )
+    try:
+        r = httpx.get(url, timeout=120, follow_redirects=True)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=(
+                "The free image provider (Pollinations) could not be reached, "
+                f"so no image was generated. Nothing was faked. ({exc})"
+            ),
+        ) from exc
+    if r.status_code in (402, 429):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=(
+                "The free image provider (Pollinations) is rate-limiting right now "
+                "(anonymous free tier: one image at a time, about 45 seconds apart). "
+                "Wait a minute and try again — no image was generated and nothing was faked."
+            ),
+        )
+    if r.status_code != 200:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=(
+                f"The free image provider (Pollinations) returned HTTP {r.status_code}, "
+                "so no image was generated. Nothing was faked."
+            ),
+        )
+    ctype = r.headers.get("content-type", "")
+    if not ctype.startswith("image/") or not r.content:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=(
+                "The free image provider (Pollinations) returned non-image content, "
+                "so no image was generated. Nothing was faked."
+            ),
+        )
+    return r.content, ctype.split(";")[0].strip(), url
+
+
+def generate(
+    db: Session,
+    user: m.User,
+    *,
+    prompt: str,
+    style: str | None,
+    aspect: str,
+    purpose: str,
+) -> m.Wallpaper:
+    """Generate one image via the free provider and persist it.
+
+    Caller enforces the feature flag + aspect gating first; this
+    enforces the daily cap, then makes the real provider call.
+    """
+    if aspect not in ASPECTS:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"aspect must be one of {sorted(ASPECTS)}",
+        )
+    style_key = (style or DEFAULT_STYLE).strip().lower()
+    if style_key not in STYLES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"style must be one of {sorted(STYLES)}",
+        )
+    clean_prompt = " ".join(prompt.split()).strip()
+    if not clean_prompt:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="prompt must not be empty",
+        )
+    require_generation_budget(db, user)
+    width, height = ASPECTS[aspect]
+    full_prompt = f"{clean_prompt}, {STYLES[style_key]['suffix']}, wallpaper, no text, no watermark text"
+    image_bytes, content_type, url = _fetch_pollinations(full_prompt, width, height)
+    row = m.Wallpaper(
+        user_id=user.id,
+        purpose=purpose,
+        prompt=clean_prompt,
+        style=style_key,
+        aspect=aspect,
+        width=width,
+        height=height,
+        provider=PROVIDER,
+        provider_url=url,
+        license=LICENSE,
+        content_type=content_type,
+        image_bytes=image_bytes,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
+
+
+# ------------------------------------------------------- background choice
+def _preference_row(db: Session, user: m.User) -> m.UserPreference | None:
+    return (
+        db.query(m.UserPreference)
+        .filter(m.UserPreference.user_id == user.id)
+        .first()
+    )
+
+
+def get_background_choice(db: Session, user: m.User) -> dict:
+    """Stored background choice, defaulting to the Galaxy theme."""
+    row = _preference_row(db, user)
+    choice = (row.preferences or {}).get("background") if row else None
+    if not isinstance(choice, dict) or choice.get("kind") not in ("default", "preset", "wallpaper"):
+        return {"kind": "default"}
+    return choice
+
+
+def set_background_choice(db: Session, user: m.User, choice: dict) -> dict:
+    row = _preference_row(db, user)
+    if row is None:
+        row = m.UserPreference(user_id=user.id, preferences={})
+        db.add(row)
+    prefs = dict(row.preferences or {})
+    prefs["background"] = choice
+    row.preferences = prefs
+    db.commit()
+    return choice
+
+
+def own_wallpaper(db: Session, user: m.User, wallpaper_id: str) -> m.Wallpaper:
+    """Fetch one of the user's own wallpapers; 404 for anyone else's."""
+    try:
+        wid = uuid.UUID(str(wallpaper_id))
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Wallpaper not found")
+    row = (
+        db.query(m.Wallpaper)
+        .filter(m.Wallpaper.id == wid, m.Wallpaper.user_id == user.id)
+        .first()
+    )
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Wallpaper not found")
+    return row
+
+
+def wallpaper_out(row: m.Wallpaper) -> dict:
+    return {
+        "id": str(row.id),
+        "purpose": row.purpose,
+        "prompt": row.prompt,
+        "style": row.style,
+        "aspect": row.aspect,
+        "width": row.width,
+        "height": row.height,
+        "provider": row.provider,
+        "provider_note": PROVIDER_NOTE,
+        "license": row.license,
+        "content_type": row.content_type,
+        "bytes": len(row.image_bytes or b""),
+        "image_path": f"v1/wallpapers/{row.id}/image",
+        "download_path": f"v1/wallpapers/{row.id}/download",
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+    }
+
+
+def background_state(db: Session, user: m.User) -> dict:
+    """Resolved current background + tier/cap status for the UI."""
+    choice = get_background_choice(db, user)
+    state: dict = {
+        "kind": choice["kind"],
+        "preset": None,
+        "wallpaper": None,
+        "tier": plans.get_user_tier(db, user),
+        "generations_used_today": generations_today(db, user),
+        "generations_limit": generation_cap(db, user),
+        "provider_note": PROVIDER_NOTE,
+    }
+    if choice["kind"] == "preset":
+        preset = PRESETS_BY_ID.get(str(choice.get("preset_id", "")))
+        if preset is None:
+            state["kind"] = "default"
+        else:
+            state["preset"] = preset
+    elif choice["kind"] == "wallpaper":
+        row = (
+            db.query(m.Wallpaper)
+            .filter(
+                m.Wallpaper.id == _maybe_uuid(choice.get("wallpaper_id")),
+                m.Wallpaper.user_id == user.id,
+            )
+            .first()
+        )
+        if row is None:
+            state["kind"] = "default"
+        else:
+            state["wallpaper"] = wallpaper_out(row)
+    return state
+
+
+def _maybe_uuid(value: object) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(str(value))
+    except (ValueError, TypeError):
+        return None

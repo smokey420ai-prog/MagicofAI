@@ -1,0 +1,259 @@
+"""Stripe REST client (no ``stripe`` SDK dependency — plain httpx).
+
+Real Stripe calls, credential-gated: every function here raises
+``StripeNotConfigured`` when the key (or the Price ID it needs) is
+missing, and ``StripeError`` on a real Stripe API error. Nothing here
+ever fakes a charge, a session, or a receipt — the stub paths live in
+``routers/subscriptions.py`` and are used only while unconfigured.
+
+Verification rule: creating a Checkout Session is fine; completing a
+payment is NOT part of verification (use Stripe test mode with test
+keys if the owner supplies them, otherwise verify wiring only).
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import time
+
+import httpx
+
+from core.config import settings
+
+STRIPE_API = "https://api.stripe.com/v1"
+
+
+class StripeNotConfigured(Exception):
+    """Real Stripe is not wired up (key and/or Price ID missing)."""
+
+
+class StripeError(Exception):
+    """Stripe returned an error (message is Stripe's, never invented)."""
+
+
+def _auth() -> dict[str, str]:
+    key = (settings.STRIPE_SECRET_KEY or "").strip()
+    if not key:
+        raise StripeNotConfigured(
+            "STRIPE_SECRET_KEY is not set — add the real Stripe secret key "
+            "(test mode sk_test_... for verification) to enable real checkout."
+        )
+    return {"Authorization": f"Bearer {key}"}
+
+
+def price_id_for(plan: str) -> str:
+    """Stripe Price ID for a plan. Raises StripeNotConfigured until the
+    owner creates the recurring price in the Stripe Dashboard and sets it."""
+    price = (settings.STRIPE_PRICE_STARTER if plan == "starter"
+             else settings.STRIPE_PRICE_CREATOR if plan == "creator" else "").strip()
+    if not price:
+        raise StripeNotConfigured(
+            f"No Stripe Price ID configured for plan '{plan}' — create the "
+            f"recurring price in the Stripe Dashboard (Starter $5/mo, Creator "
+            f"$10/mo) and set STRIPE_PRICE_{plan.upper()}."
+        )
+    return price
+
+
+def _raise_for_status(resp: httpx.Response, action: str) -> dict:
+    try:
+        body = resp.json()
+    except ValueError:
+        body = {}
+    if resp.status_code >= 400:
+        err = (body.get("error") or {}).get("message") or resp.text[:300]
+        raise StripeError(f"Stripe {action} failed (HTTP {resp.status_code}): {err}")
+    return body
+
+
+def create_checkout_session(*, plan: str, user_id: str, email: str,
+                            success_url: str, cancel_url: str,
+                            trial_days: int = 7) -> dict:
+    """Create a real Stripe Checkout Session (mode=subscription, with the
+    7-day trial). Returns the session dict (id, url). This creates the
+    session only — it never completes a payment."""
+    price = price_id_for(plan)
+    data = {
+        "mode": "subscription",
+        "line_items[0][price]": price,
+        "line_items[0][quantity]": "1",
+        "success_url": success_url,
+        "cancel_url": cancel_url,
+        "client_reference_id": user_id,
+        "customer_email": email,
+        "subscription_data[trial_period_days]": str(trial_days),
+        # Managed Payments is enabled by default on the owner's Stripe
+        # account and requires a product tax code on the $5/$10
+        # products; without one Stripe rejects the session (verified
+        # live Dec 16, 2026). Disable it per-session per Stripe's own
+        # error guidance — prices/products are untouched. The owner
+        # can instead set tax codes in the Dashboard and remove this.
+        "managed_payments[enabled]": "false",
+        "metadata[user_id]": user_id,
+        "metadata[plan]": plan,
+    }
+    with httpx.Client(timeout=20) as client:
+        resp = client.post(f"{STRIPE_API}/checkout/sessions",
+                           headers=_auth(), data=data)
+    return _raise_for_status(resp, "create checkout session")
+
+
+def create_portal_session(*, customer_id: str, return_url: str) -> dict:
+    """Create a real Stripe Billing Portal session for a customer."""
+    with httpx.Client(timeout=20) as client:
+        resp = client.post(f"{STRIPE_API}/billing_portal/sessions",
+                           headers=_auth(),
+                           data={"customer": customer_id, "return_url": return_url})
+    return _raise_for_status(resp, "create billing portal session")
+
+
+def get_account() -> dict:
+    """Fetch the Stripe account the secret key belongs to (id, livemode,
+    payouts_enabled, charges_enabled). Used to resolve the account id for
+    external-account (debit card) lookups without a stale config value.
+    Expands ``external_accounts`` so the debit cards on file come back
+    in the same call (see ``list_external_cards``)."""
+    with httpx.Client(timeout=20) as client:
+        resp = client.get(f"{STRIPE_API}/account",
+                          headers=_auth(), params={"expand[]": "external_accounts"})
+    return _raise_for_status(resp, "get Stripe account")
+
+
+def get_balance() -> dict:
+    """Fetch the Stripe balance (available, pending, instant_available).
+    ``instant_available`` is what can leave right now via an Instant
+    Payout; ``available`` is what a standard payout can send."""
+    with httpx.Client(timeout=20) as client:
+        resp = client.get(f"{STRIPE_API}/balance", headers=_auth())
+    return _raise_for_status(resp, "get Stripe balance")
+
+
+def list_external_cards() -> list[dict]:
+    """List the account's external debit cards (the payout destinations a
+    debit-card withdrawal can target). Only the card's brand, last 4 and
+    ``available_payout_methods`` are ever returned to callers — never a
+    full card number. An entry with ``"instant"`` in
+    ``available_payout_methods`` can receive an Instant Payout.
+
+    Reads the cards from the Account object itself (``GET /v1/account``
+    embeds ``external_accounts``): the dedicated list endpoint
+    (``GET /v1/accounts/{id}/external_accounts``) refuses test keys
+    ("Only live keys can access this method"), so the account object
+    is the only way that works in both test and live mode."""
+    account = get_account()
+    external = account.get("external_accounts") or {}
+    return [c for c in external.get("data", []) if c.get("object") == "card"]
+
+
+def create_instant_payout(*, amount_cents: int, destination: str,
+                          idempotency_key: str) -> dict:
+    """Create a real Stripe Instant Payout to an eligible debit card.
+
+    ``method=instant`` + ``destination=<card_id>`` sends the owner's
+    available balance to that debit card, typically within 30 minutes.
+    Stripe charges the account 1.5% of the payout (US, min $0.50 —
+    verified from Stripe's own support article Dec 10, 2026); the fee
+    is deducted from the Stripe balance, not from the amount received.
+
+    The ``Idempotency-Key`` header makes retries safe: Stripe returns
+    the original payout instead of creating a second one. Callers must
+    pass a deterministic key (derived from the withdrawal request id)
+    so a retry or double-click can never double-pay.
+    """
+    with httpx.Client(timeout=30) as client:
+        resp = client.post(
+            f"{STRIPE_API}/payouts",
+            headers={**_auth(), "Idempotency-Key": idempotency_key},
+            data={"amount": str(amount_cents), "currency": "usd",
+                  "method": "instant", "destination": destination})
+    return _raise_for_status(resp, "create instant payout")
+
+
+def get_payout(payout_id: str) -> dict:
+    """Fetch a real Stripe payout by id (status: pending | in_transit |
+    paid | failed | canceled)."""
+    with httpx.Client(timeout=20) as client:
+        resp = client.get(f"{STRIPE_API}/payouts/{payout_id}", headers=_auth())
+    return _raise_for_status(resp, "get payout")
+
+
+def get_balance_transaction(transaction_id: str) -> dict:
+    """Fetch a balance transaction — the payout's record carries the
+    Stripe fee actually charged (``fee`` in cents)."""
+    with httpx.Client(timeout=20) as client:
+        resp = client.get(f"{STRIPE_API}/balance_transactions/{transaction_id}",
+                          headers=_auth())
+    return _raise_for_status(resp, "get balance transaction")
+
+
+def get_subscription(subscription_id: str) -> dict:
+    """Fetch a real Stripe subscription (used to resolve the customer id
+    for the billing portal)."""
+    with httpx.Client(timeout=20) as client:
+        resp = client.get(f"{STRIPE_API}/subscriptions/{subscription_id}",
+                          headers=_auth())
+    return _raise_for_status(resp, "get subscription")
+
+
+def update_subscription(subscription_id: str, *, cancel_at_period_end: bool | None = None,
+                        new_plan: str | None = None) -> dict:
+    """Update a real Stripe subscription in place: schedule/undo
+    cancellation at period end, and/or switch plan to the EXISTING
+    Price ID for ``new_plan`` (no new prices are ever created here;
+    Stripe prorates). Raises StripeNotConfigured/StripeError honestly
+    — callers must not fake the change locally when this fails."""
+    data: dict[str, str] = {}
+    if cancel_at_period_end is not None:
+        data["cancel_at_period_end"] = "true" if cancel_at_period_end else "false"
+    if new_plan is not None:
+        price = price_id_for(new_plan)
+        current = get_subscription(subscription_id)
+        items = ((current.get("items") or {}).get("data") or [])
+        if not items:
+            raise StripeError("Stripe subscription has no items to re-price.")
+        data["items[0][id]"] = items[0]["id"]
+        data["items[0][price]"] = price
+        data["proration_behavior"] = "create_prorations"
+    if not data:
+        return get_subscription(subscription_id)
+    with httpx.Client(timeout=20) as client:
+        resp = client.post(f"{STRIPE_API}/subscriptions/{subscription_id}",
+                           headers=_auth(), data=data)
+    return _raise_for_status(resp, "update subscription")
+
+
+def verify_webhook_signature(payload: bytes, signature_header: str | None,
+                             secret: str | None = None,
+                             tolerance_s: int = 300) -> bool:
+    """Verify a Stripe webhook ``Stripe-Signature`` header (v1 scheme).
+
+    ``t=<timestamp>,v1=<hmac-sha256 hex>`` over ``f"{t}.{payload}"`` with
+    the webhook secret. Returns False on a missing/expired/bad signature.
+    Pure function — unit-testable without any key or network.
+    """
+    secret = secret if secret is not None else (settings.STRIPE_WEBHOOK_SECRET or "")
+    if not secret or not signature_header:
+        return False
+    timestamp = None
+    signatures: list[str] = []
+    for part in signature_header.split(","):
+        part = part.strip()
+        if part.startswith("t="):
+            timestamp = part[2:]
+        elif part.startswith("v1="):
+            signatures.append(part[3:])
+    if not timestamp or not signatures:
+        return False
+    try:
+        ts = int(timestamp)
+    except ValueError:
+        return False
+    if abs(int(time.time()) - ts) > tolerance_s:
+        return False
+    expected = hmac.new(secret.encode(), f"{timestamp}.".encode() + payload,
+                        hashlib.sha256).hexdigest()
+    return any(hmac.compare_digest(expected, sig) for sig in signatures)
+
+
+def webhook_secret_configured() -> bool:
+    return bool((settings.STRIPE_WEBHOOK_SECRET or "").strip())

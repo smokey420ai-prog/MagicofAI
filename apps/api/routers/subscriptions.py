@@ -1,0 +1,607 @@
+"""Subscriptions — canonical two tiers (Dec 7 override, §5.2).
+
+- ``starter`` $5/mo (partial) · ``creator`` $10/mo (everything)
+- trial: 7-day free trial with full Creator access, then pick $5 or $10
+- ``owner`` (smokey420ai@gmail.com): free forever, everything unlocked,
+  no payment method required, never passes through checkout.
+
+REAL payments (Dec 10, 2026, credential-gated):
+- Stripe: ``POST /subscriptions/checkout`` creates a REAL Checkout
+  Session (mode=subscription, 7-day trial) when STRIPE_SECRET_KEY and
+  the plan's Stripe Price ID (STRIPE_PRICE_STARTER / STRIPE_PRICE_CREATOR)
+  are set. Until then it stays the honest mock stub (``cs_mock_…``).
+  ``POST /subscriptions/webhook`` verifies the Stripe-Signature with
+  HMAC-SHA256 when STRIPE_WEBHOOK_SECRET is set, is idempotent by Stripe
+  event id, and writes real charges to the ledger once. Webhook URL to
+  register in Stripe: ``{API_BASE_URL}/subscriptions/webhook`` — it needs
+  a public URL, so full webhook verification waits until the site is live.
+  ``GET /subscriptions/portal`` creates a real Billing Portal session
+  when a real Stripe subscription exists.
+- Stripe only (owner direction Dec 16, 2026): the former second
+  checkout provider was removed; non-Stripe providers are rejected.
+  Payments settle daily into the Stripe business account; the
+  business debit card ending 8365 spends from that account. Plan
+  change / cancel / reactivate: ``POST /subscriptions/change-plan``,
+  ``/cancel``, ``/reactivate`` (real Stripe subscriptions update in
+  Stripe; stub/local rows update locally and say so).
+
+NEVER complete a real charge during verification — creating a checkout
+session is fine, completing a payment is not. Use Stripe test mode
+(skr_test_...) if the owner supplies test credentials.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import secrets
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy.orm import Session
+
+import db_models as m
+
+from core import keyforge as kf
+from core import plans
+from core import stripe_client
+from core.brain_payment import stripe_configured
+from core.config import settings
+from core.deps import get_db
+from core.security import get_current_user
+from schemas.subscriptions import (
+    CheckoutIn,
+    CheckoutOut,
+    EntitlementsOut,
+    PlanOut,
+    PortalOut,
+    SubscriptionMeOut,
+    SubscriptionOut,
+    WebhookIn,
+    WebhookOut,
+)
+
+router = APIRouter(prefix="/subscriptions", tags=["subscriptions"])
+
+
+def _utcnow() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def _plan_out(plan_id: str) -> PlanOut:
+    return PlanOut(**plans.plan_out(plan_id))
+
+
+@router.get("/plans", response_model=list[PlanOut])
+def list_plans():
+    return [_plan_out("starter"), _plan_out("creator")]
+
+
+@router.post("/checkout", response_model=CheckoutOut)
+def checkout(payload: CheckoutIn, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if plans.is_owner(user):
+        raise HTTPException(
+            status_code=400,
+            detail="Owner account is free forever — no checkout or payment method required.",
+        )
+    plan = plans.plan_or_404(payload.plan)
+    provider = (payload.provider or "stripe").lower()
+    if provider != "stripe":
+        raise HTTPException(
+            status_code=400,
+            detail="Stripe is the only payment provider — checkout is Stripe-only.")
+
+    # --- Stripe (real when configured, honest mock stub otherwise) -----
+    if not stripe_configured():
+        return _checkout_stub(payload, plan, user, db)
+    try:
+        session = stripe_client.create_checkout_session(
+            plan=plan["id"], user_id=str(user.id), email=user.email,
+            success_url=payload.success_url, cancel_url=payload.cancel_url,
+            trial_days=plan["trial_days"],
+        )
+    except stripe_client.StripeNotConfigured as exc:
+        # Key present but the plan's Price ID is missing — honest setup
+        # error, never a fake session.
+        raise HTTPException(status_code=400, detail=str(exc))
+    except stripe_client.StripeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    sub = m.Subscription(
+        user_id=user.id,
+        plan=plan["id"],
+        status="incomplete",  # becomes active when the webhook completes checkout
+        trial_ends_at=user.trial_ends_at,
+        price_paid=Decimal(plan["price_cents"]) / 100,
+        stripe_subscription_id=session["id"],  # checkout session id until the webhook assigns sub_...
+        provider="stripe",
+        provider_subscription_id=None,
+    )
+    db.add(sub)
+    db.add(m.PaymentEvent(
+        user_id=user.id,
+        subscription_id=None,
+        event_type="checkout.session.created",
+        provider="stripe",
+        provider_event_id=session["id"],
+        amount_cents=plan["price_cents"],
+        currency=plan["currency"],
+        status="received",
+        payload={"plan": plan["id"], "stub": False, "checkout_session_id": session["id"]},
+    ))
+    db.commit()
+    return CheckoutOut(
+        session_id=session["id"],
+        checkout_url=session["url"],
+        plan=_plan_out(plan["id"]),
+        stub=False,
+        note="Real Stripe Checkout Session (7-day trial) — completing it charges the plan price after the trial.",
+    )
+
+
+def _checkout_stub(payload: CheckoutIn, plan: dict, user: m.User, db: Session) -> CheckoutOut:
+    """Honest mock stub — used ONLY while Stripe is not configured. Never
+    fakes a charge or a receipt."""
+    session_id = f"cs_mock_{secrets.token_hex(12)}"
+    sub = m.Subscription(
+        user_id=user.id,
+        plan=plan["id"],
+        status="incomplete",  # STUB: becomes active when the webhook completes checkout
+        trial_ends_at=user.trial_ends_at,
+        price_paid=Decimal(plan["price_cents"]) / 100,
+        stripe_subscription_id=session_id,  # mock checkout session id until webhook assigns sub_mock_…
+        provider="stripe",
+        provider_subscription_id=None,
+    )
+    db.add(sub)
+    db.add(m.PaymentEvent(
+        user_id=user.id,
+        subscription_id=None,
+        event_type="checkout.session.created",
+        provider="stripe-stub",
+        provider_event_id=session_id,
+        amount_cents=plan["price_cents"],
+        currency=plan["currency"],
+        status="received",
+        payload={"plan": plan["id"], "stub": True},
+    ))
+    db.commit()
+    return CheckoutOut(
+        session_id=session_id,
+        checkout_url=f"https://checkout.stripe.com/mock/{session_id}",
+        plan=_plan_out(plan["id"]),
+        stub=True,
+        note="STUB checkout — no real charge. Supply real Stripe keys to take real payments.",
+    )
+
+
+def _record_event_once(db: Session, *, user_id, subscription_id, event_type: str,
+                       provider: str, provider_event_id: str | None, amount_cents: int | None,
+                       currency: str = "USD", status: str = "received",
+                       payload: dict | None = None) -> bool:
+    """Insert a PaymentEvent once (idempotent by provider event id).
+    Returns False when this event was already recorded."""
+    if provider_event_id:
+        existing = (db.query(m.PaymentEvent)
+                    .filter(m.PaymentEvent.provider_event_id == provider_event_id,
+                            m.PaymentEvent.event_type == event_type).first())
+        if existing:
+            return False
+    db.add(m.PaymentEvent(
+        user_id=user_id, subscription_id=subscription_id, event_type=event_type,
+        provider=provider, provider_event_id=provider_event_id,
+        amount_cents=amount_cents, currency=currency, status=status,
+        payload=payload or {},
+    ))
+    return True
+
+
+def _find_subscription(db: Session, *, session_id: str | None = None,
+                       subscription_id: str | None = None) -> m.Subscription | None:
+    if subscription_id:
+        sub = (db.query(m.Subscription)
+               .filter(m.Subscription.provider_subscription_id == subscription_id).first())
+        if sub:
+            return sub
+        sub = (db.query(m.Subscription)
+               .filter(m.Subscription.stripe_subscription_id == subscription_id).first())
+        if sub:
+            return sub
+    if session_id:
+        return (db.query(m.Subscription)
+                .filter(m.Subscription.stripe_subscription_id == session_id)
+                .order_by(m.Subscription.created_at.desc()).first())
+    return None
+
+
+@router.post("/webhook", response_model=WebhookOut)
+async def webhook(request: Request, db: Session = Depends(get_db)):
+    """Stripe webhook. When STRIPE_WEBHOOK_SECRET is configured, the
+    Stripe-Signature header is REQUIRED and verified with HMAC-SHA256;
+    events are idempotent by Stripe event id and real charges are written
+    to the ledger once. When no secret is set, stub events are accepted
+    and labelled as such (existing behaviour, kept for dev/tests).
+
+    Webhook URL to register in Stripe: ``{API_BASE_URL}/subscriptions/webhook``.
+    It needs a public URL — full verification waits until the site is live.
+    """
+    raw = await request.body()
+    if stripe_client.webhook_secret_configured():
+        sig = request.headers.get("Stripe-Signature")
+        if not sig or not stripe_client.verify_webhook_signature(raw, sig):
+            raise HTTPException(status_code=400, detail="Invalid or missing Stripe-Signature header")
+        try:
+            event = json.loads(raw.decode())
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid JSON body")
+        return _handle_real_stripe_event(db, event)
+    # --- stub path (no webhook secret): parse the JSON event body ------
+    try:
+        payload = WebhookIn.model_validate_json(raw)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid JSON body")
+    return _handle_stub_event(db, payload)
+
+
+def _handle_real_stripe_event(db: Session, event: dict) -> WebhookOut:
+    event_id = event.get("id")
+    event_type = event.get("type", "")
+    obj = (event.get("data") or {}).get("object") or {}
+    # Idempotency: a Stripe event id already recorded is a duplicate.
+    if event_id and (db.query(m.PaymentEvent)
+                    .filter(m.PaymentEvent.provider_event_id == event_id).first()):
+        return WebhookOut(stub=False, type=event_type, handled=True,
+                          detail="Duplicate event — already processed.")
+    handled, detail = False, ""
+    if event_type == "checkout.session.completed":
+        session_id = obj.get("id")
+        sub = _find_subscription(db, session_id=session_id)
+        plan_id = (obj.get("metadata") or {}).get("plan")
+        amount_total = obj.get("amount_total")
+        if sub:
+            if plan_id in plans.PLANS:
+                sub.plan = plan_id
+            sub.status = "active"
+            stripe_sub = obj.get("subscription")
+            if stripe_sub:
+                sub.stripe_subscription_id = stripe_sub
+                sub.provider_subscription_id = stripe_sub
+                sub.provider = "stripe"
+            db.commit()
+            _record_event_once(
+                db, user_id=sub.user_id, subscription_id=sub.id,
+                event_type=event_type, provider="stripe", provider_event_id=event_id,
+                amount_cents=amount_total if isinstance(amount_total, int) else int((sub.price_paid or Decimal(0)) * 100),
+                payload={"stub": False, "plan": sub.plan, "session_id": session_id},
+            )
+            if isinstance(amount_total, int) and amount_total > 0:
+                db.add(m.Invoice(
+                    user_id=sub.user_id,
+                    invoice_number=f"INV-{secrets.token_hex(4).upper()}",
+                    description=f"{plans.PLANS[sub.plan]['name']} — first payment",
+                    amount=Decimal(amount_total) / 100,
+                    currency="USD", status="paid",
+                ))
+                db.add(m.LedgerEntry(
+                    kind="subscription", amount_cents=amount_total, currency="USD",
+                    description=f"Stripe checkout completed: {plans.PLANS[sub.plan]['name']} — {sub.user_id}",
+                    status="settled",
+                ))
+            db.commit()
+            handled, detail = True, f"Subscription {sub.id} activated."
+        else:
+            _record_event_once(
+                db, user_id=None, subscription_id=None, event_type=event_type,
+                provider="stripe", provider_event_id=event_id, amount_cents=None,
+                payload={"stub": False, "unmatched": True},
+            )
+            db.commit()
+            detail = "No matching checkout session; event recorded only."
+    elif event_type == "customer.subscription.deleted":
+        sub = _find_subscription(db, subscription_id=obj.get("id"))
+        if sub:
+            sub.status = "canceled"
+            db.commit()
+            _record_event_once(db, user_id=sub.user_id, subscription_id=sub.id,
+                               event_type=event_type, provider="stripe",
+                               provider_event_id=event_id, amount_cents=None)
+            db.commit()
+            handled, detail = True, f"Subscription {sub.id} canceled."
+        else:
+            # Record unmatched events too, so a retried delivery is
+            # recognised as a duplicate instead of re-processed.
+            _record_event_once(db, user_id=None, subscription_id=None,
+                               event_type=event_type, provider="stripe",
+                               provider_event_id=event_id, amount_cents=None,
+                               payload={"stub": False, "unmatched": True})
+            db.commit()
+            detail = "No matching subscription."
+    elif event_type == "invoice.payment_failed":
+        sub = _find_subscription(db, subscription_id=obj.get("subscription"))
+        if sub:
+            sub.status = "past_due"
+            db.commit()
+            _record_event_once(db, user_id=sub.user_id, subscription_id=sub.id,
+                               event_type=event_type, provider="stripe",
+                               provider_event_id=event_id,
+                               amount_cents=obj.get("amount_due"),
+                               payload={"stub": False})
+            db.commit()
+            handled, detail = True, f"Subscription {sub.id} marked past_due."
+        else:
+            _record_event_once(db, user_id=None, subscription_id=None,
+                               event_type=event_type, provider="stripe",
+                               provider_event_id=event_id, amount_cents=None,
+                               payload={"stub": False, "unmatched": True})
+            db.commit()
+            detail = "No matching subscription."
+    elif event_type == "invoice.paid":
+        sub = _find_subscription(db, subscription_id=obj.get("subscription"))
+        amount_paid = obj.get("amount_paid")
+        if sub and isinstance(amount_paid, int) and amount_paid > 0:
+            _record_event_once(db, user_id=sub.user_id, subscription_id=sub.id,
+                               event_type=event_type, provider="stripe",
+                               provider_event_id=event_id, amount_cents=amount_paid)
+            db.add(m.Invoice(
+                user_id=sub.user_id,
+                invoice_number=f"INV-{secrets.token_hex(4).upper()}",
+                description=f"{plans.PLANS[sub.plan]['name']} — monthly payment",
+                amount=Decimal(amount_paid) / 100, currency="USD", status="paid",
+            ))
+            db.add(m.LedgerEntry(
+                kind="subscription", amount_cents=amount_paid, currency="USD",
+                description=f"Stripe invoice paid: {plans.PLANS[sub.plan]['name']} — {sub.user_id}",
+                status="settled",
+            ))
+            db.commit()
+            handled, detail = True, f"Invoice paid for subscription {sub.id}."
+        else:
+            _record_event_once(db, user_id=None, subscription_id=None,
+                               event_type=event_type, provider="stripe",
+                               provider_event_id=event_id, amount_cents=None,
+                               payload={"stub": False, "unmatched": True})
+            db.commit()
+            detail = "No matching subscription or no amount paid."
+    else:
+        _record_event_once(db, user_id=None, subscription_id=None,
+                           event_type=event_type, provider="stripe",
+                           provider_event_id=event_id, amount_cents=None,
+                           payload={"stub": False, "data": obj})
+        db.commit()
+        detail = f"Event type '{event_type}' recorded; no action taken."
+    return WebhookOut(stub=False, type=event_type, handled=handled, detail=detail)
+
+
+def _handle_stub_event(db: Session, payload: WebhookIn) -> WebhookOut:
+    """Stub webhook handling (unchanged from before real Stripe was wired).
+    Used only while STRIPE_WEBHOOK_SECRET is empty."""
+    data = payload.data or {}
+    handled = False
+    detail = ""
+
+    if payload.type == "checkout.session.completed":
+        session_id = data.get("session_id") or data.get("checkout_session_id")
+        plan_id = data.get("plan")
+        sub = None
+        if session_id:
+            sub = db.query(m.Subscription).filter(
+                m.Subscription.stripe_subscription_id == session_id
+            ).order_by(m.Subscription.created_at.desc()).first()
+        if sub:
+            if plan_id in plans.PLANS:
+                sub.plan = plan_id
+            sub.status = "active"
+            sub.stripe_subscription_id = f"sub_mock_{secrets.token_hex(8)}"
+            db.add(m.PaymentEvent(
+                user_id=sub.user_id, subscription_id=sub.id,
+                event_type=payload.type, provider="stripe-stub",
+                provider_event_id=session_id, amount_cents=int((sub.price_paid or Decimal(0)) * 100),
+                currency="USD", status="received", payload={"stub": True, "plan": sub.plan},
+            ))
+            db.add(m.Invoice(
+                user_id=sub.user_id,
+                invoice_number=f"INV-{secrets.token_hex(4).upper()}",
+                description=f"{plans.PLANS[sub.plan]['name']} — first payment (STUB)",
+                amount=sub.price_paid or Decimal(0),
+                currency="USD", status="paid",
+            ))
+            db.commit()
+            handled = True
+            detail = f"Subscription {sub.id} activated (STUB)."
+        else:
+            detail = "No matching checkout session; event recorded only."
+            db.add(m.PaymentEvent(
+                user_id=None, event_type=payload.type, provider="stripe-stub",
+                provider_event_id=session_id, status="received",
+                payload={"stub": True, "unmatched": True},
+            ))
+            db.commit()
+    elif payload.type == "customer.subscription.deleted":
+        sub_id = data.get("subscription_id")
+        sub = db.get(m.Subscription, _as_uuid_or_none(sub_id)) if sub_id else None
+        if sub is None and sub_id:
+            sub = db.query(m.Subscription).filter(m.Subscription.stripe_subscription_id == sub_id).first()
+        if sub:
+            sub.status = "canceled"
+            db.commit()
+            handled = True
+            detail = f"Subscription {sub.id} canceled."
+        else:
+            detail = "No matching subscription."
+    elif payload.type == "invoice.payment_failed":
+        sub_id = data.get("subscription_id")
+        sub = None
+        if sub_id:
+            sub = db.query(m.Subscription).filter(m.Subscription.stripe_subscription_id == sub_id).first()
+        if sub:
+            sub.status = "past_due"
+            db.add(m.PaymentEvent(
+                user_id=sub.user_id, subscription_id=sub.id,
+                event_type=payload.type, provider="stripe-stub",
+                provider_event_id=data.get("invoice_id"), status="received",
+                payload={"stub": True},
+            ))
+            db.commit()
+            handled = True
+            detail = f"Subscription {sub.id} marked past_due."
+        else:
+            detail = "No matching subscription."
+    else:
+        db.add(m.PaymentEvent(
+            user_id=None, event_type=payload.type, provider="stripe-stub",
+            status="received", payload={"stub": True, "data": data},
+        ))
+        db.commit()
+        detail = f"Event type '{payload.type}' recorded; no action taken."
+
+    return WebhookOut(stub=True, type=payload.type, handled=handled, detail=detail)
+
+
+def _as_uuid_or_none(value: str | None):
+    if not value:
+        return None
+    try:
+        from core.ids import as_uuid
+
+        return as_uuid(value)
+    except ValueError:
+        return None
+
+
+@router.get("/me", response_model=SubscriptionMeOut)
+def get_me(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    ent = plans.entitlements_for(db, user)
+    sub = plans.latest_subscription(db, user)
+    return SubscriptionMeOut(
+        plan=ent["plan"],
+        tier=ent["tier"],
+        status=ent["status"],
+        trial_active=ent["trial_active"],
+        trial_ends_at=ent["trial_ends_at"],
+        subscription_id=sub.id if sub else None,
+        entitlements=ent,
+    )
+
+
+def _real_stripe_sub_id(sub: m.Subscription | None) -> str | None:
+    sid = (sub.stripe_subscription_id or "") if sub else ""
+    return sid if sid.startswith("sub_") and not sid.startswith("sub_mock_") else None
+
+
+@router.post("/cancel", response_model=SubscriptionOut | None)
+def cancel(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Cancel: a real Stripe subscription is set to cancel at period
+    end in Stripe (access continues until then, auto_renew=False);
+    a stub/local row cancels locally. Never fakes a Stripe cancel."""
+    if plans.is_owner(user):
+        raise HTTPException(status_code=400, detail="Owner account has no paid subscription to cancel.")
+    sub = plans.latest_subscription(db, user)
+    if sub and sub.status in ("trialing", "active", "past_due", "incomplete"):
+        sid = _real_stripe_sub_id(sub)
+        if sid and stripe_configured():
+            try:
+                stripe_client.update_subscription(sid, cancel_at_period_end=True)
+            except (stripe_client.StripeError, stripe_client.StripeNotConfigured) as exc:
+                raise HTTPException(status_code=502, detail=str(exc))
+            sub.auto_renew = False  # cancels at period end; still active
+        else:
+            sub.status = "canceled"
+            sub.auto_renew = False
+        db.commit()
+        db.refresh(sub)
+        return SubscriptionOut.model_validate(sub)
+    return None
+
+
+@router.post("/reactivate", response_model=SubscriptionOut | None)
+def reactivate(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Undo a cancellation: real Stripe subscriptions get
+    cancel_at_period_end=False in Stripe; stub/local canceled rows
+    return to active. A subscription Stripe already ended cannot be
+    reactivated — checkout again (honest 400)."""
+    if plans.is_owner(user):
+        raise HTTPException(status_code=400, detail="Owner account is free forever — nothing to reactivate.")
+    sub = plans.latest_subscription(db, user)
+    if sub is None:
+        raise HTTPException(status_code=400, detail="No subscription to reactivate — pick a plan first.")
+    sid = _real_stripe_sub_id(sub)
+    if sid and stripe_configured():
+        try:
+            updated = stripe_client.update_subscription(sid, cancel_at_period_end=False)
+        except (stripe_client.StripeError, stripe_client.StripeNotConfigured) as exc:
+            raise HTTPException(status_code=502, detail=str(exc))
+        if updated.get("status") in ("canceled", "incomplete_expired"):
+            raise HTTPException(
+                status_code=400,
+                detail="This Stripe subscription already ended — start a new checkout to resubscribe.")
+        sub.status = "active"
+        sub.auto_renew = True
+    elif sub.status == "canceled" or not sub.auto_renew:
+        sub.status = "active"
+        sub.auto_renew = True
+    db.commit()
+    db.refresh(sub)
+    return SubscriptionOut.model_validate(sub)
+
+
+class ChangePlanIn(CheckoutIn):
+    pass
+
+
+@router.post("/change-plan", response_model=SubscriptionOut)
+def change_plan(payload: ChangePlanIn, user: m.User = Depends(get_current_user),
+                db: Session = Depends(get_db)):
+    """Switch Starter <-> Creator. Real Stripe subscriptions are
+    re-priced in Stripe to the existing Price ID (prorated, no new
+    prices); stub/local rows switch locally. Entitlements follow the
+    new plan immediately. No active subscription -> use checkout."""
+    if plans.is_owner(user):
+        raise HTTPException(status_code=400, detail="Owner account is free forever — no plan to change.")
+    plan = plans.plan_or_404(payload.plan)
+    sub = plans.latest_subscription(db, user)
+    if sub is None or sub.status not in ("active", "trialing", "past_due"):
+        raise HTTPException(status_code=400, detail="No active subscription — start checkout to subscribe.")
+    if sub.plan == plan["id"]:
+        raise HTTPException(status_code=400, detail=f"Already on the {plan['name']} plan.")
+    sid = _real_stripe_sub_id(sub)
+    if sid and stripe_configured():
+        try:
+            stripe_client.update_subscription(sid, new_plan=plan["id"])
+        except (stripe_client.StripeError, stripe_client.StripeNotConfigured) as exc:
+            raise HTTPException(status_code=502, detail=str(exc))
+    sub.plan = plan["id"]
+    sub.price_paid = Decimal(plan["price_cents"]) / 100
+    db.commit()
+    db.refresh(sub)
+    return SubscriptionOut.model_validate(sub)
+
+
+@router.get("/portal", response_model=PortalOut)
+def portal(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if stripe_configured():
+        sub = plans.latest_subscription(db, user)
+        stripe_sub_id = (sub.stripe_subscription_id if sub else None)
+        if sub and stripe_sub_id and stripe_sub_id.startswith("sub_"):
+            try:
+                stripe_sub = stripe_client.get_subscription(stripe_sub_id)
+                customer_id = stripe_sub.get("customer")
+                if customer_id:
+                    session = stripe_client.create_portal_session(
+                        customer_id=customer_id,
+                        return_url=settings.STRIPE_CANCEL_URL,
+                    )
+                    return PortalOut(portal_url=session["url"], stub=False,
+                                     note="Real Stripe Billing Portal.")
+            except (stripe_client.StripeError, stripe_client.StripeNotConfigured):
+                pass  # fall through to the honest stub below
+        raise HTTPException(
+            status_code=400,
+            detail="No real Stripe subscription to manage yet — complete a real checkout first.",
+        )
+    token = secrets.token_hex(8)
+    return PortalOut(portal_url=f"https://billing.stripe.com/mock/{user.id}/{token}")
+
+
+@router.get("/entitlements", response_model=EntitlementsOut)
+def entitlements(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    ent = plans.entitlements_for(db, user)
+    return EntitlementsOut(**ent)

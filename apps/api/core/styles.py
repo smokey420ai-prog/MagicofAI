@@ -1,0 +1,110 @@
+"""Image style presets for character + assistant renders.
+
+Import-safe: plain data, no side effects, no provider calls. The model
+gateway (``apps/api/core/gateway.py``, owned by a parallel worker) imports
+these presets to build render prompts; this module never calls a provider.
+
+Two canonical presets:
+- ``cinematic-realistic`` — generated characters, matching the character
+  sheet look: cinematic lighting, realistic detail, filmic color. This is
+  also the look of the on-screen assistant: the realistic Magic of AI
+  wizard (weathered face, grey beard, starry hat, violet robes, glowing
+  orb staff).
+- ``stylized-cartoon`` — mascot / sticker art: bold outlines, flat-shaded
+  cartoon, Galaxy violet/cyan/pink glow. NOT the on-screen assistant
+  (he follows the realistic wizard look since Dec 7, 2026).
+
+Pricing is unchanged ($5 Starter / $10 Creator / owner free); presets are
+not a paid feature — both are available on every tier that can generate.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+#: Canonical preset ids. Keep in sync with the web ``style`` field on
+#: ``Character.appearance`` and with ``apps/web/lib/characters.ts``.
+CINEMATIC_REALISTIC = "cinematic-realistic"
+STYLIZED_CARTOON = "stylized-cartoon"
+
+STYLE_PRESETS: dict[str, dict[str, Any]] = {
+    CINEMATIC_REALISTIC: {
+        "id": CINEMATIC_REALISTIC,
+        "name": "Cinematic Realistic",
+        "description": (
+            "Film-still character renders: cinematic lighting, realistic skin "
+            "and fabric detail, filmic color grade. Use for generated "
+            "characters and character sheets (360° turnaround, expressions, "
+            "poses)."
+        ),
+        "use_for": ["character", "character_sheet", "turnaround", "expression", "pose"],
+        "prompt_suffix": (
+            "cinematic film still, dramatic studio lighting, realistic detail, "
+            "filmic color grade, shallow depth of field, high-end character "
+            "concept art, dark cosmic background with subtle violet nebula glow"
+        ),
+        "negative_prompt": (
+            "cartoon, flat shading, outline, low detail, blurry, deformed hands, "
+            "extra fingers, watermark, text, logo"
+        ),
+        "recommended_aspect": "3:4 portrait for turnaround cells, 1:1 for expressions",
+        "recommended_model_notes": (
+            "fal.ai flux-pro (reasoning tier) or flux-schnell (standard); "
+            "stability sd3-large as fallback. No provider keys are connected "
+            "yet — renders return labelled stub art until one is."
+        ),
+        "palette_hint": ["#0a0a12", "#7c3aed", "#a855f7", "#22d3ee"],
+    },
+    STYLIZED_CARTOON: {
+        "id": STYLIZED_CARTOON,
+        "name": "Stylized Cartoon",
+        "description": (
+            "Bold-outline flat-shaded cartoon mascot / sticker art: "
+            "Galaxy violet/cyan/pink glow rim, starfield-friendly colors, "
+            "friendly exaggerated proportions. For mascot and sticker "
+            "renders — the on-screen assistant himself follows the "
+            "realistic Magic of AI wizard look (cinematic-realistic)."
+        ),
+        "use_for": ["mascot", "avatar", "sticker"],
+        "prompt_suffix": (
+            "stylized cartoon character, bold clean outlines, flat cel shading, "
+            "friendly exaggerated proportions, glowing violet and cyan rim light, "
+            "deep-space starfield background, nebula gradient, Galaxy AI style"
+        ),
+        "negative_prompt": (
+            "photorealistic, realistic skin texture, horror, gore, blurry, "
+            "deformed hands, extra fingers, watermark, text, logo"
+        ),
+        "recommended_aspect": "1:1 for the assistant bust, 3:4 for full body",
+        "recommended_model_notes": (
+            "fal.ai flux-schnell (standard) for the flat cartoon look; "
+            "stability sdxl-turbo (efficient) as fallback. The on-screen "
+            "assistant is the procedural Three.js wizard, not a generated "
+            "image — this preset is for mascot and sticker art."
+        ),
+        "palette_hint": ["#8b5cf6", "#22d3ee", "#e879f9", "#05060f"],
+    },
+}
+
+
+def list_presets() -> list[dict[str, Any]]:
+    """All presets, in canonical order."""
+    return [dict(STYLE_PRESETS[key]) for key in (CINEMATIC_REALISTIC, STYLIZED_CARTOON)]
+
+
+def get_preset(preset_id: str) -> dict[str, Any] | None:
+    """One preset by id, or ``None`` when unknown (callers 404 then)."""
+    preset = STYLE_PRESETS.get(preset_id)
+    return dict(preset) if preset else None
+
+
+def is_valid_preset(preset_id: str) -> bool:
+    return preset_id in STYLE_PRESETS
+
+
+def prompt_for(preset_id: str, base_prompt: str) -> str:
+    """Append a preset's prompt suffix to a base prompt (gateway helper)."""
+    preset = STYLE_PRESETS.get(preset_id)
+    if preset is None:
+        return base_prompt
+    return f"{base_prompt}, {preset['prompt_suffix']}"

@@ -1,0 +1,174 @@
+"""Brain Learning router — owner-only (server-side ``require_owner``).
+
+- GET /v1/brain/learning/capabilities — expiry-insurance registry
+- GET /v1/brain/learning/capabilities/{id} — one capability + its banks
+- POST /v1/brain/learning/learn — learn pass for one provider
+- POST /v1/brain/learning/learn-anything — general learn-anything loop
+- POST /v1/brain/learning/check-expiry — expiry sweep + fallback report
+- GET /v1/brain/learning/fallbacks/{provider} — distilled fallbacks
+- POST /v1/brain/learning/capabilities/{id}/run — run a distilled skill offline
+- POST /v1/brain/learning/capabilities/{id}/rollback — roll skills back a version
+- POST /v1/brain/learning/consolidate — consolidation step
+- POST /v1/brain/learning/experience — record an experience-bank entry
+- GET /v1/brain/learning/growth — bank counts + what was learned lately
+- GET /v1/brain/learning/events — audit log (what, when, from where)
+
+Distilled content is the brain's own original work, never copied
+proprietary code or model weights, and never a credential. A distilled
+skill is labelled as a local approximation, never as parity with the
+provider it was learned from.
+"""
+from __future__ import annotations
+
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+import db_models as m
+
+from core import brain_learning as bl
+from core.deps import get_db
+from core.security import require_owner
+
+router = APIRouter(prefix="/v1/brain/learning", tags=["brain-learning"])
+
+
+class LearnIn(BaseModel):
+    provider: str = Field(min_length=1)
+    topic: str = Field(min_length=1)
+    note: str | None = None
+
+
+class LearnAnythingIn(BaseModel):
+    topic: str = Field(min_length=1)
+    source: str = "web"  # web | eval | user_interaction
+
+
+class RunSkillIn(BaseModel):
+    input_text: str = ""
+
+
+class RollbackIn(BaseModel):
+    version: int = Field(ge=1)
+
+
+class ExperienceIn(BaseModel):
+    kind: str = Field(min_length=1)  # success | failure | lesson | eval
+    title: str = Field(min_length=1)
+    content: str = Field(min_length=1)
+    source: str | None = None
+    outcome: dict | None = None
+
+
+def _capability_or_404(db: Session, owner: m.User, capability_id: str) -> m.LearnedCapability:
+    try:
+        cid = uuid.UUID(str(capability_id))
+    except ValueError:
+        raise HTTPException(status_code=404, detail="capability not found")
+    cap = db.get(m.LearnedCapability, cid)
+    if cap is None or cap.owner_id != owner.id:
+        raise HTTPException(status_code=404, detail="capability not found")
+    return cap
+
+
+@router.get("/capabilities")
+def list_capabilities(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    return {"capabilities": bl.list_capabilities(db, owner)}
+
+
+@router.get("/capabilities/{capability_id}")
+def get_capability(capability_id: str, owner: m.User = Depends(require_owner),
+                   db: Session = Depends(get_db)):
+    cap = _capability_or_404(db, owner, capability_id)
+    skills = (db.query(m.SkillsBankEntry)
+              .filter(m.SkillsBankEntry.capability_id == cap.id)
+              .order_by(m.SkillsBankEntry.version.desc()).all())
+    knowledge = (db.query(m.KnowledgeBankEntry)
+                 .filter(m.KnowledgeBankEntry.capability_id == cap.id)
+                 .order_by(m.KnowledgeBankEntry.learned_at.desc()).all())
+    events = (db.query(m.LearningEvent)
+              .filter(m.LearningEvent.capability_id == cap.id)
+              .order_by(m.LearningEvent.created_at.desc()).limit(20).all())
+    return {"capability": bl._capability_out(cap),
+            "skills": [bl._skill_out(s) for s in skills],
+            "knowledge": [bl._knowledge_out(k) for k in knowledge],
+            "events": [bl._event_out(e) for e in events]}
+
+
+@router.post("/learn", status_code=201)
+def learn(payload: LearnIn, owner: m.User = Depends(require_owner),
+          db: Session = Depends(get_db)):
+    try:
+        return bl.learn_from_provider(db, owner, payload.provider, payload.topic,
+                                      note=payload.note)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.post("/learn-anything", status_code=201)
+def learn_anything(payload: LearnAnythingIn, owner: m.User = Depends(require_owner),
+                   db: Session = Depends(get_db)):
+    try:
+        return bl.learn_anything(db, owner, payload.topic, source=payload.source)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.post("/check-expiry")
+def check_expiry(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    return bl.check_provider_expiry(db, owner)
+
+
+@router.get("/fallbacks/{provider}")
+def fallbacks(provider: str, owner: m.User = Depends(require_owner),
+              db: Session = Depends(get_db)):
+    return bl.fallback_for(db, owner, provider)
+
+
+@router.post("/capabilities/{capability_id}/run")
+def run_skill(capability_id: str, payload: RunSkillIn,
+              owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    cap = _capability_or_404(db, owner, capability_id)
+    result = bl.run_skill(db, owner, cap.slug, payload.input_text)
+    if not result.get("ran"):
+        raise HTTPException(status_code=422, detail=result.get("error", "skill could not run"))
+    return result
+
+
+@router.post("/capabilities/{capability_id}/rollback")
+def rollback(capability_id: str, payload: RollbackIn,
+             owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    result = bl.rollback_capability(db, owner, capability_id, payload.version)
+    if not result.get("rolled_back"):
+        raise HTTPException(status_code=422, detail=result.get("error", "rollback failed"))
+    return result
+
+
+@router.post("/consolidate")
+def consolidate(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    return bl.consolidate_banks(db, owner)
+
+
+@router.post("/experience", status_code=201)
+def record_experience(payload: ExperienceIn, owner: m.User = Depends(require_owner),
+                      db: Session = Depends(get_db)):
+    try:
+        entry = bl.record_experience(db, owner, kind=payload.kind, title=payload.title,
+                                     content=payload.content, source=payload.source,
+                                     outcome=payload.outcome)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return {"entry": bl._experience_out(entry)}
+
+
+@router.get("/growth")
+def growth(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    return bl.growth(db, owner)
+
+
+@router.get("/events")
+def events(owner: m.User = Depends(require_owner), db: Session = Depends(get_db),
+           limit: int = Query(50, ge=1, le=200)):
+    return {"events": bl.list_events(db, owner, limit=limit)}

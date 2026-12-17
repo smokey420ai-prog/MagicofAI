@@ -1,0 +1,151 @@
+"""Built-in creator tools router — pure functions, no auth cost.
+
+All endpoints are deterministic calculations / reference data; no
+model calls, no external services. ``creator_tools`` is in every
+tier (including free), so these are open to any signed-in user.
+"""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+import db_models as m
+
+from core import creator_tools as tools
+from core import plans
+from core.deps import get_db
+from core.security import get_current_user
+from sqlalchemy.orm import Session
+
+router = APIRouter(prefix="/tools", tags=["creator-tools"])
+
+
+def _guard(db: Session, user: m.User) -> None:
+    plans.require_feature(db, user, "creator_tools")
+
+
+def _wrap(fn, **kwargs):
+    try:
+        return fn(**kwargs)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.get("/reference")
+def reference(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    _guard(db, user)
+    return tools.reference_data()
+
+
+@router.get("/video-bitrate")
+def video_bitrate(
+    resolution: str = Query(default="1080p"),
+    fps: int = Query(default=30, ge=1, le=240),
+    duration_seconds: float = Query(default=60.0, gt=0),
+    motion: str = Query(default="medium"),
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _guard(db, user)
+    return _wrap(tools.video_bitrate_estimator, resolution=resolution, fps=fps,
+                 duration_seconds=duration_seconds, motion=motion)
+
+
+@router.get("/print-size")
+def print_size(
+    width_px: int = Query(gt=0),
+    height_px: int = Query(gt=0),
+    dpi: int = Query(default=300, gt=0),
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _guard(db, user)
+    return _wrap(tools.image_print_size, width_px=width_px, height_px=height_px, dpi=dpi)
+
+
+@router.get("/audio-size")
+def audio_size(
+    duration_seconds: float = Query(gt=0),
+    sample_rate_hz: int = Query(default=44100, gt=0),
+    bit_depth: int = Query(default=16, gt=0),
+    channels: int = Query(default=2, gt=0),
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _guard(db, user)
+    return _wrap(tools.audio_file_size, duration_seconds=duration_seconds,
+                 sample_rate_hz=sample_rate_hz, bit_depth=bit_depth, channels=channels)
+
+
+@router.get("/convert")
+def convert(
+    value: float,
+    from_unit: str,
+    to_unit: str,
+    kind: str = Query(default="length"),
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _guard(db, user)
+    return _wrap(tools.convert_units, value=value, from_unit=from_unit, to_unit=to_unit, kind=kind)
+
+
+@router.get("/timecode")
+def timecode(
+    seconds: float | None = Query(default=None, ge=0),
+    timecode: str | None = None,
+    fps: int = Query(default=30, ge=1, le=240),
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _guard(db, user)
+    if seconds is not None:
+        return _wrap(tools.seconds_to_timecode, seconds=seconds, fps=fps)
+    if timecode is not None:
+        return _wrap(tools.timecode_to_seconds, timecode=timecode, fps=fps)
+    raise HTTPException(status_code=422, detail="pass seconds or timecode")
+
+
+@router.get("/color-harmony")
+def color_harmony(
+    hex: str = Query(default="#7c3aed"),
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _guard(db, user)
+    return _wrap(tools.color_harmony, hex_color=hex)
+
+
+@router.get("/story-beats")
+def story_beats(
+    structure: str = Query(default="three_act"),
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _guard(db, user)
+    beats = tools.STORY_BEATS.get(structure)
+    if beats is None:
+        raise HTTPException(status_code=422, detail=f"structure must be one of {sorted(tools.STORY_BEATS)}")
+    return {"structure": structure, "beats": beats}
+
+
+@router.get("/music-scale")
+def music_scale(
+    root: str = Query(default="C"),
+    scale: str = Query(default="major"),
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _guard(db, user)
+    return _wrap(tools.music_scale, root=root, scale=scale)
+
+
+@router.get("/music-chord")
+def music_chord(
+    root: str = Query(default="C"),
+    chord: str = Query(default="major"),
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _guard(db, user)
+    return _wrap(tools.music_chord, root=root, chord=chord)

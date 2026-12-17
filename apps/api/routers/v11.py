@@ -1,0 +1,444 @@
+"""V11.0 systems API (Dec 13, 2026 — continue-build 9).
+
+- AI Network (Part III): ``GET /v1/ai-network`` overview + node
+  registry (owner-only nodes never returned to members),
+  ``POST /v1/ai-network/route`` capability routing with explanation,
+  ``POST/GET /v1/ai-network/messages`` agent-to-agent broker,
+  ``POST /v1/ai-network/collaborate`` collaboration patterns (real
+  model calls), ``GET /v1/ai-network/traces`` own traces.
+  Owner control: ``POST /v1/ai-network/owner/nodes/{slug}/status``
+  (pause/quarantine/enable), ``.../health``, kill switch.
+- Agent Maker (§15): ``/v1/my-agents`` CRUD + pause/stop + chat +
+  history; templates at ``GET /v1/my-agents/templates``.
+- Personal Memory (§16): ``/v1/my-memory`` CRUD + search + export.
+- Learning Studio (§37): ``/v1/learning-sets`` generate/list/attempt
+  + ``GET /v1/learning-sets/progress``.
+- Phone Studio (§38): ``GET /v1/phone/themes`` +
+  ``POST /v1/phone/themes/{pack}/apply``.
+
+Tier gates server-side via core/plans; cross-user ids 404.
+"""
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+import db_models as m
+
+from core import builder_team, plans, speech, v11
+from core.deps import get_db
+from core.security import get_current_user, require_owner
+
+router = APIRouter(tags=["v11"])
+
+
+# --------------------------------------------------------------- AI Network
+class RouteIn(BaseModel):
+    capability: str
+    preferred_slug: str | None = None
+
+
+class MessageIn(BaseModel):
+    sender: str = Field(default="you", max_length=160)
+    recipient: str = Field(min_length=1, max_length=160)
+    capability: str = "reasoning"
+    summary: str = Field(min_length=1, max_length=2000)
+    approval_required: bool = False
+
+
+class CollaborateIn(BaseModel):
+    goal: str = Field(min_length=3, max_length=2000)
+    pattern: str = "sequential"
+
+
+class NodeStatusIn(BaseModel):
+    status: str
+
+
+class KillSwitchIn(BaseModel):
+    on: bool
+
+
+@router.get("/v1/ai-network")
+def ai_network_overview(user: m.User = Depends(get_current_user),
+                        db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "ai_network")
+    return v11.network_overview(db, user)
+
+
+@router.post("/v1/ai-network/route")
+def ai_network_route(payload: RouteIn, user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "ai_network")
+    return v11.route_capability(db, user, payload.capability, payload.preferred_slug)
+
+
+@router.post("/v1/ai-network/messages", status_code=201)
+def ai_network_send(payload: MessageIn, user: m.User = Depends(get_current_user),
+                    db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "ai_network")
+    return v11.send_message(db, user, sender=payload.sender, recipient=payload.recipient,
+                            capability=payload.capability, summary=payload.summary,
+                            approval_required=payload.approval_required)
+
+
+@router.get("/v1/ai-network/messages")
+def ai_network_messages(user: m.User = Depends(get_current_user),
+                        db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "ai_network")
+    return {"messages": v11.my_messages(db, user)}
+
+
+@router.post("/v1/ai-network/collaborate")
+def ai_network_collaborate(payload: CollaborateIn,
+                           user: m.User = Depends(get_current_user),
+                           db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "ai_network")
+    return v11.collaborate(db, user, payload.goal, payload.pattern)
+
+
+@router.get("/v1/ai-network/traces")
+def ai_network_traces(user: m.User = Depends(get_current_user),
+                      db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "ai_network")
+    return {"traces": v11.my_traces(db, user)}
+
+
+@router.post("/v1/ai-network/owner/nodes/{slug}/status")
+def ai_network_owner_node_status(slug: str, payload: NodeStatusIn,
+                                 _owner: m.User = Depends(require_owner),
+                                 db: Session = Depends(get_db)):
+    return v11.owner_set_node_status(db, slug, payload.status)
+
+
+@router.post("/v1/ai-network/owner/nodes/{slug}/health")
+def ai_network_owner_node_health(slug: str, _owner: m.User = Depends(require_owner),
+                                 db: Session = Depends(get_db)):
+    return v11.owner_health_check(db, slug)
+
+
+@router.post("/v1/ai-network/owner/eval")
+def ai_network_owner_eval(owner: m.User = Depends(require_owner),
+                          db: Session = Depends(get_db)):
+    """Golden-prompt intelligence eval (owner-only; spends real calls)."""
+    return v11.owner_run_eval(db, owner)
+
+
+@router.post("/v1/ai-network/owner/kill-switch")
+def ai_network_owner_kill_switch(payload: KillSwitchIn,
+                                 _owner: m.User = Depends(require_owner),
+                                 db: Session = Depends(get_db)):
+    return {"kill_switch_on": v11.set_kill_switch(db, payload.on)}
+
+
+# --------------------------------------------------------------- Agent Maker
+class AgentIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    template: str = "researcher"
+    role: str | None = Field(default=None, max_length=200)
+    description: str | None = Field(default=None, max_length=1000)
+    personality: str | None = Field(default=None, max_length=200)
+    instructions: str = Field(min_length=1, max_length=4000)
+    skills: list[str] = []
+    memory_scope: str = "agent_private"
+    autonomy_mode: str = "ask_first"
+
+
+class AgentPatchIn(BaseModel):
+    name: str | None = None
+    role: str | None = None
+    description: str | None = None
+    personality: str | None = None
+    instructions: str | None = None
+    skills: list[str] | None = None
+    memory_scope: str | None = None
+    autonomy_mode: str | None = None
+
+
+class AgentStatusIn(BaseModel):
+    status: str
+
+
+class AgentChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+
+
+@router.get("/v1/my-agents/templates")
+def my_agent_templates(user: m.User = Depends(get_current_user),
+                       db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "member_agents")
+    return {"templates": [{"id": k, "label": v[0], "description": v[1]}
+                          for k, v in v11.AGENT_TEMPLATES.items()]}
+
+
+@router.get("/v1/my-agents")
+def my_agents_list(user: m.User = Depends(get_current_user),
+                   db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "member_agents")
+    return {"agents": [v11.agent_out(a) for a in v11.my_agents(db, user)],
+            "limit": plans.limits_for_tier(plans.get_user_tier(db, user)).get("member_agents_limit"),
+            "runs_today": v11.agent_runs_today(db, user)}
+
+
+@router.post("/v1/my-agents", status_code=201)
+def my_agents_create(payload: AgentIn, user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "member_agents")
+    return v11.create_member_agent(db, user, payload.model_dump())
+
+
+@router.patch("/v1/my-agents/{agent_id}")
+def my_agents_update(agent_id: str, payload: AgentPatchIn,
+                     user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "member_agents")
+    return v11.update_member_agent(db, user, agent_id, payload.model_dump(exclude_none=True))
+
+
+@router.post("/v1/my-agents/{agent_id}/status")
+def my_agents_status(agent_id: str, payload: AgentStatusIn,
+                     user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "member_agents")
+    return v11.set_agent_status(db, user, agent_id, payload.status)
+
+
+@router.delete("/v1/my-agents/{agent_id}")
+def my_agents_delete(agent_id: str, user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "member_agents")
+    return v11.delete_member_agent(db, user, agent_id)
+
+
+@router.post("/v1/my-agents/{agent_id}/chat")
+def my_agents_chat(agent_id: str, payload: AgentChatIn,
+                   user: m.User = Depends(get_current_user),
+                   db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "member_agents")
+    return v11.chat_with_agent(db, user, agent_id, payload.message)
+
+
+@router.get("/v1/my-agents/{agent_id}/history")
+def my_agents_history(agent_id: str, user: m.User = Depends(get_current_user),
+                      db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "member_agents")
+    return {"messages": v11.agent_history(db, user, agent_id)}
+
+
+# ----------------------------------------------------------- Personal Memory
+class MemoryIn(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    content: str = Field(min_length=1, max_length=4000)
+    category: str = "general"
+    pinned: bool = False
+
+
+class MemoryPatchIn(BaseModel):
+    title: str | None = None
+    content: str | None = None
+    category: str | None = None
+    pinned: bool | None = None
+    enabled: bool | None = None
+
+
+@router.get("/v1/my-memory")
+def my_memory_list(q: str | None = Query(default=None),
+                   category: str | None = Query(default=None),
+                   user: m.User = Depends(get_current_user),
+                   db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "personal_memory")
+    return {"items": v11.list_memory(db, user, q, category),
+            "categories": list(m.MEMORY_CATEGORIES)}
+
+
+@router.post("/v1/my-memory", status_code=201)
+def my_memory_create(payload: MemoryIn, user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "personal_memory")
+    return v11.create_memory(db, user, payload.model_dump())
+
+
+@router.get("/v1/my-memory/export")
+def my_memory_export(user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "personal_memory")
+    return v11.export_memory(db, user)
+
+
+@router.patch("/v1/my-memory/{item_id}")
+def my_memory_update(item_id: str, payload: MemoryPatchIn,
+                     user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "personal_memory")
+    return v11.update_memory(db, user, item_id, payload.model_dump(exclude_none=True))
+
+
+@router.delete("/v1/my-memory/{item_id}")
+def my_memory_delete(item_id: str, user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "personal_memory")
+    return v11.delete_memory(db, user, item_id)
+
+
+# ------------------------------------------------------------ Learning Studio
+class LearningSetIn(BaseModel):
+    kind: str = "flashcards"
+    topic: str = Field(min_length=1, max_length=300)
+    level: str = "beginner"
+    count: int = Field(default=8, ge=3, le=20)
+
+
+class AttemptIn(BaseModel):
+    answers: list[int]
+
+
+@router.get("/v1/learning-sets")
+def learning_sets_list(user: m.User = Depends(get_current_user),
+                       db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "learning_sets")
+    return {"sets": v11.list_learning_sets(db, user),
+            "progress": v11.learning_progress(db, user)}
+
+
+@router.post("/v1/learning-sets", status_code=201)
+def learning_sets_create(payload: LearningSetIn,
+                         user: m.User = Depends(get_current_user),
+                         db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "learning_sets")
+    return v11.generate_learning_set(db, user, payload.kind, payload.topic,
+                                     payload.level, payload.count)
+
+
+@router.get("/v1/learning-sets/progress")
+def learning_sets_progress(user: m.User = Depends(get_current_user),
+                           db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "learning_sets")
+    return v11.learning_progress(db, user)
+
+
+@router.post("/v1/learning-sets/{set_id}/attempt")
+def learning_sets_attempt(set_id: str, payload: AttemptIn,
+                          user: m.User = Depends(get_current_user),
+                          db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "learning_sets")
+    return v11.attempt_quiz(db, user, set_id, payload.answers)
+
+
+# --------------------------------------------------------------- Phone Studio
+@router.get("/v1/phone/themes")
+def phone_themes(user: m.User = Depends(get_current_user),
+                 db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "phone_themes")
+    return {"themes": v11.theme_packs()}
+
+
+@router.post("/v1/phone/themes/{pack_id}/apply")
+def phone_theme_apply(pack_id: str, user: m.User = Depends(get_current_user),
+                      db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "phone_themes")
+    return v11.apply_theme_pack(db, user, pack_id)
+
+
+# ------------------------------------------- Builder team (owner-only)
+class BuilderTaskIn(BaseModel):
+    role_key: str
+    title: str = Field(min_length=1, max_length=255)
+    detail: str = Field(default="", max_length=2000)
+    kind: str = "proposal"
+    priority: int = 1
+
+
+class BuilderStatusIn(BaseModel):
+    status: str
+
+
+@router.get("/v1/owner/builder-team")
+def builder_team_overview(_owner: m.User = Depends(require_owner),
+                          db: Session = Depends(get_db)):
+    return builder_team.team_overview(db)
+
+
+@router.post("/v1/owner/builder-team/tasks", status_code=201)
+def builder_team_assign(payload: BuilderTaskIn,
+                        _owner: m.User = Depends(require_owner),
+                        db: Session = Depends(get_db)):
+    return builder_team.assign_task(db, payload.role_key, payload.title,
+                                    payload.detail, payload.kind, payload.priority)
+
+
+@router.post("/v1/owner/builder-team/tasks/{task_id}/run")
+def builder_team_run(task_id: str, owner: m.User = Depends(require_owner),
+                     db: Session = Depends(get_db)):
+    return builder_team.run_task(db, owner, task_id)
+
+
+@router.post("/v1/owner/builder-team/tasks/{task_id}/status")
+def builder_team_task_status(task_id: str, payload: BuilderStatusIn,
+                             _owner: m.User = Depends(require_owner),
+                             db: Session = Depends(get_db)):
+    return builder_team.set_task_status(db, task_id, payload.status)
+
+
+@router.post("/v1/owner/builder-team/agents/{role_key}/status")
+def builder_team_agent_status(role_key: str, payload: BuilderStatusIn,
+                              _owner: m.User = Depends(require_owner),
+                              db: Session = Depends(get_db)):
+    return builder_team.set_agent_status(db, role_key, payload.status)
+
+
+@router.post("/v1/owner/builder-team/cycle")
+def builder_team_cycle(owner: m.User = Depends(require_owner),
+                       db: Session = Depends(get_db)):
+    """Run one ongoing-duty cycle for the whole team."""
+    return builder_team.run_cycle(db, owner)
+
+
+# ------------------------------------------------- Speech for everyone
+class SpeakIn(BaseModel):
+    speaker: str = Field(min_length=1, max_length=120)
+    text: str = Field(min_length=1, max_length=1000)
+
+
+class SpeechToSpeechIn(BaseModel):
+    speaker: str = Field(min_length=1, max_length=120)
+    audio_b64: str | None = None
+    transcript: str | None = Field(default=None, max_length=2000)
+
+
+class VoiceAssignIn(BaseModel):
+    speaker: str
+    elevenlabs_voice_id: str | None = None
+    browser_voice: str | None = None
+    rate: float | None = None
+    pitch: float | None = None
+
+
+@router.get("/v1/speech/voices")
+def speech_voices(user: m.User = Depends(get_current_user),
+                  db: Session = Depends(get_db)):
+    return speech.voice_catalog(db, user)
+
+
+@router.post("/v1/speech/speak")
+def speech_speak(payload: SpeakIn, user: m.User = Depends(get_current_user),
+                 db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "voice_studio_basic")
+    return speech.speak(db, user, payload.speaker, payload.text)
+
+
+@router.post("/v1/speech/speech-to-speech")
+def speech_to_speech(payload: SpeechToSpeechIn,
+                     user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "voice_studio_basic")
+    return speech.speech_to_speech(db, user, payload.speaker,
+                                   payload.audio_b64, payload.transcript)
+
+
+@router.post("/v1/owner/speech/assign")
+def speech_assign(payload: VoiceAssignIn,
+                  _owner: m.User = Depends(require_owner),
+                  db: Session = Depends(get_db)):
+    return speech.assign_voice(db, payload.speaker, payload.elevenlabs_voice_id,
+                               payload.browser_voice, payload.rate, payload.pitch)
