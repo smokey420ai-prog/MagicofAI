@@ -1,0 +1,127 @@
+# Copyright (c) 2026 Magic of AI — James Fannin. All rights reserved.
+# Licensed for use within Magic of AI. Generated artifacts carry the
+# "Magic of AI" watermark. See core/brain_cores/security_copyright.py.
+"""Motherboard registry: every core module (ids 5–53) plugs in here.
+
+Each entry is one self-contained module with its own ``META``,
+``run()`` and ``build_code()``. No core imports another core's module;
+cores talk through the Brain Core router and the shared job/state
+systems only. ``_common`` holds shared utilities, not core logic.
+"""
+from __future__ import annotations
+
+from core.brain_cores import research
+from core.brain_cores import integration
+from core.brain_cores import upgrade
+from core.brain_cores import self_improvement
+from core.brain_cores import self_evolving_healing
+from core.brain_cores import universal_generation
+from core.brain_cores import financial
+from core.brain_cores import business
+from core.brain_cores import promoting
+from core.brain_cores import tax
+from core.brain_cores import paperwork_documents
+from core.brain_cores import crypto
+from core.brain_cores import speed
+from core.brain_cores import long_context
+from core.brain_cores import local_models
+from core.brain_cores import openrouter
+from core.brain_cores import voice
+from core.brain_cores import vision
+from core.brain_cores import image_media
+from core.brain_cores import search_knowledge
+from core.brain_cores import automation_offline
+from core.brain_cores import payment
+from core.brain_cores import withdrawal
+from core.brain_cores import key_detector
+from core.brain_cores import code_gap_detector
+from core.brain_cores import dependency_detector
+from core.brain_cores import performance_detector
+from core.brain_cores import security_health_detector
+from core.brain_cores import speech_to_speech
+from core.brain_cores import avatar_maker
+from core.brain_cores import character_maker
+from core.brain_cores import model_3d_maker
+from core.brain_cores import cartoon_maker
+from core.brain_cores import voice_maker
+from core.brain_cores import app_website_maker
+from core.brain_cores import tv_movie_maker
+from core.brain_cores import episode_maker
+from core.brain_cores import audiobook_maker
+from core.brain_cores import comic_audiobook_maker
+from core.brain_cores import moving_picture_book_maker
+from core.brain_cores import novel_builder
+from core.brain_cores import api_maker
+from core.brain_cores import ui_maker
+from core.brain_cores import companion_maker
+from core.brain_cores import combiner
+from core.brain_cores import world_building
+from core.brain_cores import security_copyright
+from core.brain_cores import social_media
+from core.brain_cores import publishing
+from core.brain_cores import app_connector
+
+MODULES = {
+    "research": research,
+    "integration": integration,
+    "upgrade": upgrade,
+    "self_improvement": self_improvement,
+    "self_evolving_healing": self_evolving_healing,
+    "universal_generation": universal_generation,
+    "financial": financial,
+    "business": business,
+    "promoting": promoting,
+    "tax": tax,
+    "paperwork_documents": paperwork_documents,
+    "crypto": crypto,
+    "speed": speed,
+    "long_context": long_context,
+    "local_models": local_models,
+    "openrouter": openrouter,
+    "voice": voice,
+    "vision": vision,
+    "image_media": image_media,
+    "search_knowledge": search_knowledge,
+    "automation_offline": automation_offline,
+    "payment": payment,
+    "withdrawal": withdrawal,
+    "key_detector": key_detector,
+    "code_gap_detector": code_gap_detector,
+    "dependency_detector": dependency_detector,
+    "performance_detector": performance_detector,
+    "security_health_detector": security_health_detector,
+    "speech_to_speech": speech_to_speech,
+    "avatar_maker": avatar_maker,
+    "character_maker": character_maker,
+    "model_3d_maker": model_3d_maker,
+    "cartoon_maker": cartoon_maker,
+    "voice_maker": voice_maker,
+    "app_website_maker": app_website_maker,
+    "tv_movie_maker": tv_movie_maker,
+    "episode_maker": episode_maker,
+    "audiobook_maker": audiobook_maker,
+    "comic_audiobook_maker": comic_audiobook_maker,
+    "moving_picture_book_maker": moving_picture_book_maker,
+    "novel_builder": novel_builder,
+    "api_maker": api_maker,
+    "ui_maker": ui_maker,
+    "companion_maker": companion_maker,
+    "combiner": combiner,
+    "world_building": world_building,
+    "security_copyright": security_copyright,
+    "social_media": social_media,
+    "publishing": publishing,
+    "app_connector": app_connector,
+}
+
+META = {cid: mod.META for cid, mod in MODULES.items()}
+
+CORE_IDS = tuple(MODULES)
+
+
+def get_runner(core_id: str):
+    return MODULES[core_id].run
+
+
+def get_build_code(core_id: str):
+    return MODULES[core_id].build_code

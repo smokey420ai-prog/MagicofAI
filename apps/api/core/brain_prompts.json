@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "note": "Routing-prompt improvements staged by the Self-Improvement core (Evolution-scored).",
+  "improvements": {
+    "classify": "Classify the request first; when in doubt, ask the Research core before coding.",
+    "verify": "No code is 'working' without a passing test run \u2014 restate this in every coding prompt."
+  }
+}

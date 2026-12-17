@@ -1,0 +1,151 @@
+"""Application settings via pydantic-settings.
+
+Local dev defaults to a file-based sqlite DB so the API runs with zero
+infrastructure. Point DATABASE_URL at Postgres for staging/prod, e.g.::
+
+    DATABASE_URL=postgresql+psycopg2://user:pass@localhost:5432/aicol
+"""
+
+from __future__ import annotations
+
+import os
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    APP_NAME: str = "Magic of AI API"
+    ENV: str = "dev"  # dev|staging|prod
+    DEBUG: bool = True
+
+    # --- Database -----------------------------------------------------------
+    DATABASE_URL: str = "sqlite:///./aicol.db"
+    # --- Redis (sessions/cache; optional at launch) --------------------------
+    REDIS_URL: str = "redis://localhost:6379/0"
+
+    # --- Auth ----------------------------------------------------------------
+    SECRET_KEY: str = "dev-secret-key-change-me"
+    SESSION_COOKIE_NAME: str = "aicol_session"
+    SESSION_EXPIRE_MINUTES: int = 60 * 24 * 7
+    OWNER_EMAIL: str = "smokey420ai@gmail.com"  # designated owner; free forever, everything unlocked
+    # Own email+password auth (owner direction Dec 16, 2026): Google
+    # sign-in was removed entirely. Passwords are hashed with stdlib
+    # scrypt (core/security.py) into users.password_hash.
+    # Demo sign-in gate (server-side only): "true"/"false", unset = on
+    # outside production, OFF in production (safe public default).
+    DEMO_SIGNIN_ENABLED: str = ""
+    # Transactional email for password reset. Empty = honest
+    # "email delivery needs setup" state; reset mail is never faked.
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+    WEB_BASE_URL: str = "http://localhost:3000"
+
+    # --- CORS ----------------------------------------------------------------
+    CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
+
+    # --- Billing (credential-gated; keys intentionally empty) ------------------
+    # Canonical two-tier model (Dec 7 override, supersedes $19/14-day):
+    # Starter $5/mo (partial), Creator $10/mo (everything), Owner free forever.
+    # Real checkout is wired (routers/subscriptions.py via core/stripe_client.py)
+    # and stays an HONEST STUB until real keys exist — no
+    # charge is ever faked. Taking real payments needs real Stripe keys +
+    # Stripe Price IDs (create the $5/$10 recurring prices in the Stripe
+    # Dashboard, then set STRIPE_PRICE_STARTER / STRIPE_PRICE_CREATOR).
+    STRIPE_SECRET_KEY: str = ""
+    STRIPE_PUBLISHABLE_KEY: str = ""
+    STRIPE_WEBHOOK_SECRET: str = ""
+    # Stripe Price IDs for the two plans (price_... from the Stripe Dashboard;
+    # create recurring $5 and $10 monthly prices first — checkout refuses
+    # honestly with a setup error until these are set).
+    STRIPE_PRICE_STARTER: str = ""
+    STRIPE_PRICE_CREATOR: str = ""
+    # Where Stripe sends the customer after checkout (configurable for prod).
+    STRIPE_SUCCESS_URL: str = "http://localhost:3000/subscription/success?session_id={CHECKOUT_SESSION_ID}"
+    STRIPE_CANCEL_URL: str = "http://localhost:3000/subscription?canceled=1"
+    # Stripe only (owner direction Dec 16, 2026): PayPal was removed.
+    # Customer payments settle daily into the Stripe business account;
+    # the business debit card (ending 8365) spends from that account.
+    STARTER_PRICE_CENTS: int = 500
+    CREATOR_PRICE_CENTS: int = 1000
+    BILLING_CURRENCY: str = "usd"
+    TRIAL_DAYS: int = 7  # owner direction Dec 16, 2026: 7-day free trial
+
+    # --- Seed -----------------------------------------------------------------
+    SEED_DEMO: bool = False
+    # create_all on startup: "true"/"false", unset = on outside prod,
+    # OFF in prod / on Vercel (Alembic migrations own the schema there;
+    # running create_all on every serverless cold start is wasteful and
+    # can race concurrent instances). See core/deps.py should_init_db().
+    INIT_DB_ON_STARTUP: str = ""
+
+    # --- Model providers (credential-gated; empty = stub behaviour) --------
+    # Each key unlocks real generation through the model gateway
+    # (core/providers.py). With every key empty the gateway keeps returning
+    # honestly-labelled stub results and no paid API is ever called.
+    # No key is ever read from a connected account or credential store —
+    # environment variables only.
+    OPENAI_API_KEY: str = ""  # OpenAI + any OpenAI-compatible endpoint — PAID ONLY (no free tier, $5 min prepay)
+    OPENAI_BASE_URL: str = "https://api.openai.com/v1"
+    GEMINI_API_KEY: str = ""  # Google Gemini — PRIMARY FREE provider (free tier: 2.5 Flash / 2.5 Flash-Lite, no card). The user's Google AI key goes here / in KeyForge.
+    # NOTE (Dec 10, 2026): GROQ_API_KEY removed — Groq dropped entirely per owner direction. Do not re-add it.
+    OPENROUTER_API_KEY: str = ""  # OpenRouter — free :free models, no card: 20 req/min, 50 req/day (1,000/day only after a one-time $10 top-up — NEVER spent by this build)
+    NVIDIA_API_KEY: str = ""  # NVIDIA NIM (build.nvidia.com) — free for prototyping/testing only (not production), no card: up to 40 RPM, 10,000 req/day; phone verification required
+    # NOTE (Dec 10, 2026): SAMBANOVA_API_KEY removed — SambaNova taken off entirely per owner direction. Do not re-add it.
+    FAL_KEY: str = ""  # fal.ai (image/video/3D models, e.g. FLUX) — PAID ONLY (pay-per-output, no free tier)
+    ELEVENLABS_API_KEY: str = ""  # ElevenLabs voice (v4 / v4 Turbo TTS); free plan 10k credits/mo, non-commercial, NO cloning — demo only
+    ELEVENLABS_VOICE_MODEL: str = "eleven_v4_turbo"  # v4 Turbo = realtime; eleven_v4 = long-form/audiobook
+    HF_TOKEN: str = ""  # Hugging Face Inference (router API) — PAID ONLY (no free credits; calls 402 until credits bought)
+    CLOUDFLARE_API_TOKEN: str = ""  # Cloudflare Workers AI REST API token (AI -> Workers AI -> REST API -> Create token). Free: 10,000 Neurons/day.
+    # LIVE (Dec 10, 2026): third token verifies 200, models list 200 (52 models), real inference reply.
+    # The model roster is read live from the API — some catalog models are deprecated (410) or not on the
+    # Workers Free plan (403). Do NOT treat Cloudflare as live if the KeyForge tester fails.
+    CLOUDFLARE_ACCOUNT_ID: str = ""  # Cloudflare account ID (the Workers AI REST calls are scoped to this account)
+    OLLAMA_BASE_URL: str = "http://localhost:11434"  # local Ollama; free, no key — live only if the server runs
+
+    # --- R&D agents (free research only) ------------------------------------
+    # Tavily free tier: 1,000 search credits/mo, no card. Empty = the R&D
+    # agents research from the owner-fed queue + docs/INTELLIGENCE-SOURCES.md
+    # only (mode "queue_doc"). Setting a key enables live web research
+    # (mode "tavily"). Never a paid API.
+    TAVILY_API_KEY: str = ""
+
+    # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
+    # Optional Fernet key for the KeyForge secret vault. Empty = derive
+    # from SECRET_KEY (still env-managed, server-side only). Labelled
+    # honestly in core/keyforge.py — never presented as KMS.
+    KEYFORGE_VAULT_KEY: str = ""
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+
+    @property
+    def is_sqlite(self) -> bool:
+        return self.DATABASE_URL.startswith("sqlite")
+
+
+settings = Settings()
+
+
+def env_or_setting(name: str) -> str:
+    """Process env first, then the pydantic settings (.env file).
+
+    ``Settings`` loads the repo-root ``.env`` into the settings object
+    only — it does NOT populate ``os.environ`` — so a key that lives
+    only in ``.env`` is invisible to bare ``os.environ`` reads. (Found
+    Dec 10, 2026 while wiring the live ElevenLabs key: the adapter,
+    which reads ``settings``, was configured, but ``core/voice.py``
+    read ``os.environ`` and stayed stubbed.) Callers that need a key
+    value should use this instead of reading ``os.environ`` directly.
+    Never log or return the value anywhere except to the caller that
+    needs it for its own provider call.
+    """
+    value = (os.environ.get(name) or "").strip()
+    if value:
+        return value
+    return (getattr(settings, name, "") or "").strip()
