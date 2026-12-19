@@ -98,6 +98,7 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""  # Google Gemini — PRIMARY FREE provider (free tier: 2.5 Flash / 2.5 Flash-Lite, no card). The user's Google AI key goes here / in KeyForge.
     # NOTE (Dec 10, 2026): GROQ_API_KEY removed — Groq dropped entirely per owner direction. Do not re-add it.
     OPENROUTER_API_KEY: str = ""  # OpenRouter — free :free models, no card: 20 req/min, 50 req/day (1,000/day only after a one-time $10 top-up — NEVER spent by this build)
+    COHERE_API_KEY: str = ""  # Cohere trial key (free, rate-limited: ~20 req/min, 1,000 calls/mo trial; no card, never billed by this build)
     NVIDIA_API_KEY: str = ""  # NVIDIA NIM (build.nvidia.com) — free for prototyping/testing only (not production), no card: up to 40 RPM, 10,000 req/day; phone verification required
     # NOTE (Dec 10, 2026): SAMBANOVA_API_KEY removed — SambaNova taken off entirely per owner direction. Do not re-add it.
     FAL_KEY: str = ""  # fal.ai (image/video/3D models, e.g. FLUX) — PAID ONLY (pay-per-output, no free tier)

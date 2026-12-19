@@ -197,6 +197,11 @@ CATALOG: list[dict] = [
      "scopes": ["image", "text"],
      "pricing_terms": "Free image + text generation, no key, no account. Text wired into gateway Dec 19, 2026 as keyless fallback (POLLINATIONS_TEXT_ENABLED=true); live-verified. Anonymous rate limits.",
      "region": "global", "status": "discovered"},
+    {"provider": "cohere", "display_name": "Cohere", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://docs.cohere.com",
+     "scopes": ["chat"],
+     "pricing_terms": "Free trial key: rate-limited (~20 req/min, 1,000 calls/mo), no card; never billed by this build. Wired into gateway Dec 19, 2026 (command-a-03-2025, OpenAI-compatible endpoint); live-verified.",
+     "region": "global", "status": "discovered"},
     {"provider": "ai_horde", "display_name": "AI Horde", "category": "image",
      "auth_type": "none", "docs_url": "https://aihorde.net",
      "scopes": ["image"],
@@ -225,6 +230,8 @@ MODEL_CATALOG_SEED: list[dict] = [
      "status": "verified", "cost_notes": "AI Studio free tier, no card; primary free provider (Dec 10, 2026). Needs a key.", "context_window": 1048576},
     {"provider": "google_ai", "model": "gemini-2.5-flash-lite", "capability": "chat", "tier": "free",
      "status": "catalogued", "cost_notes": "AI Studio free tier; needs a key.", "context_window": 1048576},
+    {"provider": "cohere", "model": "command-a-03-2025", "capability": "chat", "tier": "free",
+     "status": "verified", "cost_notes": "Free trial key, rate-limited (~20 RPM / 1,000 calls/mo); live-verified Dec 19, 2026.", "context_window": 256000},
     {"provider": "openai", "model": "gpt-4o", "capability": "chat", "tier": "paid",
      "status": "catalogued", "cost_notes": "Paid-only; no free tier.", "context_window": 128000},
     {"provider": "fal.ai", "model": "fal-ai/flux/schnell", "capability": "image", "tier": "paid",
@@ -411,6 +418,21 @@ def _test_cloudflare(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"Cloudflare request failed: {exc}"
 
 
+
+def _test_cohere(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: list models. Success = authenticated + reachable."""
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://api.cohere.com/v1/models",
+                      headers={"Authorization": f"Bearer {secret}"}, timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            return True, ms, f"Cohere responded 200 ({len(r.json().get('models', []))} models listed)"
+        return False, ms, f"Cohere responded HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"Cohere request failed: {exc}"
+
+
 # provider -> (env var that may hold the key, tester)
 # NOTE (Dec 10, 2026): no "groq" entry — Groq dropped per owner direction.
 _TESTERS = {
@@ -421,6 +443,7 @@ _TESTERS = {
     "coingecko": (None, lambda _secret: _test_coingecko()),
     "openrouter": ("OPENROUTER_API_KEY", _test_openrouter),
     "nvidia-nim": ("NVIDIA_API_KEY", _test_nvidia_nim),
+    "cohere": ("COHERE_API_KEY", _test_cohere),
 }
 
 

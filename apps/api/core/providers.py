@@ -135,6 +135,7 @@ PRICING_USD: dict[tuple[str, str], dict[str, float]] = {
     ("ollama", "*"): {},  # local inference: free
     ("huggingface", "*"): {},  # HF Inference pricing varies by model; recorded as $0 estimate
     ("pollinations", "*"): {"input_per_mtok": 0.0, "output_per_mtok": 0.0},  # keyless free text
+    ("cohere", "*"): {"input_per_mtok": 0.0, "output_per_mtok": 0.0},  # trial key: $0, rate-limited
 }
 
 
@@ -577,6 +578,43 @@ class NvidiaNimAdapter(OpenAICompatibleAdapter):
 
     def is_configured(self) -> bool:
         return bool(settings.NVIDIA_API_KEY)
+
+
+
+# --------------------------------------------------------------------------
+# Cohere (OpenAI-compatible endpoint, free trial key)
+# --------------------------------------------------------------------------
+
+
+class CohereAdapter(OpenAICompatibleAdapter):
+    """Cohere chat via its OpenAI-compatible endpoint.
+
+    Added Dec 19, 2026 at owner direction with James's free trial key.
+    Trial terms (honest label): rate-limited (~20 req/min, 1,000 API
+    calls/month), no card, never billed by this build; production use
+    beyond trial limits needs a paid Cohere plan, which this build
+    never buys. Live-verified Dec 19, 2026: GET /v1/models 200 and a
+    compatibility chat completion with command-a-03-2025 returned OK.
+    Gateway quality places it behind Gemini/OpenRouter/Cloudflare and
+    ahead of the keyless Pollinations fallback.
+    """
+
+    name = "cohere"
+    display_name = "Cohere"
+    capabilities = frozenset({"text"})
+    default_models = {"text": "command-a-03-2025"}
+    paid_only = False
+    free_tier = ("Free trial key: rate-limited (~20 req/min, 1,000 calls/mo), "
+                 "no card; never billed by this build")
+    not_configured_note = ("Free trial key available (no card). "
+                           "No API key configured — stub behaviour")
+
+    def __init__(self) -> None:
+        super().__init__(base_url="https://api.cohere.com/compatibility/v1",
+                         api_key=settings.COHERE_API_KEY)
+
+    def is_configured(self) -> bool:
+        return bool(settings.COHERE_API_KEY)
 
 
 # --------------------------------------------------------------------------
@@ -1187,6 +1225,7 @@ ADAPTERS: dict[str, type[BaseProvider]] = {
     "huggingface": HuggingFaceAdapter,
     "ollama": OllamaAdapter,
     "pollinations": PollinationsTextAdapter,
+    "cohere": CohereAdapter,
 }
 
 #: Stub route provider -> real adapter name (gateway routing-table mapping).
