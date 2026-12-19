@@ -45,6 +45,8 @@ class IngestOut(BaseModel):
     duplicate: bool
     title: str | None = None
     source: str
+    embedding_model: str | None = None
+    upgraded: bool = False
 
 
 class SearchHit(BaseModel):
@@ -53,6 +55,7 @@ class SearchHit(BaseModel):
     source: str | None = None
     project_id: str | None = None
     snippet: str
+    embedding_model: str | None = None
     score: float
     created_at: str | None = None
 

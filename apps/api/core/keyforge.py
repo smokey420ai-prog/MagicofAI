@@ -121,6 +121,11 @@ CATALOG: list[dict] = [
      "scopes": ["headlines", "search_articles"],
      "pricing_terms": "Free developer plan: ~100 requests/day, no card, articles delayed ~24h, officially development use only (paid plan required for production/commercial — not bought). Results cached 1 hour; top-headlines can return empty lists on this plan, reported honestly.",
      "region": "global", "status": "discovered"},
+    {"provider": "voyage", "display_name": "Voyage AI", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://docs.voyageai.com",
+     "scopes": ["embedding"],
+     "pricing_terms": "Free: finite signup token grant (published Dec 2026: 200M tokens for voyage-3-lite), no card; 3 requests/min without a payment method (verified Dec 19, 2026), repeat embeds cached in-process. Semantic embeddings for RAG/memory; model recorded per row, local TF-IDF fallback on rate limit/exhaustion/failure — never billed by this build.",
+     "region": "global", "status": "discovered"},
     # --- model APIs (paid-only unless noted) ---
     {"provider": "openai", "display_name": "OpenAI", "category": "model",
      "auth_type": "api_key", "docs_url": "https://platform.openai.com/docs",
@@ -628,6 +633,28 @@ def _test_newsapi(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"NewsAPI request failed: {exc}"
 
 
+def _test_voyage(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: embed one short text with voyage-3-lite. Success =
+    key accepted and a 512-dim vector returned. The key rides in
+    the Authorization header and is never echoed back."""
+    started = time.monotonic()
+    try:
+        r = httpx.post("https://api.voyageai.com/v1/embeddings",
+                       json={"input": ["magic of ai"], "model": "voyage-3-lite",
+                             "input_type": "document"},
+                       headers={"Authorization": f"Bearer {secret}"}, timeout=20)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            data = r.json().get("data") or []
+            dim = len((data[0].get("embedding") or [])) if data else 0
+            if dim:
+                return True, ms, f"Voyage AI responded 200 (voyage-3-lite, {dim}-dim embedding)"
+            return False, ms, "Voyage AI responded 200 but returned no embedding"
+        return False, ms, f"Voyage AI responded HTTP {r.status_code}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"Voyage AI request failed: {exc}"
+
+
 def _test_cohere(secret: str) -> tuple[bool, int | None, str]:
     """Real call: list models. Success = authenticated + reachable."""
     started = time.monotonic()
@@ -661,6 +688,7 @@ _TESTERS = {
     "assemblyai": ("ASSEMBLYAI_API_KEY", _test_assemblyai),
     "openweather": ("OPENWEATHER_API_KEY", _test_openweather),
     "newsapi": ("NEWS_API_KEY", _test_newsapi),
+    "voyage": ("VOYAGE_API_KEY", _test_voyage),
 }
 
 

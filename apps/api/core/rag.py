@@ -1,22 +1,27 @@
-"""Local RAG (Part XIV §76 memory upgrades) — free, in-process retrieval.
+"""RAG (Part XIV §76 memory upgrades) — Voyage semantic + local TF-IDF.
 
-No external API calls, no downloaded weights: documents are embedded as
-deterministic hashed TF-IDF vectors (word unigrams + bigrams hashed into
-a fixed 512-dim space) and stored as JSON in the existing
+Documents are stored as JSON vectors in the existing
 ``memory_embeddings`` table, next to a ``memories`` row that holds the
-source text. IDF is computed at query time from the user's own corpus,
-so retrieval improves as more documents are ingested. Cosine similarity
-ranks results; every hit carries a citation (source + snippet).
+source text; every row records its embedding ``model``. Two vector
+spaces coexist and are NEVER mixed in one dot product:
 
-Honest limits: hashed TF-IDF is lexical, not semantic — it matches
-shared words, not meaning. The recommended upgrade is nomic-embed-text-v1.5
-(Apache 2.0) + pgvector, but that stack is not adopted in this pass:
-there is no Ollama binary and no torch in this environment, and local dev
-runs on sqlite (no pgvector extension). TF-IDF is the documented
-zero-dependency fallback and stays the default; a real embedding model
-replaces :func:`embed_text` only, and stored rows carry ``model`` so a
-future embedding model can coexist with a re-ingest. The storage, API
-and citation shape stay the same.
+- ``voyage-3-lite`` (512-dim, semantic) via Voyage AI when
+  ``VOYAGE_API_KEY`` is configured (wired Dec 19, 2026, free-tier
+  token grant, finite). New ingests use Voyage; re-ingesting an
+  older document upgrades its row to Voyage in place.
+- ``tfidf-hash-v1`` (512-dim hashed TF-IDF, lexical) — the
+  zero-dependency local embedder. It remains the fallback when no
+  Voyage key is set or a Voyage call fails, and pre-Voyage rows
+  keep searching in their own space.
+
+Retrieval computes cosine per space with a query vector from the
+SAME model (Voyage ``input_type="query"`` for Voyage rows, local
+TF-IDF + corpus IDF for TF-IDF rows), fuses the per-space cosine
+ranks with a global BM25 exact-term rank via Reciprocal Rank
+Fusion, and merges memory-bank hits. Every hit carries a citation
+(source + snippet) and its ``embedding_model``. If the Voyage
+query call fails, Voyage rows still rank by BM25 — search never
+breaks and results are never fabricated.
 """
 
 from __future__ import annotations
@@ -31,6 +36,7 @@ from sqlalchemy.orm import Session
 import db_models as m
 
 from . import brain_learning as bl
+from . import voyage as voyage_mod
 
 DIM = 512
 MODEL = "tfidf-hash-v1"
@@ -55,6 +61,21 @@ def embed_text(text: str) -> list[float]:
     for term, count in Counter(tokenize(text)).items():
         vec[_hash_index(term)] += 1.0 + math.log(count)
     return vec
+
+
+def _embed_document(text: str) -> tuple[list[float], str]:
+    """Embed a document: Voyage semantic when configured, else local.
+
+    Returns ``(vector, model)``. A Voyage failure (quota, network,
+    bad key) falls back to the local TF-IDF embedder labelled with
+    its own model — ingest never blocks on the external API.
+    """
+    if voyage_mod.voyage_configured():
+        try:
+            return voyage_mod.embed_text(text, input_type="document"), voyage_mod.VOYAGE_MODEL
+        except Exception:  # noqa: BLE001 — honest local fallback
+            pass
+    return embed_text(text), MODEL
 
 
 def _idf_weights(embeddings: list[list[float]]) -> list[float]:
@@ -148,8 +169,19 @@ def ingest_text(
     )
     if existing is not None and existing.memory_id is not None:
         mem = db.get(m.Memory, existing.memory_id)
+        upgraded = False
+        # Re-ingest is the migration path: a pre-Voyage (TF-IDF) row
+        # upgrades to a Voyage vector in place when Voyage is live.
+        if existing.model != voyage_mod.VOYAGE_MODEL and voyage_mod.voyage_configured():
+            vector, model = _embed_document(text)
+            if model == voyage_mod.VOYAGE_MODEL:
+                existing.embedding = vector
+                existing.model = model
+                db.commit()
+                upgraded = True
         return {"document_id": str(existing.memory_id), "duplicate": True,
-                "title": (mem.content or {}).get("title") if mem else None, "source": source}
+                "title": (mem.content or {}).get("title") if mem else None, "source": source,
+                "embedding_model": existing.model, "upgraded": upgraded}
 
     mem = m.Memory(
         user_id=user.id,
@@ -160,14 +192,16 @@ def ingest_text(
     )
     db.add(mem)
     db.flush()
+    vector, model = _embed_document(text)
     db.add(m.MemoryEmbedding(
-        memory_id=mem.id, user_id=user.id, embedding=embed_text(text),
-        model=MODEL, content_hash=content_hash,
+        memory_id=mem.id, user_id=user.id, embedding=vector,
+        model=model, content_hash=content_hash,
     ))
     db.commit()
     db.refresh(mem)
     return {"document_id": str(mem.id), "duplicate": False,
-            "title": title or text[:60], "source": source}
+            "title": title or text[:60], "source": source,
+            "embedding_model": model, "upgraded": False}
 
 
 def search(
@@ -183,7 +217,8 @@ def search(
         return []
     rows = (
         db.query(m.MemoryEmbedding)
-        .filter(m.MemoryEmbedding.user_id == user.id, m.MemoryEmbedding.model == MODEL)
+        .filter(m.MemoryEmbedding.user_id == user.id,
+                m.MemoryEmbedding.model.in_([MODEL, voyage_mod.VOYAGE_MODEL]))
         .all()
     )
     # Memory banks are read here too: the assistant, workforce, and Brain
@@ -208,20 +243,43 @@ def search(
         docs = [d for d in docs if (d[1].content or {}).get("project_id") == project_id]
     if not docs:
         return bank_hits[: max(1, top_k)]
-    idf = _idf_weights([list(r.embedding or []) for r, _ in docs])
-    qvec = embed_text(query)
-    qvec = [v * idf[i] for i, v in enumerate(qvec)]
-    # Hybrid retrieval (Dec 13, 2026 upgrade): TF-IDF cosine + BM25 exact
-    # -term ranking, fused with Reciprocal Rank Fusion (k=60) — BM25
-    # catches exact names/numbers cosine dilutes; cosine catches
-    # paraphrase-ish overlap BM25 misses.
-    cos_scores: dict[str, float] = {}
-    for emb_row, mem in docs:
-        vec = [v * idf[i] for i, v in enumerate(emb_row.embedding or [])]
-        cos_scores[str(mem.id)] = _cosine(qvec, vec)
+    # Hybrid retrieval (Dec 13, 2026 upgrade; Voyage space added
+    # Dec 19, 2026): per-space cosine + BM25 exact-term ranking,
+    # fused with Reciprocal Rank Fusion (k=60) — BM25 catches exact
+    # names/numbers cosine dilutes; Voyage cosine catches meaning;
+    # TF-IDF cosine catches lexical overlap. Cosine is computed
+    # ONLY within a model space (query vector from the same model);
+    # spaces meet only as ranks, never as mixed dot products.
+    cos_rank: dict[str, int] = {}
+    local_docs = [(r, mem) for r, mem in docs if r.model == MODEL]
+    if local_docs:
+        idf = _idf_weights([list(r.embedding or []) for r, _ in local_docs])
+        qvec = [v * idf[i] for i, v in enumerate(embed_text(query))]
+        local_scores = {
+            str(mem.id): _cosine(
+                qvec, [v * idf[i] for i, v in enumerate(r.embedding or [])])
+            for r, mem in local_docs
+        }
+        cos_rank.update({d: i + 1 for i, d in enumerate(
+            sorted(local_scores, key=lambda d: -local_scores[d]))
+            if local_scores[d] > 0})
+    voyage_docs = [(r, mem) for r, mem in docs
+                   if r.model == voyage_mod.VOYAGE_MODEL]
+    if voyage_docs and voyage_mod.voyage_configured():
+        try:
+            vqvec = voyage_mod.embed_text(query, input_type="query")
+        except Exception:  # noqa: BLE001 — BM25 still ranks these rows
+            vqvec = None
+        if vqvec is not None:
+            voyage_scores = {
+                str(mem.id): _cosine(vqvec, list(r.embedding or []))
+                for r, mem in voyage_docs
+                if len(r.embedding or []) == len(vqvec)
+            }
+            cos_rank.update({d: i + 1 for i, d in enumerate(
+                sorted(voyage_scores, key=lambda d: -voyage_scores[d]))
+                if voyage_scores[d] > 0})
     bm25_scores = _bm25_scores(query, docs)
-    cos_rank = {d: i + 1 for i, d in enumerate(
-        sorted(cos_scores, key=lambda d: -cos_scores[d])) if cos_scores[d] > 0}
     bm_rank = {d: i + 1 for i, d in enumerate(
         sorted(bm25_scores, key=lambda d: -bm25_scores[d])) if bm25_scores[d] > 0}
     scored: list[dict] = []
@@ -241,6 +299,7 @@ def search(
             "source": content.get("source") or "memory",
             "project_id": content.get("project_id"),
             "snippet": _snippet(text, query),
+            "embedding_model": emb_row.model,
             "score": round(score, 4),
             "created_at": mem.created_at.isoformat() if mem.created_at else None,
         })

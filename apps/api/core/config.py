@@ -184,6 +184,15 @@ class Settings(BaseSettings):
     # configured. Wired Dec 19, 2026. Never billed by this build.
     NEWS_API_KEY: str = ""
 
+    # Voyage AI embeddings (free tier: finite signup token grant,
+    # no card): semantic vectors (voyage-3-lite, 512-dim) for
+    # RAG/memory search, model recorded per embedding row so
+    # Voyage vectors never mix with the local TF-IDF space
+    # (core/voyage.py, core/rag.py). Empty = local hashed TF-IDF
+    # embedder only. Wired Dec 19, 2026. Never billed by this
+    # build — exhaustion falls back to TF-IDF honestly.
+    VOYAGE_API_KEY: str = ""
+
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive
     # from SECRET_KEY (still env-managed, server-side only). Labelled
