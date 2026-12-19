@@ -145,6 +145,8 @@ def test_billing_plans_four_tiers():
     assert r.status_code == 200, r.text
     assert {p["id"] for p in r.json()} == {"starter", "creator", "pro", "studio"}
     assert all(p["trial_days"] == 7 for p in r.json())
+    assert {p["id"]: p["credits"]["monthly"] for p in r.json()} == {
+        "starter": 500, "creator": 1500, "pro": 4000, "studio": 10000}, r.json()
 
 
 

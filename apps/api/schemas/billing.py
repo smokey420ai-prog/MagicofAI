@@ -17,6 +17,9 @@ class PlanOut(BaseModel):
     interval: str = "month"
     trial_days: int
     features: list[str] = []
+    caps: list[dict] = []
+    credits: dict = {}  # {monthly, monthly_allowance, trial, trial_days}
+    purchasable: bool = True
 
 
 class SubscribeIn(BaseModel):
