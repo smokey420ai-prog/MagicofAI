@@ -96,6 +96,48 @@ def test_subscription_plans():
     assert plans["pro"]["price_cents"] == 2000
     assert plans["studio"]["price_cents"] == 5000
     assert all(plans[p]["trial_days"] == 7 for p in plans)
+    # Per-tier monthly credits exposed (Dec 19, 2026 fix; was credits:{}).
+    assert {pid: plans[pid]["credits"]["monthly"] for pid in plans} == {
+        "starter": 500, "creator": 1500, "pro": 4000, "studio": 10000}, plans
+    assert all(plans[pid]["credits"]["trial"] == 10000 for pid in plans), plans
+
+
+def test_member_notifications_and_single_maker_charge():
+    """Dec 19, 2026 fixes: fresh member gets welcome + trial-credit
+    notifications (mark-read + mark-all happy paths), and one text
+    maker generation charges exactly 1 credit total, not maker+gateway."""
+    import uuid as _uuid
+    email = f"notif-{_uuid.uuid4().hex[:8]}@example.com"
+    r = client.post("/auth/register",
+                    json={"email": email, "password": "test-password-123"})
+    assert r.status_code == 201, r.text
+    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    r = client.get("/v1/notifications", headers=h)
+    assert r.status_code == 200, r.text
+    notes = r.json()["notifications"]
+    assert r.json()["unread"] == 2 and len(notes) == 2, r.json()
+    titles = " ".join(n["title"] for n in notes)
+    assert "Welcome" in titles and "trial" in titles.lower(), titles
+    # mark one read, then mark-all
+    r = client.post(f"/v1/notifications/{notes[0]['id']}/read", headers=h)
+    assert r.status_code == 200 and r.json()["is_read"] is True, r.text
+    assert client.get("/v1/notifications", headers=h).json()["unread"] == 1
+    r = client.post("/v1/notifications/read-all", headers=h)
+    assert r.status_code == 200 and r.json()["marked_read"] == 1, r.text
+    assert client.get("/v1/notifications", headers=h).json()["unread"] == 0
+    # single charge: trial balance 10,000 -> one joke maker -> 9,999.
+    # (No provider keys in tests, so generation may 503 on the stub;
+    # the credit spend still happens exactly once either way.)
+    before = client.get("/v1/credits", headers=h).json()["balance"]
+    assert before == 10000, before
+    r = client.post("/v1/makers/joke/generate",
+                    json={"topic": "cats", "style": "dad", "count": 1},
+                    headers=h)
+    assert r.status_code in (201, 503), r.text
+    after = client.get("/v1/credits", headers=h).json()
+    assert after["balance"] == before - 1, after
+    spends = [x for x in after["history"] if x["amount"] < 0]
+    assert len(spends) == 1 and spends[0]["note"] == "maker_text", after
 
 
 def test_billing_plans_four_tiers():
@@ -626,7 +668,7 @@ def test_new_free_adapters_registered():
     assert not hasattr(_providers, "GroqAdapter")
     assert _providers.OpenRouterAdapter().is_configured() is False
     assert _providers.NvidiaNimAdapter().is_configured() is False
-    assert _providers.OpenRouterAdapter().default_models["text"] == "meta/muse-ember-1.1:free"
+    assert _providers.OpenRouterAdapter().default_models["text"] == "z-ai/glm-5.3:free"
     assert _providers.NvidiaNimAdapter().default_models["text"] == "nvidia/nemotron-3.5-lightning-30b-a3b"
     status = {p["provider"]: p for p in _providers.provider_status()}
     assert status["openrouter"]["configured"] is False
@@ -665,7 +707,7 @@ def test_new_free_adapters_registered():
         try:
             _gateway._call_real_provider(
                 {"adapter": "openrouter", "provider": "openrouter",
-                 "model": "meta/muse-ember-1.1:free"},
+                 "model": "z-ai/glm-5.3:free"},
                 "draft", "hello", "standard")
         except _providers.ProviderError as exc:
             assert "empty text output" in str(exc), exc
@@ -11688,6 +11730,7 @@ TESTS = [
     test_pro_studio_tiers_and_cloud_network,
     test_custom_provider_slot_and_no_refund_policy,
     test_credits_trial_packs_and_passkey,
+    test_member_notifications_and_single_maker_charge,
     test_subscriptions_full_flow,
     test_owner_entitlements_free_forever,
     test_google_routes_gone,

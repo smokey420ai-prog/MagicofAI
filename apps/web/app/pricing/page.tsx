@@ -24,6 +24,9 @@ export default function PricingPage() {
               $0
               <span className="text-base font-normal text-slate-400"> · 7 days</span>
             </p>
+            <p className="mt-1 text-sm font-semibold text-fuchsia-300">
+              {TRIAL.monthlyCredits?.toLocaleString()} free credits included
+            </p>
             <ul className="mt-4 space-y-2 text-sm text-slate-300">
               {TRIAL.features.map((f) => (
                 <li key={f} className="flex gap-2"><span className="text-fuchsia-300">✦</span> {f}</li>
@@ -36,6 +39,9 @@ export default function PricingPage() {
             <p className="text-4xl font-bold text-white">
               ${TIERS.starter.price}
               <span className="text-base font-normal text-slate-400">/mo</span>
+            </p>
+            <p className="mt-1 text-sm font-semibold text-fuchsia-300">
+              {TIERS.starter.monthlyCredits?.toLocaleString()} free credits / month
             </p>
             <ul className="mt-4 space-y-2 text-sm text-slate-300">
               {TIERS.starter.features.map((f) => (
@@ -54,6 +60,9 @@ export default function PricingPage() {
                 ${TIERS.creator.price}
                 <span className="text-base font-normal text-slate-400">/mo</span>
               </p>
+              <p className="mt-1 text-sm font-semibold text-fuchsia-300">
+                {TIERS.creator.monthlyCredits?.toLocaleString()} free credits / month
+              </p>
               <ul className="mt-4 space-y-2 text-sm text-slate-300">
                 {TIERS.creator.features.map((f) => (
                   <li key={f} className="flex gap-2"><span className="text-fuchsia-300">✦</span> {f}</li>
@@ -68,6 +77,9 @@ export default function PricingPage() {
               <p className="text-4xl font-bold text-white">
                 ${TIERS[id].price}
                 <span className="text-base font-normal text-slate-400">/mo</span>
+              </p>
+              <p className="mt-1 text-sm font-semibold text-fuchsia-300">
+                {TIERS[id].monthlyCredits?.toLocaleString()} free credits / month
               </p>
               <ul className="mt-4 space-y-2 text-sm text-slate-300">
                 {TIERS[id].features.map((f) => (

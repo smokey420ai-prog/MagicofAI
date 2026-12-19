@@ -158,6 +158,29 @@ def register(payload: s.RegisterIn, response: Response, db: Session = Depends(ge
     db.add(user)
     db.commit()
     db.refresh(user)
+    # Member notifications (Dec 19, 2026): welcome + trial credits, so
+    # the notifications page/mark-read have real rows from day one.
+    # Grant the trial credits now so the notification is literally true
+    # (ensure_grants is idempotent; owner is unlimited, no grant row).
+    try:
+        from core import credits as _credits
+        from core import notifications as _notify
+        _credits.ensure_grants(db, user)
+        _notify.notify(
+            db, user.id, type="system",
+            title="Welcome to Magic of AI ✨",
+            body=("Your account is ready. Explore the AI Makers, studios "
+                  "and Gody, your in-app assistant."))
+        if role != "owner":
+            _notify.notify(
+                db, user.id, type="billing",
+                title="Your 7-day free trial has started",
+                body=(f"You have {settings.TRIAL_DAYS} days of full Creator "
+                      "access and 10,000 free credits (same as Studio) — "
+                      "no card required. Text makers cost 1 credit, "
+                      "image makers 5."))
+    except Exception:  # noqa: BLE001 - registration never fails on this
+        db.rollback()
     if role == "owner":
         # Production DBs are seeded WITHOUT users (the owner registers
         # himself to set his password), so the 21-avatar roster — owned

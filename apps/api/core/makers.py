@@ -3555,7 +3555,8 @@ def _synthesize_voice(db: Session, user: m.User, text: str,
 
     from . import voice
 
-    result = voice.synthesize(db, user, text)
+    # Maker already charged its advertised price; no second gateway credit.
+    result = voice.synthesize(db, user, text, charge_credits=False)
     audio_b64 = result.get("audio_b64")
     if result.get("stub") or not audio_b64:
         raise HTTPException(
@@ -3614,7 +3615,10 @@ def _generate_text(db: Session, user: m.User, prompt: str) -> tuple[str, str, st
     as if it were a real AI result.
     """
     try:
-        result = gateway.route_job(db, user, job_type="draft", tier="standard", prompt=prompt)
+        # Maker already charged (require_budget: text = 1 credit total
+        # as advertised) — suppress the gateway_job credit on this leg.
+        result = gateway.route_job(db, user, job_type="draft", tier="standard", prompt=prompt,
+                                   charge_credits=False)
     except gateway.GatewayError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

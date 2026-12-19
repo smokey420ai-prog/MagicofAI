@@ -165,6 +165,7 @@ def synthesize(
     text: str,
     voice_clone: bool = False,
     voice_id: str | None = None,
+    charge_credits: bool = True,
 ) -> dict:
     """Text -> speech. Gateway-routed (tier + cost ledger); real audio only
     when ElevenLabs is configured, labelled stub otherwise."""
@@ -185,6 +186,7 @@ def synthesize(
     # records the would-be cost, even while the provider is a stub.
     result = gateway.route_job(
         db, user, job_type="voice", tier="standard", prompt=text, voice_clone=voice_clone,
+        charge_credits=charge_credits,
     )
     audio_b64: str | None = None
     provider = result["provider"]

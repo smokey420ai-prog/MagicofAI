@@ -26,6 +26,9 @@ export interface TierDef {
   price: number; // USD / month; 0 = free
   priceLabel: string;
   blurb: string;
+  /** Free credits granted every month on this tier (trial: for the 7 days;
+      owner: null = unlimited). Mirrors MONTHLY_CREDITS in core/credits.py. */
+  monthlyCredits: number | null;
   features: string[];
 }
 
@@ -35,8 +38,10 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     name: "Starter",
     price: 5,
     priceLabel: "$5/mo",
+    monthlyCredits: 500,
     blurb: "Partial features — the essentials for everyday creating.",
     features: [
+      "500 free credits every month (text makers 1 credit, image makers 5)",
       "Home + AI command center (GOD AI, standard tier, daily task cap)",
       "Character Forge — up to 5 characters",
       "Avatar Maker — basic",
@@ -78,8 +83,10 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     name: "Creator",
     price: 10,
     priceLabel: "$10/mo",
+    monthlyCredits: 1500,
     blurb: "Everything — every studio, uncapped (fair use), priority queue.",
     features: [
+      "1,500 free credits every month (text makers 1 credit, image makers 5)",
       "Everything in Starter, uncapped (fair use)",
       "Full Avatar Universe — 21 characters, advanced customization, rigging & animation",
       "Full agent workforce",
@@ -116,8 +123,10 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     name: "Pro",
     price: 20,
     priceLabel: "$20/mo",
+    monthlyCredits: 4000,
     blurb: "Creator plus much higher caps, priority cloud queue and early access.",
     features: [
+      "4,000 free credits every month (text makers 1 credit, image makers 5)",
       "Everything in Creator, with much higher caps",
       "AI Makers — 150 image + 300 text generations/day",
       "50 personal AI agents · 500 agent runs/day",
@@ -133,8 +142,10 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     name: "Studio",
     price: 50,
     priceLabel: "$50/mo",
+    monthlyCredits: 10000,
     blurb: "Pro plus studio-scale caps, team workspace and API access.",
     features: [
+      "10,000 free credits every month (text makers 1 credit, image makers 5)",
       "Everything in Pro, with studio-scale caps",
       "AI Makers — 500 image + 1,000 text generations/day",
       "200 personal AI agents · 2,000 agent runs/day",
@@ -150,6 +161,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     name: "Owner",
     price: 0,
     priceLabel: "Free forever",
+    monthlyCredits: null,
     blurb: "Platform owner account — everything unlocked, no payment method required.",
     features: [
       "Everything in Studio, free forever",
@@ -164,8 +176,10 @@ export const TRIAL: TierDef = {
   name: "Free trial",
   price: 0,
   priceLabel: "$0 · 7 days",
+  monthlyCredits: 10000,
   blurb: "7 days of full Creator access. When the trial ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo) or Studio ($50/mo).",
   features: [
+    "10,000 free credits for the trial (same as Studio)",
     "Full Creator access for 7 days",
     "No credit card required",
     "Pick $5, $10, $20 or $50 when the trial ends",

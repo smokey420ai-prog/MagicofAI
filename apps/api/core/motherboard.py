@@ -250,7 +250,8 @@ def openrouter_chat(model: str, prompt: str) -> dict:
     try:
         r = httpx.post(_OPENROUTER_CHAT_URL,
                        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-                       json={"model": model, "messages": [{"role": "user", "content": prompt}]},
+                       json={"model": model, "messages": [{"role": "user", "content": prompt}],
+                       "max_tokens": 8192},  # reasoning :free models need headroom or content comes back empty
                        timeout=60)
         if r.status_code == 429:
             return {"ok": False, "rate_limited": True,

@@ -820,6 +820,8 @@ def plan_or_404(plan_id: str) -> dict:
 def plan_out(plan_id: str) -> dict:
     """Public plan representation (used by /subscriptions/plans and /billing/plans)."""
     plan = PLANS[plan_id]
+    from core import credits as _credits
+    monthly = _credits.MONTHLY_CREDITS.get(plan_id, 0)
     return {
         "id": plan["id"],
         "name": plan["name"],
@@ -829,5 +831,10 @@ def plan_out(plan_id: str) -> dict:
         "trial_days": plan["trial_days"],
         "features": list(plan["features"]),
         "caps": caps_summary(plan_id),
+        # Per-tier monthly credit allowance (Dec 19, 2026) + trial amount,
+        # so pricing surfaces can show them without hard-coding.
+        "credits": {"monthly": monthly, "monthly_allowance": monthly,
+                    "trial": _credits.MONTHLY_CREDITS.get("trial", 0),
+                    "trial_days": plan["trial_days"]},
         "purchasable": tier_definition(plan_id)["purchasable"],
     }

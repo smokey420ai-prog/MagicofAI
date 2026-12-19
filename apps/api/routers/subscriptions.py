@@ -274,6 +274,12 @@ def _handle_real_stripe_event(db: Session, event: dict) -> WebhookOut:
                 payload={"stub": False, "kind": "credit_pack", "credits": _n,
                          "granted": granted, "session_id": session_id})
             db.commit()
+            if granted:
+                from core import notifications as _notify
+                _notify.notify(db, _uid, type="billing",
+                               title=f"{_n:,} credits added",
+                               body="Your purchased credit pack has been "
+                                    "granted and is ready to spend.")
             return WebhookOut(stub=False, type=event_type, handled=True,
                               detail=f"Credit pack {'granted' if granted else 'already granted'}: {_n} credits.")
         if _meta.get("kind") == "marketplace":
@@ -338,6 +344,15 @@ def _handle_real_stripe_event(db: Session, event: dict) -> WebhookOut:
                 ))
             db.commit()
             handled, detail = True, f"Subscription {sub.id} activated."
+            from core import credits as _credits2
+            from core import notifications as _notify2
+            _monthly = _credits2.MONTHLY_CREDITS.get(sub.plan, 0)
+            _notify2.notify(
+                db, sub.user_id, type="billing",
+                title=f"{plans.PLANS[sub.plan]['name']} plan active",
+                body=(f"Your subscription is active"
+                      + (f" with {_monthly:,} free credits every month."
+                         if _monthly else ".")))
         else:
             _record_event_once(
                 db, user_id=None, subscription_id=None, event_type=event_type,

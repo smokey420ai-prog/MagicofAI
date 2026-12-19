@@ -270,8 +270,8 @@ CATALOG: list[dict] = [
 ]
 
 MODEL_CATALOG_SEED: list[dict] = [
-    {"provider": "openrouter", "model": "meta/muse-ember-1.1:free", "capability": "chat", "tier": "free",
-     "status": "verified", "cost_notes": "Free :free model, 20 RPM / 50 req/day; roster read live, verified Dec 10, 2026.", "context_window": 1048576},
+    {"provider": "openrouter", "model": "z-ai/glm-5.3:free", "capability": "chat", "tier": "free",
+     "status": "verified", "cost_notes": "Free :free model, 20 RPM / 50 req/day; roster read live, generation verified Dec 19, 2026 (replaces dead muse-ember slug).", "context_window": 1048576},
     {"provider": "openrouter", "model": "google/gemma-4-31b-it:free", "capability": "chat", "tier": "free",
      "status": "verified", "cost_notes": "Free :free model, 20 RPM / 50 req/day; roster read live, verified Dec 10, 2026.", "context_window": 262144},
     {"provider": "nvidia-nim", "model": "nvidia/nemotron-3.5-lightning-30b-a3b", "capability": "chat", "tier": "free",

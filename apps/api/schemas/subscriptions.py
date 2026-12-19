@@ -18,7 +18,7 @@ class PlanOut(BaseModel):
     trial_days: int
     features: list[str] = []
     caps: list[dict] = []
-    credits: dict = {}  # human caps summary (build 10)
+    credits: dict = {}  # {monthly, monthly_allowance, trial, trial_days} (Dec 19, 2026)
     purchasable: bool = True
 
 

@@ -43,7 +43,7 @@ WIZARD_NAME = "Gody"
 FAST_PROVIDERS: tuple[str, ...] = ("gemini", "openrouter", "cloudflare_workers_ai", "cohere", "pollinations")  # cloud network only
 FAST_MODELS: dict[str, str] = {
     "gemini": "gemini-2.5-flash",
-    "openrouter": "meta/muse-ember-1.1:free",
+    "openrouter": "z-ai/glm-5.3:free",
     "cloudflare_workers_ai": "@cf/qwen/qwen2.5-coder-32b-instruct",
     "nvidia-nim": "nvidia/nemotron-3.5-lightning-30b-a3b",
     "cohere": "command-a-03-2025",

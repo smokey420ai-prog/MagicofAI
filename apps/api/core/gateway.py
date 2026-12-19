@@ -83,7 +83,7 @@ QUALITY: dict[tuple[str, str], float] = {
     ("openai", "gpt-4o"): 0.95, ("openai", "gpt-4o-mini"): 0.78,
     ("gemini", "gemini-3.5-flash-lite"): 0.80,
     ("gemini", "gemini-3.8-flash"): 0.92,
-    ("openrouter", "meta/muse-ember-1.1:free"): 0.85,
+    ("openrouter", "z-ai/glm-5.3:free"): 0.85,
     ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"): 0.90,
     ("cloudflare_workers_ai", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"): 0.74,
     ("cloudflare_workers_ai", "@cf/qwen/qwen2.5-coder-32b-instruct"): 0.72,
@@ -531,17 +531,22 @@ def _has_override(db: Session, user: m.User) -> bool:
     return payload.get("user_id") in (None, str(user.id)) or row.requested_by == user.email
 
 
-def check_budget_and_quota(db: Session, user: m.User, tier: str, est_cost_cents: int) -> None:
+def check_budget_and_quota(db: Session, user: m.User, tier: str, est_cost_cents: int,
+                           charge_credits: bool = True) -> None:
     """Enforce daily job quota + daily cost cap. Raises on hard stop."""
     if plans.is_owner(user):
         return
     # Credits (Dec 19, 2026): 1 credit per gateway job, on top of
     # daily caps. Honest 402 when balance cannot cover it.
-    from core import credits as _credits
-    try:
-        _credits.spend(db, user, "gateway_job")
-    except Exception as exc:
-        raise QuotaExceededError(str(getattr(exc, "detail", exc))) from exc
+    # Internal maker->gateway calls pass charge_credits=False: the
+    # maker already charged its advertised price (text 1 / image 5),
+    # so the gateway leg must not charge a second credit.
+    if charge_credits:
+        from core import credits as _credits
+        try:
+            _credits.spend(db, user, "gateway_job")
+        except Exception as exc:
+            raise QuotaExceededError(str(getattr(exc, "detail", exc))) from exc
     limits = plans.limits_for_tier(tier)
 
     job_limit = limits.get("daily_jobs")
@@ -614,6 +619,7 @@ def route_job(
     voice_clone: bool = False,
     style: str | None = None,
     preferred_provider: str | None = None,
+    charge_credits: bool = True,
 ) -> dict:
     """Route one job through the gateway. Returns the job result dict.
 
@@ -665,7 +671,8 @@ def route_job(
         candidates = [c for c in candidates if c.get("real") and c["provider"] == preferred_provider] + \
                      [c for c in candidates if not (c.get("real") and c["provider"] == preferred_provider)]
     plan_tier = plans.get_user_tier(db, user)
-    check_budget_and_quota(db, user, plan_tier, candidates[0]["est_cost_cents"])
+    check_budget_and_quota(db, user, plan_tier, candidates[0]["est_cost_cents"],
+                           charge_credits=charge_credits)
 
     trace_id = uuid.uuid4().hex
     started = _utcnow()

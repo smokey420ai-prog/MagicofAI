@@ -55,7 +55,9 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
             "missing": ["OpenRouter API key (free) — add it in KeyForge."],
             "verification": "needs_setup",
         }
-    model = free_models[0] if free_models else "meta/muse-ember-1.1:free"  # fallback verified on the live :free roster Dec 10, 2026 (old llama-3.1-8b fallback is no longer free)
+    # Prefer the verified default when it is on the live roster (the
+    # alphabetical first :free model may be upstream rate-limited).
+    model = "z-ai/glm-5.3:free" if "z-ai/glm-5.3:free" in free_models else (free_models[0] if free_models else "z-ai/glm-5.3:free")
     # The chat call goes through the motherboard (one brain) — this core
     # module holds no provider HTTP of its own.
     result = motherboard.openrouter_chat(model, prompt)

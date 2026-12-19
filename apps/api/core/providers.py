@@ -544,15 +544,15 @@ class OpenRouterAdapter(OpenAICompatibleAdapter):
     1,000/day. The ``:free`` roster churns frequently and is read live
     from https://openrouter.ai/api/v1/models (public, no key) — never
     hard-code the roster as permanent. Default model below was verified
-    on the live roster Dec 10, 2026 (11 :free models, incl.
-    ``google/gemma-4-31b-it:free`` and
-    ``nvidia/nemotron-3.5-super-vl:free``).
+    live Dec 19, 2026 (18 zero-priced models on /models; the old
+    ``meta/muse-ember-1.1:free`` slug now 404s "unavailable for free",
+    while ``z-ai/glm-5.3:free`` answered a real generation, cost 0).
     """
 
     name = "openrouter"
     display_name = "OpenRouter"
     capabilities = frozenset({"text"})
-    default_models = {"text": "meta/muse-ember-1.1:free"}
+    default_models = {"text": "z-ai/glm-5.3:free"}
     paid_only = False
     free_tier = ("Free :free models: 20 req/min, 50 req/day, no card. "
                  "1,000/day needs a one-time $10 top-up — never spent by this build")
