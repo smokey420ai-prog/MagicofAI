@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import logging
 import re
 import secrets
 import smtplib
@@ -56,6 +57,7 @@ from schemas import auth as s
 from schemas.user import UserOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+logger = logging.getLogger(__name__)
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _RESET_MAX_AGE_S = 3600
@@ -230,12 +232,30 @@ def _send_reset_email(email: str, token: str) -> bool:
     )
     try:
         with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as smtp:
+            smtp.ehlo()
             smtp.starttls()
+            smtp.ehlo()
             if settings.SMTP_USERNAME:
                 smtp.login(settings.SMTP_USERNAME, settings.SMTP_PASSWORD)
             smtp.send_message(msg)
         return True
-    except Exception:  # noqa: BLE001 - delivery failure is reported honestly
+    except Exception as exc:  # noqa: BLE001 - delivery failure is reported honestly
+        # Safe diagnostics only: exception type + SMTP reply, never
+        # credentials, the reset token, or the recipient address.
+        detail = ""
+        if isinstance(exc, smtplib.SMTPResponseException):
+            detail = f" code={exc.smtp_code} reply={exc.smtp_error!r}"
+        elif isinstance(exc, smtplib.SMTPRecipientsRefused):
+            detail = f" refused_codes={sorted({v[0] for v in exc.recipients.values()})}"
+        logger.error(
+            "password-reset email failed host=%s port=%s error=%s%s",
+            settings.SMTP_HOST, settings.SMTP_PORT, type(exc).__name__, detail,
+        )
+        print(
+            f"password-reset email failed host={settings.SMTP_HOST} "
+            f"port={settings.SMTP_PORT} error={type(exc).__name__}{detail}",
+            flush=True,
+        )
         return False
 
 
