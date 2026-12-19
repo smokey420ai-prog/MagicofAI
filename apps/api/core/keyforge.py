@@ -91,6 +91,11 @@ CATALOG: list[dict] = [
      "scopes": ["search", "reader"],
      "pricing_terms": "Free: token grant at signup (10M tokens), no card; search/reader draw tokens.",
      "region": "global", "status": "discovered"},
+    {"provider": "serper", "display_name": "Serper", "category": "research",
+     "auth_type": "api_key", "docs_url": "https://serper.dev",
+     "scopes": ["search"],
+     "pricing_terms": "Free: ~2,500 signup queries, finite (no monthly renewal), no card. Third research source behind Tavily/Jina to preserve credits.",
+     "region": "global", "status": "discovered"},
     {"provider": "unsplash", "display_name": "Unsplash", "category": "image",
      "auth_type": "api_key", "docs_url": "https://unsplash.com/documentation",
      "scopes": ["search_photos", "download_tracking"],
@@ -332,6 +337,24 @@ def _test_jina(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"Jina request failed: {exc}"
 
 
+def _test_serper(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: Serper Google search (1 free query). Success =
+    authenticated + reachable. The key is never echoed back."""
+    started = time.monotonic()
+    try:
+        r = httpx.post("https://google.serper.dev/search",
+                       json={"q": "test", "num": 1},
+                       headers={"X-API-KEY": secret,
+                                "Content-Type": "application/json"},
+                       timeout=20)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            return True, ms, f"Serper responded 200 ({len(r.json().get('organic', []))} organic results)"
+        return False, ms, f"Serper responded HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"Serper request failed: {exc}"
+
+
 def _test_coingecko(secret: str) -> tuple[bool, int | None, str]:
     """Real call: simple/price for bitcoin. Uses the free Demo key
     (x-cg-demo-api-key header) when one is configured; keyless public
@@ -571,6 +594,7 @@ _TESTERS = {
     "google_ai": ("GEMINI_API_KEY", _test_google_ai),
     "tavily": ("TAVILY_API_KEY", _test_tavily),
     "jina": ("JINA_API_KEY", _test_jina),
+    "serper": ("SERPER_API_KEY", _test_serper),
     "elevenlabs": ("ELEVENLABS_API_KEY", _test_elevenlabs),
     "cloudflare_workers_ai": ("CLOUDFLARE_API_TOKEN", _test_cloudflare),
     "coingecko": ("COINGECKO_API_KEY", _test_coingecko),

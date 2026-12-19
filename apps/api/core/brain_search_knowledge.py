@@ -2,7 +2,9 @@
 
 Built on Tavily free credits (1,000/month) for live web research, with
 Jina AI search (free tokens, Dec 19, 2026) as the second live source
-when Tavily is missing or fails, plus the existing local RAG
+when Tavily is missing or fails, Serper Google search (finite free
+signup queries, Dec 19, 2026) third so its one-time credits are
+preserved, plus the existing local RAG
 (``core.rag``) and canon graph for local knowledge. Live web research
 carries citations and staleness labels; without a live-search key the
 core stays in honest local-RAG mode and says so — it never invents
@@ -17,6 +19,7 @@ import datetime as dt
 
 import db_models as m
 from core import jina_search
+from core import serper_search
 from core import rag as rag_mod
 from core import rd_agents
 from sqlalchemy.orm import Session
@@ -39,13 +42,15 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
     missing: list[str] = []
     citations: list[dict] = []
     mode = "local_rag"
-    # Live research: Tavily first, Jina second, local RAG last. Each
+    # Live research: Tavily, Jina, Serper, then local RAG. Each
     # source is labelled honestly; failures are recorded, never faked.
     live_sources = []
     if rd_agents.tavily_configured():
         live_sources.append(("tavily", rd_agents.tavily_search, "1 free credit"))
     if jina_search.jina_configured():
         live_sources.append(("jina", jina_search.jina_search, "free Jina tokens"))
+    if serper_search.serper_configured():
+        live_sources.append(("serper", serper_search.serper_search, "1 free Serper query"))
     for source_name, search_fn, cost_label in live_sources:
         try:
             results = search_fn(query, max_results=5)
@@ -75,11 +80,11 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
         except Exception as exc:  # noqa: BLE001
             missing.append(f"Local RAG search failed: {exc}")
     if not citations:
-        missing.append("No citations found — neither live search (Tavily/Jina) nor the local knowledge base returned results for this query.")
+        missing.append("No citations found — neither live search (Tavily/Jina/Serper) nor the local knowledge base returned results for this query.")
     return {
         "search_knowledge": {"citations": citations, "staleness": [c.get("staleness") for c in citations],
                              "mode": mode,
-                             "note": "Live results are cited with staleness labels and their source (tavily/jina); without a live-search key the core uses local RAG only and never invents web results."},
+                             "note": "Live results are cited with staleness labels and their source (tavily/jina/serper); without a live-search key the core uses local RAG only and never invents web results."},
         "summary": f"Research via {mode}: {len(citations)} citations.",
         "done": done,
         "missing": missing,

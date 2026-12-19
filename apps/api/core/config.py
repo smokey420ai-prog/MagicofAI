@@ -123,6 +123,12 @@ class Settings(BaseSettings):
     # to Tavily/local RAG only. Wired Dec 19, 2026 as the second live
     # research source behind Tavily (core/jina_search.py).
     JINA_API_KEY: str = ""
+    # Serper Google search (free signup credits ~2,500 queries, finite,
+    # no card): third live research source behind Tavily and Jina so the
+    # one-time credits are preserved for outages/quota exhaustion
+    # (core/serper_search.py). Empty = Tavily/Jina/local RAG only.
+    # Wired Dec 19, 2026. Never billed by this build.
+    SERPER_API_KEY: str = ""
 
     # Unsplash stock photos (free tier, Demo mode 50 req/hour): real
     # photography for backgrounds/wallpapers with attribution preserved

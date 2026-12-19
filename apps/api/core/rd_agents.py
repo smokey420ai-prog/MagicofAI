@@ -115,8 +115,11 @@ def research_mode() -> str:
     if tavily_configured():
         return "tavily"
     from core import jina_search  # local import: avoids a cycle
+    from core import serper_search
 
-    return "jina" if jina_search.jina_configured() else "queue_doc"
+    if jina_search.jina_configured():
+        return "jina"
+    return "serper" if serper_search.serper_configured() else "queue_doc"
 
 
 def tavily_search(query: str, max_results: int = 5) -> list[dict]:
@@ -658,15 +661,19 @@ def run_research(
     sources: list[dict] = []
     error: str | None = None
     try:
-        if mode in ("tavily", "jina") and text.strip():
+        if mode in ("tavily", "jina", "serper") and text.strip():
             from core import jina_search  # local import: avoids a cycle
+            from core import serper_search
 
-            # Tavily first, Jina second; both honest, labelled by mode.
+            # Tavily, Jina, then Serper (finite free queries preserved
+            # last); all honest, labelled by mode.
             live = []
             if tavily_configured():
                 live.append(("tavily", tavily_search))
             if jina_search.jina_configured():
                 live.append(("jina", jina_search.jina_search))
+            if serper_search.serper_configured():
+                live.append(("serper", serper_search.serper_search))
             errors = []
             for source_name, search_fn in live:
                 try:
@@ -751,7 +758,7 @@ def run_research(
     run.status = "completed" if not error or findings else "failed"
     if error and findings:
         run.status = "completed"  # partial success is still a completed run
-    run.mode = mode  # actual source used (tavily/jina/queue_doc)
+    run.mode = mode  # actual source used (tavily/jina/serper/queue_doc)
     run.findings = findings
     run.sources = sources
     run.proposals_created = proposals_created
