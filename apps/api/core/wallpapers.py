@@ -339,9 +339,13 @@ def _fetch_ai_horde(prompt: str, width: int, height: int) -> tuple[bytes, str, s
     api_key = (settings.AI_HORDE_API_KEY or "").strip() or "0000000000"
     headers = {"apikey": api_key, "Content-Type": "application/json",
                "Client-Agent": "MagicOfAI:1.0:smokey420ai@gmail.com"}
-    # AI Horde wants multiples of 64, min 64.
-    w = max(64, (width // 64) * 64)
-    h = max(64, (height // 64) * 64)
+    # AI Horde wants multiples of 64, min 64. Requests over 576x576
+    # need kudos upfront (403 KudosUpfront, verified Dec 19, 2026 —
+    # the owner account holds 0 kudos), so scale the fallback down
+    # to fit 576 on the long side, keeping the aspect ratio.
+    scale = min(1.0, 576 / max(width, height, 1))
+    w = max(64, int(width * scale) // 64 * 64)
+    h = max(64, int(height * scale) // 64 * 64)
     deadline = time.monotonic() + 45
     try:
         r = httpx.post(
@@ -356,9 +360,15 @@ def _fetch_ai_horde(prompt: str, width: int, height: int) -> tuple[bytes, str, s
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=f"AI Horde fallback could not be reached. ({exc})") from exc
     if r.status_code not in (200, 202):
+        reason = ""
+        try:
+            reason = str((r.json() or {}).get("message") or "")[:200]
+        except Exception:  # noqa: BLE001
+            pass
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"AI Horde fallback returned HTTP {r.status_code} on submit.")
+            detail=(f"AI Horde fallback returned HTTP {r.status_code} "
+                    f"on submit. {reason}").strip())
     job_id = (r.json() or {}).get("id")
     if not job_id:
         raise HTTPException(
