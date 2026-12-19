@@ -34,4 +34,16 @@ Owner supplied a free CoinGecko Demo API key (verified live against
 
 ## Verification
 
-(Filled in after deploy — see final report / sync record.)
+- Local targeted tests with the installed key: configured true,
+  source label "coingecko api (free demo key)", live simple/price
+  returned BTC + ETH USD prices, 60s cache hit confirmed, KeyForge
+  catalog auth_type api_key, tester passed with key and keyless,
+  keyless label/headers correct, compile clean, secret scan clean.
+  (Full smoke suite not run — targeted only.)
+- Pushed to smokey420ai-prog/MagicofAI main: b27bbbd (8 files,
+  approved). Fresh git deployment dpl_8SJh4EsnBAePN5mu3wMCcMBL4Vjp
+  READY at b27bbbd; /health ok prod.
+- Live app-path check with a fresh test user: register 201 ->
+  GET /v1/trading/market?symbols=BTC,ETH 200, source "coingecko api
+  (free demo key)", both prices present, delayed label ->
+  unauthenticated 401.
