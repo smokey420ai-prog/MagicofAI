@@ -70,6 +70,15 @@ def _raise_for_status(resp: httpx.Response, action: str) -> dict:
     return body
 
 
+def _method_types(data: dict) -> None:
+    """Any card the user likes, in Stripe Checkout (Dec 19, 2026):
+    card (Visa/Mastercard/Amex/Discover/...) — Apple Pay / Google Pay
+    ride on the card type automatically where the buyer is eligible —
+    plus Link. Stripe only; no PayPal, no Cash App."""
+    for i, t in enumerate(["card", "link"]):
+        data[f"payment_method_types[{i}]"] = t
+
+
 def create_checkout_session(*, plan: str, user_id: str, email: str,
                             success_url: str, cancel_url: str,
                             trial_days: int = 7) -> dict:
@@ -96,6 +105,7 @@ def create_checkout_session(*, plan: str, user_id: str, email: str,
         "metadata[user_id]": user_id,
         "metadata[plan]": plan,
     }
+    _method_types(data)
     with httpx.Client(timeout=20) as client:
         resp = client.post(f"{STRIPE_API}/checkout/sessions",
                            headers=_auth(), data=data)
@@ -281,6 +291,7 @@ def create_credit_pack_session(*, price_id: str, credits: int, user_id: str,
         "metadata[credits]": str(credits),
         "metadata[user_id]": user_id,
     }
+    _method_types(data)
     with httpx.Client(timeout=20) as client:
         resp = client.post(f"{STRIPE_API}/checkout/sessions",
                            headers=_auth(), data=data)
@@ -309,6 +320,7 @@ def create_marketplace_session(*, product_name: str, amount_cents: int,
         "metadata[order_id]": order_id,
         "metadata[user_id]": user_id,
     }
+    _method_types(data)
     with httpx.Client(timeout=20) as client:
         resp = client.post(f"{STRIPE_API}/checkout/sessions",
                            headers=_auth(), data=data)

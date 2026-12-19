@@ -101,8 +101,12 @@ class Settings(BaseSettings):
     # Where Stripe sends the customer after checkout (configurable for prod).
     STRIPE_SUCCESS_URL: str = "http://localhost:3000/subscription/success?session_id={CHECKOUT_SESSION_ID}"
     STRIPE_CANCEL_URL: str = "http://localhost:3000/subscription?canceled=1"
-    # Stripe only (owner direction Dec 16, 2026): PayPal was removed.
-    # Customer payments settle daily into the Stripe business account;
+    # Stripe only (owner direction Dec 16, 2026; reaffirmed Dec 19,
+    # 2026 after briefly considering PayPal/Cash App — both dropped):
+    # users pay with any card they like (Visa/Mastercard/Amex/Discover
+    # etc.) plus Apple Pay / Google Pay / Link wallets where eligible,
+    # all through Stripe Checkout inside the app/website. Revenue
+    # settles daily into the Stripe business account (earnings pile);
     # the business debit card (ending 8365) spends from that account.
     STARTER_PRICE_CENTS: int = 500
     CREATOR_PRICE_CENTS: int = 1000

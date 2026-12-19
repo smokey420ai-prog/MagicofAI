@@ -64,7 +64,7 @@ export default function CreditsPage() {
         </div>
       )}
       <p className="text-sm opacity-80">
-        All sales are final — no refunds on credit purchases or anything else
+        Pay with any card you like, plus Apple Pay / Google Pay / Link where available. All sales are final — no refunds on credit purchases or anything else
         paid in the app. See the <Link href="/legal/refunds" className="underline">No-Refunds Policy</Link>.
         Credits are added only after your payment is verified.
       </p>

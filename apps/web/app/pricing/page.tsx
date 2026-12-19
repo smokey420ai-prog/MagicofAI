@@ -105,7 +105,7 @@ export default function PricingPage() {
           <b className="text-slate-300">No-refunds policy: all sales are final</b> — subscriptions,
           marketplace purchases, credits/packs, themes, and anything else paid in the app are
           not refunded. Cancel anytime to stop future billing; you keep access until the period
-          ends. Payments are processed securely by Stripe, and no charge is made during your
+          ends. Pay with any card you like — Visa, Mastercard, Amex, Discover and more — plus Apple Pay, Google Pay, or Link where available, all inside the app and website through secure Stripe checkout. No charge is made during your
           7-day free trial with 10,000 free credits (same as Studio). See the <Link href="/legal/refunds" className="underline">No-Refunds Policy</Link>.
         </p>
       </main>
