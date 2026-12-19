@@ -64,7 +64,7 @@ export default function CreditsPage() {
         </div>
       )}
       <p className="text-sm opacity-80">
-        Pay with any card you like, plus Apple Pay / Google Pay / Link where available. Prices shown exclude tax; sales tax/VAT is calculated at checkout based on your location and shown before you pay. All sales are final — no refunds on credit purchases or anything else
+        Pay with any card, Cash App Pay, Apple Pay, Google Pay, Link, Klarna, Affirm, Afterpay, Amazon Pay, bank payment (ACH) and more — every payment option Stripe offers for your location and purchase is shown at checkout. Prices shown exclude tax; sales tax/VAT is calculated at checkout based on your location and shown before you pay. All sales are final — no refunds on credit purchases or anything else
         paid in the app. See the <Link href="/legal/refunds" className="underline">No-Refunds Policy</Link>.
         Credits are added only after your payment is verified.
       </p>

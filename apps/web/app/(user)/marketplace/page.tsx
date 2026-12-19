@@ -135,7 +135,7 @@ export default function MarketplacePage() {
           </div>
 
           <p className="mb-4 text-xs text-slate-500">
-            Pay with any card you like, plus Apple Pay / Google Pay / Link where available. Prices shown exclude tax; sales tax/VAT is calculated at checkout based on your location and shown before you pay. No-refunds policy: all sales are final — marketplace purchases, subscriptions,
+            Pay with any card, Cash App Pay, Apple Pay, Google Pay, Link, Klarna, Affirm, Afterpay, Amazon Pay, bank payment (ACH) and more — every payment option Stripe offers for your location and purchase is shown at checkout. Prices shown exclude tax; sales tax/VAT is calculated at checkout based on your location and shown before you pay. No-refunds policy: all sales are final — marketplace purchases, subscriptions,
             credits/packs, themes, and anything else paid in the app are not refunded.
           </p>
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

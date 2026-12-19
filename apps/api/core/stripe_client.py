@@ -80,14 +80,24 @@ def _tax_checkout(data: dict) -> None:
     checkout and shown before payment. Products carry tax codes
     (subscriptions: SaaS personal use txcd_10103000; credits/marketplace
     digital items: electronically supplied services txcd_10000000).
-    Managed Payments controls payment methods itself (any card, Apple
-    Pay / Google Pay / Link always on) and rejects payment_method_types
-    / payment_method_configuration, so neither is sent. Billing address
-    is required so tax location is known; tax IDs can be entered.
-    No PayPal. (Cash App Pay is a Managed Payments local method Stripe
-    enables by default; removing it requires a Stripe Support request
-    for the "No local payment methods" configuration — it cannot be
-    pinned off via API/Dashboard.)"""
+    Managed Payments controls payment methods itself and rejects
+    payment_method_types / payment_method_configuration, so neither is
+    sent — Stripe presents every method it offers that the buyer and
+    purchase are eligible for (owner direction Dec 19, 2026: keep Cash
+    App and all payments that come with Stripe). Verified live Dec 19,
+    2026: sessions return payment_method_types [card, cashapp] with
+    Apple Pay / Google Pay / Link riding on card, and both account
+    payment-method configurations have every available method switched
+    on via API (card, cashapp, klarna, affirm, afterpay_clearpay,
+    amazon_pay, us_bank_account/ACH, acss_debit, pay_by_bank,
+    bancontact, blik, eps, mb_way, pix, satispay, wechat_pay,
+    apple_pay, google_pay, link). Managed Payments shows each buyer
+    the eligible subset by location/currency/mode (recurring vs
+    one-time); Klarna/Cash App Afterpay under Managed Payments may
+    additionally need Stripe Support's "All local payment methods"
+    opt-in. PayPal is not available on this US account
+    (available=false). Billing address is required so tax location is
+    known; tax IDs can be entered."""
     data["managed_payments[enabled]"] = "true"
     data["billing_address_collection"] = "required"
     data["tax_id_collection[enabled]"] = "true"
