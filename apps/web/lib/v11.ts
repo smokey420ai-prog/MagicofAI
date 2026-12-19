@@ -178,3 +178,46 @@ export function playSpeech(result: SpeakResult) {
     window.speechSynthesis.speak(utter);
   }
 }
+
+/* V11 re-audit gap closures (Dec 19, 2026): Universe Library (§23),
+   real notifications, social safety/collections (§39), account
+   export (§61). Errors surface verbatim, never fake a result. */
+export interface UniverseItem {
+  kind: string; id: string; title: string; subtitle: string | null;
+  created_at: string | null; updated_at: string | null;
+  visibility: string; source: string;
+}
+export const getUniverse = (q = "") =>
+  godGet<{ items: UniverseItem[]; counts: Record<string, number>;
+           total: number; note: string }>(
+    `v1/universe${q ? `?q=${encodeURIComponent(q)}` : ""}`, true);
+export const duplicateUniverseItem = (kind: string, id: string) =>
+  godPost<{ kind: string; id: string; title: string }>(
+    `v1/universe/${kind}/${id}/duplicate`, {}, true);
+
+export interface AppNotification {
+  id: string; type: string; title: string | null; body: string | null;
+  is_read: boolean; created_at: string | null;
+}
+export const getNotifications = () =>
+  godGet<{ notifications: AppNotification[]; unread: number }>(
+    "v1/notifications", true);
+export const markNotificationRead = (id: string) =>
+  godPost<{ id: string; is_read: boolean }>(
+    `v1/notifications/${id}/read`, {}, true);
+export const markAllNotificationsRead = () =>
+  godPost<{ marked_read: number }>("v1/notifications/read-all", {}, true);
+
+export const reportContent = (targetType: string, targetId: string,
+                              reason: string) =>
+  godPost<{ id: string; status: string; note: string }>(
+    "v1/social/report",
+    { target_type: targetType, target_id: targetId, reason }, true);
+export const getSaves = () =>
+  godGet<{ saves: string[]; collections: Record<string, string[]> }>(
+    "v1/social/saves", true);
+export const savePost = (postId: string, collection?: string) =>
+  godPost<{ saves: string[]; collections: Record<string, string[]> }>(
+    "v1/social/saves", { post_id: postId, collection }, true);
+export const getAccountExport = () =>
+  godGet<Record<string, unknown>>("v1/account/export", true);
