@@ -99,3 +99,10 @@ also goes to TikTok and YouTube.
   All pass. Full smoke suite not run (targeted only).
 - Web `tsc --noEmit` clean.
 - Keys untouched; new env settings are additive and empty by default.
+- Pushed `f32918f` (23 files, approved, secret-scan clean); fresh git
+  deployments API `dpl_8ywD48scBKwnyQ9NxqvsgKHBNg6h`, web
+  `dpl_4DUcZbEwoJ6FuiCTuL6AiX6iWrtn`.
+- Live: `/health` ok prod; `/v1/share/config` 200 with platforms;
+  web 200 with "Share Magic of AI" + four-plans copy in HTML; fresh
+  member register 201 → `/promo/team|queue|platforms` 403,
+  unauthenticated 401, cron unauthenticated 401.
