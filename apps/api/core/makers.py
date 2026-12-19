@@ -43,7 +43,7 @@ import db_models as m
 from . import gateway, plans
 from .wallpapers import LICENSE as IMAGE_LICENSE
 from .wallpapers import PROVIDER_NOTE as IMAGE_PROVIDER_NOTE
-from .wallpapers import _fetch_pollinations
+from .wallpapers import _fetch_image, _fetch_pollinations  # noqa: F401 (_fetch_pollinations kept for tests/monkeypatching)
 
 IMAGE_PROVIDER = "pollinations"
 TEXT_LICENSE = "Generated with a real AI model through the Magic of AI gateway (free-tier provider)."
@@ -2843,7 +2843,7 @@ def generate_image(
     width, height = maker.get("size") or IMAGE_SIZE
     aspect = maker.get("aspect") or IMAGE_ASPECT
     full_prompt = f"{clean}, {maker['styles'][style_key]['suffix']}, {maker['prompt_tail']}"
-    image_bytes, content_type, url = _fetch_pollinations(full_prompt, width, height)
+    image_bytes, content_type, url, provider, license_ = _fetch_image(full_prompt, width, height)
     row = m.AiCreation(
         user_id=user.id,
         kind=kind,
@@ -2853,9 +2853,9 @@ def generate_image(
         aspect=aspect,
         width=width,
         height=height,
-        provider=IMAGE_PROVIDER,
+        provider=provider,
         provider_url=url,
-        license=IMAGE_LICENSE,
+        license=license_,
         content_type=content_type,
         image_bytes=image_bytes,
         meta=meta or {},

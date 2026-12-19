@@ -43,7 +43,7 @@ def _pollinations(prompt: str) -> dict:
     the artifact record on success, or an honest error dict."""
     url = "https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt[:400]) + "?width=512&height=512"
     try:
-        r = httpx.get(url, timeout=60)
+        r = httpx.get(url, timeout=40)
         r.raise_for_status()
         ctype = r.headers.get("content-type", "")
         if not ctype.startswith("image/"):
@@ -78,13 +78,24 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
     # Default / image requests: attempt the real Pollinations call.
     if "video" not in lowered and "music" not in lowered and "audio" not in lowered or "image" in lowered or "picture" in lowered:
         image = _pollinations(prompt)
+        if image.get("verification") != "verified-green":
+            # AI Horde fallback (free, anonymous) before giving up.
+            try:
+                from core.wallpapers import _fetch_ai_horde
+                data, ctype, hurl = _fetch_ai_horde(prompt, 512, 512)
+                image = {"source": "ai_horde", "url": hurl,
+                         "license": LICENSES["ai_horde"], "bytes": len(data),
+                         "content_type": ctype, "verification": "verified-green",
+                         "note": "Pollinations failed; AI Horde fallback generated this image."}
+            except Exception as exc:  # noqa: BLE001
+                image = {**image, "fallback_error": f"AI Horde fallback also failed: {exc}"}
         artifacts.append(image)
         if image.get("verification") == "verified-green":
-            done.append(f"Image generated live via Pollinations ({image['bytes']} bytes, free, no key).")
+            done.append(f"Image generated live via {image['source']} ({image['bytes']} bytes, free).")
         else:
             missing.append(image.get("error", "Pollinations image generation failed."))
     artifacts.append({"source": "ai_horde", "license": LICENSES["ai_horde"],
-                      "note": "Free anonymous image gen (SD models) — available but slow (queue-based); not attempted here."})
+                      "note": "Free anonymous image gen (SD models); wired as fallback when Pollinations fails."})
     verified = any(a.get("verification") == "verified-green" for a in artifacts)
     return {
         "image_media": {"artifacts": artifacts, "ffmpeg": ffmpeg,

@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = ""
     WEB_BASE_URL: str = "http://localhost:3000"
+    # Vercel Cron secret: cron endpoint refuses all calls when unset.
+    CRON_SECRET: str = ""
+    # AI Horde image fallback (free). Empty = documented anonymous key.
+    AI_HORDE_API_KEY: str = ""
 
     # --- CORS ----------------------------------------------------------------
     CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"

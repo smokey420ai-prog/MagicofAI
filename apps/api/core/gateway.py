@@ -90,6 +90,7 @@ QUALITY: dict[tuple[str, str], float] = {
     ("cloudflare_workers_ai", "@cf/openai/gpt-oss-120b"): 0.84,
     ("nvidia-nim", "nvidia/nemotron-3.5-lightning-30b-a3b"): 0.80,
     ("ollama", "llama3.1"): 0.55,
+    ("pollinations", "openai"): 0.55,  # keyless free fallback, behind Gemini/OpenRouter/Cloudflare
     ("huggingface", "meta-llama/Llama-3.1-8B-Instruct"): 0.60,
     ("openai", "dall-e-3"): 0.88,
     ("gemini", "gemini-2.5-flash-image"): 0.85,
@@ -211,7 +212,7 @@ def _estimate_real_cost_cents(provider: str, model: str, capability: str, prompt
 #: ("Don't use Groq no more") — it is no longer a free route here.
 #: Cloudflare Workers AI joined the free routes Dec 10, 2026 (live: token
 #: verifies 200, 52 models listed, real inference reply).
-FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"ollama", "gemini", "openrouter", "nvidia-nim", "cloudflare_workers_ai"})
+FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"ollama", "gemini", "openrouter", "nvidia-nim", "cloudflare_workers_ai", "pollinations"})
 
 
 def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,

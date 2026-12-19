@@ -15,9 +15,11 @@ data deletion, nothing published publicly — those always need explicit
 owner approval and go to the queue). After the window, the gate returns
 unless renewed.
 
-HONEST LIMIT: the cycle runs only while the app is running — it cannot
-run while the app is off, because the app is local and not deployed.
-Do not claim background operation the deployment cannot support.
+HONEST LIMIT: locally the in-process scheduler runs while the app is
+running. On the live Vercel deployment there is no long-lived process,
+so Vercel Cron hits GET /v1/cron/brain-cycle (CRON_SECRET-protected)
+once a day (Hobby plan limit) and the endpoint runs whichever cycles
+are due — effectively daily on the free plan, not every 2 hours.
 
 ``dry_run=True`` detects + drafts without creating proposals or
 applying anything.
@@ -153,7 +155,7 @@ def cycle_status(db: Session) -> dict:
                   "finished_at": r.finished_at.isoformat() if r.finished_at else None,
                   "findings": r.findings, "proposals": r.proposals,
                   "applied": r.applied, "queued": r.queued} for r in runs],
-        "honest_limit": "The cycle runs only while the app is running — it cannot run while the app is off, because the app is local and not deployed.",
+        "honest_limit": "Locally runs while the app is running; live on Vercel via daily Cron tick (Hobby limit), due intervals enforced server-side.",
     }
 
 
@@ -297,7 +299,7 @@ def app_upgrade_status(db: Session) -> dict:
         "last_run": (_app_upgrade_run_out(last) if last else None),
         "next_run_at": _next_app_upgrade_run_at.isoformat() if _next_app_upgrade_run_at else None,
         "runs": [_app_upgrade_run_out(r) for r in runs],
-        "honest_limit": "The cycle runs only while the app is running — it cannot run while the app is off, because the app is local and not deployed.",
+        "honest_limit": "Locally runs while the app is running; live on Vercel via daily Cron tick (Hobby limit), due intervals enforced server-side.",
     }
 
 
@@ -314,7 +316,7 @@ def cycles_status(db: Session) -> dict:
              "enabled": app_upgrade["enabled"], "last_run": app_upgrade["last_run"],
              "next_run_at": app_upgrade["next_run_at"]},
         ],
-        "honest_limit": "Both cycles run only while the app is running — they cannot run while the app is off, because the app is local and not deployed.",
+        "honest_limit": "Locally runs while the app is running; live on Vercel via daily Cron tick (Hobby limit), due intervals enforced server-side.",
     }
 
 

@@ -134,6 +134,7 @@ PRICING_USD: dict[tuple[str, str], dict[str, float]] = {
     ("elevenlabs", "eleven_v4_turbo"): {"per_1k_chars": 0.04},
     ("ollama", "*"): {},  # local inference: free
     ("huggingface", "*"): {},  # HF Inference pricing varies by model; recorded as $0 estimate
+    ("pollinations", "*"): {"input_per_mtok": 0.0, "output_per_mtok": 0.0},  # keyless free text
 }
 
 
@@ -1113,6 +1114,64 @@ class OllamaAdapter(BaseProvider):
                               usage={"eval_count": body.get("eval_count")})
 
 
+
+class PollinationsTextAdapter(BaseProvider):
+    """Pollinations text generation — free, keyless (text.pollinations.ai).
+
+    Added Dec 19, 2026 at owner direction ("use another AI provider"):
+    Cerebras/Mistral free API tiers had ended by Dec 2026, so this
+    truly keyless route is the new provider. It joins the gateway as a
+    low-quality FREE fallback behind Gemini/OpenRouter/Cloudflare —
+    never ahead of them. Opt-in via POLLINATIONS_TEXT_ENABLED=true so
+    fresh installs/tests keep deterministic stub behaviour (same rule
+    as Ollama); production sets it. Anonymous rate limits apply
+    (one request at a time, spacing) — failures fall through honestly.
+    """
+
+    name = "pollinations"
+    display_name = "Pollinations (text)"
+    capabilities = frozenset({"text"})
+    default_models = {"text": "openai"}
+    free_tier = "Free keyless text generation (text.pollinations.ai), anonymous rate limits"
+    not_configured_note = ("Keyless free text route; set POLLINATIONS_TEXT_ENABLED=true to enable")
+
+    def is_configured(self) -> bool:
+        import os
+
+        return os.environ.get("POLLINATIONS_TEXT_ENABLED", "").strip().lower() in ("1", "true", "yes")
+
+    def _probe(self) -> tuple[bool, str]:
+        try:
+            with self._client() as client:
+                resp = client.get("https://text.pollinations.ai/models", timeout=10.0)
+        except Exception as exc:  # noqa: BLE001
+            return False, f"text.pollinations.ai unreachable: {exc}"
+        return resp.status_code == 200, f"GET /models returned HTTP {resp.status_code}"
+
+    def generate_text(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        self.require_configured()
+        model = model or self.default_models["text"]
+        started = time.monotonic()
+        import urllib.parse
+
+        url = ("https://text.pollinations.ai/"
+               + urllib.parse.quote(prompt[:4000])
+               + f"?model={urllib.parse.quote(model)}")
+        try:
+            with self._client() as client:
+                resp = client.get(url, timeout=45.0)
+        except httpx.HTTPError as exc:
+            raise ProviderError(f"pollinations text request failed: {exc}") from exc
+        self._raise_for_response(resp, self.name)
+        text = resp.text.strip()
+        if not text:
+            raise ProviderError("pollinations text returned empty output")
+        return ProviderResult(provider=self.name, model=model, text=text,
+                              cost_cents=0, cost_estimated=False,
+                              latency_ms=int((time.monotonic() - started) * 1000),
+                              usage={})
+
+
 # --------------------------------------------------------------------------
 # Registry
 # --------------------------------------------------------------------------
@@ -1127,6 +1186,7 @@ ADAPTERS: dict[str, type[BaseProvider]] = {
     "elevenlabs": ElevenLabsAdapter,
     "huggingface": HuggingFaceAdapter,
     "ollama": OllamaAdapter,
+    "pollinations": PollinationsTextAdapter,
 }
 
 #: Stub route provider -> real adapter name (gateway routing-table mapping).

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import datetime as dt
 import random
+import time
 import urllib.parse
 import uuid
 
@@ -33,8 +34,18 @@ from sqlalchemy.orm import Session
 import db_models as m
 
 from . import plans
+from .config import settings
 
 PROVIDER = "pollinations"
+FALLBACK_PROVIDER = "ai_horde"
+FALLBACK_LICENSE = (
+    "AI Horde free generation (community workers, anonymous/free key) — "
+    "see aihorde.net terms."
+)
+FALLBACK_PROVIDER_NOTE = (
+    "Generated free via AI Horde (community GPU workers) because the "
+    "primary free provider (Pollinations) failed."
+)
 LICENSE = (
     "Pollinations free generation (Classic API, keyless) — images are free to use "
     "and may carry a small Pollinations logo; see pollinations.ai terms."
@@ -279,7 +290,7 @@ def _fetch_pollinations(prompt: str, width: int, height: int) -> tuple[bytes, st
         + f"?width={width}&height={height}&seed={seed}"
     )
     try:
-        r = httpx.get(url, timeout=120, follow_redirects=True)
+        r = httpx.get(url, timeout=40, follow_redirects=True)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
@@ -317,6 +328,101 @@ def _fetch_pollinations(prompt: str, width: int, height: int) -> tuple[bytes, st
     return r.content, ctype.split(";")[0].strip(), url
 
 
+def _fetch_ai_horde(prompt: str, width: int, height: int) -> tuple[bytes, str, str]:
+    """AI Horde fallback (free, anonymous key documented by AI Horde).
+
+    Async generation: submit, poll check, download. Total budget
+    ~45s so the Vercel 60s function cap is respected. Raises
+    HTTPException honestly on any failure; nothing is faked.
+    """
+    api_key = (settings.AI_HORDE_API_KEY or "").strip() or "0000000000"
+    headers = {"apikey": api_key, "Content-Type": "application/json",
+               "Client-Agent": "MagicOfAI:1.0:smokey420ai@gmail.com"}
+    # AI Horde wants multiples of 64, min 64.
+    w = max(64, (width // 64) * 64)
+    h = max(64, (height // 64) * 64)
+    deadline = time.monotonic() + 45
+    try:
+        r = httpx.post(
+            "https://stablehorde.net/api/v2/generate/async",
+            headers=headers, timeout=15,
+            json={"prompt": prompt[:1000], "nsfw": False, "censor_nsfw": True,
+                  "models": ["stable_diffusion"],
+                  "params": {"width": w, "height": h, "steps": 20, "n": 1}},
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"AI Horde fallback could not be reached. ({exc})") from exc
+    if r.status_code not in (200, 202):
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"AI Horde fallback returned HTTP {r.status_code} on submit.")
+    job_id = (r.json() or {}).get("id")
+    if not job_id:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="AI Horde fallback returned no job id.")
+    img_url = None
+    while time.monotonic() < deadline:
+        time.sleep(4)
+        try:
+            c = httpx.get(f"https://stablehorde.net/api/v2/generate/check/{job_id}",
+                          headers=headers, timeout=10)
+            if c.status_code == 200 and (c.json() or {}).get("done"):
+                sres = httpx.get(
+                    f"https://stablehorde.net/api/v2/generate/status/{job_id}",
+                    headers=headers, timeout=10)
+                gens = (sres.json() or {}).get("generations") or []
+                if gens:
+                    img_url = gens[0].get("img")
+                break
+            if c.status_code == 200 and (c.json() or {}).get("faulted"):
+                break
+        except Exception:  # noqa: BLE001 - keep polling until deadline
+            continue
+    if not img_url:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="AI Horde fallback did not finish in time; no image was generated.")
+    try:
+        img = httpx.get(img_url, timeout=15, follow_redirects=True)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"AI Horde image download failed. ({exc})") from exc
+    ctype = img.headers.get("content-type", "")
+    if img.status_code != 200 or not ctype.startswith("image/") or not img.content:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="AI Horde fallback returned non-image content.")
+    return img.content, ctype.split(";")[0].strip(), img_url
+
+
+def _fetch_image(prompt: str, width: int, height: int) -> tuple[bytes, str, str, str, str]:
+    """Pollinations first; AI Horde fallback on any Pollinations failure.
+
+    Returns (bytes, content_type, url, provider, license) so rows are
+    labeled with the provider that actually generated the image.
+    """
+    try:
+        image_bytes, content_type, url = _fetch_pollinations(prompt, width, height)
+        return image_bytes, content_type, url, PROVIDER, LICENSE
+    except HTTPException as primary_exc:
+        try:
+            image_bytes, content_type, url = _fetch_ai_horde(prompt, width, height)
+            return image_bytes, content_type, url, FALLBACK_PROVIDER, FALLBACK_LICENSE
+        except HTTPException as fallback_exc:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=(
+                    "Both free image providers failed, so no image was "
+                    f"generated and nothing was faked. Pollinations: "
+                    f"{primary_exc.detail} AI Horde: {fallback_exc.detail}"
+                ),
+            ) from fallback_exc
+
+
 def generate(
     db: Session,
     user: m.User,
@@ -351,7 +457,7 @@ def generate(
     require_generation_budget(db, user)
     width, height = ASPECTS[aspect]
     full_prompt = f"{clean_prompt}, {STYLES[style_key]['suffix']}, wallpaper, no text, no watermark text"
-    image_bytes, content_type, url = _fetch_pollinations(full_prompt, width, height)
+    image_bytes, content_type, url, provider, license_ = _fetch_image(full_prompt, width, height)
     row = m.Wallpaper(
         user_id=user.id,
         purpose=purpose,
@@ -360,9 +466,9 @@ def generate(
         aspect=aspect,
         width=width,
         height=height,
-        provider=PROVIDER,
+        provider=provider,
         provider_url=url,
-        license=LICENSE,
+        license=license_,
         content_type=content_type,
         image_bytes=image_bytes,
     )
