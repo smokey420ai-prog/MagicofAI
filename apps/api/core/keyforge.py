@@ -116,6 +116,11 @@ CATALOG: list[dict] = [
      "scopes": ["current_weather", "forecast"],
      "pricing_terms": "Free: 60 calls/minute, 1,000,000 calls/month, no card. Results cached 30 min. New keys can take minutes to ~2 hours to activate (401 until then, reported honestly).",
      "region": "global", "status": "discovered"},
+    {"provider": "newsapi", "display_name": "NewsAPI", "category": "research",
+     "auth_type": "api_key", "docs_url": "https://newsapi.org/docs",
+     "scopes": ["headlines", "search_articles"],
+     "pricing_terms": "Free developer plan: ~100 requests/day, no card, articles delayed ~24h, officially development use only (paid plan required for production/commercial — not bought). Results cached 1 hour; top-headlines can return empty lists on this plan, reported honestly.",
+     "region": "global", "status": "discovered"},
     # --- model APIs (paid-only unless noted) ---
     {"provider": "openai", "display_name": "OpenAI", "category": "model",
      "auth_type": "api_key", "docs_url": "https://platform.openai.com/docs",
@@ -603,6 +608,26 @@ def _test_openweather(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"OpenWeather request failed: {exc}"
 
 
+def _test_newsapi(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: one-article everything search. Success = key
+    accepted and articles returned (top-headlines can be empty on
+    the developer plan, so it is not used as the proof). The key
+    rides in the X-Api-Key header and is never echoed back."""
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://newsapi.org/v2/everything",
+                      params={"q": "technology", "language": "en",
+                              "sortBy": "publishedAt", "pageSize": 1},
+                      headers={"X-Api-Key": secret}, timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200 and r.json().get("status") == "ok":
+            count = len(r.json().get("articles", []) or [])
+            return True, ms, f"NewsAPI responded 200 ({count} article(s) returned)"
+        return False, ms, f"NewsAPI responded HTTP {r.status_code}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"NewsAPI request failed: {exc}"
+
+
 def _test_cohere(secret: str) -> tuple[bool, int | None, str]:
     """Real call: list models. Success = authenticated + reachable."""
     started = time.monotonic()
@@ -635,6 +660,7 @@ _TESTERS = {
     "jamendo": ("JAMENDO_CLIENT_ID", _test_jamendo),
     "assemblyai": ("ASSEMBLYAI_API_KEY", _test_assemblyai),
     "openweather": ("OPENWEATHER_API_KEY", _test_openweather),
+    "newsapi": ("NEWS_API_KEY", _test_newsapi),
 }
 
 

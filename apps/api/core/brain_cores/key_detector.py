@@ -34,6 +34,7 @@ _KEY_UNLOCKS = {
     "pollinations": ("Pollinations.ai", "Free image generation, no key", None),
     "coingecko": ("CoinGecko", "Free read-only market data (Demo key raises limits; keyless public works without one)", "COINGECKO_API_KEY"),
     "alphavantage": ("Alpha Vantage", "Free read-only stock/ETF quotes (~25 requests/day; cached 1 hour)", "ALPHA_VANTAGE_API_KEY"),
+    "newsapi": ("NewsAPI", "Free developer-plan headlines/article search (~100 requests/day, delayed ~24h, development use; cached 1 hour)", "NEWS_API_KEY"),
 }
 
 

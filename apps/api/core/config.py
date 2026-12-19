@@ -175,6 +175,15 @@ class Settings(BaseSettings):
     # Wired Dec 19, 2026. Never a paid API.
     ALPHA_VANTAGE_API_KEY: str = ""
 
+    # NewsAPI headlines + article search (developer/free plan:
+    # ~100 requests/day, articles delayed ~24h, officially
+    # development use only — no paid plan bought): real articles
+    # for Gody/research, cached 1 hour (core/newsapi.py).
+    # top-headlines can return empty lists on this plan, reported
+    # honestly. Empty = news lookup honestly reports not
+    # configured. Wired Dec 19, 2026. Never billed by this build.
+    NEWS_API_KEY: str = ""
+
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive
     # from SECRET_KEY (still env-managed, server-side only). Labelled
