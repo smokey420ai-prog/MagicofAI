@@ -146,6 +146,14 @@ class Settings(BaseSettings):
     # (owner chose AssemblyAI over DeepL). Never billed by this build.
     ASSEMBLYAI_API_KEY: str = ""
 
+    # OpenWeather current weather + forecast (free tier: 60 calls/min,
+    # 1M/month, no card): real weather for Gody/planners, cached 30 min
+    # (core/openweather.py). New keys can take minutes to ~2 hours to
+    # activate; a 401 is reported honestly as pending activation.
+    # Empty = weather lookup honestly reports not configured.
+    # Wired Dec 19, 2026. Never a paid API.
+    OPENWEATHER_API_KEY: str = ""
+
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive
     # from SECRET_KEY (still env-managed, server-side only). Labelled

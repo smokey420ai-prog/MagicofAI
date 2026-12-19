@@ -106,6 +106,11 @@ CATALOG: list[dict] = [
      "scopes": ["transcribe"],
      "pricing_terms": "Free: signup credits (finite), no card; transcription draws credits per audio hour. Async jobs polled with honest pending state; exhaustion fails honestly, never billed by this build.",
      "region": "global", "status": "discovered"},
+    {"provider": "openweather", "display_name": "OpenWeather", "category": "data",
+     "auth_type": "api_key", "docs_url": "https://openweathermap.org/api",
+     "scopes": ["current_weather", "forecast"],
+     "pricing_terms": "Free: 60 calls/minute, 1,000,000 calls/month, no card. Results cached 30 min. New keys can take minutes to ~2 hours to activate (401 until then, reported honestly).",
+     "region": "global", "status": "discovered"},
     # --- model APIs (paid-only unless noted) ---
     {"provider": "openai", "display_name": "OpenAI", "category": "model",
      "auth_type": "api_key", "docs_url": "https://platform.openai.com/docs",
@@ -509,6 +514,32 @@ def _test_assemblyai(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"AssemblyAI request failed: {exc}"
 
 
+def _test_openweather(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: current weather for London. Success = key active.
+    A 401 on a new key usually means activation is still pending
+    (minutes to ~2 hours); the key rides in the query string and is
+    never echoed back."""
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://api.openweathermap.org/data/2.5/weather",
+                      params={"q": "London", "units": "imperial",
+                              "appid": secret},
+                      timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            data = r.json()
+            desc = ((data.get("weather") or [{}])[0] or {}).get("description", "")
+            temp = (data.get("main") or {}).get("temp")
+            return True, ms, f"OpenWeather responded 200 (London: {temp}F, {desc})"
+        if r.status_code == 401:
+            return False, ms, ("OpenWeather responded HTTP 401 — key not "
+                               "active yet (new keys can take minutes to "
+                               "~2 hours) or invalid")
+        return False, ms, f"OpenWeather responded HTTP {r.status_code}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"OpenWeather request failed: {exc}"
+
+
 def _test_cohere(secret: str) -> tuple[bool, int | None, str]:
     """Real call: list models. Success = authenticated + reachable."""
     started = time.monotonic()
@@ -538,6 +569,7 @@ _TESTERS = {
     "unsplash": ("UNSPLASH_ACCESS_KEY", _test_unsplash),
     "jamendo": ("JAMENDO_CLIENT_ID", _test_jamendo),
     "assemblyai": ("ASSEMBLYAI_API_KEY", _test_assemblyai),
+    "openweather": ("OPENWEATHER_API_KEY", _test_openweather),
 }
 
 
