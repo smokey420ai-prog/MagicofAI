@@ -362,7 +362,7 @@ def approval_queue(
     )
     for a in others:
         items.append(s.ApprovalQueueItemOut(
-            id=str(a.id), kind="approval_item", title=a.title, detail=a.detail,
+            id=str(a.id), kind=a.kind, title=a.title, detail=a.detail,
             risk=a.risk, status=a.status, created_at=a.created_at,
             proposal=None, payload=a.payload or {},
         ))
@@ -411,7 +411,7 @@ def decide_approval_queue(
     db.commit()
     db.refresh(item)
     return s.ApprovalQueueItemOut(
-        id=str(item.id), kind="approval_item", title=item.title, detail=item.detail,
+        id=str(item.id), kind=item.kind, title=item.title, detail=item.detail,
         risk=item.risk, status=item.status, created_at=item.created_at,
         proposal=None, payload=item.payload or {},
     )

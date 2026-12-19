@@ -32,7 +32,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 import db_models as m
-from core import brain_cycle
+from core import brain_cycle, promo_team
 from core.config import settings
 from core.deps import get_db, get_user_by_email
 
@@ -91,3 +91,18 @@ def brain_cycle_tick(request: Request, db: Session = Depends(get_db)):
     return {"ok": True, "ran": ran, "skipped": skipped,
             "note": ("Daily Vercel Cron tick (Hobby plan limit: once/day). "
                      "Due intervals enforced here: self-update 2h, app-upgrade 24h.")}
+
+
+@router.get("/promo-team")
+def promo_team_tick(request: Request, db: Session = Depends(get_db)):
+    """Daily autopilot tick for James's promo agent team: drafts a fresh
+    batch into the approval queue when due and publishes due drafts he
+    already explicitly approved to platforms he linked himself.
+    Unapproved drafts and unlinked platforms never post."""
+    if not _authorized(request):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    owner = get_user_by_email(db, settings.OWNER_EMAIL)
+    if owner is None:
+        return {"ok": True, "ran": False, "skipped": "owner_not_registered",
+                "note": "Owner account not registered yet; nothing ran."}
+    return promo_team.autopilot_tick(db, owner)

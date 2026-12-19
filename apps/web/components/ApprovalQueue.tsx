@@ -99,7 +99,21 @@ export default function ApprovalQueue({ onChanged }: { onChanged?: () => void })
                 <p className="font-semibold text-white">{item.title}</p>
                 <p className="mt-1 text-sm leading-relaxed text-slate-400">{item.detail}</p>
                 <p className="mt-2 flex flex-wrap gap-2 text-xs">
-                  <span className="badge badge-violet">{item.kind === "upgrade_proposal" ? "upgrade proposal" : item.kind}</span>
+                  <span className="badge badge-violet">
+                    {item.kind === "upgrade_proposal"
+                      ? "upgrade proposal"
+                      : item.kind === "promo_publish"
+                        ? item.payload?.ad_format
+                          ? `ad approval · ${String(item.payload.ad_format).replaceAll("_", " ")}`
+                          : "promo post approval"
+                        : item.kind.replaceAll("_", " ")}
+                  </span>
+                  {item.payload?.channel != null && (
+                    <span className="badge badge-violet">where: {String(item.payload.channel)}</span>
+                  )}
+                  {item.payload?.agent != null && (
+                    <span className="badge badge-violet">by agent: {String(item.payload.agent)}</span>
+                  )}
                   {item.proposal && <span className="badge badge-violet">{item.proposal.section}</span>}
                   {item.risk && <span className="badge badge-amber">risk: {item.risk}</span>}
                 </p>
@@ -139,14 +153,14 @@ export default function ApprovalQueue({ onChanged }: { onChanged?: () => void })
                 disabled={busy !== null}
                 onClick={() => decide(item, "approved")}
               >
-                ✓ Approve
+                ✓ Approve — run only this
               </button>
               <button
                 className="btn-sm flex-1 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-1.5 text-sm font-medium text-red-300 hover:bg-red-400/20 sm:flex-none sm:px-8"
                 disabled={busy !== null}
                 onClick={() => decide(item, "rejected")}
               >
-                ✕ Reject
+                ✕ Reject — discard
               </button>
             </div>
             {item.proposal && item.proposal.status === "approved" && (

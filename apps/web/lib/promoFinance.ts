@@ -7,7 +7,7 @@
  * (finance); without a session the calls resolve live:false.
  */
 
-import { backendGet, backendPost, type BackendResult } from "./backend";
+import { backendGet, backendPost, backendPut, type BackendResult } from "./backend";
 
 export interface PromoPersona {
   id: string;
@@ -188,4 +188,106 @@ export function money(cents: number): string {
   const sign = cents < 0 ? "-" : "";
   const abs = Math.abs(cents);
   return `${sign}$${Math.floor(abs / 100).toLocaleString()}.${String(abs % 100).padStart(2, "0")}`;
+}
+
+/* ---- Personal promoting assistant + agent team (Dec 19, 2026) ---- */
+
+export interface PromoPlatform {
+  platform: string;
+  label: string;
+  linked: boolean;
+  status: string;
+  can_auto_post: boolean;
+  share_url: string | null;
+  link_step: string | null;
+}
+
+export interface PromoQueueItem extends PromoDraft {
+  angle: string | null;
+  agent: string;
+  scheduled_for: string | null;
+  queue_status: string;
+  platform: string | null;
+  platform_linked: boolean;
+  platform_status: string;
+  share_url: string | null;
+  posted_externally: boolean;
+  external_ref: string | null;
+  note?: string;
+  ad_format: string | null;
+  app_link: string | null;
+  website_link: string | null;
+  image_creation_id: string | null;
+  image_url: string | null;
+  image_provider: string | null;
+  image_error: string | null;
+  storyboard: { scene: number; seconds: string; visual: string; voiceover: string; on_screen_text: string }[] | null;
+  render_status: string | null;
+  ad_spend_cents: number;
+}
+
+export interface PromoAutopilot {
+  enabled: boolean;
+  auto_draft: boolean;
+  posts_per_run: number;
+  interval_hours: number;
+  channels: string[];
+  angles: string[];
+  approval_mode: string;
+  last_run_at: string | null;
+}
+
+export interface PromoTeam {
+  assistant: PromoPersona;
+  team: { id: string; name: string; role: string; job: string; automatic: string }[];
+  angles: { id: string; label: string; topic: string; hook: string }[];
+  platforms: PromoPlatform[];
+  autopilot: PromoAutopilot;
+  analytics: {
+    queue_counts: Record<string, number>;
+    platforms_linked: string[];
+    platforms_not_linked: string[];
+    note: string;
+  };
+  bounds: string[];
+}
+
+export function promoTeam(): Promise<BackendResult<PromoTeam>> {
+  return backendGet<PromoTeam>("/promo/team");
+}
+
+export function promoQueue(): Promise<BackendResult<PromoQueueItem[]>> {
+  return backendGet<PromoQueueItem[]>("/promo/queue");
+}
+
+export function runPromoTeam(body: { count?: number } = {}): Promise<
+  BackendResult<{ drafts_created: number; note: string }>
+> {
+  return backendPost("/promo/team/run", body, { timeoutMs: 60000 });
+}
+
+export function generatePromoCampaign(): Promise<
+  BackendResult<{ drafts_created: number; note: string }>
+> {
+  return backendPost("/promo/campaigns/generate", {}, { timeoutMs: 60000 });
+}
+
+export function approvePromoDraft(id: string): Promise<BackendResult<PromoQueueItem>> {
+  return backendPost<PromoQueueItem>(`/promo/queue/${id}/approve`, {});
+}
+
+export function rejectPromoDraft(id: string): Promise<BackendResult<PromoQueueItem>> {
+  return backendPost<PromoQueueItem>(`/promo/queue/${id}/reject`, {});
+}
+
+export function setPromoAutopilot(body: Partial<PromoAutopilot>): Promise<BackendResult<PromoAutopilot>> {
+  return backendPut<PromoAutopilot>("/promo/autopilot", body);
+}
+
+export function createPromoAd(body: {
+  ad_format: "image_post" | "video_ad";
+  angle?: string;
+  channel?: string;
+}): Promise<BackendResult<PromoQueueItem>> {
+  return backendPost<PromoQueueItem>("/promo/ads", body, { timeoutMs: 90000 });
 }

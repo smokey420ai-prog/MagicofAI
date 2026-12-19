@@ -6,6 +6,7 @@ import { useState } from "react";
 import { initialsBg } from "@/lib/mock";
 import Logo from "@/components/Logo";
 import ProBadge from "@/components/ProBadge";
+import ShareButton from "@/components/ShareButton";
 
 interface TopBarProps {
   title: string;
@@ -50,6 +51,9 @@ export default function TopBar({ title, userName, userEmail, initials, role, vie
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <span className="hidden sm:inline-block">
+            <ShareButton label="Share" />
+          </span>
           <ProBadge />
 
           {role === "owner" && (
@@ -88,6 +92,9 @@ export default function TopBar({ title, userName, userEmail, initials, role, vie
                 </p>
               </div>
               <div className="border-t divider pt-1">
+                <div className="px-2 py-1 sm:hidden">
+                  <ShareButton />
+                </div>
                 <a href="/api/auth/logout" className="navlink text-red-300 hover:text-red-200">
                   <span>🚪</span> Sign out
                 </a>

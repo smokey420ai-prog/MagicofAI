@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Card from "@/components/Card";
+import ShareButton from "@/components/ShareButton";
+import { APP_URL } from "@/lib/share";
 import { trends, suggested, posts, initialsBg } from "@/lib/mock";
 
 export default function DiscoverPage() {
@@ -51,7 +53,16 @@ export default function DiscoverPage() {
                 </div>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-slate-200">{p.body}</p>
-              <p className="mt-3 text-xs text-slate-500">❤️ {p.likes} · 💬 {p.comments.length}</p>
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <p className="text-xs text-slate-500">❤️ {p.likes} · 💬 {p.comments.length}</p>
+                <ShareButton
+                  label="Share"
+                  className="btn-ghost btn-sm"
+                  url={`${APP_URL}/discover`}
+                  title={`Magic of AI — post by ${p.author}`}
+                  text={`${p.body} — made with Magic of AI. 7-day free trial with 10,000 credits:`}
+                />
+              </div>
             </Card>
           ))}
           {results.length === 0 && (

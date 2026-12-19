@@ -44,6 +44,28 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = ""
     WEB_BASE_URL: str = "http://localhost:3000"
+    # Public app/website link used by share buttons + promo agents
+    # (owner direction Dec 19, 2026). Cloud-hosted; no device needed.
+    PUBLIC_WEB_URL: str = "https://magic-of-ai-ai-open-world.vercel.app"
+    # --- Social posting (owner-linked accounts only, Dec 19, 2026) -----
+    # Empty = platform honestly "not linked": promo agents draft + queue
+    # and hand the owner a one-tap share link; nothing posts. Tokens are
+    # only ever set by the owner via env/KeyForge after linking his own
+    # accounts through each platform's OAuth — never passwords, never
+    # accounts created for him. Posting still needs his explicit
+    # approval per draft (standing hard bound).
+    FACEBOOK_PAGE_ID: str = ""
+    FACEBOOK_PAGE_ACCESS_TOKEN: str = ""
+    X_ACCESS_TOKEN: str = ""
+    INSTAGRAM_ACCESS_TOKEN: str = ""
+    TIKTOK_ACCESS_TOKEN: str = ""
+    YOUTUBE_ACCESS_TOKEN: str = ""
+    LINKEDIN_ACCESS_TOKEN: str = ""
+    REDDIT_ACCESS_TOKEN: str = ""
+    TELEGRAM_BOT_TOKEN: str = ""
+    TELEGRAM_CHAT_ID: str = ""
+    WHATSAPP_ACCESS_TOKEN: str = ""
+    PINTEREST_ACCESS_TOKEN: str = ""
     # Vercel Cron secret: cron endpoint refuses all calls when unset.
     CRON_SECRET: str = ""
     # AI Horde image fallback (free). Empty = documented anonymous key.

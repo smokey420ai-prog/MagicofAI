@@ -43,10 +43,10 @@ from core import gateway, plans
 PROMO_PERSONA: dict = {
     "id": "promoting-assistant",
     "name": "Promo",
-    "title": "Promoting Assistant",
+    "title": "James's Personal Promoting Assistant",
     "role_key": "promoting_assistant",
     "specialty": "promotion & marketing",
-    "tagline": "Drafts and plans promotion for Magic of AI — nothing goes public without your approval.",
+    "tagline": "James's personal promoting assistant — leads the promo agent team (Spark, Orbit, Echo, Lens). Nothing goes public without your approval.",
     "greeting": (
         "Hi, I'm Promo, your promoting assistant. Tell me what to promote — "
         "a feature, a launch, a sale — and I'll draft the post, ad idea or "
@@ -60,7 +60,10 @@ PROMO_PERSONA: dict = {
         "ad ideas, SEO titles and descriptions, launch announcements and outreach "
         "messages. Keep copy short, honest and specific — never invent features, "
         "prices, reviews or user counts. Prices are Starter $5/month, Creator "
-        "$10/month, 7-day free trial, owner free forever. Never claim a post was "
+        "$10/month, Pro $20/month, Studio $50/month; 7-day free trial with "
+        "10,000 credits (same as Studio); monthly credits per tier; Buy "
+        "Credits in-app; no-refund policy; cloud network only; owner free "
+        "forever. Never claim a post was "
         "published and never promise paid-ad spend."
     ),
     "capabilities": [
@@ -88,12 +91,15 @@ DRAFT_KINDS = (
 #: Starter gets the basic kinds only; Creator/trial/owner get all kinds.
 STARTER_KINDS = frozenset({"social_post", "seo_title", "seo_description"})
 
-CHANNELS = ("x", "instagram", "facebook", "tiktok", "youtube", "email", "app_store", "blog")
+CHANNELS = ("x", "instagram", "facebook", "tiktok", "youtube", "whatsapp", "telegram",
+            "reddit", "linkedin", "pinterest", "email", "app_store", "blog")
 
 #: Drafts per day by tier (None = uncapped).
 DRAFT_CAPS: dict[str, int | None] = {
     "starter": 5,
     "creator": 50,
+    "pro": 100,
+    "studio": 200,
     "trial": 10,
     "owner": None,
     "free": 0,

@@ -111,3 +111,31 @@ export async function serverBackendGet<T>(
     clearTimeout(timer);
   }
 }
+
+/** PUT JSON to the backend. Same honest-degrade contract as backendPost. */
+export async function backendPut<T>(
+  path: string,
+  body: unknown,
+  opts: { timeoutMs?: number; headers?: Record<string, string> } = {}
+): Promise<BackendResult<T>> {
+  const base = backendBase();
+  if (!base) return { live: false, data: null };
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 8000);
+  try {
+    const res = await fetch(`${base}${path}`, {
+      method: "PUT",
+      signal: ctrl.signal,
+      headers: { "Content-Type": "application/json", Accept: "application/json", ...(opts.headers ?? {}) },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+    if (!res.ok) return { live: false, data: null, status: res.status };
+    const data = (await res.json()) as T;
+    return { live: true, data };
+  } catch {
+    return { live: false, data: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}

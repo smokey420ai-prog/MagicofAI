@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import plans, promo_agent
+from core import plans, promo_agent, promo_team
 from core.deps import get_db
 from core.ids import as_uuid
 from core.security import require_owner
@@ -118,9 +118,10 @@ def get_draft(draft_id: str, owner: m.User = Depends(require_owner), db: Session
 
 @router.post("/drafts/{draft_id}/publish")
 def publish_draft(draft_id: str, owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
-    """Publish a draft. Blocked (409) until its approval item is approved
-    by the owner at PATCH /owner/approvals/{id}."""
-    return promo_agent.publish_draft(db, owner, _uuid_or_404(draft_id))
+    """Publish an APPROVED draft. Linked Telegram/Facebook post for real;
+    unlinked platforms return honest ready-to-post + share link. 409
+    until James explicitly approves — nothing posts without approval."""
+    return promo_team.publish(db, owner, _uuid_or_404(draft_id))
 
 
 # ----------------------------------------------------------------- calendar
@@ -202,3 +203,130 @@ def update_campaign(
 def performance(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     """Overall campaign performance — real recorded data only, never invented."""
     return promo_agent.overall_performance(db)
+
+
+# ------------------------------------------------- personal assistant + team
+class TeamRunIn(BaseModel):
+    count: int | None = Field(default=None, ge=1, le=10)
+    channels: list[str] | None = None
+    angles: list[str] | None = None
+
+
+class AutopilotIn(BaseModel):
+    enabled: bool | None = None
+    auto_draft: bool | None = None
+    posts_per_run: int | None = Field(default=None, ge=1, le=10)
+    interval_hours: int | None = Field(default=None, ge=1, le=168)
+    channels: list[str] | None = None
+    angles: list[str] | None = None
+
+
+class CampaignGenerateIn(BaseModel):
+    name: str | None = None
+    angles: list[str] | None = None
+    channels: list[str] | None = None
+
+
+class ScheduleIn(BaseModel):
+    scheduled_for: str  # ISO datetime
+
+
+@router.get("/team")
+def team(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    """Promo (personal assistant) + Spark/Orbit/Echo/Lens, platforms
+    linked/not-linked, autopilot settings, analytics. Owner-only."""
+    return promo_team.team_out(db)
+
+
+@router.get("/platforms")
+def platforms(owner: m.User = Depends(require_owner)):
+    return promo_team.platforms_out()
+
+
+@router.get("/angles")
+def angles(owner: m.User = Depends(require_owner)):
+    return [{"id": k, **v} for k, v in promo_team.ANGLES.items()]
+
+
+@router.get("/autopilot")
+def get_autopilot(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    return promo_team.get_autopilot(db)
+
+
+@router.put("/autopilot")
+def put_autopilot(payload: AutopilotIn, owner: m.User = Depends(require_owner),
+                  db: Session = Depends(get_db)):
+    """James controls autopilot. Approval mode is locked to "always" —
+    it cannot be switched off (standing hard bound)."""
+    return promo_team.set_autopilot(db, payload.model_dump(exclude_none=True))
+
+
+@router.post("/team/run")
+def run_team(payload: TeamRunIn, owner: m.User = Depends(require_owner),
+             db: Session = Depends(get_db)):
+    """Run the agent team now: Spark drafts, Orbit schedules, Echo
+    engagement draft, Lens analytics. All into the approval queue."""
+    return promo_team.run_team(db, owner, count=payload.count,
+                               channels=payload.channels, angles=payload.angles)
+
+
+@router.post("/campaigns/generate", status_code=201)
+def generate_campaign(payload: CampaignGenerateIn,
+                      owner: m.User = Depends(require_owner),
+                      db: Session = Depends(get_db)):
+    """Promo builds a campaign with a draft per angle, queued for approval."""
+    return promo_team.generate_campaign(db, owner, name=payload.name,
+                                        angles=payload.angles,
+                                        channels=payload.channels)
+
+
+@router.get("/queue")
+def queue(limit: int = Query(default=50, ge=1, le=100),
+          owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    """Approval queue: every draft with status, schedule, platform
+    linked/not-linked, and one-tap share link."""
+    return promo_team.list_queue(db, owner, limit=limit)
+
+
+@router.post("/queue/{draft_id}/approve")
+def approve_draft(draft_id: str, owner: m.User = Depends(require_owner),
+                  db: Session = Depends(get_db)):
+    return promo_team.decide_draft(db, owner, _uuid_or_404(draft_id), "approved")
+
+
+@router.post("/queue/{draft_id}/reject")
+def reject_draft(draft_id: str, owner: m.User = Depends(require_owner),
+                 db: Session = Depends(get_db)):
+    return promo_team.decide_draft(db, owner, _uuid_or_404(draft_id), "rejected")
+
+
+@router.post("/drafts/{draft_id}/schedule")
+def schedule_draft(draft_id: str, payload: ScheduleIn,
+                   owner: m.User = Depends(require_owner),
+                   db: Session = Depends(get_db)):
+    try:
+        when = dt.datetime.fromisoformat(payload.scheduled_for.replace("Z", "+00:00"))
+    except ValueError:
+        raise HTTPException(status_code=422, detail="scheduled_for must be an ISO datetime")
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=dt.timezone.utc)
+    return promo_team.schedule_draft(db, owner, _uuid_or_404(draft_id), when)
+
+
+class AdIn(BaseModel):
+    ad_format: str = Field(default="image_post")  # image_post | video_ad
+    angle: str = Field(default="makers")
+    channel: str | None = "facebook"
+    campaign_id: str | None = None
+
+
+@router.post("/ads", status_code=201)
+def create_ad(payload: AdIn, owner: m.User = Depends(require_owner),
+              db: Session = Depends(get_db)):
+    """Agents create an ad: image post (generated image + copy) or video
+    ad (script + storyboard, honestly labelled until rendered). Every
+    ad carries the app link and website link, costs $0, and waits for
+    James's approval button before any publishing."""
+    return promo_team.create_ad(db, owner, ad_format=payload.ad_format,
+                                angle=payload.angle, channel=payload.channel,
+                                campaign_id=payload.campaign_id)

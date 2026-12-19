@@ -16,15 +16,26 @@ import { useEffect, useState } from "react";
 import Card from "@/components/Card";
 import {
   PROMO_KINDS,
+  approvePromoDraft,
+  createPromoAd,
   createPromoDraft,
+  generatePromoCampaign,
   promoCalendar,
   promoCapabilities,
   promoDrafts,
+  promoQueue,
+  promoTeam,
   publishPromoDraft,
+  rejectPromoDraft,
+  runPromoTeam,
+  setPromoAutopilot,
   type CalendarEntry,
   type PromoCapabilities,
   type PromoDraft,
+  type PromoQueueItem,
+  type PromoTeam,
 } from "@/lib/promoFinance";
+import ShareButton from "@/components/ShareButton";
 
 export default function PromotingPage() {
   const [caps, setCaps] = useState<PromoCapabilities | null>(null);
@@ -38,6 +49,9 @@ export default function PromotingPage() {
   const [backendDown, setBackendDown] = useState(false);
   const [weeks, setWeeks] = useState(1);
   const [calendar, setCalendar] = useState<CalendarEntry[] | null>(null);
+  const [team, setTeam] = useState<PromoTeam | null>(null);
+  const [queue, setQueue] = useState<PromoQueueItem[] | null>(null);
+  const [running, setRunning] = useState(false);
 
   useEffect(() => {
     promoCapabilities().then((r) => {
@@ -47,11 +61,97 @@ export default function PromotingPage() {
     promoDrafts().then((r) => {
       if (r.live) setDrafts(r.data ?? []);
     });
+    promoTeam().then((r) => {
+      if (r.live && r.data) setTeam(r.data);
+    });
+    promoQueue().then((r) => {
+      if (r.live) setQueue(r.data ?? []);
+    });
   }, []);
 
   async function refreshDrafts() {
     const r = await promoDrafts();
     if (r.live) setDrafts(r.data ?? []);
+    const q = await promoQueue();
+    if (q.live) setQueue(q.data ?? []);
+    const t = await promoTeam();
+    if (t.live && t.data) setTeam(t.data);
+  }
+
+  async function runTeam() {
+    if (running) return;
+    setRunning(true);
+    setError(null);
+    const r = await runPromoTeam({});
+    setRunning(false);
+    if (!r.live || !r.data) {
+      setError("The agent team could not run — check the API connection and owner sign-in.");
+      return;
+    }
+    setNotice(r.data.note);
+    await refreshDrafts();
+  }
+
+  async function generateCampaign() {
+    if (running) return;
+    setRunning(true);
+    setError(null);
+    const r = await generatePromoCampaign();
+    setRunning(false);
+    if (!r.live || !r.data) {
+      setError("Campaign generation failed — check the API connection and owner sign-in.");
+      return;
+    }
+    setNotice(r.data.note);
+    await refreshDrafts();
+  }
+
+  async function toggleAutopilot() {
+    if (!team) return;
+    const r = await setPromoAutopilot({ enabled: !team.autopilot.enabled });
+    if (r.live && r.data) {
+      setTeam({ ...team, autopilot: r.data });
+      setNotice(
+        r.data.enabled
+          ? "Autopilot on: the team drafts and queues automatically. Publishing still needs your approval per draft."
+          : "Autopilot off: the team only runs when you tap Run team now."
+      );
+    }
+  }
+
+  async function makeAd(ad_format: "image_post" | "video_ad") {
+    if (running) return;
+    setRunning(true);
+    setError(null);
+    const r = await createPromoAd({ ad_format, angle: "makers", channel });
+    setRunning(false);
+    if (!r.live || !r.data) {
+      setError("Ad creation failed — check the API connection and owner sign-in.");
+      return;
+    }
+    setNotice(
+      ad_format === "image_post"
+        ? "Image ad created with app + website links — waiting in your approval queue. $0 ad spend."
+        : "Video ad script + storyboard created with app + website links — waiting in your approval queue. $0 ad spend."
+    );
+    await refreshDrafts();
+  }
+
+  async function decide(item: PromoQueueItem, decision: "approve" | "reject") {
+    setError(null);
+    const r = decision === "approve" ? await approvePromoDraft(item.id) : await rejectPromoDraft(item.id);
+    if (!r.live) {
+      setError("Could not record your decision — check the API connection.");
+      return;
+    }
+    setNotice(
+      decision === "approve"
+        ? item.platform_linked
+          ? "Approved. Publish will post to your linked account."
+          : "Approved. That platform is not linked, so Publish gives you a ready-to-post share link."
+        : "Rejected. Nothing will be posted."
+    );
+    await refreshDrafts();
   }
 
   async function draft() {
@@ -90,9 +190,7 @@ export default function PromotingPage() {
       );
       return;
     }
-    setNotice(
-      "Recorded as published in Magic of AI only — no external channel is connected, so nothing was posted to any outside service."
-    );
+    setNotice(r.data.note ?? "Published.");
     await refreshDrafts();
   }
 
@@ -111,7 +209,7 @@ export default function PromotingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">Promoting Assistant</h1>
+        <h1 className="page-title">Promo — Personal Promoting Assistant + Agent Team</h1>
         <p className="page-sub">
           {persona?.tagline ??
             "Drafts and plans promotion for Magic of AI — nothing goes public without owner approval."}
@@ -220,6 +318,142 @@ export default function PromotingPage() {
           </ul>
         </Card>
       )}
+
+      {team && (
+        <Card title="🤖 Your promo agent team" sub="Automatic drafting + scheduling — publishing always needs your approval">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {team.team.map((a) => (
+              <div key={a.id} className="rounded-lg border border-white/10 p-3">
+                <p className="text-sm font-semibold text-white">{a.name} · {a.role}</p>
+                <p className="mt-1 text-sm text-slate-300">{a.job}</p>
+                <p className="mt-1 text-xs text-slate-500">{a.automatic}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button className="btn-primary" onClick={runTeam} disabled={running}>
+              {running ? "Team working…" : "Run team now"}
+            </button>
+            <button className="btn-secondary" onClick={generateCampaign} disabled={running}>
+              Generate campaign (all angles)
+            </button>
+            <button className="btn-secondary" onClick={() => makeAd("image_post")} disabled={running}>
+              🖼️ Make image ad
+            </button>
+            <button className="btn-secondary" onClick={() => makeAd("video_ad")} disabled={running}>
+              🎬 Make video ad
+            </button>
+            <button className="btn-secondary" onClick={toggleAutopilot}>
+              Autopilot: {team.autopilot.enabled ? "ON" : "OFF"} — tap to {team.autopilot.enabled ? "pause" : "start"}
+            </button>
+            <ShareButton />
+          </div>
+          <p className="mt-3 text-xs text-slate-500">
+            Autopilot drafts {team.autopilot.posts_per_run} posts every {team.autopilot.interval_hours}h
+            into your approval queue (daily cloud tick). Approval mode: always — it cannot be
+            switched off. {team.autopilot.last_run_at ? `Last run ${team.autopilot.last_run_at}.` : "Not run yet."}
+          </p>
+          <ul className="mt-2 space-y-1 text-xs text-slate-500">
+            {team.bounds.map((b) => (
+              <li key={b}>• {b}</li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {team && (
+        <Card title="Social platforms" sub="Linked = you connected your own account; not linked = ready-to-post drafts">
+          <ul className="space-y-2 text-sm text-slate-300">
+            {team.platforms.map((pl) => (
+              <li key={pl.platform} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-2">
+                <span>
+                  <strong className="text-white">{pl.label}</strong>{" "}
+                  <span className={`badge ${pl.linked ? "badge-green" : "badge-amber"}`}>{pl.status}</span>
+                  {pl.can_auto_post && <span className="ml-2 text-xs text-emerald-300">approved drafts post automatically</span>}
+                  {!pl.linked && pl.link_step && <span className="block text-xs text-slate-500">{pl.link_step}</span>}
+                </span>
+                {pl.share_url && (
+                  <a href={pl.share_url} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-sm">
+                    Share link
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      <Card title="Approval queue" sub="Approve a draft to allow publishing — nothing posts without your approval">
+        {!queue ? (
+          <p className="text-sm text-slate-400">Loading queue… (needs the API + owner sign-in)</p>
+        ) : queue.length === 0 ? (
+          <p className="text-sm text-slate-400">Queue is empty — run the team or draft a post above.</p>
+        ) : (
+          <ul className="space-y-4">
+            {queue.map((item) => (
+              <li key={item.id} className="rounded-lg border border-white/10 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-white">
+                    {item.platform ?? "no platform"} · {item.angle ?? item.kind} · by {item.agent}
+                  </p>
+                  <span className={`badge ${item.queue_status === "posted" ? "badge-green" : item.queue_status === "awaiting_approval" ? "badge-amber" : "badge-violet"}`}>
+                    {item.queue_status.replaceAll("_", " ")} · {item.platform_status}
+                  </span>
+                </div>
+                <p className="mt-2 whitespace-pre-wrap text-sm text-slate-300">{item.text}</p>
+                {item.ad_format && (
+                  <div className="mt-3 rounded-lg border border-fuchsia-400/20 bg-fuchsia-400/5 p-3 text-sm text-slate-300">
+                    <p className="font-semibold text-white">
+                      {item.ad_format === "video_ad" ? "🎬 Video ad" : "🖼️ Image ad"} · $0 ad spend ·{" "}
+                      {item.render_status?.replaceAll("_", " ")}
+                    </p>
+                    {item.image_url && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.image_url} alt="Generated ad image" className="mt-2 max-h-64 rounded-lg" />
+                    )}
+                    {item.image_error && <p className="mt-2 text-xs text-amber-300">{item.image_error}</p>}
+                    {item.storyboard && (
+                      <ol className="mt-2 space-y-1 text-xs text-slate-400">
+                        {item.storyboard.map((sc) => (
+                          <li key={sc.scene}>
+                            <strong className="text-slate-200">Scene {sc.scene} ({sc.seconds}s):</strong> {sc.visual} — “{sc.voiceover}”
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                    <p className="mt-2 break-all text-xs text-slate-400">
+                      📱 App: {item.app_link} · 🌐 Website: {item.website_link}
+                    </p>
+                  </div>
+                )}
+                <p className="mt-2 text-xs text-slate-500">
+                  {item.scheduled_for ? `Scheduled ${item.scheduled_for} · ` : ""}
+                  {item.stub ? "[STUB] draft — no real generation was performed." : "Real generation."}
+                  {item.posted_externally ? " Posted to your linked account." : ""}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {item.queue_status === "awaiting_approval" && (
+                    <>
+                      <button className="btn-primary btn-sm" onClick={() => decide(item, "approve")}>Approve</button>
+                      <button className="btn-ghost btn-sm" onClick={() => decide(item, "reject")}>Reject</button>
+                    </>
+                  )}
+                  {item.queue_status === "approved_ready" && (
+                    <button className="btn-primary btn-sm" onClick={() => publish(item)}>
+                      {item.platform_linked ? "Publish to linked account" : "Publish (ready-to-post link)"}
+                    </button>
+                  )}
+                  {item.share_url && (
+                    <a href={item.share_url} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-sm">
+                      One-tap share
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <Card title="My drafts" sub="Each draft waits for owner approval before it can be published">
         {!drafts ? (

@@ -3,13 +3,14 @@ import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
 import Logo from "@/components/Logo";
 import ShaderBackground from "@/components/ShaderBackground";
+import ShareButton from "@/components/ShareButton";
 
 const FEATURES = [
   { icon: "✨", title: "Gody, your avatar assistant", text: "A companion that remembers your projects and helps across every studio by text or voice." },
   { icon: "🎨", title: "Creator studios", text: "Text, image, music, voice, audiobook and avatar generation from a single prompt — video arrives in Phase 3." },
   { icon: "🛍️", title: "Marketplace", text: "Owner-published characters, voices, avatar packs, backgrounds and templates with instant delivery." },
   { icon: "🌌", title: "Social feed", text: "Publish, like, comment and discover what the galaxy of creators is making right now." },
-  { icon: "💳", title: "Two simple plans", text: "7-day free trial with full Creator access, then Starter at $5/month or Creator at $10/month. Owner account free forever." },
+  { icon: "💳", title: "Four simple plans", text: "7-day free trial with 10,000 credits, then Starter $5, Creator $10, Pro $20 or Studio $50/month — each with monthly free credits. Owner account free forever." },
   { icon: "🕸️", title: "AI Network", text: "Connected AIs, smart routing and agent collaboration — plus your own personal agents from 18 templates." },
   { icon: "🛡️", title: "Consent-gated AI", text: "Voice cloning and publishing run through consent checks and audit trails by design." },
 ];
@@ -53,6 +54,7 @@ export default function LandingPage() {
             <Link href="/features" className="btn-ghost px-8 py-3 text-base">
               Explore features
             </Link>
+            <ShareButton className="btn-ghost px-8 py-3 text-base" />
           </div>
           <p className="mt-4 text-xs text-slate-500">7-day free trial · No credit card required · Cancel anytime</p>
 
@@ -117,9 +119,12 @@ export default function LandingPage() {
           <p className="mx-auto mt-3 max-w-xl text-slate-400">
             Be among the first creators building stories, art, music and voices with Gody at their side.
           </p>
-          <Link href="/register" className="btn-primary mt-8 px-10 py-3.5 text-base">
-            Create your account
-          </Link>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/register" className="btn-primary px-10 py-3.5 text-base">
+              Create your account
+            </Link>
+            <ShareButton className="btn-ghost px-8 py-3.5 text-base" />
+          </div>
         </section>
       </main>
       <PublicFooter />

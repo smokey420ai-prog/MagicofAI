@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ShareButton from "@/components/ShareButton";
 
 interface NavItem {
   href: string;
@@ -113,10 +114,10 @@ const OWNER_NAV: NavItem[] = [
   { href: "/owner/subscriptions", label: "Subscriptions", icon: "💳" },
   { href: "/owner/payments", label: "Payments", icon: "🧾" },
   { href: "/owner/marketing", label: "Marketing", icon: "📣" },
-  { href: "/owner/marketing/promoting", label: "Promoting Assistant", icon: "📣" },
+  { href: "/owner/marketing/promoting", label: "Promo Assistant + Team", icon: "📣" },
   { href: "/owner/moderation", label: "Moderation", icon: "🛡️" },
   { href: "/owner/agents", label: "Agent Ops", icon: "🤖" },
-  { href: "/owner/approvals", label: "Approvals", icon: "✅" },
+  { href: "/owner/approvals", label: "Approval Buttons", icon: "✅" },
   { href: "/owner/upgrades", label: "Research & Upgrades", icon: "🔬" },
   { href: "/owner/studio3d", label: "3D Studio", icon: "🧊" },
   { href: "/owner/flags", label: "Feature Flags", icon: "🚩" },
@@ -152,6 +153,9 @@ export default function Sidebar({
               {item.label}
             </Link>
           ))}
+          <div className="mt-2 border-t divider px-2 pt-3">
+            <ShareButton menuAlign="left" />
+          </div>
           <Link href="/home" className="navlink mt-2 border-t divider pt-3">
             <span className="text-lg">🔭</span>
             View as user
@@ -188,6 +192,9 @@ export default function Sidebar({
             ))}
           </div>
         ))}
+        <div className="mt-2 border-t divider px-2 pt-3">
+          <ShareButton menuAlign="left" />
+        </div>
       </nav>
     </aside>
   );

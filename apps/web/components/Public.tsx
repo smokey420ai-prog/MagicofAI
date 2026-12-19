@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import ShareButton from "@/components/ShareButton";
 
 const LINKS = [
   { href: "/features", label: "Features" },
@@ -23,6 +24,7 @@ export function PublicHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <ShareButton label="Share" />
           <Link href="/sign-in" className="btn-ghost btn-sm hidden sm:inline-flex">
             Sign in
           </Link>
@@ -44,6 +46,9 @@ export function PublicFooter() {
           <p className="mt-2 text-sm text-slate-400">
             One platform for AI-powered creation — social, studios, marketplace and your avatar companion.
           </p>
+          <div className="mt-4">
+            <ShareButton menuAlign="left" />
+          </div>
         </div>
         <div>
           <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Product</p>
