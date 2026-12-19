@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import trading as tr
+from core import alphavantage, trading as tr
 from core.deps import get_db
 from core.ids import as_uuid
 from core.security import get_current_user, require_owner
@@ -48,6 +48,22 @@ class RiskPolicyIn(BaseModel):
 def market(symbols: str = Query("BTC,ETH", description="comma-separated symbols"),
            user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     return tr.fetch_market(db, user, [s.strip() for s in symbols.split(",") if s.strip()])
+
+
+@router.get("/stocks/search")
+def stock_search(q: str = Query(..., min_length=1, description="company or symbol keywords"),
+                 user: m.User = Depends(get_current_user)):
+    """Alpha Vantage SYMBOL_SEARCH (free key, cached 24h). Honest 503
+    when unconfigured, 502 on rate limit/failure — no fake results."""
+    if not alphavantage.alphavantage_configured():
+        raise HTTPException(status_code=503,
+                            detail="Alpha Vantage is not configured (no API key)")
+    try:
+        results = alphavantage.symbol_search(q)
+    except alphavantage.AlphaVantageError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    return {"results": results, "source": "alphavantage",
+            "note": "Symbol lookup only; quotes via /v1/trading/market are delayed, research only."}
 
 
 @router.get("/market/history")

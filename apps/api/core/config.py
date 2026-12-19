@@ -167,6 +167,14 @@ class Settings(BaseSettings):
     # live-order path. Wired Dec 19, 2026. Never a paid API.
     COINGECKO_API_KEY: str = ""
 
+    # Alpha Vantage stock data (free tier: ~25 requests/day, no card):
+    # read-only stock/ETF quotes alongside CoinGecko crypto, cached
+    # 1 hour per symbol to respect the tight quota
+    # (core/alphavantage.py). Empty = stock symbols honestly report
+    # unknown. Paper trading only, never a live-order path.
+    # Wired Dec 19, 2026. Never a paid API.
+    ALPHA_VANTAGE_API_KEY: str = ""
+
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive
     # from SECRET_KEY (still env-managed, server-side only). Labelled

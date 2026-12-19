@@ -33,6 +33,7 @@ _KEY_UNLOCKS = {
     "ollama": ("Ollama (local)", "Free local open models (no key; needs a running server)", "OLLAMA_BASE_URL"),
     "pollinations": ("Pollinations.ai", "Free image generation, no key", None),
     "coingecko": ("CoinGecko", "Free read-only market data (Demo key raises limits; keyless public works without one)", "COINGECKO_API_KEY"),
+    "alphavantage": ("Alpha Vantage", "Free read-only stock/ETF quotes (~25 requests/day; cached 1 hour)", "ALPHA_VANTAGE_API_KEY"),
 }
 
 

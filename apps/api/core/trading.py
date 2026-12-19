@@ -1,9 +1,10 @@
 """Trading Intelligence — research + paper only (V4 §§20, 46).
 
 - Default mode research-only. NO live-order endpoints exist by design.
-- Market data: CoinGecko API (free Demo key when configured, else
-  keyless public), read-only. Every quote carries source + timestamp
-  + a delayed/real-time label.
+- Market data: CoinGecko API for crypto (free Demo key when
+  configured, else keyless public) and Alpha Vantage for stocks/ETFs
+  (free key, ~25 requests/day, quotes cached 1 hour), read-only.
+  Every quote carries source + timestamp + a delayed/real-time label.
 - Paper trades execute against SIMULATED balances with SIMULATED fills,
   visibly labeled. No fabricated prices, positions, returns, or fills.
 - Kill switch (default ON in the risk policy) halts paper trading.
@@ -18,7 +19,7 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 
 import db_models as m
-from core import coingecko
+from core import alphavantage, coingecko
 
 COINGECKO_BASE = coingecko.COINGECKO_BASE
 # CoinGecko ids for the symbols the research surface supports.
@@ -39,14 +40,24 @@ def _audit(db: Session, user: m.User, event_type: str, detail: dict) -> None:
     db.commit()
 
 
+# Alpha Vantage free tier is ~25 requests/day; cap stock lookups per
+# market request so one call cannot burn the day's quota (quotes are
+# cached 1 hour per symbol in core/alphavantage.py).
+MAX_STOCK_SYMBOLS_PER_REQUEST = 5
+
+
 def fetch_market(db: Session, user: m.User, symbols: list[str]) -> dict:
-    """Read-only CoinGecko fetch (free Demo key when configured, else
-    keyless public). On any failure the response says so honestly —
-    no fabricated prices, ever."""
+    """Read-only market fetch: CoinGecko for known crypto symbols,
+    Alpha Vantage for other symbols (stocks/ETFs) when configured.
+    On any failure the response says so honestly — no fabricated
+    prices, ever."""
     ids = [SYMBOL_TO_COINGECKO_ID[s.upper()] for s in symbols if s.upper() in SYMBOL_TO_COINGECKO_ID]
-    unknown = [s for s in symbols if s.upper() not in SYMBOL_TO_COINGECKO_ID]
+    non_crypto = [s for s in symbols if s.upper() not in SYMBOL_TO_COINGECKO_ID]
     quotes: list[dict] = []
+    stock_errors: dict[str, str] = {}
     source_note = coingecko.coingecko_source_label()
+    if non_crypto and alphavantage.alphavantage_configured():
+        source_note += " + alphavantage api (free key, stock quotes cached 1h)"
     if ids:
         try:
             data = coingecko.simple_price(ids)
@@ -74,12 +85,46 @@ def fetch_market(db: Session, user: m.User, symbols: list[str]) -> dict:
             db.commit()
             _audit(db, user, "market_fetch", {"symbols": symbols, "source": "coingecko"})
         except Exception as exc:  # noqa: BLE001
-            return {"quotes": [], "source": source_note, "error": f"CoinGecko request failed: {exc}",
-                    "data_type": "delayed",
-                    "note": "No prices are shown when the source is unreachable — prices are never fabricated."}
-    return {"quotes": quotes, "unknown_symbols": unknown,
+            if not non_crypto:
+                return {"quotes": [], "source": source_note, "error": f"CoinGecko request failed: {exc}",
+                        "data_type": "delayed",
+                        "note": "No prices are shown when the source is unreachable — prices are never fabricated."}
+            stock_errors["_crypto"] = f"CoinGecko request failed: {exc}"
+    # Stocks/ETFs via Alpha Vantage (free key, cached 1h, capped per
+    # request to protect the ~25/day quota). Unconfigured or failed
+    # symbols stay honestly unknown — never a fabricated price.
+    unknown = list(non_crypto)
+    if non_crypto and alphavantage.alphavantage_configured():
+        unknown = []
+        for symbol in non_crypto[:MAX_STOCK_SYMBOLS_PER_REQUEST]:
+            try:
+                q = alphavantage.global_quote(symbol)
+            except Exception as exc:  # noqa: BLE001
+                stock_errors[symbol.upper()] = str(exc)
+                unknown.append(symbol)
+                continue
+            now = _utcnow()
+            db.add(m.MarketDataSnapshot(
+                symbol=q["symbol"], source="alphavantage",
+                price_usd=Decimal(str(q["price_usd"])),
+                volume_24h_usd=Decimal(str(q["volume"])) if q.get("volume") else None,
+                data_type="delayed"))
+            quotes.append({**q, "fetched_at": now.isoformat()})
+        for symbol in non_crypto[MAX_STOCK_SYMBOLS_PER_REQUEST:]:
+            stock_errors[symbol.upper()] = (
+                f"skipped: max {MAX_STOCK_SYMBOLS_PER_REQUEST} stock symbols per "
+                "request on the Alpha Vantage free tier (~25 requests/day)")
+            unknown.append(symbol)
+        if any(q.get("source") == "alphavantage" for q in quotes):
+            db.commit()
+            _audit(db, user, "market_fetch",
+                   {"symbols": non_crypto, "source": "alphavantage"})
+    result = {"quotes": quotes, "unknown_symbols": unknown,
             "source": source_note, "data_type": "delayed",
             "note": "Prices are delayed public data, not real-time; research only, not investment advice."}
+    if stock_errors:
+        result["errors"] = stock_errors
+    return result
 
 
 def kill_switch_on(db: Session, user: m.User) -> bool:

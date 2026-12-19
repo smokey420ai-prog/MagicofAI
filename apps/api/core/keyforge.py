@@ -187,6 +187,11 @@ CATALOG: list[dict] = [
      "scopes": ["market_data"],
      "pricing_terms": "Free Demo key (~30 calls/min, 10k/month, no card) for read-only market data; keyless public API still works without one. Paper trading only.",
      "region": "global", "status": "discovered"},
+    {"provider": "alphavantage", "display_name": "Alpha Vantage", "category": "finance",
+     "auth_type": "api_key", "docs_url": "https://www.alphavantage.co/documentation/",
+     "scopes": ["market_data"],
+     "pricing_terms": "Free key (~25 requests/day, no card) for read-only stock/ETF quotes; quotes cached 1 hour to respect the quota. Paper trading only.",
+     "region": "global", "status": "discovered"},
     {"provider": "exa", "display_name": "Exa", "category": "research",
      "auth_type": "api_key", "docs_url": "https://docs.exa.ai",
      "scopes": ["search"],
@@ -376,6 +381,30 @@ def _test_coingecko(secret: str) -> tuple[bool, int | None, str]:
         return False, ms, f"CoinGecko responded HTTP {r.status_code}"
     except Exception as exc:  # noqa: BLE001
         return False, None, f"CoinGecko request failed: {exc}"
+
+
+def _test_alphavantage(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: GLOBAL_QUOTE for IBM (1 free-tier request). Success =
+    a real quote came back. Rate-limit Note/Information responses are
+    reported honestly. The key is never echoed back."""
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://www.alphavantage.co/query",
+                      params={"function": "GLOBAL_QUOTE", "symbol": "IBM",
+                              "apikey": secret},
+                      timeout=20)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code != 200:
+            return False, ms, f"Alpha Vantage responded HTTP {r.status_code}"
+        data = r.json()
+        if data.get("Note") or data.get("Information"):
+            return False, ms, "Alpha Vantage free-tier rate limit reached (~25 requests/day)"
+        quote = data.get("Global Quote") or {}
+        if quote.get("05. price"):
+            return True, ms, "Alpha Vantage responded 200 (IBM quote returned)"
+        return False, ms, "Alpha Vantage returned no quote for IBM"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"Alpha Vantage request failed: {type(exc).__name__}"
 
 
 def _test_openrouter(secret: str) -> tuple[bool, int | None, str]:
@@ -598,6 +627,7 @@ _TESTERS = {
     "elevenlabs": ("ELEVENLABS_API_KEY", _test_elevenlabs),
     "cloudflare_workers_ai": ("CLOUDFLARE_API_TOKEN", _test_cloudflare),
     "coingecko": ("COINGECKO_API_KEY", _test_coingecko),
+    "alphavantage": ("ALPHA_VANTAGE_API_KEY", _test_alphavantage),
     "openrouter": ("OPENROUTER_API_KEY", _test_openrouter),
     "nvidia-nim": ("NVIDIA_API_KEY", _test_nvidia_nim),
     "cohere": ("COHERE_API_KEY", _test_cohere),
