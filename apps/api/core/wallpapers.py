@@ -345,7 +345,7 @@ def _fetch_ai_horde(prompt: str, width: int, height: int) -> tuple[bytes, str, s
     try:
         r = httpx.post(
             "https://stablehorde.net/api/v2/generate/async",
-            headers=headers, timeout=15,
+            headers=headers, timeout=25,
             json={"prompt": prompt[:1000], "nsfw": False, "censor_nsfw": True,
                   "models": ["stable_diffusion"],
                   "params": {"width": w, "height": h, "steps": 20, "n": 1}},
