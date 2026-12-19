@@ -21,6 +21,15 @@ export default function RefundsPage() {
             </p>
           </section>
           <section>
+            <h2 className="font-semibold text-white">Taxes</h2>
+            <p className="mt-2">
+              Prices shown exclude tax. Sales tax/VAT is calculated at checkout based on your
+              location, added to the total, and shown before you pay; it appears on your
+              invoice/receipt. Tax amounts are part of the final sale and are covered by this
+              no-refunds policy, except where applicable law requires otherwise.
+            </p>
+          </section>
+          <section>
             <h2 className="font-semibold text-white">Try before you pay</h2>
             <p className="mt-2">
               Every new account starts with a 7-day free trial with full Creator access and no

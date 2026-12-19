@@ -304,7 +304,7 @@ export default function SubscriptionManager() {
                       : `Choose ${def.name} — ${def.priceLabel}`}
               </button>
               <p className="mt-2 text-center text-[11px] text-slate-500">
-                Pay with any card you like (Visa, Mastercard, Amex, Discover…) plus Apple Pay / Google Pay / Link where available — secure Stripe checkout in the app, 7-day free trial first, no charge during the trial. All sales are final: no refunds. Cancel anytime to stop future billing.
+                Pay with any card you like (Visa, Mastercard, Amex, Discover…) plus Apple Pay / Google Pay / Link where available — secure Stripe checkout in the app, 7-day free trial first, no charge during the trial. Prices exclude tax; sales tax/VAT is calculated at checkout based on your location and shown before you pay. All sales are final: no refunds. Cancel anytime to stop future billing.
               </p>
             </Card>
           );

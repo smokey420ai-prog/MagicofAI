@@ -101,7 +101,7 @@ export default function PricingPage() {
         </div>
 
         <p className="mt-8 text-center text-xs text-slate-500">
-          Prices in USD. Marketplace purchases are separate one-time payments.{" "}
+          Prices in USD, excluding tax — sales tax/VAT is calculated at checkout based on your location and shown before you pay. Marketplace purchases are separate one-time payments.{" "}
           <b className="text-slate-300">No-refunds policy: all sales are final</b> — subscriptions,
           marketplace purchases, credits/packs, themes, and anything else paid in the app are
           not refunded. Cancel anytime to stop future billing; you keep access until the period

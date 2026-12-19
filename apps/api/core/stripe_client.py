@@ -70,13 +70,27 @@ def _raise_for_status(resp: httpx.Response, action: str) -> dict:
     return body
 
 
-def _method_types(data: dict) -> None:
-    """Any card the user likes, in Stripe Checkout (Dec 19, 2026):
-    card (Visa/Mastercard/Amex/Discover/...) — Apple Pay / Google Pay
-    ride on the card type automatically where the buyer is eligible —
-    plus Link. Stripe only; no PayPal, no Cash App."""
-    for i, t in enumerate(["card", "link"]):
-        data[f"payment_method_types[{i}]"] = t
+def _tax_checkout(data: dict) -> None:
+    """Tax on everything (owner direction Dec 19, 2026).
+
+    Stripe Managed Payments is ON for every Checkout Session: Stripe is
+    merchant of record and calculates, collects, and remits sales tax /
+    VAT based on the buyer's location (automatic_tax liability=stripe,
+    verified live). Prices are tax-exclusive: tax is added on top at
+    checkout and shown before payment. Products carry tax codes
+    (subscriptions: SaaS personal use txcd_10103000; credits/marketplace
+    digital items: electronically supplied services txcd_10000000).
+    Managed Payments controls payment methods itself (any card, Apple
+    Pay / Google Pay / Link always on) and rejects payment_method_types
+    / payment_method_configuration, so neither is sent. Billing address
+    is required so tax location is known; tax IDs can be entered.
+    No PayPal. (Cash App Pay is a Managed Payments local method Stripe
+    enables by default; removing it requires a Stripe Support request
+    for the "No local payment methods" configuration — it cannot be
+    pinned off via API/Dashboard.)"""
+    data["managed_payments[enabled]"] = "true"
+    data["billing_address_collection"] = "required"
+    data["tax_id_collection[enabled]"] = "true"
 
 
 def create_checkout_session(*, plan: str, user_id: str, email: str,
@@ -95,17 +109,10 @@ def create_checkout_session(*, plan: str, user_id: str, email: str,
         "client_reference_id": user_id,
         "customer_email": email,
         "subscription_data[trial_period_days]": str(trial_days),
-        # Managed Payments is enabled by default on the owner's Stripe
-        # account and requires a product tax code on the $5/$10
-        # products; without one Stripe rejects the session (verified
-        # live Dec 16, 2026). Disable it per-session per Stripe's own
-        # error guidance — prices/products are untouched. The owner
-        # can instead set tax codes in the Dashboard and remove this.
-        "managed_payments[enabled]": "false",
         "metadata[user_id]": user_id,
         "metadata[plan]": plan,
     }
-    _method_types(data)
+    _tax_checkout(data)
     with httpx.Client(timeout=20) as client:
         resp = client.post(f"{STRIPE_API}/checkout/sessions",
                            headers=_auth(), data=data)
@@ -286,12 +293,12 @@ def create_credit_pack_session(*, price_id: str, credits: int, user_id: str,
         "cancel_url": cancel_url,
         "client_reference_id": user_id,
         "customer_email": email,
-        "managed_payments[enabled]": "false",
+        "invoice_creation[enabled]": "true",
         "metadata[kind]": "credit_pack",
         "metadata[credits]": str(credits),
         "metadata[user_id]": user_id,
     }
-    _method_types(data)
+    _tax_checkout(data)
     with httpx.Client(timeout=20) as client:
         resp = client.post(f"{STRIPE_API}/checkout/sessions",
                            headers=_auth(), data=data)
@@ -310,17 +317,18 @@ def create_marketplace_session(*, product_name: str, amount_cents: int,
         "line_items[0][price_data][currency]": "usd",
         "line_items[0][price_data][unit_amount]": str(amount_cents),
         "line_items[0][price_data][product_data][name]": product_name[:250],
+        "line_items[0][price_data][product_data][tax_code]": "txcd_10000000",
         "line_items[0][quantity]": "1",
         "success_url": success_url,
         "cancel_url": cancel_url,
         "client_reference_id": user_id,
         "customer_email": email,
-        "managed_payments[enabled]": "false",
+        "invoice_creation[enabled]": "true",
         "metadata[kind]": "marketplace",
         "metadata[order_id]": order_id,
         "metadata[user_id]": user_id,
     }
-    _method_types(data)
+    _tax_checkout(data)
     with httpx.Client(timeout=20) as client:
         resp = client.post(f"{STRIPE_API}/checkout/sessions",
                            headers=_auth(), data=data)
