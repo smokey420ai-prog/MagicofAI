@@ -37,8 +37,15 @@ key value is never printed or committed.
   (200, 1 article), routes registered, compile clean. (Full
   smoke suite not run — targeted only; only a few NewsAPI calls
   spent.)
-- Pushed to `smokey420ai-prog/MagicofAI` main and deployed;
-  live verification recorded in the follow-up delta commit.
+- Pushed to `smokey420ai-prog/MagicofAI` main: **7b8bfd4**
+  (8 files, approved, secret-scanned clean). Canonical repo
+  mirrored to `magic-of-ai-deploy/api-repo`.
+- Fresh git deployment **dpl_HLwgtUm2g141dU36VDSMiCnAYgLe** at
+  7b8bfd4; `/health` ok prod; unauthenticated news search 401.
+- Live app-path with a fresh test user: register 201 →
+  `GET /v1/news/search` 200, source=newsapi, 3 articles with
+  outlet/title/url/publishedAt + provider note →
+  `GET /v1/news/headlines?country=us` 200, 1 article.
 
 ## Honest limits
 
