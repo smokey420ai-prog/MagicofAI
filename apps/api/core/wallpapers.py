@@ -34,6 +34,7 @@ from sqlalchemy.orm import Session
 import db_models as m
 
 from . import plans
+from . import unsplash as unsplash_client
 from .config import settings
 
 PROVIDER = "pollinations"
@@ -478,6 +479,104 @@ def generate(
     return row
 
 
+# ------------------------------------------------------- Unsplash stock
+def stock_search(query: str, orientation: str | None = None) -> list[dict]:
+    """Real Unsplash stock photos for backgrounds/wallpapers.
+
+    Honest 503 when no key is configured; Unsplash failures (incl.
+    Demo-mode 50 req/hour rate limit) surface as honest 502s.
+    """
+    if not unsplash_client.unsplash_configured():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Unsplash stock photos are not configured (no UNSPLASH_ACCESS_KEY).",
+        )
+    try:
+        return unsplash_client.search_photos(query, per_page=12, orientation=orientation)
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)
+        ) from exc
+
+
+def use_stock_photo(
+    db: Session,
+    user: m.User,
+    *,
+    photo: dict,
+    aspect: str,
+    purpose: str,
+) -> m.Wallpaper:
+    """Save a chosen Unsplash photo as an own wallpaper/background row.
+
+    Triggers Unsplash download tracking (required when a photo is
+    used), downloads the real image bytes from images.unsplash.com,
+    and stores attribution in the row license. SSRF-guarded to
+    Unsplash hosts only; failures create no row and fake nothing.
+    Does not count against the AI generation cap (no generation).
+    """
+    if aspect not in ASPECTS:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"aspect must be one of {sorted(ASPECTS)}",
+        )
+    image_url = str(photo.get("regular_url") or photo.get("full_url") or "")
+    parsed = urllib.parse.urlparse(image_url)
+    if parsed.scheme != "https" or parsed.netloc != "images.unsplash.com":
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="image_url must be an images.unsplash.com URL from stock search",
+        )
+    # Download tracking first (Unsplash guideline: on actual use).
+    tracked = False
+    download_location = str(photo.get("download_location") or "")
+    if download_location:
+        try:
+            tracked = unsplash_client.trigger_download(download_location)
+        except RuntimeError:
+            tracked = False
+    try:
+        r = httpx.get(image_url, timeout=25, follow_redirects=True)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Unsplash photo download failed; nothing was saved. ({exc})",
+        ) from exc
+    ctype = r.headers.get("content-type", "")
+    if r.status_code != 200 or not ctype.startswith("image/") or not r.content:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unsplash returned non-image content; nothing was saved.",
+        )
+    width, height = ASPECTS[aspect]
+    photographer = str(photo.get("photographer_name") or "Unknown photographer")[:120]
+    attribution = str(photo.get("attribution") or f"Photo by {photographer} on Unsplash")
+    page = str(photo.get("photo_page_url") or "")
+    license_ = f"{unsplash_client.LICENSE} {attribution}."
+    if page:
+        license_ += f" Photo: {page}"
+    if not tracked:
+        license_ += " (Download tracking ping did not confirm.)"
+    row = m.Wallpaper(
+        user_id=user.id,
+        purpose=purpose,
+        prompt=(str(photo.get("description") or "Unsplash stock photo"))[:400],
+        style="unsplash-stock",
+        aspect=aspect,
+        width=width,
+        height=height,
+        provider="unsplash",
+        provider_url=page or image_url,
+        license=license_,
+        content_type=ctype.split(";")[0].strip(),
+        image_bytes=r.content,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
+
+
 # ------------------------------------------------------- background choice
 def _preference_row(db: Session, user: m.User) -> m.UserPreference | None:
     return (
@@ -534,7 +633,11 @@ def wallpaper_out(row: m.Wallpaper) -> dict:
         "width": row.width,
         "height": row.height,
         "provider": row.provider,
-        "provider_note": PROVIDER_NOTE,
+        "provider_note": (
+            unsplash_client.PROVIDER_NOTE if row.provider == "unsplash"
+            else FALLBACK_PROVIDER_NOTE if row.provider == FALLBACK_PROVIDER
+            else PROVIDER_NOTE
+        ),
         "license": row.license,
         "content_type": row.content_type,
         "bytes": len(row.image_bytes or b""),

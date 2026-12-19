@@ -91,6 +91,11 @@ CATALOG: list[dict] = [
      "scopes": ["search", "reader"],
      "pricing_terms": "Free: token grant at signup (10M tokens), no card; search/reader draw tokens.",
      "region": "global", "status": "discovered"},
+    {"provider": "unsplash", "display_name": "Unsplash", "category": "image",
+     "auth_type": "api_key", "docs_url": "https://unsplash.com/documentation",
+     "scopes": ["search_photos", "download_tracking"],
+     "pricing_terms": "Free: Demo mode 50 requests/hour (production approval raises it), no card. Attribution + download tracking required.",
+     "region": "global", "status": "discovered"},
     # --- model APIs (paid-only unless noted) ---
     {"provider": "openai", "display_name": "OpenAI", "category": "model",
      "auth_type": "api_key", "docs_url": "https://platform.openai.com/docs",
@@ -440,6 +445,25 @@ def _test_cloudflare(secret: str) -> tuple[bool, int | None, str]:
 
 
 
+def _test_unsplash(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: search one photo. Success = authenticated + reachable.
+    Note: counts against the Demo-mode 50 requests/hour budget."""
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://api.unsplash.com/search/photos",
+                      params={"query": "galaxy", "per_page": 1},
+                      headers={"Authorization": f"Client-ID {secret}",
+                               "Accept-Version": "v1"},
+                      timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            total = r.json().get("total", 0)
+            return True, ms, f"Unsplash responded 200 ({total} galaxy photos found)"
+        return False, ms, f"Unsplash responded HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"Unsplash request failed: {exc}"
+
+
 def _test_cohere(secret: str) -> tuple[bool, int | None, str]:
     """Real call: list models. Success = authenticated + reachable."""
     started = time.monotonic()
@@ -466,6 +490,7 @@ _TESTERS = {
     "openrouter": ("OPENROUTER_API_KEY", _test_openrouter),
     "nvidia-nim": ("NVIDIA_API_KEY", _test_nvidia_nim),
     "cohere": ("COHERE_API_KEY", _test_cohere),
+    "unsplash": ("UNSPLASH_ACCESS_KEY", _test_unsplash),
 }
 
 

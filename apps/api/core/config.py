@@ -124,6 +124,13 @@ class Settings(BaseSettings):
     # research source behind Tavily (core/jina_search.py).
     JINA_API_KEY: str = ""
 
+    # Unsplash stock photos (free tier, Demo mode 50 req/hour): real
+    # photography for backgrounds/wallpapers with attribution preserved
+    # and download tracking on use (core/unsplash.py). Empty = stock
+    # photo search honestly reports not configured. Wired Dec 19, 2026
+    # (owner chose Unsplash over Pexels). Never a paid API.
+    UNSPLASH_ACCESS_KEY: str = ""
+
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive
     # from SECRET_KEY (still env-managed, server-side only). Labelled

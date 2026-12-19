@@ -123,6 +123,64 @@ def generate_background(
     return {"wallpaper": wp.wallpaper_out(row), "background": wp.background_state(db, user)}
 
 
+class StockUseIn(BaseModel):
+    photo: dict
+    aspect: str = "16:9"
+    apply_as_background: bool = True
+
+
+# ------------------------------------------------------ Unsplash stock
+@router.get("/backgrounds/stock")
+def stock_photos(
+    query: str = Query(default="galaxy nebula", min_length=1, max_length=200),
+    orientation: str | None = Query(default="landscape"),
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Real Unsplash stock photos (free tier) with attribution.
+
+    Demo mode is 50 requests/hour; results are cached server-side.
+    """
+    plans.require_feature(db, user, "backgrounds")
+    if orientation not in (None, "landscape", "portrait", "squarish"):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="orientation must be landscape, portrait, or squarish",
+        )
+    photos = wp.stock_search(query, orientation=orientation)
+    return {
+        "source": "unsplash",
+        "query": query,
+        "photos": photos,
+        "provider_note": (
+            "Real stock photos from Unsplash (free tier, Demo mode "
+            "50 requests/hour). Photographer attribution is included "
+            "with every photo."
+        ),
+    }
+
+
+@router.post("/backgrounds/stock/use", status_code=status.HTTP_201_CREATED)
+def use_stock_photo(
+    payload: StockUseIn,
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Save a chosen Unsplash photo and optionally apply as background.
+
+    Triggers Unsplash download tracking and stores attribution.
+    """
+    plans.require_feature(db, user, "backgrounds")
+    row = wp.use_stock_photo(
+        db, user, photo=payload.photo, aspect=payload.aspect, purpose="background"
+    )
+    if payload.apply_as_background:
+        wp.set_background_choice(
+            db, user, {"kind": "wallpaper", "wallpaper_id": str(row.id)}
+        )
+    return {"wallpaper": wp.wallpaper_out(row), "background": wp.background_state(db, user)}
+
+
 # -------------------------------------------------------------- wallpapers
 @router.post("/wallpapers/generate", status_code=status.HTTP_201_CREATED)
 def generate_wallpaper(
