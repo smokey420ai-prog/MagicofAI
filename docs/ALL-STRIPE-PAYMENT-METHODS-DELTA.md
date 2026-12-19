@@ -67,3 +67,18 @@ Sessions expired unpaid; no payment completed.
   payment (ACH) and more — every payment option Stripe offers for
   your location and purchase is shown at checkout" on pricing,
   subscription manager, Buy Credits, and marketplace.
+
+## All money to the same place
+
+Owner direction: "And all money go to the some [same] place."
+Every payment method — card, Cash App Pay, Klarna, Affirm, Afterpay,
+Amazon Pay, bank/ACH, wallets, local methods — settles through the
+one Stripe account to the owner earnings pile (Stripe business
+account, daily settlement; business debit card spends from it;
+withdrawals passkey-approved). No method routes anywhere else; there
+is no second processor, account, or payout destination in checkout
+code. The webhook now records the actual payment method used
+(`payment_method`, `settles_to=owner_earnings_pile`) on every
+credit-pack, marketplace, and subscription payment event, and the
+earnings ledger entry description names the method (credit packs now
+write a ledger entry too).

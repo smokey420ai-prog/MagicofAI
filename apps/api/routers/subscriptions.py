@@ -267,12 +267,22 @@ def _handle_real_stripe_event(db: Session, event: dict) -> WebhookOut:
             _n = int(_meta.get("credits") or 0)
             granted = bool(_uid and _n > 0 and session_id
                            and _credits.grant_purchased(db, _uid, _n, session_id))
+            _pm = stripe_client.payment_method_type_for_session(obj)
+            if granted and isinstance(obj.get("amount_total"), int):
+                db.add(m.LedgerEntry(
+                    kind="credit_pack", amount_cents=obj["amount_total"],
+                    currency="USD",
+                    description=f"Credit pack {_n} credits via {_pm or 'stripe'}"
+                                " — settles to owner earnings pile",
+                    status="settled"))
             _record_event_once(
                 db, user_id=_uid, subscription_id=None, event_type=event_type,
                 provider="stripe", provider_event_id=event_id,
                 amount_cents=obj.get("amount_total") if isinstance(obj.get("amount_total"), int) else None,
                 payload={"stub": False, "kind": "credit_pack", "credits": _n,
-                         "granted": granted, "session_id": session_id})
+                         "granted": granted, "session_id": session_id,
+                         "payment_method": _pm,
+                         "settles_to": "owner_earnings_pile"})
             db.commit()
             if granted:
                 from core import notifications as _notify
@@ -297,16 +307,21 @@ def _handle_real_stripe_event(db: Session, event: dict) -> WebhookOut:
                     kind="marketplace",
                     amount_cents=int((order.total or _Dec("0")) * 100),
                     currency=order.currency,
-                    description=f"Marketplace order {order.id} (in-app checkout)",
+                    description=f"Marketplace order {order.id} via "
+                                f"{stripe_client.payment_method_type_for_session(obj) or 'stripe'}"
+                                " — settles to owner earnings pile",
                     status="settled"))
                 completed = True
+            _pm_mkt = stripe_client.payment_method_type_for_session(obj)
             _record_event_once(
                 db, user_id=order.user_id if order else None, subscription_id=None,
                 event_type=event_type, provider="stripe",
                 provider_event_id=event_id,
                 amount_cents=obj.get("amount_total") if isinstance(obj.get("amount_total"), int) else None,
                 payload={"stub": False, "kind": "marketplace",
-                         "order_id": _meta.get("order_id"), "completed": completed})
+                         "order_id": _meta.get("order_id"), "completed": completed,
+                         "payment_method": _pm_mkt,
+                         "settles_to": "owner_earnings_pile"})
             db.commit()
             return WebhookOut(stub=False, type=event_type, handled=True,
                               detail="Marketplace order completed; revenue to owner earnings.")
@@ -327,7 +342,9 @@ def _handle_real_stripe_event(db: Session, event: dict) -> WebhookOut:
                 db, user_id=sub.user_id, subscription_id=sub.id,
                 event_type=event_type, provider="stripe", provider_event_id=event_id,
                 amount_cents=amount_total if isinstance(amount_total, int) else int((sub.price_paid or Decimal(0)) * 100),
-                payload={"stub": False, "plan": sub.plan, "session_id": session_id},
+                payload={"stub": False, "plan": sub.plan, "session_id": session_id,
+                         "payment_method": stripe_client.payment_method_type_for_session(obj),
+                         "settles_to": "owner_earnings_pile"},
             )
             if isinstance(amount_total, int) and amount_total > 0:
                 db.add(m.Invoice(
@@ -339,7 +356,10 @@ def _handle_real_stripe_event(db: Session, event: dict) -> WebhookOut:
                 ))
                 db.add(m.LedgerEntry(
                     kind="subscription", amount_cents=amount_total, currency="USD",
-                    description=f"Stripe checkout completed: {plans.PLANS[sub.plan]['name']} — {sub.user_id}",
+                    description=f"Stripe checkout completed via "
+                                f"{stripe_client.payment_method_type_for_session(obj) or 'stripe'}: "
+                                f"{plans.PLANS[sub.plan]['name']} — {sub.user_id}"
+                                " — settles to owner earnings pile",
                     status="settled",
                 ))
             db.commit()

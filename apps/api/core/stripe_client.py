@@ -343,3 +343,28 @@ def create_marketplace_session(*, product_name: str, amount_cents: int,
         resp = client.post(f"{STRIPE_API}/checkout/sessions",
                            headers=_auth(), data=data)
     return _raise_for_status(resp, "create marketplace checkout session")
+
+
+def payment_method_type_for_session(session_obj: dict) -> str | None:
+    """Actual payment method used (card/cashapp/klarna/...), best-effort.
+
+    Every method settles to the same place — the owner's Stripe
+    business account (earnings pile); this only labels the ledger.
+    Reads the session's PaymentIntent; returns None on any failure so
+    webhook handling never breaks over a label."""
+    pi_id = session_obj.get("payment_intent")
+    if not pi_id or not isinstance(pi_id, str):
+        return None
+    try:
+        with httpx.Client(timeout=15) as client:
+            resp = client.get(f"{STRIPE_API}/payment_intents/{pi_id}",
+                              headers=_auth(),
+                              params={"expand[]": "payment_method"})
+        body = _raise_for_status(resp, "get payment intent")
+    except Exception:
+        return None
+    pm = body.get("payment_method")
+    if isinstance(pm, dict) and pm.get("type"):
+        return str(pm["type"])
+    types = body.get("payment_method_types") or []
+    return str(types[0]) if types else None
