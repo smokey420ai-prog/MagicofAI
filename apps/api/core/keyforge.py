@@ -101,6 +101,11 @@ CATALOG: list[dict] = [
      "scopes": ["search_tracks"],
      "pricing_terms": "Free: Client ID, no card, rate-limited. Tracks are Creative Commons; most are NC (non-commercial only) — attribution + exact license preserved, commercial filter available.",
      "region": "global", "status": "discovered"},
+    {"provider": "assemblyai", "display_name": "AssemblyAI", "category": "audio",
+     "auth_type": "api_key", "docs_url": "https://www.assemblyai.com/docs",
+     "scopes": ["transcribe"],
+     "pricing_terms": "Free: signup credits (finite), no card; transcription draws credits per audio hour. Async jobs polled with honest pending state; exhaustion fails honestly, never billed by this build.",
+     "region": "global", "status": "discovered"},
     # --- model APIs (paid-only unless noted) ---
     {"provider": "openai", "display_name": "OpenAI", "category": "model",
      "auth_type": "api_key", "docs_url": "https://platform.openai.com/docs",
@@ -487,6 +492,23 @@ def _test_jamendo(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"Jamendo request failed: {exc}"
 
 
+def _test_assemblyai(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: list transcripts. Success = authenticated + reachable.
+    Listing spends no transcription credits."""
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://api.assemblyai.com/v2/transcript",
+                      params={"limit": 1},
+                      headers={"authorization": secret}, timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            count = len(r.json().get("transcripts", []) or [])
+            return True, ms, f"AssemblyAI responded 200 ({count} transcript(s) listed)"
+        return False, ms, f"AssemblyAI responded HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"AssemblyAI request failed: {exc}"
+
+
 def _test_cohere(secret: str) -> tuple[bool, int | None, str]:
     """Real call: list models. Success = authenticated + reachable."""
     started = time.monotonic()
@@ -515,6 +537,7 @@ _TESTERS = {
     "cohere": ("COHERE_API_KEY", _test_cohere),
     "unsplash": ("UNSPLASH_ACCESS_KEY", _test_unsplash),
     "jamendo": ("JAMENDO_CLIENT_ID", _test_jamendo),
+    "assemblyai": ("ASSEMBLYAI_API_KEY", _test_assemblyai),
 }
 
 

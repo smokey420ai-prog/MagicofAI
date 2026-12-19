@@ -12,8 +12,12 @@ Voice-in / voice-out pipeline over ``/ws/assistant``:
   1. local faster-whisper (MIT) when the ``faster-whisper`` package is
      installed — fully local, free, no key; the tiny model downloads
      once from Hugging Face on first use;
-  2. OpenAI Whisper when ``OPENAI_API_KEY`` is set;
-  3. otherwise an honest "voice input not connected yet" response.
+  2. AssemblyAI when ``ASSEMBLYAI_API_KEY`` is set (free signup
+     credits, finite; async job polled inside the serverless cap,
+     honest pending state with transcript id if unfinished —
+     core/assemblyai.py, wired Dec 19, 2026);
+  3. OpenAI Whisper when ``OPENAI_API_KEY`` is set;
+  4. otherwise an honest "voice input not connected yet" response.
   (Dec 10, 2026: the Groq Whisper path was removed — Groq dropped
   entirely per owner direction. No Groq STT here.)
   A transcription is never fabricated.
@@ -71,21 +75,25 @@ def voice_status() -> dict:
     """What is actually connected right now (no secrets in the output)."""
     tts_key = bool(_env("ELEVENLABS_API_KEY"))
     stt_key = bool(_env("OPENAI_API_KEY"))
+    assemblyai_key = bool(_env("ASSEMBLYAI_API_KEY"))
     local_stt = _local_stt_available()
     stt_provider = ("faster-whisper-local" if local_stt
-                    else ("openai-whisper" if stt_key else None))
+                    else ("assemblyai" if assemblyai_key
+                          else ("openai-whisper" if stt_key else None)))
     return {
         "tts_connected": tts_key,
         "tts_provider": "elevenlabs" if tts_key else "elevenlabs-stub",
         "tts_local_available": False,
         "tts_local_note": "Local Kokoro-82M TTS is not wired yet (needs kokoro + soundfile + numpy). "
                           "Install with: pip install kokoro soundfile numpy",
-        "stt_connected": stt_key or local_stt,
+        "stt_connected": stt_key or local_stt or assemblyai_key,
         "stt_provider": stt_provider,
         "stt_local_available": local_stt,
+        "stt_assemblyai_configured": assemblyai_key,
         "note": (
             "Real voice needs ELEVENLABS_API_KEY (TTS) and a speech-to-text path: "
-            "local faster-whisper (pip install faster-whisper) or OPENAI_API_KEY (Whisper STT). "
+            "local faster-whisper (pip install faster-whisper), ASSEMBLYAI_API_KEY "
+            "(free credits), or OPENAI_API_KEY (Whisper STT). "
             "Without them, replies are text-only and voice calls return labelled stubs."
             if not (tts_key or local_stt) else "Voice input connected."
             if local_stt and not tts_key else "Voice fully connected."
@@ -246,7 +254,28 @@ def transcribe(audio_bytes: bytes, filename: str = "audio.webm") -> dict:
         return {"transcribed": True, "text": local_text, "stub": False,
                 "provider": "faster-whisper-local",
                 "detail": "Real local faster-whisper transcription."}
-    # 2) OpenAI Whisper (paid, key-gated). (Dec 10, 2026: the Groq Whisper
+    # 2) AssemblyAI (free signup credits, finite; async job polled
+    # within the serverless cap — honest pending state, never faked).
+    if _env("ASSEMBLYAI_API_KEY"):
+        from core import assemblyai
+
+        try:
+            result = assemblyai.transcribe_bytes(audio_bytes, poll_budget_s=35)
+        except RuntimeError as exc:
+            result = {"transcribed": False, "pending": False,
+                      "detail": f"{exc}; no text was produced."}
+        if result.get("transcribed") or result.get("pending"):
+            return result
+        # Completed-empty / error / exhausted credits: fall through to
+        # Whisper if configured, else report AssemblyAI's honest error.
+        if not _env("OPENAI_API_KEY"):
+            return {"transcribed": False, "text": None, "stub": False,
+                    "provider": "assemblyai",
+                    "transcript_id": result.get("transcript_id"),
+                    "status": result.get("status"),
+                    "detail": result.get("detail")
+                    or "AssemblyAI produced no text."}
+    # 3) OpenAI Whisper (paid, key-gated). (Dec 10, 2026: the Groq Whisper
     # path was removed — Groq dropped entirely per owner direction.)
     key = _env("OPENAI_API_KEY")
     if not key:
@@ -255,8 +284,9 @@ def transcribe(audio_bytes: bytes, filename: str = "audio.webm") -> dict:
             "text": None,
             "stub": True,
             "detail": "Voice input not connected yet — no speech-to-text provider is "
-                      "configured. Install faster-whisper locally (pip install faster-whisper) "
-                      "or set OPENAI_API_KEY to enable Whisper transcription. "
+                      "configured. Install faster-whisper locally (pip install faster-whisper), "
+                      "set ASSEMBLYAI_API_KEY (free credits), or set OPENAI_API_KEY "
+                      "to enable Whisper transcription. "
                       "No transcription was attempted and none is shown.",
         }
     import httpx

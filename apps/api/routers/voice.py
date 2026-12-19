@@ -4,8 +4,12 @@
   when ElevenLabs is configured, labelled stub otherwise).
 - ``POST /voice/transcribe`` — audio upload as base64 JSON (no multipart
   dependency); transcribed ONLY via a real STT path (local faster-whisper,
-  then OpenAI Whisper when OPENAI_API_KEY is set), otherwise an honest
+  then AssemblyAI free credits, then OpenAI Whisper), otherwise an honest
   "not connected yet" stub. Never fakes a transcription.
+- ``POST /voice/transcribe-url`` — transcribe a public audio URL via
+  AssemblyAI (async job polled inside the serverless cap; honest
+  pending state with transcript id if unfinished).
+- ``GET /voice/transcribe/{transcript_id}`` — poll an AssemblyAI job.
 - ``GET /voice/status`` — what is actually connected right now.
 
 Tier enforcement: basic TTS is a Starter feature (``voice_studio_basic``,
@@ -22,7 +26,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import plans, voice
+from core import assemblyai, plans, voice
 from core.deps import get_db
 from core.gateway import GatewayError, to_http_error
 from core.providers import ElevenLabsAdapter, ProviderError, ProviderUnavailableError
@@ -80,6 +84,54 @@ def transcribe(
     if not data:
         raise HTTPException(status_code=422, detail="Empty audio upload")
     return voice.transcribe(data, filename=payload.filename or "audio.webm")
+
+
+class TranscribeUrlIn(BaseModel):
+    audio_url: str = Field(min_length=8, max_length=2048,
+                           description="Public http(s) URL of the audio/video to transcribe")
+
+
+@router.post("/transcribe-url")
+def transcribe_url(
+    payload: TranscribeUrlIn,
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Real AssemblyAI transcription of a public audio URL.
+
+    Async job polled within the serverless cap; if AssemblyAI has not
+    finished, returns an honest pending state with the transcript id
+    to poll at GET /voice/transcribe/{transcript_id}. Free signup
+    credits are finite — exhaustion surfaces as an honest error.
+    """
+    plans.require_feature(db, user, "voice_studio_basic")
+    if not assemblyai.assemblyai_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="Transcription by URL is not configured yet "
+                   "(no AssemblyAI API key) — nothing was submitted.")
+    try:
+        return assemblyai.transcribe_url(payload.audio_url)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@router.get("/transcribe/{transcript_id}")
+def transcribe_status(
+    transcript_id: str,
+    user: m.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Poll an AssemblyAI transcript job; honest current status."""
+    plans.require_feature(db, user, "voice_studio_basic")
+    if not assemblyai.assemblyai_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="AssemblyAI is not configured yet — no job was checked.")
+    try:
+        return assemblyai.get_transcript(transcript_id)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 class CloneIn(BaseModel):

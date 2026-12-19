@@ -57,10 +57,14 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
         if not consent["voice_clone"]:
             missing.append("Voice-clone consent is not granted — record consent before cloning (existing consent gate).")
     elif "transcrib" in lowered or "speech to text" in lowered or "stt" in lowered:
-        path = "faster_whisper"
-        available = faster_whisper
-        detail = "faster-whisper local speech-to-text (free, offline)."
-        missing = [] if faster_whisper else ["faster-whisper is not installed (pip install faster-whisper) — local STT unavailable."]
+        assemblyai = bool(status.get("stt_assemblyai_configured"))
+        path = "faster_whisper" if faster_whisper else "assemblyai"
+        available = faster_whisper or assemblyai
+        detail = ("faster-whisper local speech-to-text (free, offline)."
+                  if faster_whisper else
+                  "AssemblyAI speech-to-text (free signup credits, finite; "
+                  "async jobs with honest pending state).")
+        missing = [] if available else ["No STT path configured: install faster-whisper locally or set ASSEMBLYAI_API_KEY (free credits)."]
     else:
         path = "kokoro" if kokoro else ("edge_tts" if edge_tts else "elevenlabs")
         available = kokoro or edge_tts or status.get("tts_connected", False)
@@ -76,7 +80,8 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
     return {
         "voice": {"path": path, "available": bool(available), "consent": consent,
                   "status": status, "paths": {"kokoro": kokoro, "edge_tts": edge_tts,
-                                             "chatterbox": chatterbox, "faster_whisper": faster_whisper},
+                                             "chatterbox": chatterbox, "faster_whisper": faster_whisper,
+                                             "assemblyai": bool(status.get("stt_assemblyai_configured"))},
                   "detail": detail,
                   "note": "Voice paths are reported from what is actually installed/configured — nothing is faked. Cloning needs consent and stays non-commercial per the free plans."},
         "summary": f"Voice path '{path}' is {'available' if available else 'not available'} ({detail})",

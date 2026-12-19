@@ -138,6 +138,14 @@ class Settings(BaseSettings):
     # Wired Dec 19, 2026 (owner chose Jamendo over Freesound).
     JAMENDO_CLIENT_ID: str = ""
 
+    # AssemblyAI transcription (free signup credits, finite): real
+    # speech-to-text for voice/audio/video makers, async jobs polled
+    # within the Vercel 60s cap with honest pending state
+    # (core/assemblyai.py). Empty = STT falls back to local
+    # faster-whisper / OpenAI Whisper only. Wired Dec 19, 2026
+    # (owner chose AssemblyAI over DeepL). Never billed by this build.
+    ASSEMBLYAI_API_KEY: str = ""
+
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive
     # from SECRET_KEY (still env-managed, server-side only). Labelled
