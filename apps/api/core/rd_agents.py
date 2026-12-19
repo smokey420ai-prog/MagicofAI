@@ -112,7 +112,11 @@ def tavily_configured() -> bool:
 
 
 def research_mode() -> str:
-    return "tavily" if tavily_configured() else "queue_doc"
+    if tavily_configured():
+        return "tavily"
+    from core import jina_search  # local import: avoids a cycle
+
+    return "jina" if jina_search.jina_configured() else "queue_doc"
 
 
 def tavily_search(query: str, max_results: int = 5) -> list[dict]:
@@ -654,14 +658,30 @@ def run_research(
     sources: list[dict] = []
     error: str | None = None
     try:
-        if mode == "tavily" and text.strip():
-            try:
-                tavily_results = tavily_search(text, max_results=5)
-                findings = tavily_results
-                sources = [{"title": r["title"], "url": r["url"]} for r in tavily_results if r.get("url")]
-            except RuntimeError as exc:
-                error = str(exc)
-                # Honest fallback: Tavily failed, use queue/doc research.
+        if mode in ("tavily", "jina") and text.strip():
+            from core import jina_search  # local import: avoids a cycle
+
+            # Tavily first, Jina second; both honest, labelled by mode.
+            live = []
+            if tavily_configured():
+                live.append(("tavily", tavily_search))
+            if jina_search.jina_configured():
+                live.append(("jina", jina_search.jina_search))
+            errors = []
+            for source_name, search_fn in live:
+                try:
+                    results = search_fn(text, max_results=5)
+                    if results:
+                        findings = results
+                        sources = [{"title": r["title"], "url": r["url"]} for r in results if r.get("url")]
+                        mode = source_name
+                        break
+                    errors.append(f"{source_name} returned no results")
+                except RuntimeError as exc:
+                    errors.append(str(exc))
+            if not findings:
+                error = "; ".join(errors) or "live search returned nothing"
+                # Honest fallback: live search failed, use queue/doc research.
                 findings, sources = doc_research(text)
                 if topic and topic.source_url:
                     sources.insert(0, {"title": "Owner-submitted source", "url": topic.source_url})
@@ -731,6 +751,7 @@ def run_research(
     run.status = "completed" if not error or findings else "failed"
     if error and findings:
         run.status = "completed"  # partial success is still a completed run
+    run.mode = mode  # actual source used (tavily/jina/queue_doc)
     run.findings = findings
     run.sources = sources
     run.proposals_created = proposals_created

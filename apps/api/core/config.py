@@ -118,6 +118,11 @@ class Settings(BaseSettings):
     # only (mode "queue_doc"). Setting a key enables live web research
     # (mode "tavily"). Never a paid API.
     TAVILY_API_KEY: str = ""
+    # Jina AI free tier: search (s.jina.ai) + reader (r.jina.ai) draw on
+    # free tokens granted at signup, no card. Empty = research falls back
+    # to Tavily/local RAG only. Wired Dec 19, 2026 as the second live
+    # research source behind Tavily (core/jina_search.py).
+    JINA_API_KEY: str = ""
 
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive

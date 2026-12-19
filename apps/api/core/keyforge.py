@@ -86,6 +86,11 @@ CATALOG: list[dict] = [
      "scopes": ["search", "extract"],
      "pricing_terms": "Free: 1,000 credits/mo, no card.",
      "region": "global", "status": "discovered"},
+    {"provider": "jina", "display_name": "Jina AI", "category": "research",
+     "auth_type": "api_key", "docs_url": "https://jina.ai/reader",
+     "scopes": ["search", "reader"],
+     "pricing_terms": "Free: token grant at signup (10M tokens), no card; search/reader draw tokens.",
+     "region": "global", "status": "discovered"},
     # --- model APIs (paid-only unless noted) ---
     {"provider": "openai", "display_name": "OpenAI", "category": "model",
      "auth_type": "api_key", "docs_url": "https://platform.openai.com/docs",
@@ -291,6 +296,22 @@ def _test_tavily(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"Tavily request failed: {exc}"
 
 
+def _test_jina(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: Jina search. Success = authenticated + reachable."""
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://s.jina.ai/test",
+                      headers={"Authorization": f"Bearer {secret}",
+                               "Accept": "application/json"},
+                      timeout=20)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            return True, ms, f"Jina responded 200 ({len(r.json().get('data', []))} search results)"
+        return False, ms, f"Jina responded HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"Jina request failed: {exc}"
+
+
 def _test_coingecko() -> tuple[bool, int | None, str]:
     started = time.monotonic()
     try:
@@ -438,6 +459,7 @@ def _test_cohere(secret: str) -> tuple[bool, int | None, str]:
 _TESTERS = {
     "google_ai": ("GEMINI_API_KEY", _test_google_ai),
     "tavily": ("TAVILY_API_KEY", _test_tavily),
+    "jina": ("JINA_API_KEY", _test_jina),
     "elevenlabs": ("ELEVENLABS_API_KEY", _test_elevenlabs),
     "cloudflare_workers_ai": ("CLOUDFLARE_API_TOKEN", _test_cloudflare),
     "coingecko": (None, lambda _secret: _test_coingecko()),
