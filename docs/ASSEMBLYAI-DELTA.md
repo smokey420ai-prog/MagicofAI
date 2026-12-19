@@ -51,3 +51,12 @@ repo `.env`; never printed, never committed).
 - Transcriptions are real AssemblyAI output labelled
   `source=assemblyai` — never fabricated.
 - No spending, no Groq/SambaNova.
+- Pushed to `smokey420ai-prog/MagicofAI` main: commit **7eedb34**
+  (8 files, approved, secret-scanned clean).
+- Fresh git deployment **dpl_7e6hYzkQnSfBm7uBz9F7QqerGbso** READY at
+  7eedb34; `/health` ok prod.
+- Live app-path check with a fresh test user: register 201 →
+  `GET /voice/status` 200 (stt_provider=assemblyai,
+  stt_assemblyai_configured=true) → `GET /voice/transcribe/{id}`
+  200, source=assemblyai, status=completed, real text →
+  unauthenticated transcribe-url 401.
