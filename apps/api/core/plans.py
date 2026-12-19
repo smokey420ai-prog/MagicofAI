@@ -749,7 +749,11 @@ def entitlements_for(db: Session, user: m.User) -> dict:
     tier = get_user_tier(db, user)
     sub = latest_subscription(db, user)
     allowed = features_for_tier(tier)
+    from core import credits as _credits
+    _c = _credits.ensure_grants(db, user)
     return {
+        "credits": {"balance": _c["balance"], "monthly_allowance": _c["monthly_allowance"],
+                    "unlimited": _c["unlimited"]},
         "tier": tier,
         "tier_name": tier_definition(tier)["name"],
         "purchasable_tiers": [t["id"] for t in TIER_DEFINITIONS if t["purchasable"]],

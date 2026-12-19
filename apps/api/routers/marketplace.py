@@ -1,8 +1,13 @@
-"""Marketplace — owner-published assets. Checkout is mocked at launch.
+"""Marketplace — owner-published assets, bought inside the app.
 
-The canonical ``orders`` table has no payment-provider session column, so
-mock Stripe sessions live in an in-memory map (dev/mock only — a real
-integration would persist them).
+Dec 19, 2026 owner direction: users purchase everything in the app /
+website and never go to Stripe manually; Stripe is only the invisible
+processor behind in-app checkout, and all money goes to the owner
+earnings pile (Stripe business account -> business debit card, owner
+withdrawals page). Real Stripe Checkout Session (price_data) when
+configured; order completes ONLY on the verified webhook, which also
+writes the earnings ledger row. Mock session only when Stripe is not
+configured (dev), clearly labeled cs_mock_. No-refund policy applies.
 """
 
 from __future__ import annotations
@@ -72,8 +77,6 @@ def get_product(product_id: str, db: Session = Depends(get_db)):
 def checkout(payload: CheckoutIn, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     product = _get_product_or_404(db, payload.product_id)
 
-    # Mock Stripe Checkout session — no real keys at launch.
-    session_id = f"cs_mock_{secrets.token_hex(12)}"
     order = m.Order(
         user_id=user.id,
         product_id=product.id,
@@ -84,8 +87,27 @@ def checkout(payload: CheckoutIn, user: m.User = Depends(get_current_user), db: 
     db.add(order)
     db.commit()
     db.refresh(order)
+    from core import stripe_client
+    from core.brain_payment import stripe_configured
+    from core.config import settings
+    amount_cents = int((product.price or Decimal("0")) * 100)
+    if stripe_configured() and amount_cents > 0:
+        try:
+            session = stripe_client.create_marketplace_session(
+                product_name=product.name, amount_cents=amount_cents,
+                order_id=str(order.id), user_id=str(user.id), email=user.email,
+                success_url=settings.STRIPE_SUCCESS_URL.replace(
+                    "/subscription/success", "/marketplace?bought=1"),
+                cancel_url=settings.STRIPE_CANCEL_URL.replace(
+                    "/subscription?canceled=1", "/marketplace?canceled=1"))
+        except (stripe_client.StripeError, stripe_client.StripeNotConfigured) as exc:
+            raise HTTPException(status_code=502, detail=str(exc))
+        return CheckoutOut(session_id=session["id"],
+                           checkout_url=session["url"],
+                           product=_product_out(product))
+    # Stripe not configured (dev only): labeled mock, never in prod.
+    session_id = f"cs_mock_{secrets.token_hex(12)}"
     MOCK_SESSIONS[session_id] = order.id
-
     return CheckoutOut(
         session_id=session_id,
         checkout_url=f"https://checkout.stripe.com/mock/{session_id}",

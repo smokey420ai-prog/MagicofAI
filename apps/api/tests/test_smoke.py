@@ -40,6 +40,9 @@ API_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWNER_EMAIL = "smokey420ai@gmail.com"
 
 client = TestClient(main.app)
+from core.config import settings as _cfg
+from core.passkey import hash_passkey as _hp
+_cfg.WITHDRAWAL_PASSKEY_HASH = _hp("1234", "00112233445566778899aabbccddeeff")
 
 # Tables must exist for pytest runs too: pytest calls test functions
 # directly (no `with client:` lifespan trigger), so create them at
@@ -100,6 +103,55 @@ def test_billing_plans_four_tiers():
     assert r.status_code == 200, r.text
     assert {p["id"] for p in r.json()} == {"starter", "creator", "pro", "studio"}
     assert all(p["trial_days"] == 7 for p in r.json())
+
+
+
+def test_credits_trial_packs_and_passkey():
+    """Dec 19, 2026: monthly credits per tier, trial = Studio amount
+    (10,000), Buy Credits packs granted only by verified webhook,
+    withdrawal approval requires passkey."""
+    from core import credits as _credits
+    assert _credits.MONTHLY_CREDITS == {"free": 0, "starter": 500, "creator": 1500,
+                                        "pro": 4000, "studio": 10000, "trial": 10000}
+    assert _credits.CREDIT_PACKS == {1000: 500, 3000: 1000, 10000: 2500}
+    import uuid as _uuid
+    email = f"credits-{_uuid.uuid4().hex[:8]}@example.com"
+    r = client.post("/auth/register", json={"email": email, "password": "test-password-123"})
+    assert r.status_code in (200, 201), r.text
+    tok = r.json().get("token") or r.json().get("access_token")
+    h = {"Authorization": f"Bearer {tok}"} if tok else {}
+    if not h:
+        r = client.post("/auth/login", json={"email": email, "password": "test-password-123"})
+        tok = r.json().get("token") or r.json().get("access_token")
+        h = {"Authorization": f"Bearer {tok}"}
+    r = client.get("/v1/credits", headers=h)
+    assert r.status_code == 200, r.text
+    assert r.json()["balance"] == 10000 and r.json()["monthly_allowance"] == 10000, r.json()
+    # idempotent: second read does not re-grant
+    r = client.get("/v1/credits", headers=h)
+    assert r.json()["balance"] == 10000, r.json()
+    # entitlements expose credits
+    r = client.get("/subscriptions/entitlements", headers=h)
+    assert r.json()["credits"]["balance"] == 10000, r.json()
+    # pack checkout: honest (Stripe unconfigured in tests -> 400, no grant)
+    r = client.post("/v1/credits/checkout", json={"credits": 1000}, headers=h)
+    assert r.status_code in (200, 400, 502), r.text
+    if r.status_code != 200:
+        assert client.get("/v1/credits", headers=h).json()["balance"] == 10000
+    r = client.post("/v1/credits/checkout", json={"credits": 999}, headers=h)
+    assert r.status_code == 422, r.text
+    # owner unlimited + cannot buy
+    oh = _brain_owner()
+    r = client.get("/v1/credits", headers=oh)
+    assert r.json()["unlimited"] is True, r.json()
+    r = client.post("/v1/credits/checkout", json={"credits": 1000}, headers=oh)
+    assert r.status_code == 400 and "unlimited" in r.text, r.text
+    # wrong passkey blocks withdrawal approval, no money moves
+    wid = "00000000-0000-0000-0000-000000000001"  # passkey gate runs first
+    r = client.post(f"/v1/brain/withdrawals/{wid}/approve", json={"passkey": "9999"}, headers=oh)
+    assert r.status_code == 403 and "Wrong passkey" in r.text, r.text
+    r = client.post(f"/v1/brain/withdrawals/{wid}/approve", json={}, headers=oh)
+    assert r.status_code == 403, r.text
 
 
 def test_pro_studio_tiers_and_cloud_network():
@@ -3046,7 +3098,7 @@ def test_brain_withdrawal_queued_and_approve_no_credentials():
     assert entry["destination_type"] == "stripe_business" and entry["approved_at"] is None, entry
     r = client.post(f"/v1/brain/withdrawals/{wid}/approve", headers=u)
     assert r.status_code == 403, r.text
-    r = client.post(f"/v1/brain/withdrawals/{wid}/approve", headers=h)
+    r = client.post(f"/v1/brain/withdrawals/{wid}/approve", json={"passkey": "1234"}, headers=h)
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "queued" and r.json()["reason"] == "no_payout_credentials", r.json()
     # Brain task path: withdrawal stays queued.
@@ -3150,7 +3202,7 @@ def test_brain_withdrawal_debit_card_execute_mocked():
                         json={"amount_cents": 2500, "destination_type": "debit_card"}, headers=h)
         assert r.status_code == 201 and r.json()["status"] == "queued", r.text
         wid = r.json()["id"]
-        r = client.post(f"/v1/brain/withdrawals/{wid}/approve", headers=h)
+        r = client.post(f"/v1/brain/withdrawals/{wid}/approve", json={"passkey": "1234"}, headers=h)
         assert r.status_code == 200, r.text
         body = r.json()
         assert body["status"] == "paid", body
@@ -3170,7 +3222,7 @@ def test_brain_withdrawal_debit_card_execute_mocked():
         # the available balance is down by exactly the withdrawal once.
         # (The throwaway DB is shared across tests, so assert the delta
         # from before the request, not an absolute balance.)
-        r = client.post(f"/v1/brain/withdrawals/{wid}/approve", headers=h)
+        r = client.post(f"/v1/brain/withdrawals/{wid}/approve", json={"passkey": "1234"}, headers=h)
         assert r.json()["status"] == "paid" and r.json()["reason"] == "already paid", r.json()
         r = client.post(f"/v1/brain/withdrawals/{wid}/refresh", headers=h)
         assert r.json()["status"] == "paid", r.json()
@@ -3242,13 +3294,13 @@ def test_brain_withdrawal_debit_card_failed_and_retry():
                         json={"amount_cents": 2500, "destination_type": "debit_card"}, headers=h)
         assert r.status_code == 201, r.text
         wid = r.json()["id"]
-        r = client.post(f"/v1/brain/withdrawals/{wid}/approve", headers=h)
+        r = client.post(f"/v1/brain/withdrawals/{wid}/approve", json={"passkey": "1234"}, headers=h)
         assert r.json()["status"] == "approved", r.json()
         assert r.json()["reason"] == "no_instant_eligible_debit_card", r.json()
         assert r.json()["money_moved"] is False, r.json()
         # Retry after the card appears: the same approval executes it.
         sc.list_external_cards = some_cards
-        r = client.post(f"/v1/brain/withdrawals/{wid}/approve", headers=h)
+        r = client.post(f"/v1/brain/withdrawals/{wid}/approve", json={"passkey": "1234"}, headers=h)
         assert r.json()["status"] == "paid", r.json()
         assert r.json()["stripe_payout_id"] == "po_test456", r.json()
         # A Stripe refusal is recorded as failed, honestly, with no
@@ -3258,7 +3310,7 @@ def test_brain_withdrawal_debit_card_failed_and_retry():
                         json={"amount_cents": 2500, "destination_type": "debit_card"}, headers=h)
         assert r.status_code == 201, r.text
         wid2 = r.json()["id"]
-        r = client.post(f"/v1/brain/withdrawals/{wid2}/approve", headers=h)
+        r = client.post(f"/v1/brain/withdrawals/{wid2}/approve", json={"passkey": "1234"}, headers=h)
         assert r.json()["status"] == "failed", r.json()
         assert r.json()["reason"] == "stripe_rejected_payout", r.json()
         assert "cannot make instant payouts yet" in r.json()["error"], r.json()
@@ -11635,6 +11687,7 @@ TESTS = [
     test_billing_plans_four_tiers,
     test_pro_studio_tiers_and_cloud_network,
     test_custom_provider_slot_and_no_refund_policy,
+    test_credits_trial_packs_and_passkey,
     test_subscriptions_full_flow,
     test_owner_entitlements_free_forever,
     test_google_routes_gone,

@@ -1,0 +1,83 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Card from "@/components/Card";
+import { buyCredits, getCredits, type CreditsStatus } from "@/lib/api";
+
+/** Buy Credits — in-app purchase, no Stripe dashboard visits.
+ *  Monthly subscription credits + 7-day trial (10,000, same as Studio)
+ *  + purchasable packs. Credits grant only on verified payment.
+ *  All sales final (no-refunds policy). Owner unlimited. */
+export default function CreditsPage() {
+  const [st, setSt] = useState<CreditsStatus | null>(null);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => { getCredits().then(setSt); }, []);
+
+  const buy = async (credits: number) => {
+    setBusy(credits); setError(null);
+    const res = await buyCredits(credits);
+    if (res?.checkout_url) { window.location.href = res.checkout_url; return; }
+    setBusy(null);
+    setError("Checkout could not start — nothing was charged and no credits were granted.");
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="hud-chip">🪙 Credits</p>
+        <h1 className="page-title mt-2">Buy Credits</h1>
+        <p className="page-sub">
+          Every subscription includes free credits every month — Starter 500 ·
+          Creator 1,500 · Pro 4,000 · Studio 10,000. The 7-day free trial
+          includes 10,000 credits, the same as Studio. Need more this month?
+          Buy a pack right here in the app.
+        </p>
+      </div>
+      <Card>
+        {st === null ? <p>Loading your credits…</p> : st.unlimited ? (
+          <p className="text-lg">👑 Owner account — <strong>unlimited credits</strong>, free forever. You never need to buy credits.</p>
+        ) : (
+          <>
+            <p className="text-lg">Your balance: <strong>{(st.balance ?? 0).toLocaleString()} credits</strong>
+              {st.monthly_allowance ? <> · monthly allowance {st.monthly_allowance.toLocaleString()}</> : null}</p>
+            <p className="mt-1 text-sm opacity-80">{st.note}</p>
+            <p className="mt-1 text-sm opacity-80">Costs: image maker 5 credits · text maker 1 · AI job 1.</p>
+          </>
+        )}
+      </Card>
+      {error && <p className="text-red-300">{error}</p>}
+      {st && !st.unlimited && (
+        <div className="grid gap-4 md:grid-cols-3">
+          {st.packs.map((pack) => (
+            <Card key={pack.credits}>
+              <p className="text-2xl font-bold">{pack.credits.toLocaleString()} credits</p>
+              <p className="mt-1 text-xl">${(pack.price_cents / 100).toFixed(0)}</p>
+              <button className="btn-primary mt-4 w-full" disabled={busy === pack.credits}
+                onClick={() => buy(pack.credits)}>
+                {busy === pack.credits ? "Opening checkout…" : "Buy in app"}
+              </button>
+            </Card>
+          ))}
+        </div>
+      )}
+      <p className="text-sm opacity-80">
+        All sales are final — no refunds on credit purchases or anything else
+        paid in the app. See the <Link href="/legal/refunds" className="underline">No-Refunds Policy</Link>.
+        Credits are added only after your payment is verified.
+      </p>
+      {st && st.history.length > 0 && (
+        <Card>
+          <h2 className="font-semibold">Recent credit activity</h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {st.history.map((h, i) => (
+              <li key={i}>{h.amount > 0 ? "+" : ""}{h.amount.toLocaleString()} · {h.note ?? h.kind}</li>
+            ))}
+          </ul>
+        </Card>
+      )}
+    </div>
+  );
+}

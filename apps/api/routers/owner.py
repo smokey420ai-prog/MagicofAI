@@ -143,6 +143,9 @@ def update_withdrawal(
         raise HTTPException(status_code=404, detail="Withdrawal not found")
     if payload.status not in ("pending", "approved", "processing", "completed", "rejected"):
         raise HTTPException(status_code=422, detail="invalid status")
+    if payload.status in ("approved", "processing", "completed"):
+        from core.passkey import require_passkey
+        require_passkey(db, owner, payload.passkey)
     w.status = payload.status
     if payload.transaction_id is not None:
         w.transaction_id = payload.transaction_id

@@ -254,6 +254,56 @@ def _handle_real_stripe_event(db: Session, event: dict) -> WebhookOut:
     handled, detail = False, ""
     if event_type == "checkout.session.completed":
         session_id = obj.get("id")
+        _meta = obj.get("metadata") or {}
+        if _meta.get("kind") == "credit_pack":
+            # Purchased credits: grant ONLY here, on the verified
+            # webhook, idempotent per session. No-refund policy.
+            from core import credits as _credits
+            from core.ids import as_uuid as _as_uuid
+            try:
+                _uid = _as_uuid(_meta.get("user_id") or obj.get("client_reference_id"))
+            except Exception:
+                _uid = None
+            _n = int(_meta.get("credits") or 0)
+            granted = bool(_uid and _n > 0 and session_id
+                           and _credits.grant_purchased(db, _uid, _n, session_id))
+            _record_event_once(
+                db, user_id=_uid, subscription_id=None, event_type=event_type,
+                provider="stripe", provider_event_id=event_id,
+                amount_cents=obj.get("amount_total") if isinstance(obj.get("amount_total"), int) else None,
+                payload={"stub": False, "kind": "credit_pack", "credits": _n,
+                         "granted": granted, "session_id": session_id})
+            db.commit()
+            return WebhookOut(stub=False, type=event_type, handled=True,
+                              detail=f"Credit pack {'granted' if granted else 'already granted'}: {_n} credits.")
+        if _meta.get("kind") == "marketplace":
+            from core.ids import as_uuid as _as_uuid2
+            order = None
+            try:
+                order = db.get(m.Order, _as_uuid2(_meta.get("order_id")))
+            except Exception:
+                order = None
+            completed = False
+            if order is not None and order.status != "completed":
+                order.status = "completed"
+                from decimal import Decimal as _Dec
+                db.add(m.LedgerEntry(
+                    kind="marketplace",
+                    amount_cents=int((order.total or _Dec("0")) * 100),
+                    currency=order.currency,
+                    description=f"Marketplace order {order.id} (in-app checkout)",
+                    status="settled"))
+                completed = True
+            _record_event_once(
+                db, user_id=order.user_id if order else None, subscription_id=None,
+                event_type=event_type, provider="stripe",
+                provider_event_id=event_id,
+                amount_cents=obj.get("amount_total") if isinstance(obj.get("amount_total"), int) else None,
+                payload={"stub": False, "kind": "marketplace",
+                         "order_id": _meta.get("order_id"), "completed": completed})
+            db.commit()
+            return WebhookOut(stub=False, type=event_type, handled=True,
+                              detail="Marketplace order completed; revenue to owner earnings.")
         sub = _find_subscription(db, session_id=session_id)
         plan_id = (obj.get("metadata") or {}).get("plan")
         amount_total = obj.get("amount_total")

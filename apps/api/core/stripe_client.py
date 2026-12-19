@@ -261,3 +261,55 @@ def verify_webhook_signature(payload: bytes, signature_header: str | None,
 
 def webhook_secret_configured() -> bool:
     return bool((settings.STRIPE_WEBHOOK_SECRET or "").strip())
+
+
+def create_credit_pack_session(*, price_id: str, credits: int, user_id: str,
+                               email: str, success_url: str, cancel_url: str) -> dict:
+    """Real Stripe one-time Checkout Session for a credit pack.
+    Credits are granted ONLY by the verified webhook
+    (metadata kind=credit_pack) — never here, never faked."""
+    data = {
+        "mode": "payment",
+        "line_items[0][price]": price_id,
+        "line_items[0][quantity]": "1",
+        "success_url": success_url,
+        "cancel_url": cancel_url,
+        "client_reference_id": user_id,
+        "customer_email": email,
+        "managed_payments[enabled]": "false",
+        "metadata[kind]": "credit_pack",
+        "metadata[credits]": str(credits),
+        "metadata[user_id]": user_id,
+    }
+    with httpx.Client(timeout=20) as client:
+        resp = client.post(f"{STRIPE_API}/checkout/sessions",
+                           headers=_auth(), data=data)
+    return _raise_for_status(resp, "create credit pack checkout session")
+
+
+def create_marketplace_session(*, product_name: str, amount_cents: int,
+                               order_id: str, user_id: str, email: str,
+                               success_url: str, cancel_url: str) -> dict:
+    """Real Stripe one-time Checkout Session for a marketplace item,
+    launched from inside the app. Order completes only on the verified
+    webhook (metadata kind=marketplace). Revenue settles to the
+    owner's Stripe business account (earnings pile)."""
+    data = {
+        "mode": "payment",
+        "line_items[0][price_data][currency]": "usd",
+        "line_items[0][price_data][unit_amount]": str(amount_cents),
+        "line_items[0][price_data][product_data][name]": product_name[:250],
+        "line_items[0][quantity]": "1",
+        "success_url": success_url,
+        "cancel_url": cancel_url,
+        "client_reference_id": user_id,
+        "customer_email": email,
+        "managed_payments[enabled]": "false",
+        "metadata[kind]": "marketplace",
+        "metadata[order_id]": order_id,
+        "metadata[user_id]": user_id,
+    }
+    with httpx.Client(timeout=20) as client:
+        resp = client.post(f"{STRIPE_API}/checkout/sessions",
+                           headers=_auth(), data=data)
+    return _raise_for_status(resp, "create marketplace checkout session")

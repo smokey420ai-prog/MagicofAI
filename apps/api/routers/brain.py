@@ -279,8 +279,12 @@ def list_withdrawals(owner: m.User = Depends(require_owner), db: Session = Depen
     return {"withdrawals": brain_withdrawal.list_withdrawals(db, owner)}
 
 
+class ApproveWithdrawalIn(BaseModel):
+    passkey: str | None = None
+
+
 @router.post("/withdrawals/{withdrawal_id}/approve")
-def approve_withdrawal(withdrawal_id: str,
+def approve_withdrawal(withdrawal_id: str, payload: ApproveWithdrawalIn | None = None,
                        owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     """Approve a specific withdrawal. Executes ONLY if payout credentials
     exist; otherwise the request stays QUEUED with reason
@@ -290,6 +294,10 @@ def approve_withdrawal(withdrawal_id: str,
     failed, or still approved with a blocker reason). Approving again
     after a blocked attempt retries the execution; a payout that
     already submitted is never created twice."""
+    # Passkey gate (Dec 19, 2026): owner session + explicit approve +
+    # passkey. Wrong/missing passkey = no approval, no money moves.
+    from core.passkey import require_passkey
+    require_passkey(db, owner, payload.passkey if payload else None)
     try:
         payout_id = as_uuid(withdrawal_id)
     except ValueError:

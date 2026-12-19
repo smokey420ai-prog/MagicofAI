@@ -535,6 +535,13 @@ def check_budget_and_quota(db: Session, user: m.User, tier: str, est_cost_cents:
     """Enforce daily job quota + daily cost cap. Raises on hard stop."""
     if plans.is_owner(user):
         return
+    # Credits (Dec 19, 2026): 1 credit per gateway job, on top of
+    # daily caps. Honest 402 when balance cannot cover it.
+    from core import credits as _credits
+    try:
+        _credits.spend(db, user, "gateway_job")
+    except Exception as exc:
+        raise QuotaExceededError(str(getattr(exc, "detail", exc))) from exc
     limits = plans.limits_for_tier(tier)
 
     job_limit = limits.get("daily_jobs")

@@ -548,3 +548,19 @@ export async function getCostQuotas(): Promise<Record<string, unknown> | null> {
   const r = await backendGet<Record<string, unknown>>("/cost/quotas");
   return r.live ? r.data : null;
 }
+
+
+export interface CreditsStatus {
+  tier: string; unlimited: boolean; balance: number | null;
+  monthly_allowance: number | null;
+  packs: { credits: number; price_cents: number }[];
+  costs: Record<string, number>;
+  history: { amount: number; kind: string; note: string | null; created_at: string | null }[];
+  note: string;
+}
+export async function getCredits(): Promise<CreditsStatus | null> {
+  return proxyGet<CreditsStatus>("v1/credits");
+}
+export async function buyCredits(credits: number): Promise<{ checkout_url: string } | null> {
+  return proxyPost<{ checkout_url: string }>("v1/credits/checkout", { credits });
+}

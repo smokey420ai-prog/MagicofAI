@@ -94,7 +94,7 @@ export default function PricingPage() {
           marketplace purchases, credits/packs, themes, and anything else paid in the app are
           not refunded. Cancel anytime to stop future billing; you keep access until the period
           ends. Payments are processed securely by Stripe, and no charge is made during your
-          7-day free trial. See the <Link href="/legal/refunds" className="underline">No-Refunds Policy</Link>.
+          7-day free trial with 10,000 free credits (same as Studio). See the <Link href="/legal/refunds" className="underline">No-Refunds Policy</Link>.
         </p>
       </main>
       <PublicFooter />

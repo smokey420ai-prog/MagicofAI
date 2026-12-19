@@ -140,3 +140,45 @@ refund policy."
   (fraud, duplicate/unauthorized charges, legal requirements), so the
   user-facing wording is firm but accurate and preserves those rights
   rather than promising something absolute Stripe/law would override.
+
+## 8. Credits, Buy Credits, in-app purchases, withdrawal passkey (Dec 19, 2026)
+
+- **Monthly free credits**: Starter 500 · Creator 1,500 · Pro 4,000 ·
+  Studio 10,000 per month while subscribed. **7-day free trial:
+  10,000 credits** — same amount as the $50 Studio tier, for the 7
+  days. Owner: unlimited, free forever.
+- Real ledger (`credit_ledger`, migration 0018): balance = sum of
+  rows; grants idempotent per user/period (trial once, subscription
+  monthly, ensured lazily); spends recorded (image maker 5, text
+  maker 1, gateway job 1) integrated with existing daily caps;
+  insufficient balance = honest 402 naming balance/cost/Buy Credits.
+- **Buy Credits menu item** (Account section) -> `/credits`: balance,
+  allowance, history, packs **1,000/$5, 3,000/$10, 10,000/$25** with
+  real Stripe one-time Prices created Dec 19, 2026
+  (price_1UoM6BRFDQPkDtbRttbCkOY0, price_1UoM6BRFDQPkDtbR0bhglEh0,
+  price_1UoM6CRFDQPkDtbR9ZHQO5hp; env STRIPE_PRICE_CREDITS_* in
+  Vercel + local .env). Credits granted ONLY on verified
+  checkout.session.completed webhook (metadata kind=credit_pack,
+  idempotent per session). No-refund disclosure before purchase.
+  Owner never needs to buy (checkout refused, unlimited).
+- **Purchase everything in-app**: subscriptions, credit packs, and
+  marketplace items all check out inside the app/website; users never
+  go to a Stripe dashboard/site manually — Stripe is only the
+  invisible processor behind in-app checkout. Marketplace checkout
+  converted from mock to real Stripe Checkout (price_data) launched
+  from the app; order completes only on verified webhook, which
+  writes the owner earnings ledger row. All revenue settles to the
+  owner earnings pile: Stripe business account (daily settlement),
+  business debit card spends from it, owner Withdrawals page with
+  per-withdrawal approval. No PayPal anywhere. No-refund policy
+  disclosed at each purchase surface.
+- **Withdrawal passkey**: approving a withdrawal requires owner
+  session + explicit approve click + passkey. Only a salted scrypt
+  hash is stored (env WITHDRAWAL_PASSKEY_HASH, format
+  scrypt$salt$hash; installed by main agent from the PIN James chose
+  — PIN never stored/logged/returned, not in this doc). Constant-time
+  compare, every attempt audit-logged, 5 failures/15 min locks
+  approval 15 min, fail-closed when hash unset (approval blocked, no
+  money moves). Both approve paths gated (brain withdrawals approve +
+  owner PATCH approved/processing/completed); passkey field on owner
+  Withdrawals page.

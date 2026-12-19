@@ -46,6 +46,7 @@ class WithdrawalCreate(BaseModel):
 class WithdrawalUpdate(BaseModel):
     status: str  # pending|approved|processing|completed|rejected
     transaction_id: str | None = None
+    passkey: str | None = None  # required to approve/complete (Dec 19, 2026)
 
 
 class WithdrawalOut(BaseModel):

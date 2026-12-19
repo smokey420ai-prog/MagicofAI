@@ -69,6 +69,13 @@ class Settings(BaseSettings):
     STRIPE_PRICE_CREATOR: str = ""
     STRIPE_PRICE_PRO: str = ""
     STRIPE_PRICE_STUDIO: str = ""
+    # Credit pack one-time Prices (Dec 19, 2026): 1,000/$5, 3,000/$10, 10,000/$25.
+    STRIPE_PRICE_CREDITS_1000: str = ""
+    STRIPE_PRICE_CREDITS_3000: str = ""
+    STRIPE_PRICE_CREDITS_10000: str = ""
+    # Withdrawal passkey: salted scrypt hash only (scrypt$salt$hash),
+    # installed from the PIN James chose. Never the PIN itself.
+    WITHDRAWAL_PASSKEY_HASH: str = ""
     # Where Stripe sends the customer after checkout (configurable for prod).
     STRIPE_SUCCESS_URL: str = "http://localhost:3000/subscription/success?session_id={CHECKOUT_SESSION_ID}"
     STRIPE_CANCEL_URL: str = "http://localhost:3000/subscription?canceled=1"

@@ -2155,6 +2155,10 @@ def require_budget(db: Session, user: m.User, media: str) -> None:
     cap = generation_cap(db, user, media)
     if cap is None:
         return
+    # Credits (Dec 19, 2026): image generation 5 credits, text 1.
+    # Owner unlimited. Honest 402 when balance cannot cover it.
+    from core import credits as _credits
+    _credits.spend(db, user, "maker_image" if media == "image" else "maker_text")
     used = generations_today(db, user, media)
     if used >= cap:
         tier = plans.get_user_tier(db, user)

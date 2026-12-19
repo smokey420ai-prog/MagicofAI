@@ -86,6 +86,7 @@ const USER_SECTIONS: NavSection[] = [
     heading: "Account",
     items: [
       { href: "/subscription", label: "Subscription", icon: "💳" },
+      { href: "/credits", label: "Buy Credits", icon: "🪙" },
       { href: "/profile", label: "Profile", icon: "👤" },
       { href: "/notifications", label: "Notifications", icon: "🔔" },
       { href: "/settings", label: "Account Settings", icon: "⚙️" },

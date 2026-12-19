@@ -70,6 +70,7 @@ export default function WithdrawalsPage() {
   const [pending, setPending] = useState<BrainWithdrawal | null>(null);
   const [outcome, setOutcome] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [passkey, setPasskey] = useState("");
 
   const load = useCallback(async () => {
     const s = await godGet<DebitCardStatus>("v1/brain/withdrawals/debit-card", true);
@@ -118,7 +119,7 @@ export default function WithdrawalsPage() {
     setBusy(true);
     setError(null);
     const r = await godPost<BrainWithdrawal & { reason?: string | null; note?: string | null }>(
-      `v1/brain/withdrawals/${id}/approve`, {}, true
+      `v1/brain/withdrawals/${id}/approve`, { passkey }, true
     );
     setBusy(false);
     if (!r.live || !r.data) {
@@ -355,9 +356,16 @@ export default function WithdrawalsPage() {
                   <dd className="font-semibold text-white">{pending.status}</dd>
                 </div>
               </dl>
-              <button onClick={() => void approve(pending.id)} disabled={busy} className="btn-primary disabled:opacity-50">
+              <label className="block text-sm">
+                <span className="text-slate-400">Withdrawal passkey (required to approve)</span>
+                <input type="password" inputMode="numeric" autoComplete="off" value={passkey}
+                  onChange={(e) => setPasskey(e.target.value)} placeholder="Enter your passkey"
+                  className="input mt-1 w-full" />
+              </label>
+              <button onClick={() => void approve(pending.id)} disabled={busy || !passkey} className="btn-primary disabled:opacity-50">
                 Approve &amp; send {dollars(pending.amount_cents)}
               </button>
+              <p className="text-xs text-slate-500">Wrong passkey = no approval, no money moves. Attempts are logged; 5 wrong tries locks approval for 15 minutes.</p>
               <p className="text-xs text-slate-500">
                 {pending.destination_type === "debit_card"
                   ? "Approving executes a real Stripe Instant Payout to your debit card. This cannot be undone once Stripe accepts it."

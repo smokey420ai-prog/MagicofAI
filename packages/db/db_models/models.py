@@ -25,6 +25,7 @@ from .ai import (
 from .base import Base
 from .commerce import (
     Invoice,
+    CreditLedgerEntry,
     LedgerEntry,
     Order,
     PayoutDestination,
@@ -259,6 +260,7 @@ __all__ = [
     "Purchase",
     "Subscription",
     "Invoice",
+    "CreditLedgerEntry",
     "LedgerEntry",
     "RevenueEntry",
     "Withdrawal",

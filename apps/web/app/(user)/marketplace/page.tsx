@@ -67,11 +67,16 @@ export default function MarketplacePage() {
     setBuying(p.id);
     setNotice(null);
     try {
-      await checkoutProduct(p.id);
+      const res = await checkoutProduct(p.id);
+      if (res?.checkout_url && !res.checkout_url.includes("/mock/")) {
+        // In-app purchase: Stripe checkout launched from the app;
+        // money settles to the owner earnings pile. No-refunds policy.
+        window.location.href = res.checkout_url;
+        return;
+      }
       await refreshOrders();
       setNotice(
-        `Order created for ${p.name} — status: pending payment. ` +
-          "Card payment opens when Stripe checkout goes live; nothing has been charged."
+        `Order created for ${p.name} — status: pending payment. Nothing has been charged yet.`
       );
     } catch {
       setNotice("Checkout could not reach the backend — no order was created and nothing was charged.");

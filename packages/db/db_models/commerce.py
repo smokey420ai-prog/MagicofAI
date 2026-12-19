@@ -8,6 +8,7 @@ from typing import Any
 
 from sqlalchemy import (
     Boolean,
+    UniqueConstraint,
     DateTime,
     ForeignKey,
     Index,
@@ -163,3 +164,25 @@ class Withdrawal(Base):
     error_message: Mapped[str | None] = mapped_column(Text)
 
     destination_rel: Mapped[PayoutDestination | None] = relationship(back_populates="withdrawals")
+
+
+class CreditLedgerEntry(Base):
+    """Credits ledger (Dec 19, 2026): monthly subscription grants,
+    7-day trial grant (= Studio amount), purchased packs (granted only
+    by verified Stripe webhook), and spends. Balance = sum(amount).
+    grant_key makes grants idempotent per user."""
+
+    __tablename__ = "credit_ledger"
+    __table_args__ = (
+        Index("ix_credit_ledger_user", "user_id"),
+        UniqueConstraint("user_id", "grant_key", name="uq_credit_ledger_user_grant"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    amount: Mapped[int] = mapped_column(Integer, nullable=False)  # + grant, - spend
+    kind: Mapped[str] = mapped_column(String(50), nullable=False)
+    grant_key: Mapped[str | None] = mapped_column(String(200))
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)

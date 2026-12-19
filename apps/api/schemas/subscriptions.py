@@ -17,7 +17,8 @@ class PlanOut(BaseModel):
     interval: str = "month"
     trial_days: int
     features: list[str] = []
-    caps: list[dict] = []  # human caps summary (build 10)
+    caps: list[dict] = []
+    credits: dict = {}  # human caps summary (build 10)
     purchasable: bool = True
 
 
@@ -77,6 +78,7 @@ class EntitlementsOut(BaseModel):
     tier_name: str = ""
     purchasable_tiers: list[str] = []
     caps: list[dict] = []
+    credits: dict = {}
 
 
 class PortalOut(BaseModel):
