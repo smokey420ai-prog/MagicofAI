@@ -129,6 +129,40 @@ def test_pro_studio_tiers_and_cloud_network():
     assert r.status_code == 400, r.text
 
 
+def test_custom_provider_slot_and_no_refund_policy():
+    """Dec 19, 2026: adding keys/providers stays open-ended (generic
+    OpenAI-compatible slot + KeyForge), and the whole app has a
+    no-refunds policy with no refund-request flow."""
+    from core import providers as providers_core
+    from core import keyforge as kf
+    from core.config import settings as _settings
+    assert "custom" in providers_core.ADAPTERS
+    assert any(e["provider"] == "custom" for e in kf.CATALOG)
+    assert "custom" in kf._TESTERS
+    # Slot activates purely from env settings, no code change.
+    old = (_settings.CUSTOM_PROVIDER_BASE_URL, _settings.CUSTOM_PROVIDER_API_KEY,
+           _settings.CUSTOM_PROVIDER_MODEL)
+    try:
+        _settings.CUSTOM_PROVIDER_BASE_URL = "https://api.example.com/v1"
+        _settings.CUSTOM_PROVIDER_API_KEY = "test-key-not-real"
+        _settings.CUSTOM_PROVIDER_MODEL = "example-model"
+        assert providers_core.get_adapter("custom").is_configured() is True
+        assert "custom" in providers_core.configured_adapters()
+    finally:
+        (_settings.CUSTOM_PROVIDER_BASE_URL, _settings.CUSTOM_PROVIDER_API_KEY,
+         _settings.CUSTOM_PROVIDER_MODEL) = old
+    # No refund-request flow: owner endpoint refuses with the policy.
+    h = login(OWNER_EMAIL, "James Fannin")
+    r = client.post("/finance/refunds", json={"amount_cents": 1000, "reason": "test"}, headers=h)
+    assert r.status_code == 403 and "No-refunds policy" in r.text, r.text
+    from core import finance_agent
+    try:
+        finance_agent.request_refund(None, None, None, None, 1000, "test")
+        raise AssertionError("request_refund must refuse")
+    except ValueError as exc:
+        assert "No-refunds policy" in str(exc)
+
+
 def test_subscriptions_full_flow():
     h = login("flow@example.com")
     r = client.get("/subscriptions/me", headers=h)
@@ -2489,7 +2523,7 @@ def test_brain_cycles_combined():
     assert by_id["core_update"]["interval_hours"] == 2
     assert by_id["app_upgrade"]["interval_hours"] == 24
     assert by_id["core_update"]["enabled"] is True and by_id["app_upgrade"]["enabled"] is True
-    assert "cannot run while the app is off" in data["honest_limit"]
+    assert "daily Cron" in data["honest_limit"]
     r = client.get("/v1/brain/cycles", headers=_brain_user())
     assert r.status_code == 403, r.text
 
@@ -11600,6 +11634,7 @@ TESTS = [
     test_subscription_plans,
     test_billing_plans_four_tiers,
     test_pro_studio_tiers_and_cloud_network,
+    test_custom_provider_slot_and_no_refund_policy,
     test_subscriptions_full_flow,
     test_owner_entitlements_free_forever,
     test_google_routes_gone,

@@ -671,8 +671,12 @@ def request_payout(db: Session, owner: m.User, amount_cents: int, destination_id
 
 def request_refund(db: Session, owner: m.User, user_id: str | None, subscription_id: str | None,
                    amount_cents: int, reason: str | None) -> dict:
-    """Create a refund request. NO money moves: the Refund stays pending and
-    a pending ApprovalItem (kind ``refund``) gates it."""
+    """No-refunds policy (Dec 19, 2026): refund requests are not
+    accepted anywhere in the app, for anything paid. Owner exceptions
+    are manual in the Stripe Dashboard only."""
+    raise ValueError(
+        "No-refunds policy: all sales in Magic of AI are final and there "
+        "is no refund-request flow. Owner exceptions are manual in Stripe only.")
     if amount_cents <= 0:
         raise HTTPException(status_code=422, detail="amount_cents must be positive")
     target_uuid = None

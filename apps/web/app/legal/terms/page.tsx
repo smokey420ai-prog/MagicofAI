@@ -8,7 +8,7 @@ export default function TermsPage() {
       <PublicHeader />
       <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <h1 className="page-title">Terms of Service</h1>
-        <p className="page-sub">Last updated: September 2026</p>
+        <p className="page-sub">Last updated: December 19, 2026</p>
         <div className="glass mt-8 space-y-6 p-6 text-sm leading-relaxed text-slate-300 sm:p-8">
           <section>
             <h2 className="font-semibold text-white">1. The service</h2>
@@ -20,7 +20,7 @@ export default function TermsPage() {
           </section>
           <section>
             <h2 className="font-semibold text-white">3. Billing</h2>
-            <p className="mt-2">A 7-day free trial converts to the plan you pick — Starter at $5/month or Creator at $10/month — unless cancelled. Marketplace purchases are one-time and non-refundable once delivered, except where required by law.</p>
+            <p className="mt-2">Every new account starts with a 7-day free trial with full Creator access and no card required. Paid plans are Starter $5/month, Creator $10/month, Pro $20/month, and Studio $50/month. <b className="text-white">No-refunds policy: all sales are final</b> — subscriptions, marketplace purchases, credits/packs, themes, and anything else paid in the app or on the website are not refunded, and there is no refund-request flow. You may cancel a subscription at any time to stop future billing; access continues until the end of the current period. See the <a className="underline" href="/legal/refunds">No-Refunds Policy</a>. Nothing in these terms limits rights you may have under applicable law or your payment provider&apos;s rules.</p>
           </section>
           <section>
             <h2 className="font-semibold text-white">4. Acceptable use</h2>

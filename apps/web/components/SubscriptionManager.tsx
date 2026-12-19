@@ -304,7 +304,7 @@ export default function SubscriptionManager() {
                       : `Choose ${def.name} — ${def.priceLabel}`}
               </button>
               <p className="mt-2 text-center text-[11px] text-slate-500">
-                Secure checkout by Stripe — 7-day free trial first, no charge during the trial.
+                Secure checkout by Stripe — 7-day free trial first, no charge during the trial. All sales are final: no refunds. Cancel anytime to stop future billing.
               </p>
             </Card>
           );

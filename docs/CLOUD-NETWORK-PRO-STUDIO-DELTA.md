@@ -82,3 +82,61 @@ No charge or test purchase was made.
 - Stripe price-id mapping for pro/studio verified (mocked values).
 - Web `npx tsc --noEmit` clean.
 - Live verification recorded below after deploy.
+
+## 3. Adding keys/providers stays open-ended; brain keeps learning
+
+Owner direction: "make it where we can still add keys and providers until
+my AI learns off the models and can do its own stuff on its own."
+
+- KeyForge remains the owner-only add-key path: catalog, encrypted vault
+  secret storage, live tester (available only after a real successful
+  call), enable/rotate/revoke, internal keys, audit log. Cloud-network
+  changes do not lock the provider list.
+- New generic **custom provider slot**: any OpenAI-compatible cloud API
+  can be added with `CUSTOM_PROVIDER_BASE_URL` +
+  `CUSTOM_PROVIDER_API_KEY` + `CUSTOM_PROVIDER_MODEL` (env or KeyForge
+  catalog entry `custom` with a live `/models` tester) — no code change,
+  no device. The gateway then routes text jobs to it like any other
+  connected model; it is never presented as free (pricing is that
+  provider's own).
+- Brain learning verified intact after these changes: learn passes
+  distill original-wording skills/knowledge from connected providers
+  into the memory banks (knowledge/skills/experience banks +
+  learned_capabilities + learning_events), accumulate rather than
+  overwrite, retrieve with citations, and keep working if a provider
+  expires. Original code only — never copied proprietary code/weights.
+- Autonomy: brain cycles (2-hour self-update / 24-hour app-upgrade due
+  intervals, daily Vercel Cron tick on the free plan) and builder agents
+  remain intact within the standing hard bounds — pre-approved passing
+  upgrades to Mar 7, 2027; no spending, no credential access, no
+  auth/billing/security/financial changes, no data deletion, nothing
+  published publicly without explicit approval. Targeted learning,
+  KeyForge, and cycle tests pass (one stale cycle-copy assertion from
+  the earlier cron change was updated to the current honest limit).
+
+## 4. No-refunds policy — whole app
+
+Owner direction: "Make it no refund policy for the whole app not just
+the [subscriptions] for anything they pay for in the app there's a no
+refund policy."
+
+- Policy: **all sales are final** for everything paid in the app and
+  website — subscriptions on all tiers ($5/$10/$20/$50), marketplace
+  purchases, credits/packs, themes, and any other one-time or recurring
+  payment. No refund-request flow exists anywhere.
+- Text: new `/legal/refunds` No-Refunds Policy page (footer-linked),
+  Terms of Service billing section rewritten, pricing page disclosure,
+  subscription checkout disclosure ("All sales are final: no refunds.
+  Cancel anytime to stop future billing."), marketplace disclosure.
+  The 7-day free trial (no card, no charge) is the try-before-you-pay
+  path; cancelling stops future billing with access to period end.
+- Backend: `POST /finance/refunds` now refuses 403 with the policy;
+  `finance_agent.request_refund` raises; the Financial Core no longer
+  prepares/queues refund requests. Historical refund records remain
+  readable owner-side for accounting. No automatic refunds are built;
+  any owner-initiated exception is manual in the Stripe Dashboard only.
+- Honest legal note: the policy states no voluntary refunds. Payment
+  networks and law can still force chargebacks/refunds in some cases
+  (fraud, duplicate/unauthorized charges, legal requirements), so the
+  user-facing wording is firm but accurate and preserves those rights
+  rather than promising something absolute Stripe/law would override.

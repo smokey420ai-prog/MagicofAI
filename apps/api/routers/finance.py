@@ -208,11 +208,16 @@ def list_refunds(owner: m.User = Depends(require_owner), db: Session = Depends(g
 
 @router.post("/refunds", status_code=201)
 def request_refund(payload: RefundIn, owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
-    """Request a refund. Approval-gated: creates a pending Refund + a pending
-    ApprovalItem. No money moves here."""
-    return finance_agent.request_refund(
-        db, owner, payload.user_id, payload.subscription_id, payload.amount_cents, payload.reason,
-    )
+    """No-refunds policy (owner direction Dec 19, 2026): there is no
+    refund-request flow anywhere in the app, for subscriptions,
+    marketplace purchases, credits, themes, or anything else paid.
+    All sales are final. Any owner-initiated exception is manual in
+    the Stripe Dashboard only — never automatic, never in-app."""
+    raise HTTPException(status_code=403, detail=(
+        "No-refunds policy: all sales in Magic of AI are final and there "
+        "is no refund-request flow. Cancel a subscription anytime to stop "
+        "future billing; access continues to the end of the period. "
+        "Owner exceptions, if any, are manual in Stripe only."))
 
 
 @router.get("/ledger")

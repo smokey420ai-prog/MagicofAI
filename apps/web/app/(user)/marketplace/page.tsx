@@ -129,6 +129,10 @@ export default function MarketplacePage() {
             ))}
           </div>
 
+          <p className="mb-4 text-xs text-slate-500">
+            No-refunds policy: all sales are final — marketplace purchases, subscriptions,
+            credits/packs, themes, and anything else paid in the app are not refunded.
+          </p>
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((p) => {
               const order = orderFor(p.id);

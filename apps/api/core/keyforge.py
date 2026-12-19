@@ -81,6 +81,11 @@ CATALOG: list[dict] = [
     # NOTE (Dec 10, 2026): Groq was dropped entirely per owner direction
     # ("Don't use Groq no more") — no Groq entry here, so KeyForge never
     # offers it. Gemini (free) is the primary free provider now.
+    {"provider": "custom", "display_name": "Custom provider (any OpenAI-compatible cloud API)", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://platform.openai.com/docs/api-reference",
+     "scopes": ["chat"],
+     "pricing_terms": "Open-ended slot: add any new cloud provider by setting CUSTOM_PROVIDER_BASE_URL + CUSTOM_PROVIDER_API_KEY + CUSTOM_PROVIDER_MODEL. No code change, no device. Provider pricing/terms are that provider's own.",
+     "region": "global", "status": "discovered"},
     {"provider": "tavily", "display_name": "Tavily", "category": "research",
      "auth_type": "api_key", "docs_url": "https://tavily.com/docs",
      "scopes": ["search", "extract"],
@@ -669,6 +674,21 @@ def _test_cohere(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"Cohere request failed: {exc}"
 
 
+def _test_custom(secret: str) -> tuple[bool, int | None, str]:
+    base = (settings.CUSTOM_PROVIDER_BASE_URL or "").rstrip("/")
+    if not base:
+        return False, None, "CUSTOM_PROVIDER_BASE_URL is not set — set it (and CUSTOM_PROVIDER_MODEL) to add this provider."
+    started = time.monotonic()
+    try:
+        r = httpx.get(f"{base}/models", headers={"Authorization": f"Bearer {secret}"}, timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            return True, ms, "Custom provider GET /models responded 200."
+        return False, ms, f"Custom provider responded HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"Custom provider request failed: {exc}"
+
+
 # provider -> (env var that may hold the key, tester)
 # NOTE (Dec 10, 2026): no "groq" entry — Groq dropped per owner direction.
 _TESTERS = {
@@ -689,6 +709,7 @@ _TESTERS = {
     "openweather": ("OPENWEATHER_API_KEY", _test_openweather),
     "newsapi": ("NEWS_API_KEY", _test_newsapi),
     "voyage": ("VOYAGE_API_KEY", _test_voyage),
+    "custom": ("CUSTOM_PROVIDER_API_KEY", _test_custom),
 }
 
 

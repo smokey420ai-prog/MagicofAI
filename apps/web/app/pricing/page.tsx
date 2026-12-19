@@ -89,10 +89,12 @@ export default function PricingPage() {
         </div>
 
         <p className="mt-8 text-center text-xs text-slate-500">
-          Prices in USD. Marketplace purchases are separate one-time payments. Cancellation is
-          always clear and never intentionally difficult — you keep access until the period ends.
-          Payments are processed securely by Stripe, and no charge is made during your 7-day
-          free trial.
+          Prices in USD. Marketplace purchases are separate one-time payments.{" "}
+          <b className="text-slate-300">No-refunds policy: all sales are final</b> — subscriptions,
+          marketplace purchases, credits/packs, themes, and anything else paid in the app are
+          not refunded. Cancel anytime to stop future billing; you keep access until the period
+          ends. Payments are processed securely by Stripe, and no charge is made during your
+          7-day free trial. See the <Link href="/legal/refunds" className="underline">No-Refunds Policy</Link>.
         </p>
       </main>
       <PublicFooter />

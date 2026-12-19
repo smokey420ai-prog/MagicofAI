@@ -66,6 +66,7 @@ export function PublicFooter() {
           <ul className="space-y-2 text-sm text-slate-300">
             <li><Link href="/legal/privacy" className="hover:text-white">Privacy Policy</Link></li>
             <li><Link href="/legal/terms" className="hover:text-white">Terms of Service</Link></li>
+            <li><Link href="/legal/refunds" className="hover:text-white">No-Refunds Policy</Link></li>
           </ul>
         </div>
       </div>

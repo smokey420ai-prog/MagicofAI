@@ -412,6 +412,38 @@ class OpenAICompatibleAdapter(BaseProvider):
                               latency_ms=int((time.monotonic() - started) * 1000))
 
 
+class CustomOpenAIAdapter(OpenAICompatibleAdapter):
+    """Generic OpenAI-compatible cloud provider slot (Dec 19, 2026).
+
+    Adding a new provider stays open-ended: set CUSTOM_PROVIDER_BASE_URL
+    + CUSTOM_PROVIDER_API_KEY + CUSTOM_PROVIDER_MODEL (env or KeyForge)
+    and the gateway routes text jobs to it and the brain can learn from
+    it — no code change and no connected device. Text only; cost is
+    unknown until the provider's pricing is recorded, so it is never
+    presented as free.
+    """
+
+    name = "custom"
+    capabilities = frozenset({"text"})
+    paid_only = False
+    not_configured_note = ("Custom provider slot empty — set CUSTOM_PROVIDER_BASE_URL, "
+                           "CUSTOM_PROVIDER_API_KEY and CUSTOM_PROVIDER_MODEL to add any "
+                           "OpenAI-compatible cloud provider.")
+
+    @property
+    def display_name(self) -> str:  # type: ignore[override]
+        return settings.CUSTOM_PROVIDER_NAME or "Custom provider"
+
+    def __init__(self):
+        super().__init__(base_url=settings.CUSTOM_PROVIDER_BASE_URL or "https://invalid.local/v1",
+                         api_key=settings.CUSTOM_PROVIDER_API_KEY)
+        self.default_models = {"text": settings.CUSTOM_PROVIDER_MODEL}
+
+    def is_configured(self) -> bool:
+        return bool(settings.CUSTOM_PROVIDER_BASE_URL and settings.CUSTOM_PROVIDER_API_KEY
+                    and settings.CUSTOM_PROVIDER_MODEL)
+
+
 # --------------------------------------------------------------------------
 # Google Gemini
 # --------------------------------------------------------------------------
@@ -1226,6 +1258,7 @@ ADAPTERS: dict[str, type[BaseProvider]] = {
     "ollama": OllamaAdapter,
     "pollinations": PollinationsTextAdapter,
     "cohere": CohereAdapter,
+    "custom": CustomOpenAIAdapter,
 }
 
 #: Stub route provider -> real adapter name (gateway routing-table mapping).

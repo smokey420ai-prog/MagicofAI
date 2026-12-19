@@ -120,6 +120,14 @@ class Settings(BaseSettings):
     # are never required; CLOUD_NETWORK_ONLY=false only re-enables the
     # optional legacy Ollama path for self-hosted dev.
     CLOUD_NETWORK_ONLY: bool = True
+    # Open-ended provider slot (Dec 19, 2026): add ANY new cloud provider
+    # with an OpenAI-compatible API by setting these three env vars (or
+    # via KeyForge) — no code change, no device. The brain then routes
+    # to it and learns from it like every other connected model.
+    CUSTOM_PROVIDER_NAME: str = "Custom provider"
+    CUSTOM_PROVIDER_BASE_URL: str = ""  # e.g. https://api.example.com/v1
+    CUSTOM_PROVIDER_API_KEY: str = ""
+    CUSTOM_PROVIDER_MODEL: str = ""
     OLLAMA_BASE_URL: str = ""  # optional legacy local path; ignored in cloud-only mode
 
     # --- R&D agents (free research only) ------------------------------------

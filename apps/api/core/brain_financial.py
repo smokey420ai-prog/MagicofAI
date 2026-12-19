@@ -75,22 +75,12 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
             except Exception as exc:  # noqa: BLE001 - surface honestly, e.g. insufficient available funds
                 missing.append(f"Payout could not be prepared: {exc}")
     elif "refund" in lowered:
-        amount_cents = _parse_amount_cents(prompt)
-        if amount_cents is None:
-            missing.append("No refund amount found in the prompt — say e.g. 'refund $10'.")
-        else:
-            try:
-                result = finance_agent.request_refund(db, user, None, None, amount_cents, "Brain Core refund request")
-                db.add(m.BrainPayoutRequest(
-                    user_id=user.id, task_id=task.id if task else None,
-                    kind="refund", amount_cents=amount_cents, currency="USD",
-                    destination="customer", status="queued",
-                ))
-                db.commit()
-                refund_request = {"status": "queued", "amount_cents": amount_cents, "money_moved": False}
-                done.append(f"Refund request for {amount_cents}c prepared and QUEUED (approval-gated).")
-            except Exception as exc:  # noqa: BLE001
-                missing.append(f"Refund could not be prepared: {exc}")
+        # No-refunds policy (Dec 19, 2026): no refund request is ever
+        # prepared or queued, for anything paid in the app. Owner
+        # exceptions are manual in Stripe only.
+        refund_request = {"status": "refused_no_refund_policy", "money_moved": False}
+        done.append("No-refunds policy: all sales are final; no refund request was prepared. "
+                    "Cancel anytime to stop future billing.")
     elif "?" in prompt:
         try:
             answer = finance_agent.answer_question(db, user, prompt)
