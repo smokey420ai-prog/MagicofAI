@@ -30,6 +30,25 @@ local repo `.env`. The key value is never printed or committed.
 - KeyForge catalog entry (finance, free terms) + live tester
   (GLOBAL_QUOTE IBM, 1 request); Key Detector tracks the env var.
 
+## Verification (Dec 19, 2026)
+
+- Local targeted tests with the installed key: configured, live
+  GLOBAL_QUOTE IBM returned a real delayed quote, 1-hour cache hit
+  confirmed (same object, no second API call), invalid symbol
+  rejected without an API call, simulated rate-limit `Note`
+  response detected honestly with no key leakage, KeyForge catalog
+  + tester registered, stock search route registered, compile
+  clean, secret scan clean. (Full smoke suite not run.)
+- Pushed to `smokey420ai-prog/MagicofAI` main: **4faf1f1**
+  (8 files, approved). Canonical repo mirrored to
+  `magic-of-ai-deploy/api-repo`.
+- Fresh git deployment **dpl_D6xGn8VxGY2vvAZHucwxuzewaUmJ** READY
+  at 4faf1f1; `/health` ok prod; unauthenticated market 401.
+- Live app-path with a fresh test user: register 201 →
+  `GET /v1/trading/market?symbols=IBM,BTC` 200 with both quotes —
+  BTC via CoinGecko and IBM via Alpha Vantage, both labelled
+  delayed, no unknown symbols, no errors.
+
 ## Honest limits
 
 - Free tier ~25 requests/day, no card, never billed by this build.
