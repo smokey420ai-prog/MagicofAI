@@ -154,6 +154,13 @@ class Settings(BaseSettings):
     # Wired Dec 19, 2026. Never a paid API.
     OPENWEATHER_API_KEY: str = ""
 
+    # CoinGecko market data (free Demo key: ~30 calls/min, 10k/month,
+    # no card): read-only crypto prices for Trading/Crypto core, sent
+    # as x-cg-demo-api-key, cached 60s (core/coingecko.py). Empty =
+    # keyless public API path preserved. Paper trading only, never a
+    # live-order path. Wired Dec 19, 2026. Never a paid API.
+    COINGECKO_API_KEY: str = ""
+
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive
     # from SECRET_KEY (still env-managed, server-side only). Labelled

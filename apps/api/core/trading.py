@@ -1,8 +1,9 @@
 """Trading Intelligence — research + paper only (V4 §§20, 46).
 
 - Default mode research-only. NO live-order endpoints exist by design.
-- Market data: CoinGecko public API (free, no key), read-only. Every
-  quote carries source + timestamp + a delayed/real-time label.
+- Market data: CoinGecko API (free Demo key when configured, else
+  keyless public), read-only. Every quote carries source + timestamp
+  + a delayed/real-time label.
 - Paper trades execute against SIMULATED balances with SIMULATED fills,
   visibly labeled. No fabricated prices, positions, returns, or fills.
 - Kill switch (default ON in the risk policy) halts paper trading.
@@ -14,12 +15,12 @@ from __future__ import annotations
 import datetime as dt
 from decimal import Decimal
 
-import httpx
 from sqlalchemy.orm import Session
 
 import db_models as m
+from core import coingecko
 
-COINGECKO_BASE = "https://api.coingecko.com/api/v3"
+COINGECKO_BASE = coingecko.COINGECKO_BASE
 # CoinGecko ids for the symbols the research surface supports.
 SYMBOL_TO_COINGECKO_ID = {
     "BTC": "bitcoin", "ETH": "ethereum", "SOL": "solana",
@@ -39,20 +40,16 @@ def _audit(db: Session, user: m.User, event_type: str, detail: dict) -> None:
 
 
 def fetch_market(db: Session, user: m.User, symbols: list[str]) -> dict:
-    """Read-only CoinGecko fetch (no key). On any failure the response
-    says so honestly — no fabricated prices, ever."""
+    """Read-only CoinGecko fetch (free Demo key when configured, else
+    keyless public). On any failure the response says so honestly —
+    no fabricated prices, ever."""
     ids = [SYMBOL_TO_COINGECKO_ID[s.upper()] for s in symbols if s.upper() in SYMBOL_TO_COINGECKO_ID]
     unknown = [s for s in symbols if s.upper() not in SYMBOL_TO_COINGECKO_ID]
     quotes: list[dict] = []
-    source_note = "coingecko public api (free, no key)"
+    source_note = coingecko.coingecko_source_label()
     if ids:
         try:
-            r = httpx.get(f"{COINGECKO_BASE}/simple/price",
-                          params={"ids": ",".join(ids), "vs_currencies": "usd",
-                                  "include_market_cap": "true", "include_24hr_vol": "true"},
-                          timeout=15)
-            r.raise_for_status()
-            data = r.json()
+            data = coingecko.simple_price(ids)
             now = _utcnow()
             for symbol in symbols:
                 cid = SYMBOL_TO_COINGECKO_ID.get(symbol.upper())

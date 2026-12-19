@@ -178,9 +178,9 @@ CATALOG: list[dict] = [
      "scopes": ["payments"], "pricing_terms": "Paid service (fees per transaction). Owner account + keys required.",
      "region": "global", "status": "discovered"},
     {"provider": "coingecko", "display_name": "CoinGecko", "category": "finance",
-     "auth_type": "none", "docs_url": "https://docs.coingecko.com/reference/introduction",
+     "auth_type": "api_key", "docs_url": "https://docs.coingecko.com/reference/introduction",
      "scopes": ["market_data"],
-     "pricing_terms": "Free public API for basic read-only market data; no key.",
+     "pricing_terms": "Free Demo key (~30 calls/min, 10k/month, no card) for read-only market data; keyless public API still works without one. Paper trading only.",
      "region": "global", "status": "discovered"},
     {"provider": "exa", "display_name": "Exa", "category": "research",
      "auth_type": "api_key", "docs_url": "https://docs.exa.ai",
@@ -332,9 +332,20 @@ def _test_jina(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"Jina request failed: {exc}"
 
 
-def _test_coingecko() -> tuple[bool, int | None, str]:
+def _test_coingecko(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: simple/price for bitcoin. Uses the free Demo key
+    (x-cg-demo-api-key header) when one is configured; keyless public
+    ping otherwise. The key is never echoed back."""
     started = time.monotonic()
     try:
+        if secret:
+            r = httpx.get("https://api.coingecko.com/api/v3/simple/price",
+                          params={"ids": "bitcoin", "vs_currencies": "usd"},
+                          headers={"x-cg-demo-api-key": secret}, timeout=15)
+            ms = int((time.monotonic() - started) * 1000)
+            if r.status_code == 200 and (r.json().get("bitcoin") or {}).get("usd") is not None:
+                return True, ms, "CoinGecko responded 200 with Demo key (bitcoin price returned)"
+            return False, ms, f"CoinGecko responded HTTP {r.status_code} with Demo key"
         r = httpx.get("https://api.coingecko.com/api/v3/ping", timeout=15)
         ms = int((time.monotonic() - started) * 1000)
         if r.status_code == 200:
@@ -562,7 +573,7 @@ _TESTERS = {
     "jina": ("JINA_API_KEY", _test_jina),
     "elevenlabs": ("ELEVENLABS_API_KEY", _test_elevenlabs),
     "cloudflare_workers_ai": ("CLOUDFLARE_API_TOKEN", _test_cloudflare),
-    "coingecko": (None, lambda _secret: _test_coingecko()),
+    "coingecko": ("COINGECKO_API_KEY", _test_coingecko),
     "openrouter": ("OPENROUTER_API_KEY", _test_openrouter),
     "nvidia-nim": ("NVIDIA_API_KEY", _test_nvidia_nim),
     "cohere": ("COHERE_API_KEY", _test_cohere),

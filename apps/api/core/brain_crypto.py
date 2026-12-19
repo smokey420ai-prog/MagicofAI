@@ -39,7 +39,7 @@ import re
 from decimal import Decimal
 
 import db_models as m
-from core import cloudmine, trading
+from core import cloudmine, coingecko, trading
 from core.ids import as_uuid
 from sqlalchemy.orm import Session
 
@@ -62,12 +62,7 @@ def _fetch_toshi(db: Session) -> dict:
 
     now = _utcnow()
     try:
-        r = httpx.get("https://api.coingecko.com/api/v3/simple/price",
-                      params={"ids": "toshi", "vs_currencies": "usd",
-                              "include_market_cap": "true", "include_24hr_vol": "true"},
-                      timeout=15)
-        r.raise_for_status()
-        d = r.json().get("toshi") or {}
+        d = coingecko.simple_price(["toshi"]).get("toshi") or {}
         if d.get("usd") is not None:
             price = Decimal(str(d["usd"]))
             db.add(m.MarketDataSnapshot(symbol="TOSHI", source="coingecko", price_usd=price,
@@ -130,7 +125,8 @@ def fetch_prices(db: Session, user: m.User, symbols: list[str]) -> dict:
             quotes.append({"symbol": "TOSHI", "price": toshi["price_usd"],
                            "price_usd": toshi["price_usd"], "source": toshi["source"],
                            "at": toshi["fetched_at"]})
-    out: dict = {"prices": quotes, "source": "coingecko public api (free, no key) + dexscreener for TOSHI",
+    out: dict = {"prices": quotes,
+                 "source": f"{coingecko.coingecko_source_label()} + dexscreener for TOSHI",
                  "note": "Prices are delayed public data, not real-time; research only, not investment advice."}
     if errors:
         out["errors"] = errors

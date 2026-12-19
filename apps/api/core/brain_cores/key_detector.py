@@ -32,7 +32,7 @@ _KEY_UNLOCKS = {
     "cloudflare_workers_ai": ("Cloudflare Workers AI", "Free serverless inference (10,000 Neurons/day) — text", "CLOUDFLARE_API_TOKEN"),
     "ollama": ("Ollama (local)", "Free local open models (no key; needs a running server)", "OLLAMA_BASE_URL"),
     "pollinations": ("Pollinations.ai", "Free image generation, no key", None),
-    "coingecko": ("CoinGecko", "Free read-only market data, no key", None),
+    "coingecko": ("CoinGecko", "Free read-only market data (Demo key raises limits; keyless public works without one)", "COINGECKO_API_KEY"),
 }
 
 
