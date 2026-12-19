@@ -45,3 +45,12 @@ repo `.env`; never printed, never committed).
 - Stock music is real Creative Commons music, labelled
   `source=jamendo` — never presented as AI-generated.
 - No spending, no card, no Groq/SambaNova.
+- Pushed to `smokey420ai-prog/MagicofAI` main: commit **d1b875f**
+  (7 files, approved, secret-scanned clean).
+- Fresh git deployment **dpl_75sqPb7TonafQ6Qgs3jRPRQzyiNo** READY at
+  d1b875f; `/health` ok prod.
+- Live app-path check with a fresh test user: register 201 →
+  `GET /v1/music/stock` 200, source=jamendo, 5 tracks with
+  attribution/license (commercial CC BY-SA sorted ahead of
+  BY-NC-ND) → `commercial_only=true` piano search 200, 7 tracks,
+  all commercial-allowed → unauthenticated 401.
