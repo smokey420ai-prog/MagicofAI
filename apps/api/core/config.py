@@ -131,6 +131,13 @@ class Settings(BaseSettings):
     # (owner chose Unsplash over Pexels). Never a paid API.
     UNSPLASH_ACCESS_KEY: str = ""
 
+    # Jamendo stock music (free tier): real Creative Commons tracks
+    # with attribution + exact CC license preserved; NC licenses are
+    # non-commercial only and labelled as such (core/jamendo.py).
+    # Empty = stock music search honestly reports not configured.
+    # Wired Dec 19, 2026 (owner chose Jamendo over Freesound).
+    JAMENDO_CLIENT_ID: str = ""
+
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive
     # from SECRET_KEY (still env-managed, server-side only). Labelled

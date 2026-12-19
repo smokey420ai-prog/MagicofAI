@@ -96,6 +96,11 @@ CATALOG: list[dict] = [
      "scopes": ["search_photos", "download_tracking"],
      "pricing_terms": "Free: Demo mode 50 requests/hour (production approval raises it), no card. Attribution + download tracking required.",
      "region": "global", "status": "discovered"},
+    {"provider": "jamendo", "display_name": "Jamendo", "category": "audio",
+     "auth_type": "api_key", "docs_url": "https://developer.jamendo.com/v3.0/docs",
+     "scopes": ["search_tracks"],
+     "pricing_terms": "Free: Client ID, no card, rate-limited. Tracks are Creative Commons; most are NC (non-commercial only) — attribution + exact license preserved, commercial filter available.",
+     "region": "global", "status": "discovered"},
     # --- model APIs (paid-only unless noted) ---
     {"provider": "openai", "display_name": "OpenAI", "category": "model",
      "auth_type": "api_key", "docs_url": "https://platform.openai.com/docs",
@@ -464,6 +469,24 @@ def _test_unsplash(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"Unsplash request failed: {exc}"
 
 
+def _test_jamendo(secret: str) -> tuple[bool, int | None, str]:
+    """Real call: search one track. Success = authenticated + reachable.
+    The client id rides in the query string; it is never echoed back."""
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://api.jamendo.com/v3.0/tracks/",
+                      params={"client_id": secret, "format": "json",
+                              "limit": 1, "search": "galaxy"},
+                      timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200 and (r.json().get("headers") or {}).get("status") == "success":
+            count = (r.json().get("headers") or {}).get("results_count", 0)
+            return True, ms, f"Jamendo responded 200 ({count} track(s) returned)"
+        return False, ms, f"Jamendo responded HTTP {r.status_code}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"Jamendo request failed: {exc}"
+
+
 def _test_cohere(secret: str) -> tuple[bool, int | None, str]:
     """Real call: list models. Success = authenticated + reachable."""
     started = time.monotonic()
@@ -491,6 +514,7 @@ _TESTERS = {
     "nvidia-nim": ("NVIDIA_API_KEY", _test_nvidia_nim),
     "cohere": ("COHERE_API_KEY", _test_cohere),
     "unsplash": ("UNSPLASH_ACCESS_KEY", _test_unsplash),
+    "jamendo": ("JAMENDO_CLIENT_ID", _test_jamendo),
 }
 
 
