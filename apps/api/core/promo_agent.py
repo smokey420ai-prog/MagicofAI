@@ -100,7 +100,7 @@ DRAFT_CAPS: dict[str, int | None] = {
 }
 
 #: Max calendar weeks a tier may plan in one call.
-CALENDAR_WEEKS: dict[str, int] = {"starter": 1, "creator": 4, "trial": 2, "owner": 12, "free": 0}
+CALENDAR_WEEKS: dict[str, int] = {"starter": 1, "creator": 4, "pro": 8, "studio": 12, "trial": 2, "owner": 12, "free": 0}
 
 _KIND_LABELS = {
     "social_post": "Social post",
@@ -124,7 +124,7 @@ def _today_start() -> dt.datetime:
 
 # -------------------------------------------------------------- tier gating
 def allowed_kinds_for_tier(tier: str) -> list[str]:
-    if tier in ("creator", "trial", "owner"):
+    if tier in ("creator", "pro", "studio", "trial", "owner"):
         return list(DRAFT_KINDS)
     if tier == "starter":
         return sorted(STARTER_KINDS)
@@ -516,7 +516,7 @@ _DEFAULT_THEMES = [
     "Make music, comics and games — no experience needed",
     "Your characters, your worlds, your stories",
     "From idea to finished video with Magic of AI",
-    "Try free for 7 days — Starter $5/mo, Creator $10/mo",
+    "Try free for 7 days — Starter $5/mo, Creator $10/mo, Pro $20/mo, Studio $50/mo",
 ]
 
 

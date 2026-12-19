@@ -53,7 +53,7 @@ import db_models as m
 import httpx
 from core.config import env_or_setting
 from core.providers import (CloudflareAdapter, GeminiAdapter, NvidiaNimAdapter,
-                            OllamaAdapter, OpenRouterAdapter)
+                            OpenRouterAdapter)
 from sqlalchemy.orm import Session
 
 # Every technology on the motherboard, with source + license.
@@ -64,10 +64,10 @@ TECHNOLOGIES = [
      "source": "https://ai.google.dev — free tier, no card",
      "license": "Google AI free-tier terms",
      "limit": "Up to 1M-token context", "catch": "Free-tier prompts may be used to improve Google products."},
-    {"name": "Ollama / LM Studio", "provider": "ollama", "kind": "local models",
-     "source": "https://ollama.com — free, open source (MIT)",
-     "license": "MIT (Ollama); model licenses vary per model",
-     "limit": "No key, no rate limits; hardware-bound; live only while the server runs (localhost:11434)."},
+    {"name": "Cloud Network models (OpenRouter / Cloudflare / Cohere / Pollinations)", "provider": "cloud_network", "kind": "cloud models",
+     "source": "Cloud providers only — no device needs to be connected (Dec 19, 2026)",
+     "license": "Per-provider terms; free tiers",
+     "limit": "All inference runs in the cloud; data in Neon; hosting on Vercel."},
     {"name": "OpenRouter free models (:free)", "provider": "openrouter", "kind": "model variety",
      "source": "https://openrouter.ai — free models, no card",
      "license": "OpenRouter terms; per-model licenses vary",
@@ -154,7 +154,7 @@ SUBSTRATE = [
 ADAPTERS = {
     "gemini": GeminiAdapter,
     "google_ai": GeminiAdapter,
-    "ollama": OllamaAdapter,
+    # Cloud Network only: no local/device adapter is registered.
     "openrouter": OpenRouterAdapter,
     "nvidia-nim": NvidiaNimAdapter,
     # NOTE (Dec 10, 2026): SambaNova removed entirely per owner direction.
@@ -194,7 +194,7 @@ def provider_configured(db: Session | None, provider: str) -> bool:
 
 
 def provider_probe(provider: str) -> tuple[bool, str]:
-    """Liveness probe for a provider (Ollama server up? etc.). Returns
+    """Liveness probe for a cloud provider. Returns
     ``(ok, detail)``; providers without a probe report their configured
     state instead. Never raises."""
     cls = ADAPTERS.get(provider)

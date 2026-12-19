@@ -79,15 +79,15 @@
  *     23. Long-Context Core — Gemini Flash / Flash-Lite, up to 1M-token
  *        context. Catch, labeled honestly: free-tier prompts may be
  *        used to improve Google products.
- *     24. Local Models Core — Ollama, free local open models, no key,
+ *     24. Cloud Models Core — cloud open models, no device connected,
  *        no limits, private; says clearly when the Ollama server is
  *        not running.
  *     25. OpenRouter Core — free-model variety, :free models, 20/min,
  *        50/day free. (1,000/day needs a $10 top-up — not spent.)
- *     26. Voice Core — free voice, local-first: Kokoro TTS +
+ *     26. Voice Core — cloud voice: ElevenLabs TTS +
  *        faster-whisper STT + Edge TTS (free, no key) + Chatterbox
  *        cloning (MIT). Cloning needs consent.
- *     27. Vision Core — free vision: Gemini free-tier vision + Ollama
+ *     27. Vision Core — free cloud vision: Gemini free-tier vision
  *        local vision models.
  *     28. Image + Media Core — free media: Pollinations (free, no key)
  *        + AI Horde (free, anonymous) images; FFmpeg video assembly;
@@ -1213,7 +1213,7 @@ function LearningSection() {
           <option value="nvidia-nim">NVIDIA NIM</option>
           <option value="elevenlabs">ElevenLabs</option>
           <option value="cloudflare">Cloudflare</option>
-          <option value="ollama">Ollama</option>
+          <option value="cohere">Cohere (cloud)</option>
           <option value="web">Web (general)</option>
         </select>
         <input
@@ -1997,16 +1997,16 @@ function TaskCoreExtras({ d }: { d: BrainTaskDetail }) {
       )}
       {hasLocalModels && d.local_models && (
         <div>
-          <h3 className="text-sm font-semibold text-white">Local Models — Ollama status</h3>
+          <h3 className="text-sm font-semibold text-white">Cloud Models — cloud network status</h3>
           <div className="mt-2 rounded-lg bg-black/30 p-3 text-sm text-slate-300">
             <p>
-              Ollama server:{" "}
-              <span className={`badge ${d.local_models.ollama_status === "running" ? "badge-green" : "badge-amber"}`}>
-                {d.local_models.ollama_status ?? "not reported"}
+              Cloud network:{" "}
+              <span className={`badge ${d.local_models.cloud_status === "available" ? "badge-green" : "badge-amber"}`}>
+                {d.local_models.cloud_status ?? d.local_models.status ?? "not reported"}
               </span>
-              {d.local_models.ollama_status && d.local_models.ollama_status !== "running" && (
+              {d.local_models.cloud_status && d.local_models.cloud_status !== "available" && (
                 <span className="block text-xs text-amber-300">
-                  The Ollama server is not running — no local model ran. Start Ollama and retry; nothing is faked here.
+                  No cloud model provider is configured yet — connect a free cloud key. No device needs to be connected; nothing is faked here.
                 </span>
               )}
             </p>
@@ -4155,7 +4155,7 @@ export default function BrainCoreClient() {
           door (above), #2–4 are the coding engines, #5–10 are the cores — including #7, the
           Upgrade Core — #11–15 are the detection cores, #16–20 are the Financial,
           Business, Promoting, Tax, and Paperwork + Documents cores, #21 is the Crypto Core,
-          #22–30 are the free-intelligence cores: Speed, Long-Context, Local Models,
+          #22–30 are the free-intelligence cores: Speed, Long-Context, Cloud Models,
           OpenRouter, Voice, Vision, Image + Media, Search + Knowledge, and Automation +
           Offline, #31 is the Payment Core (Stripe-only checkout — honest stub until
           keys exist), and #32 is the Withdrawal Core (owner payouts, queued until approved

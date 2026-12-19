@@ -116,8 +116,11 @@ def finance_summary(db: Session, owner: m.User, days: int = 30) -> dict:
     subs_by_plan = {plan: int(n) for plan, n in active_subs}
     starter_n = subs_by_plan.get("starter", 0)
     creator_n = subs_by_plan.get("creator", 0)
-    # Owner + trial subscriptions pay $0; only starter/creator count toward MRR.
-    mrr_cents = starter_n * plans.STARTER_PRICE_CENTS + creator_n * plans.CREATOR_PRICE_CENTS
+    pro_n = subs_by_plan.get("pro", 0)
+    studio_n = subs_by_plan.get("studio", 0)
+    # Owner + trial subscriptions pay $0; paid tiers count toward MRR.
+    mrr_cents = (starter_n * plans.STARTER_PRICE_CENTS + creator_n * plans.CREATOR_PRICE_CENTS
+                 + pro_n * plans.PRO_PRICE_CENTS + studio_n * plans.STUDIO_PRICE_CENTS)
     trialing_n = sum(n for p, n in subs_by_plan.items() if p == "trial")
     total_users = db.query(func.count(m.User.id)).scalar() or 0
 
@@ -204,11 +207,13 @@ def finance_summary(db: Session, owner: m.User, days: int = 30) -> dict:
             "by_plan": subs_by_plan,
             "starter_active": starter_n,
             "creator_active": creator_n,
+            "pro_active": pro_n,
+            "studio_active": studio_n,
             "trialing": trialing_n,
             "total_users": int(total_users),
             "mrr_cents": mrr_cents,
             "mrr": _money(mrr_cents),
-            "mrr_note": "MRR = active Starter × $5 + active Creator × $10. Trial and owner accounts pay $0.",
+            "mrr_note": "MRR = Starter × $5 + Creator × $10 + Pro × $20 + Studio × $50. Trial and owner pay $0.",
         },
         "costs": {
             "ai_cost_total_cents": cost_total,
@@ -446,8 +451,9 @@ def answer_question(db: Session, owner: m.User, question: str) -> dict:
             f"({_money(rev['ledger_entries_settled_cents'])} in the main ledger"
             + (f" plus {_money(rev['revenue_entries_settled_cents'])} in reconciled revenue entries" if rev["revenue_entries_settled_cents"] else "")
             + f"), with {rev['pending_revenue']} still pending. "
-            f"Monthly recurring revenue is {subs['mrr']} from {subs['starter_active']} Starter and "
-            f"{subs['creator_active']} Creator subscribers ({subs['trialing']} trialing)."
+            f"Monthly recurring revenue is {subs['mrr']} from {subs['starter_active']} Starter, "
+            f"{subs['creator_active']} Creator, {subs.get('pro_active', 0)} Pro and "
+            f"{subs.get('studio_active', 0)} Studio subscribers ({subs['trialing']} trialing)."
         )
     elif any(w in q for w in ("cost", "spend", "spent", "expensive")):
         answer = (
@@ -484,7 +490,7 @@ def answer_question(db: Session, owner: m.User, question: str) -> dict:
             )
     elif any(w in q for w in ("subscriber", "subscription", "mrr", "plan")):
         answer = (
-            f"There are {subs['starter_active']} active Starter ($5/mo) and {subs['creator_active']} active Creator ($10/mo) subscribers, "
+            f"There are {subs['starter_active']} Starter ($5/mo), {subs['creator_active']} Creator ($10/mo), {subs.get('pro_active', 0)} Pro ($20/mo) and {subs.get('studio_active', 0)} Studio ($50/mo) subscribers, "
             f"{subs['trialing']} trialing, across {subs['total_users']} total users. MRR is {subs['mrr']}."
         )
     else:

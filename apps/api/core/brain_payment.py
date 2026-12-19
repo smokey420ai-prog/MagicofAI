@@ -1,6 +1,6 @@
 """Payment Core (id ``payment``, #31) — customers pay for subscriptions.
 
-Subscription checkout for $5/month Starter and $10/month Creator, with
+Subscription checkout for Starter $5, Creator $10, Pro $20, Studio $50/month, with
 the 7-day free trial with full Creator access; billing, receipts,
 failed-payment retries, proration, cancellation.
 
@@ -43,7 +43,8 @@ def payment_status(db: Session) -> dict:
 def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dict:
     lowered = prompt.lower()
     status = payment_status(db)
-    plan_id = "creator" if "creator" in lowered else "starter"
+    plan_id = ("studio" if "studio" in lowered else "pro" if "pro" in lowered
+               else "creator" if "creator" in lowered else "starter")
     plan = plans.plan_or_404(plan_id)
     summary = finance_agent.finance_summary(db, user)
     flags = finance_agent.check_flags(db, user)

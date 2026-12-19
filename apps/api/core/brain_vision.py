@@ -1,8 +1,8 @@
 """Vision Core (id ``vision``, #27) — free vision.
 
 Built on the existing vision scaffolding (``core.vision``): Gemini
-free-tier vision first, OpenAI-compatible vision second, Ollama local
-vision models as the private path. Image understanding, OCR,
+free-tier cloud vision first, OpenAI-compatible cloud vision second.
+Cloud Network only — no local/device vision path. Image understanding, OCR,
 character-sheet and screenshot analysis.
 
 An image URL in the prompt is fetched and analysed for real; with no
@@ -26,9 +26,7 @@ _URL_RE = re.compile(r"https?://\S+\.(?:png|jpg|jpeg|webp|gif)", re.I)
 def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dict:
     status = vision_mod.vision_status()
     gemini = bool(__import__("core.config", fromlist=["settings"]).settings.GEMINI_API_KEY)
-    # Ollama presence is answered by the motherboard (one brain, one
-    # provider registry) — no direct adapter import in this core module.
-    ollama = motherboard.provider_configured(db, "ollama")
+    cloud = motherboard.provider_configured(db, "gemini")
     match = _URL_RE.search(prompt)
     done: list[str] = []
     missing: list[str] = []
@@ -56,8 +54,8 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
         missing.append("Vision is not connected — set GEMINI_API_KEY (free tier) to enable real image analysis.")
     return {
         "vision": {"status": status, "analysis": analysis, "model": model,
-                   "providers": {"gemini_free": gemini, "ollama_local": ollama},
-                   "note": "Gemini free-tier vision first; Ollama local vision models as the private path. No analysis is ever faked."},
+                   "providers": {"gemini_free": gemini, "cloud_network": cloud},
+                   "note": "Gemini free-tier cloud vision first. Cloud Network only — no device connected. No analysis is ever faked."},
         "summary": "Vision analysis complete." if analysis and analysis.get("analyzed") else "Vision status reported; no analysis faked.",
         "done": done,
         "missing": missing,

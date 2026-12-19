@@ -29,7 +29,7 @@ function demoTierFromCookie(): { tier: TierId; trialDaysLeft: number } {
     };
     if (user.role === "owner") return { tier: "owner", trialDaysLeft: 0 };
     if (user.plan === "trial") return { tier: "trial", trialDaysLeft: user.trialDaysLeft ?? 7 };
-    if (user.plan === "creator") return { tier: "creator", trialDaysLeft: 0 };
+    if (user.plan === "creator" || user.plan === "pro" || user.plan === "studio") return { tier: user.plan, trialDaysLeft: 0 };
     return { tier: "starter", trialDaysLeft: 0 };
   } catch {
     return { tier: "starter", trialDaysLeft: 0 };
@@ -119,7 +119,7 @@ export default function SubscriptionManager() {
       setNotice("Plan change could not be completed — no charge was made. If you have no active subscription yet, use checkout to subscribe.");
       return;
     }
-    setNotice(`Plan changed to ${planId === "creator" ? "Creator ($10/mo)" : "Starter ($5/mo)"}. Your access updated right away.`);
+    setNotice(`Plan changed to ${tierLabel(planId)}. Your access updated right away.`);
     await refresh();
   };
 
@@ -177,7 +177,7 @@ export default function SubscriptionManager() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="page-title">Subscription</h1>
-        <p className="page-sub">Your plan, trial & billing — Starter $5/mo · Creator $10/mo</p>
+        <p className="page-sub">Your plan, trial & billing — Starter $5 · Creator $10 · Pro $20 · Studio $50/mo · cloud network, no device connected</p>
       </div>
 
       {!live && !loading && (
@@ -202,7 +202,7 @@ export default function SubscriptionManager() {
         {isTrial && (
           <p className="mt-2 text-sm text-amber-200">
             ⏳ Trial: {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} left of full Creator access.
-            When it ends, pick Starter ($5/mo) or Creator ($10/mo).
+            When it ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo) or Studio ($50/mo).
           </p>
         )}
         {tier === "owner" && (
@@ -262,14 +262,14 @@ export default function SubscriptionManager() {
           </dl>
           <p className="mt-3 text-xs text-slate-500">
             Free accounts get background presets, Phone Studio theme packs and
-            1 AI background generation a day. Starter ($5/mo) and Creator
-            ($10/mo) raise every cap; the owner account is uncapped, free forever.
+            1 AI background generation a day. Starter ($5/mo), Creator
+            ($10/mo), Pro ($20/mo) and Studio ($50/mo) raise every cap; the owner account is uncapped, free forever.
           </p>
         </Card>
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        {(["starter", "creator"] as const).map((id) => {
+        {(["starter", "creator", "pro", "studio"] as const).map((id) => {
           const def = TIERS[id];
           const isCurrent = tier === id;
           const livePlan = plans?.find((p) => p.id === id || p.name?.toLowerCase().includes(id));
@@ -288,7 +288,7 @@ export default function SubscriptionManager() {
               </ul>
               <button
                 onClick={() =>
-                  tier === "starter" || tier === "creator"
+                  ["starter", "creator", "pro", "studio"].includes(tier)
                     ? void changePlan(livePlan?.id ?? id)
                     : void checkout(livePlan?.id ?? id)
                 }
@@ -299,7 +299,7 @@ export default function SubscriptionManager() {
                   ? "Current plan"
                   : busy === (livePlan?.id ?? id)
                     ? "Working…"
-                    : tier === "starter" || tier === "creator"
+                    : ["starter", "creator", "pro", "studio"].includes(tier)
                       ? `Switch to ${def.name} — ${def.priceLabel}`
                       : `Choose ${def.name} — ${def.priceLabel}`}
               </button>
@@ -314,7 +314,7 @@ export default function SubscriptionManager() {
       <Card title="Free trial" sub={`${TRIAL.priceLabel} · full Creator access`}>
         <p className="text-sm text-slate-300">
           Every new account starts with a 7-day free trial with full Creator access — no card
-          required. When the trial ends, pick Starter ($5/mo) or Creator ($10/mo). The owner
+          required. When the trial ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo) or Studio ($50/mo). The owner
           account is free forever with everything unlocked.
         </p>
       </Card>

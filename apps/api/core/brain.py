@@ -39,10 +39,10 @@ ROSTER
 21  crypto                 Crypto Core
 22  speed                  Speed Core (Gemini free)
 23  long_context           Long-Context Core (Gemini free)
-24  local_models           Local Models Core (Ollama)
+24  local_models           Cloud Models Core (cloud network, no device)
 25  openrouter             OpenRouter Core (free :free models)
 26  voice                  Voice Core (Kokoro / Edge TTS / Chatterbox)
-27  vision                 Vision Core (Gemini / Ollama vision)
+27  vision                 Vision Core (Gemini cloud vision)
 28  image_media            Image + Media Core (Pollinations / AI Horde / FFmpeg)
 29  search_knowledge       Search + Knowledge Core (Tavily / local RAG)
 30  automation_offline     Automation + Offline Core (zero-key)
@@ -84,7 +84,7 @@ re-checked at runtime, never hard-coded as permanent):
   entirely per owner direction; Gemini is the primary free provider.)
   Catch: free-tier prompts may be used to improve Google products.
 - Tavily (1,000 free credits/mo): live web research.
-- Ollama (free, local, no key): private local models when the server runs.
+- Cloud Network only: all models run in the cloud; no device needs to be connected.
 - OpenRouter (free :free models, 20/min, 50/day): model variety. The
   1,000/day level costs a one-time $10 top-up — NOT spent by this build.
 - fal.ai / ElevenLabs (paid-only): image/video/3D and voice.
@@ -158,13 +158,13 @@ CORE_META = {
     "long_context": (23, "Long-Context Core", "Gemini free tier: Flash/Flash-Lite, up to 1M-token context", "google_ai",
                      {"provider": "google_ai", "limit": "Flash / Flash-Lite, up to 1M-token context, per-model quotas, no card (published Dec 2026 — re-check; limits change)",
                       "catch": "Free-tier prompts may be used by Google to improve its products."}),
-    "local_models": (24, "Local Models Core", "free local open models via Ollama — no key, no limits, private", None,
-                     {"provider": "ollama", "limit": "No key, no rate limits; hardware-bound; live only while the server runs (localhost:11434)."}),
+    "local_models": (24, "Cloud Models Core", "cloud open models via OpenRouter/Cloudflare/Gemini — no device connected", None,
+                     {"provider": "cloud_network", "limit": "Cloud free tiers; no local server or device required."}),
     "openrouter": (25, "OpenRouter Core", "free-model variety: one key for many :free models", "openrouter",
                    {"provider": "openrouter", "limit": "Free models (:free): 20 req/min, 50 req/day. 1,000/day only after a one-time $10 top-up — NOT spent by this build (published Dec 2026 — re-check; limits change)."}),
     "voice": (26, "Voice Core", "free voice, local-first: Kokoro + faster-whisper + Edge TTS + Chatterbox", None,
               {"provider": "kokoro/edge_tts/chatterbox", "limit": "Kokoro: offline, commercial-safe. Edge TTS: free, no key, 400+ voices. Chatterbox: MIT, cloning needs consent, non-commercial."}),
-    "vision": (27, "Vision Core", "free vision: Gemini free-tier + Ollama local vision", "google_ai",
+    "vision": (27, "Vision Core", "free cloud vision: Gemini free-tier", "google_ai",
                {"provider": "google_ai", "limit": "Gemini free tier: 2.5 Flash vision, per-model quotas (published Dec 2026 — re-check; limits change)."}),
     "image_media": (28, "Image + Media Core", "free media: Pollinations + AI Horde + FFmpeg + CC audio", None,
                     {"provider": "pollinations", "limit": "Free image generation, no key, no account (published Dec 2026 — re-check; limits change)."}),
@@ -172,7 +172,7 @@ CORE_META = {
                          {"provider": "tavily", "limit": "1,000 free credits/month, no card (published Dec 2026 — re-check; limits change)."}),
     "automation_offline": (30, "Automation + Offline Core", "zero-key non-AI intelligence: rules, planning, calculators, offline PWA", None,
                            {"provider": "none", "limit": "Zero keys, no connection — always available."}),
-    "payment": (31, "Payment Core", "subscription checkout ($5 Starter / $10 Creator, 7-day trial), billing, receipts, failed-payment retries", "stripe",
+    "payment": (31, "Payment Core", "subscription checkout ($5 Starter / $10 Creator / $20 Pro / $50 Studio, 7-day trial), billing, receipts, failed-payment retries", "stripe",
                 {"provider": "stripe", "limit": "Stripe: pay-per-transaction fees; no free tier for charges. Honest stub until real keys are supplied."}),
     "withdrawal": (32, "Withdrawal Core", "owner withdraws earnings via the Stripe business account / business debit card — explicit approval per withdrawal, queued until credentials exist", "stripe",
                    {"provider": "stripe", "limit": "Payouts via Stripe only (business account daily settlement + debit card); queued until real payout credentials exist."}),
@@ -299,7 +299,7 @@ def classify(prompt: str, kind_hint: str | None = None) -> dict:
         return {"kind": "speed", "confidence": 0.7, "intent": "speed", "department": "code"}
     if any(w in lowered for w in ("long document", "long context", "1m context", "big document")):
         return {"kind": "long_context", "confidence": 0.75, "intent": "long_context", "department": "research"}
-    if any(w in lowered for w in ("ollama", "local model")):
+    if any(w in lowered for w in ("ollama", "local model", "cloud model", "cloud network")):
         return {"kind": "local_models", "confidence": 0.9, "intent": "local_models", "department": "code"}
     if "openrouter" in lowered:
         return {"kind": "openrouter", "confidence": 0.9, "intent": "openrouter", "department": "code"}
@@ -401,8 +401,9 @@ def _key_present_for_core(db: Session, core_id: str) -> bool:
         # Gemini free tier — reached through the motherboard, never a
         # direct adapter import (one brain, one provider registry).
         return motherboard.provider_configured(db, "gemini")
-    if core_id == "local_models":
-        return motherboard.provider_configured(db, "ollama")
+    if core_id == "local_models":  # Cloud Models Core (cloud network only)
+        return any(motherboard.provider_configured(db, p)
+                   for p in ("openrouter", "cloudflare_workers_ai", "gemini"))
     if core_id == "openrouter":
         return bool(env_or_setting("OPENROUTER_API_KEY")) or brain_engines.keyforge_available(db, "openrouter")
     if core_id == "research":

@@ -40,13 +40,14 @@ WIZARD_NAME = "Gody"
 #: Google AI key is the priority key); OpenRouter :free models and
 #: Cloudflare Workers AI are the fallbacks (both live Dec 10, 2026);
 #: NVIDIA NIM is prototyping-only; local Ollama is last.
-FAST_PROVIDERS: tuple[str, ...] = ("gemini", "openrouter", "cloudflare_workers_ai", "nvidia-nim", "ollama")
+FAST_PROVIDERS: tuple[str, ...] = ("gemini", "openrouter", "cloudflare_workers_ai", "cohere", "pollinations")  # cloud network only
 FAST_MODELS: dict[str, str] = {
     "gemini": "gemini-2.5-flash",
     "openrouter": "meta/muse-ember-1.1:free",
     "cloudflare_workers_ai": "@cf/qwen/qwen2.5-coder-32b-instruct",
     "nvidia-nim": "nvidia/nemotron-3.5-lightning-30b-a3b",
-    "ollama": "llama3.1",
+    "cohere": "command-a-03-2025",
+    "pollinations": "openai",
 }
 
 
@@ -845,9 +846,12 @@ def _stub_reply(message: str, intent: dict, citations: list[dict], history_len: 
     free key that unlocks it). Never presents stub output as real."""
     if intent["intent"] == "pricing":
         return (
-            "There are two plans: Starter at $5/month (partial features) and "
-            "Creator at $10/month (everything), with a 7-day free trial that "
-            "unlocks full Creator access. The owner account is free forever. "
+            "There are four plans: Starter at $5/month, Creator at $10/month "
+            "(everything), Pro at $20/month (much higher caps, priority, early "
+            "access) and Studio at $50/month (studio-scale caps), with a 7-day "
+            "free trial that unlocks full Creator access. Everything runs in "
+            "the cloud — no device needs to be connected. The owner account "
+            "is free forever. "
             "You can manage it under Billing."
         )
     if intent["intent"] == "greeting":

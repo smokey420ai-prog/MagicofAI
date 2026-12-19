@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core.plans import CREATOR_PRICE_CENTS, STARTER_PRICE_CENTS
+from core.plans import CREATOR_PRICE_CENTS, PRO_PRICE_CENTS, STARTER_PRICE_CENTS, STUDIO_PRICE_CENTS
 
 
 def _utcnow() -> dt.datetime:
@@ -92,7 +92,7 @@ def cost_summary(db: Session, user: m.User | None, days: int = 30) -> dict:
 def earnings_projection(db: Session) -> dict:
     """Owner earnings projection from real subscription + ledger data.
 
-    MRR = active starter subs x $5 + active creator subs x $10.
+    MRR = starter x $5 + creator x $10 + pro x $20 + studio x $50.
     Projection is a straight-line 12-month run-rate at today's MRR plus
     the trailing-30-day ledger revenue; it is labelled as a projection,
     not a guarantee.
@@ -105,7 +105,10 @@ def earnings_projection(db: Session) -> dict:
     )
     starter_n = counts.get("starter", 0)
     creator_n = counts.get("creator", 0)
-    mrr_cents = starter_n * STARTER_PRICE_CENTS + creator_n * CREATOR_PRICE_CENTS
+    pro_n = counts.get("pro", 0)
+    studio_n = counts.get("studio", 0)
+    mrr_cents = (starter_n * STARTER_PRICE_CENTS + creator_n * CREATOR_PRICE_CENTS
+                 + pro_n * PRO_PRICE_CENTS + studio_n * STUDIO_PRICE_CENTS)
     since = _utcnow() - dt.timedelta(days=30)
     ledger_30d = (
         db.query(func.coalesce(func.sum(m.LedgerEntry.amount_cents), 0))
@@ -122,7 +125,8 @@ def earnings_projection(db: Session) -> dict:
     }
     return {
         "active_subscriptions": {"starter": starter_n, "creator": creator_n,
-                                 "total": starter_n + creator_n},
+                                 "pro": pro_n, "studio": studio_n,
+                                 "total": starter_n + creator_n + pro_n + studio_n},
         "mrr_cents": mrr_cents,
         "mrr_dollars": round(mrr_cents / 100, 2),
         "projected_annual_cents": mrr_cents * 12,

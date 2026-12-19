@@ -3,7 +3,7 @@
 # "Magic of AI" watermark. See core/brain_cores/security_copyright.py.
 """Vision Core (id ``vision``, #27) — self-contained core module.
 
-free vision: Gemini free-tier + Ollama local vision. The domain implementation lives in ``core/brain_vision.py`` (this
+free cloud vision: Gemini free-tier. The domain implementation lives in ``core/brain_vision.py`` (this
 core's own module); this registry module is its motherboard entry
 point, exposing ``META``, ``run()`` and its own code-building
 ``build_code()`` (code in its own domain, verified by the template
@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 META = {
     "id": "vision", "number": 27, "name": "Vision Core",
-    "method": "free vision: Gemini free-tier + Ollama local vision",
+    "method": "free cloud vision: Gemini free-tier",
     "key_required": "google_ai", "free_tier": {"provider": "google_ai", "limit": "Gemini free tier: 2.5 Flash vision, per-model quotas (published Dec 2026 — re-check; limits change)."},
     "code_kind": "component", "domain": "vision",
 }

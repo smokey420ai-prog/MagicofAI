@@ -1,11 +1,13 @@
 /* ============================================================
-   Subscription tiers — canonical two-tier model (Dec 7, 2026
-   user override; supersedes the blueprint's single $5 plan and
-   the old $19/mo "Creator Pro" + 14-day trial in code).
+   Subscription tiers (Dec 19, 2026: $20 Pro + $50 Studio added,
+   $5/$10 kept). Everything runs in the cloud network — no device
+   needs to be connected to the app.
 
    - trial:   free, 7 days, full Creator access
    - starter: $5/mo, partial features
    - creator: $10/mo, everything
+   - pro:     $20/mo, Creator + much higher caps/priority/early access
+   - studio:  $50/mo, Pro + studio-scale caps/team/API entitlements
    - owner:   smokey420ai@gmail.com only, free forever, everything
 
    Enforcement is driven by GET /subscriptions/entitlements
@@ -13,7 +15,7 @@
    split; they are NOT a substitute for the server check.
    ============================================================ */
 
-export type TierId = "trial" | "starter" | "creator" | "owner";
+export type TierId = "trial" | "starter" | "creator" | "pro" | "studio" | "owner" | "free";
 
 export const TRIAL_DAYS = 7;
 export const OWNER_EMAIL = "smokey420ai@gmail.com";
@@ -27,7 +29,7 @@ export interface TierDef {
   features: string[];
 }
 
-export const TIERS: Record<Exclude<TierId, "trial">, TierDef> = {
+export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
   starter: {
     id: "starter",
     name: "Starter",
@@ -109,6 +111,40 @@ export const TIERS: Record<Exclude<TierId, "trial">, TierDef> = {
       "AI Workout Plan & Resume Makers — advanced plans, creative resumes, higher caps",
     ],
   },
+  pro: {
+    id: "pro",
+    name: "Pro",
+    price: 20,
+    priceLabel: "$20/mo",
+    blurb: "Creator plus much higher caps, priority cloud queue and early access.",
+    features: [
+      "Everything in Creator, with much higher caps",
+      "AI Makers — 150 image + 300 text generations/day",
+      "50 personal AI agents · 500 agent runs/day",
+      "Priority cloud queue ahead of Creator",
+      "Early access to new makers + all future makers day one",
+      "Commercial-use license for your generated assets",
+      "AI backgrounds/wallpapers — 150 generations/day",
+      "Personal memory — 5,000 items",
+    ],
+  },
+  studio: {
+    id: "studio",
+    name: "Studio",
+    price: 50,
+    priceLabel: "$50/mo",
+    blurb: "Pro plus studio-scale caps, team workspace and API access.",
+    features: [
+      "Everything in Pro, with studio-scale caps",
+      "AI Makers — 500 image + 1,000 text generations/day",
+      "200 personal AI agents · 2,000 agent runs/day",
+      "Highest priority cloud queue",
+      "Team workspace + bulk generation",
+      "API access for your own apps",
+      "AI backgrounds/wallpapers — 500 generations/day",
+      "Personal memory — 20,000 items",
+    ],
+  },
   owner: {
     id: "owner",
     name: "Owner",
@@ -116,7 +152,7 @@ export const TIERS: Record<Exclude<TierId, "trial">, TierDef> = {
     priceLabel: "Free forever",
     blurb: "Platform owner account — everything unlocked, no payment method required.",
     features: [
-      "Everything in Creator, free forever",
+      "Everything in Studio, free forever",
       "Owner Control Center (§47 modules)",
       "No payment method required",
     ],
@@ -128,11 +164,11 @@ export const TRIAL: TierDef = {
   name: "Free trial",
   price: 0,
   priceLabel: "$0 · 7 days",
-  blurb: "7 days of full Creator access. When the trial ends, pick Starter ($5/mo) or Creator ($10/mo).",
+  blurb: "7 days of full Creator access. When the trial ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo) or Studio ($50/mo).",
   features: [
     "Full Creator access for 7 days",
     "No credit card required",
-    "Pick $5 or $10 when the trial ends",
+    "Pick $5, $10, $20 or $50 when the trial ends",
   ],
 };
 
@@ -173,6 +209,8 @@ export const OWNER_ONLY_FEATURES = ["rules-engine", "analytics-platform"] as con
 export const INTELLIGENCE_LIMITS = {
   starter: { ragTopK: 3, agentRunsPerDay: 5, pipelineRunsPerDay: 3, voiceTtsPerDay: 10, searchTopK: 5, recommendationsLimit: 3, plansLimit: 3 },
   creator: { ragTopK: 10, agentRunsPerDay: 50, pipelineRunsPerDay: 50, voiceTtsPerDay: 200, searchTopK: 20, recommendationsLimit: 10, plansLimit: null },
+  pro: { ragTopK: 20, agentRunsPerDay: 100, pipelineRunsPerDay: 100, voiceTtsPerDay: 500, searchTopK: 50, recommendationsLimit: 20, plansLimit: null },
+  studio: { ragTopK: 50, agentRunsPerDay: 300, pipelineRunsPerDay: 300, voiceTtsPerDay: 1500, searchTopK: 100, recommendationsLimit: 50, plansLimit: null },
   trial: { ragTopK: 10, agentRunsPerDay: 10, pipelineRunsPerDay: 5, voiceTtsPerDay: 50, searchTopK: 20, recommendationsLimit: 10, plansLimit: null },
   owner: { ragTopK: null, agentRunsPerDay: null, pipelineRunsPerDay: null, voiceTtsPerDay: null, searchTopK: null, recommendationsLimit: null, plansLimit: null },
 } as const;
@@ -183,6 +221,10 @@ export type FeatureKey = (typeof CREATOR_ONLY_FEATURES)[number] | string;
 export function tierRank(tier: TierId): number {
   switch (tier) {
     case "owner":
+      return 5;
+    case "studio":
+      return 4;
+    case "pro":
       return 3;
     case "creator":
     case "trial":
@@ -199,7 +241,7 @@ export function tierRank(tier: TierId): number {
  * future. Rank 3 short-circuits to true for ANY feature key, including flags added later,
  * so a newly added feature is automatically included for the owner and never paywalled. */
 export function tierCanAccess(tier: TierId, feature: FeatureKey): boolean {
-  if (tierRank(tier) >= 3) return true;
+  if (tierRank(tier) >= 5) return true;
   if ((OWNER_ONLY_FEATURES as readonly string[]).includes(feature)) {
     return false;
   }
@@ -216,12 +258,14 @@ export function tierLabel(tier: string | null | undefined): string {
       return "Starter — $5/mo";
     case "creator":
       return "Creator — $10/mo";
+    case "pro":
+      return "Pro — $20/mo";
+    case "studio":
+      return "Studio — $50/mo";
     case "owner":
       return "Owner — free forever";
     case "trial":
       return "Free trial — 7 days";
-    case "pro":
-      return "Creator — $10/mo (legacy “Pro” label)";
     default:
       return tier ?? "No plan";
   }

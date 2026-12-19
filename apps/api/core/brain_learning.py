@@ -61,7 +61,7 @@ LEARN_SOURCES = (
     "pollinations",
     "elevenlabs",
     "nvidia-nim",
-    "ollama",
+    "cohere",
     "web",
     "user",
     "eval",

@@ -230,7 +230,7 @@ CATALOG: list[dict] = [
     {"provider": "ollama", "display_name": "Ollama (local)", "category": "model",
      "auth_type": "none", "docs_url": "https://ollama.com/docs",
      "scopes": ["chat"],
-     "pricing_terms": "Free local open models; no key, no rate limits, private. Hardware-bound; live only while the server runs (localhost:11434).",
+     "pricing_terms": "OPTIONAL LEGACY ONLY — disabled in Cloud Network mode (Dec 19, 2026). No device needs to be connected; all models run in the cloud.",
      "region": "global", "status": "discovered"},
     {"provider": "cloudflare_workers_ai", "display_name": "Cloudflare Workers AI", "category": "model",
      "auth_type": "api_key", "docs_url": "https://developers.cloudflare.com/workers-ai/",

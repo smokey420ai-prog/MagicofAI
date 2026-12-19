@@ -90,15 +90,43 @@ def test_subscription_plans():
     plans = {p["id"]: p for p in r.json()}
     assert plans["starter"]["price_cents"] == 500
     assert plans["creator"]["price_cents"] == 1000
-    assert plans["starter"]["trial_days"] == 7
-    assert plans["creator"]["trial_days"] == 7
+    assert plans["pro"]["price_cents"] == 2000
+    assert plans["studio"]["price_cents"] == 5000
+    assert all(plans[p]["trial_days"] == 7 for p in plans)
 
 
-def test_billing_plans_two_tiers():
+def test_billing_plans_four_tiers():
     r = client.get("/billing/plans")
     assert r.status_code == 200, r.text
-    assert {p["id"] for p in r.json()} == {"starter", "creator"}
+    assert {p["id"] for p in r.json()} == {"starter", "creator", "pro", "studio"}
     assert all(p["trial_days"] == 7 for p in r.json())
+
+
+def test_pro_studio_tiers_and_cloud_network():
+    """Dec 19, 2026: Pro $20 + Studio $50 added, $5/$10/7-day trial/
+    owner-free kept; cloud network only (no device/local routing)."""
+    from core import plans as plans_core
+    from core import providers as providers_core
+    from core.config import settings as _settings
+    assert plans_core.LIMITS["pro"]["maker_image_generations_per_day"] == 150
+    assert plans_core.LIMITS["studio"]["maker_image_generations_per_day"] == 500
+    assert plans_core.CREATOR_FEATURES < plans_core.PRO_FEATURES < plans_core.STUDIO_FEATURES
+    assert _settings.CLOUD_NETWORK_ONLY is True
+    assert "ollama" not in providers_core.configured_adapters()
+    from core import assistant_brain
+    assert "ollama" not in assistant_brain.FAST_PROVIDERS
+    # Stub checkout + webhook activation works for the new tiers.
+    for plan in ("pro", "studio"):
+        h = login(f"{plan}-tier@example.com")
+        activate_plan(h, plan)
+        r = client.get("/subscriptions/me", headers=h)
+        assert r.json()["tier"] == plan, r.json()
+        ent = client.get("/subscriptions/entitlements", headers=h).json()
+        assert ent["limits"] == plans_core.limits_for_tier(plan), ent
+    # Owner still free forever and never checks out, even for Studio.
+    h = login(OWNER_EMAIL, "James Fannin")
+    r = client.post("/subscriptions/checkout", json={"plan": "studio"}, headers=h)
+    assert r.status_code == 400, r.text
 
 
 def test_subscriptions_full_flow():
@@ -345,7 +373,7 @@ def test_assistant_chat_and_billing_subscribe():
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "trialing" and r.json()["plan"]["price_cents"] == 1000
     r = client.get("/billing/plans", headers=h)
-    assert {p["id"] for p in r.json()} == {"starter", "creator"}
+    assert {p["id"] for p in r.json()} == {"starter", "creator", "pro", "studio"}
 
 
 # ------------------------------------------------- R&D agents, pre-approval & owner exclusivity
@@ -5339,10 +5367,10 @@ def test_tier_registry_extensible_and_subscription_caps():
 
     # Registry is data-driven and prices are untouched.
     ids = [t["id"] for t in plans_core.TIER_DEFINITIONS]
-    assert ids == ["free", "trial", "starter", "creator", "owner"], ids
+    assert ids == ["free", "trial", "starter", "creator", "pro", "studio", "owner"], ids
     assert plans_core.tier_definition("starter")["price_cents"] == 500
     assert plans_core.tier_definition("creator")["price_cents"] == 1000
-    assert [t["id"] for t in plans_core.TIER_DEFINITIONS if t["purchasable"]] == ["starter", "creator"]
+    assert [t["id"] for t in plans_core.TIER_DEFINITIONS if t["purchasable"]] == ["starter", "creator", "pro", "studio"]
     # A hypothetical new tier slots in as data only (then removed).
     plans_core.TIER_DEFINITIONS.append({
         "id": "pro_test", "name": "Pro", "price_cents": 2000, "purchasable": True,
@@ -5367,7 +5395,7 @@ def test_tier_registry_extensible_and_subscription_caps():
     r = client.get("/subscriptions/entitlements", headers=h)
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["tier_name"] and body["purchasable_tiers"] == ["starter", "creator"], body
+    assert body["tier_name"] and body["purchasable_tiers"] == ["starter", "creator", "pro", "studio"], body
     assert any(c["key"] == "wallpaper_generations_per_day" for c in body["caps"]), body
 
 
@@ -11570,7 +11598,8 @@ def test_gody_build33_intents():
 TESTS = [
     test_health,
     test_subscription_plans,
-    test_billing_plans_two_tiers,
+    test_billing_plans_four_tiers,
+    test_pro_studio_tiers_and_cloud_network,
     test_subscriptions_full_flow,
     test_owner_entitlements_free_forever,
     test_google_routes_gone,

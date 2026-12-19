@@ -1243,8 +1243,14 @@ def get_adapter(name: str) -> BaseProvider:
 
 
 def configured_adapters() -> dict[str, BaseProvider]:
-    """Only the adapters whose credentials are set (Ollama: base URL set)."""
-    return {name: cls() for name, cls in ADAPTERS.items() if cls().is_configured()}
+    """Only the adapters whose credentials are set. Cloud Network only
+    (Dec 19, 2026): the optional local Ollama path is excluded by
+    default so no device ever needs to be connected to the app; every
+    routed model runs in the cloud."""
+    from core.config import settings as _settings
+    return {name: cls() for name, cls in ADAPTERS.items()
+            if cls().is_configured()
+            and not (_settings.CLOUD_NETWORK_ONLY and name == "ollama")}
 
 
 def provider_status() -> list[dict[str, Any]]:

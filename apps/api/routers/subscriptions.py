@@ -74,7 +74,7 @@ def _plan_out(plan_id: str) -> PlanOut:
 
 @router.get("/plans", response_model=list[PlanOut])
 def list_plans():
-    return [_plan_out("starter"), _plan_out("creator")]
+    return [_plan_out(p) for p in plans.PURCHASABLE_PLAN_IDS]
 
 
 @router.post("/checkout", response_model=CheckoutOut)

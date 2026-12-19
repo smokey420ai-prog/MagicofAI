@@ -3,7 +3,7 @@
 # "Magic of AI" watermark. See core/brain_cores/security_copyright.py.
 """Payment Core (id ``payment``, #31) — self-contained core module.
 
-subscription checkout ($5 Starter / $10 Creator, 7-day trial), billing, receipts, failed-payment retries. The domain implementation lives in ``core/brain_payment.py`` (this
+subscription checkout ($5/$10/$20/$50, 7-day trial), billing, receipts, failed-payment retries. The domain implementation lives in ``core/brain_payment.py`` (this
 core's own module); this registry module is its motherboard entry
 point, exposing ``META``, ``run()`` and its own code-building
 ``build_code()`` (code in its own domain, verified by the template
@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 META = {
     "id": "payment", "number": 31, "name": "Payment Core",
-    "method": "subscription checkout ($5 Starter / $10 Creator, 7-day trial), billing, receipts, failed-payment retries",
+    "method": "subscription checkout ($5/$10/$20/$50, 7-day trial), billing, receipts, failed-payment retries",
     "key_required": "stripe", "free_tier": {"provider": "stripe", "limit": "Stripe: pay-per-transaction fees; no free tier for charges. Honest stub until real keys are supplied."},
     "code_kind": "component", "domain": "payment",
 }

@@ -11,7 +11,7 @@ export const metadata = { title: "Subscription Management" };
 /**
  * Owner Subscription Management (§47 module 10; spec §34.6).
  * Plans come from GET /subscriptions/plans when the backend
- * answers, else the canonical two-tier constants. Subscriber
+ * answers, else the canonical tier constants. Subscriber
  * counts come from GET /owner/overview when it answers.
  * There is no owner subscription-list endpoint yet — that gap
  * is stated, not papered over.
@@ -37,7 +37,7 @@ export default async function OwnerSubscriptionsPage() {
         <LiveDataPanel endpoint="GET /owner/overview" title="Subscriber counts" data={overview} />
       )}
 
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         <Card title={TRIAL.name} sub={`${TRIAL.priceLabel} · full Creator access`}>
           <ul className="space-y-2 text-sm text-slate-300">
             {TRIAL.features.map((f) => (
@@ -45,7 +45,7 @@ export default async function OwnerSubscriptionsPage() {
             ))}
           </ul>
         </Card>
-        {(["starter", "creator"] as const).map((id) => (
+        {(["starter", "creator", "pro", "studio"] as const).map((id) => (
           <Card key={id} title={TIERS[id].name} sub={TIERS[id].priceLabel}>
             <ul className="space-y-2 text-sm text-slate-300">
               {TIERS[id].features.slice(0, 5).map((f) => (
@@ -61,7 +61,7 @@ export default async function OwnerSubscriptionsPage() {
       ) : (
         <NotConnected
           endpoint="/subscriptions/plans"
-          what="Live plan records — the plan cards above are the canonical two-tier constants from the Dec 7 override, not records read from the backend."
+          what="Live plan records — the plan cards above are the canonical tier constants from the Dec 7 override, not records read from the backend."
         />
       )}
 

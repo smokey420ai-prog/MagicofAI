@@ -44,13 +44,17 @@ def _auth() -> dict[str, str]:
 def price_id_for(plan: str) -> str:
     """Stripe Price ID for a plan. Raises StripeNotConfigured until the
     owner creates the recurring price in the Stripe Dashboard and sets it."""
-    price = (settings.STRIPE_PRICE_STARTER if plan == "starter"
-             else settings.STRIPE_PRICE_CREATOR if plan == "creator" else "").strip()
+    price = {
+        "starter": settings.STRIPE_PRICE_STARTER,
+        "creator": settings.STRIPE_PRICE_CREATOR,
+        "pro": settings.STRIPE_PRICE_PRO,
+        "studio": settings.STRIPE_PRICE_STUDIO,
+    }.get(plan, "").strip()
     if not price:
         raise StripeNotConfigured(
             f"No Stripe Price ID configured for plan '{plan}' — create the "
             f"recurring price in the Stripe Dashboard (Starter $5/mo, Creator "
-            f"$10/mo) and set STRIPE_PRICE_{plan.upper()}."
+            f"$10/mo, Pro $20/mo, Studio $50/mo) and set STRIPE_PRICE_{plan.upper()}."
         )
     return price
 

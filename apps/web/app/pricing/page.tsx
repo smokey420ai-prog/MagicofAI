@@ -14,10 +14,11 @@ export default function PricingPage() {
         <h1 className="page-title mt-3 text-center">Simple pricing</h1>
         <p className="mx-auto mt-2 max-w-xl text-center text-slate-400">
           Start with 7 days of full Creator access — free, no card required. Then pick the
-          plan that fits how you create.
+          plan that fits how you create. Everything runs in the cloud network —
+          no device needs to be connected to the app.
         </p>
 
-        <div className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-3">
+        <div className="mx-auto mt-10 grid max-w-6xl gap-5 sm:grid-cols-2 xl:grid-cols-3">
           <Card title={TRIAL.name} sub="7 days · no card required" className="epic-card">
             <p className="text-4xl font-bold text-white">
               $0
@@ -61,6 +62,21 @@ export default function PricingPage() {
               <Link href="/register" className="btn-primary mt-6 w-full">Choose Creator</Link>
             </Card>
           </div>
+
+          {(["pro", "studio"] as const).map((id) => (
+            <Card key={id} title={TIERS[id].name} sub={`${TIERS[id].blurb} · cancel anytime`} className="epic-card">
+              <p className="text-4xl font-bold text-white">
+                ${TIERS[id].price}
+                <span className="text-base font-normal text-slate-400">/mo</span>
+              </p>
+              <ul className="mt-4 space-y-2 text-sm text-slate-300">
+                {TIERS[id].features.map((f) => (
+                  <li key={f} className="flex gap-2"><span className="text-fuchsia-300">✦</span> {f}</li>
+                ))}
+              </ul>
+              <Link href="/register" className="btn-primary mt-6 w-full">Choose {TIERS[id].name}</Link>
+            </Card>
+          ))}
         </div>
 
         <div className="galaxy-panel mx-auto mt-8 max-w-3xl p-5 text-center">

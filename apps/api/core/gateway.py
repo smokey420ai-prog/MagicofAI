@@ -213,7 +213,7 @@ def _estimate_real_cost_cents(provider: str, model: str, capability: str, prompt
 #: ("Don't use Groq no more") — it is no longer a free route here.
 #: Cloudflare Workers AI joined the free routes Dec 10, 2026 (live: token
 #: verifies 200, 52 models listed, real inference reply).
-FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"ollama", "gemini", "openrouter", "nvidia-nim", "cloudflare_workers_ai", "pollinations", "cohere"})
+FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations", "cohere"})  # cloud only (Dec 19, 2026)
 
 
 def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
@@ -233,7 +233,7 @@ def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
     """
     capability = JOB_CAPABILITY.get(job_type)
     plan_tier = plans.get_user_tier(db, user)
-    quality_first = plan_tier in ("owner", "creator") or tier == "reasoning"
+    quality_first = plan_tier in ("owner", "studio", "pro", "creator") or tier == "reasoning"
     if tier == "efficient":
         quality_first = False
 

@@ -30,7 +30,7 @@ _KEY_UNLOCKS = {
     "elevenlabs": ("ElevenLabs", "Voice TTS + cloning (free plan non-commercial)", "ELEVENLABS_API_KEY"),
     "openrouter": ("OpenRouter", "Free :free models (20/min, 50/day)", "OPENROUTER_API_KEY"),
     "cloudflare_workers_ai": ("Cloudflare Workers AI", "Free serverless inference (10,000 Neurons/day) — text", "CLOUDFLARE_API_TOKEN"),
-    "ollama": ("Ollama (local)", "Free local open models (no key; needs a running server)", "OLLAMA_BASE_URL"),
+    "ollama": ("Ollama (optional legacy, disabled in cloud mode)", "Not required — Cloud Network only; no device needs to be connected", "OLLAMA_BASE_URL"),
     "pollinations": ("Pollinations.ai", "Free image generation, no key", None),
     "coingecko": ("CoinGecko", "Free read-only market data (Demo key raises limits; keyless public works without one)", "COINGECKO_API_KEY"),
     "alphavantage": ("Alpha Vantage", "Free read-only stock/ETF quotes (~25 requests/day; cached 1 hour)", "ALPHA_VANTAGE_API_KEY"),

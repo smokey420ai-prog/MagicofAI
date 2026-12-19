@@ -3,7 +3,7 @@
 # "Magic of AI" watermark. See core/brain_cores/security_copyright.py.
 """Voice Core (id ``voice``, #26) — self-contained core module.
 
-free voice, local-first: Kokoro + faster-whisper + Edge TTS + Chatterbox. The domain implementation lives in ``core/brain_voice.py`` (this
+cloud voice: ElevenLabs TTS + AssemblyAI speech-to-text. The domain implementation lives in ``core/brain_voice.py`` (this
 core's own module); this registry module is its motherboard entry
 point, exposing ``META``, ``run()`` and its own code-building
 ``build_code()`` (code in its own domain, verified by the template
@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 META = {
     "id": "voice", "number": 26, "name": "Voice Core",
-    "method": "free voice, local-first: Kokoro + faster-whisper + Edge TTS + Chatterbox",
+    "method": "cloud voice: ElevenLabs TTS + AssemblyAI speech-to-text",
     "key_required": None, "free_tier": {"provider": "kokoro/edge_tts/chatterbox", "limit": "Kokoro: offline, commercial-safe. Edge TTS: free, no key, 400+ voices. Chatterbox: MIT, cloning needs consent, non-commercial."},
     "code_kind": "component", "domain": "voice",
 }

@@ -53,8 +53,8 @@ class Settings(BaseSettings):
     CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     # --- Billing (credential-gated; keys intentionally empty) ------------------
-    # Canonical two-tier model (Dec 7 override, supersedes $19/14-day):
-    # Starter $5/mo (partial), Creator $10/mo (everything), Owner free forever.
+    # Canonical tiers: Starter $5/mo, Creator $10/mo, Pro $20/mo,
+    # Studio $50/mo (added Dec 19, 2026), Owner free forever.
     # Real checkout is wired (routers/subscriptions.py via core/stripe_client.py)
     # and stays an HONEST STUB until real keys exist — no
     # charge is ever faked. Taking real payments needs real Stripe keys +
@@ -63,11 +63,12 @@ class Settings(BaseSettings):
     STRIPE_SECRET_KEY: str = ""
     STRIPE_PUBLISHABLE_KEY: str = ""
     STRIPE_WEBHOOK_SECRET: str = ""
-    # Stripe Price IDs for the two plans (price_... from the Stripe Dashboard;
-    # create recurring $5 and $10 monthly prices first — checkout refuses
-    # honestly with a setup error until these are set).
+    # Stripe Price IDs for the four plans (checkout refuses honestly
+    # with a setup error until the plan's price is set).
     STRIPE_PRICE_STARTER: str = ""
     STRIPE_PRICE_CREATOR: str = ""
+    STRIPE_PRICE_PRO: str = ""
+    STRIPE_PRICE_STUDIO: str = ""
     # Where Stripe sends the customer after checkout (configurable for prod).
     STRIPE_SUCCESS_URL: str = "http://localhost:3000/subscription/success?session_id={CHECKOUT_SESSION_ID}"
     STRIPE_CANCEL_URL: str = "http://localhost:3000/subscription?canceled=1"
@@ -76,6 +77,8 @@ class Settings(BaseSettings):
     # the business debit card (ending 8365) spends from that account.
     STARTER_PRICE_CENTS: int = 500
     CREATOR_PRICE_CENTS: int = 1000
+    PRO_PRICE_CENTS: int = 2000
+    STUDIO_PRICE_CENTS: int = 5000
     BILLING_CURRENCY: str = "usd"
     TRIAL_DAYS: int = 7  # owner direction Dec 16, 2026: 7-day free trial
 
@@ -110,7 +113,14 @@ class Settings(BaseSettings):
     # The model roster is read live from the API — some catalog models are deprecated (410) or not on the
     # Workers Free plan (403). Do NOT treat Cloudflare as live if the KeyForge tester fails.
     CLOUDFLARE_ACCOUNT_ID: str = ""  # Cloudflare account ID (the Workers AI REST calls are scoped to this account)
-    OLLAMA_BASE_URL: str = "http://localhost:11434"  # local Ollama; free, no key — live only if the server runs
+    # Cloud Network only (owner direction Dec 19, 2026): no device needs
+    # to be connected to the app. All models run in the cloud (Gemini,
+    # OpenRouter, Cloudflare, Cohere, Pollinations, ...), data in Neon,
+    # hosting on Vercel. Local/device paths are disabled by default and
+    # are never required; CLOUD_NETWORK_ONLY=false only re-enables the
+    # optional legacy Ollama path for self-hosted dev.
+    CLOUD_NETWORK_ONLY: bool = True
+    OLLAMA_BASE_URL: str = ""  # optional legacy local path; ignored in cloud-only mode
 
     # --- R&D agents (free research only) ------------------------------------
     # Tavily free tier: 1,000 search credits/mo, no card. Empty = the R&D

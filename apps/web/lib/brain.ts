@@ -341,7 +341,10 @@ export interface BrainTaskDetail extends BrainTaskSummary {
    *  running and which local models were used. When the server is not
    *  running the backend says so plainly — never a fake model run. */
   local_models?: {
-    ollama_status?: string | null;
+    cloud_status?: string | null;
+    status?: string | null;
+    provider?: string | null;
+    model?: string | null;
     models?: string[] | null;
     detail?: string | null;
   } | null;

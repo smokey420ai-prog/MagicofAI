@@ -4,8 +4,11 @@ The two-tier split — implemented identically on the web side — is:
 
 - ``starter`` $5/mo (partial features)
 - ``creator`` $10/mo (everything)
+- ``pro`` $20/mo (Creator + much higher caps, priority, early access)
+- ``studio`` $50/mo (Pro + studio-scale caps, team/API entitlements)
 - ``owner`` (``smokey420ai@gmail.com`` only): free forever, everything unlocked
-- trial: 7-day free trial with full Creator access, then the user picks $5 or $10
+- trial: 7-day free trial with full Creator access, then pick $5/$10/$20/$50
+  (owner direction Dec 19, 2026: add $20 + $50, keep $5/$10/trial/owner)
 
 This module is the single source of truth for the split. Routers enforce it
 server-side via :func:`require_feature`; the gateway enforces job-type gates.
@@ -16,7 +19,7 @@ flag, no payment method, no paywall, ever. It is encoded in
 :func:`has_feature` as an owner short-circuit: for the owner, ANY feature
 check returns True, including flags added later. New features/upgrades
 (including agent-built ones) are therefore included for the owner by
-default. The $5 Starter / $10 Creator tiers for regular users are unchanged.
+default. The $5 Starter / $10 Creator tiers are unchanged; Pro $20 / Studio $50 were added Dec 19, 2026.
 """
 
 from __future__ import annotations
@@ -35,6 +38,9 @@ OWNER_EMAIL = "smokey420ai@gmail.com"
 TRIAL_DAYS = 7
 STARTER_PRICE_CENTS = 500
 CREATOR_PRICE_CENTS = 1000
+PRO_PRICE_CENTS = 2000
+STUDIO_PRICE_CENTS = 5000
+PURCHASABLE_PLAN_IDS = ("starter", "creator", "pro", "studio")
 
 # --------------------------------------------------------------------- plans
 PLANS: dict[str, dict] = {
@@ -128,6 +134,34 @@ PLANS: dict[str, dict] = {
             "AI Network — full collaboration patterns, higher caps",
             "Agent Maker — up to 20 personal agents, higher run caps",
             "Learning Studio — unlimited sets (fair use)",
+        ],
+    },
+    "pro": {
+        "id": "pro", "name": "Pro", "price_cents": PRO_PRICE_CENTS,
+        "currency": "usd", "interval": "month", "trial_days": TRIAL_DAYS,
+        "features": [
+            "Everything in Creator, with much higher caps",
+            "150 AI image + 300 AI text maker generations/day",
+            "50 personal AI agents · 500 agent runs/day",
+            "Priority cloud queue ahead of Creator",
+            "Early access to new makers + all future makers day one",
+            "Commercial-use license for your generated assets",
+            "150 AI background/wallpaper generations/day",
+            "5,000 personal memory items",
+        ],
+    },
+    "studio": {
+        "id": "studio", "name": "Studio", "price_cents": STUDIO_PRICE_CENTS,
+        "currency": "usd", "interval": "month", "trial_days": TRIAL_DAYS,
+        "features": [
+            "Everything in Pro, with studio-scale caps",
+            "500 AI image + 1,000 AI text maker generations/day",
+            "200 personal AI agents · 2,000 agent runs/day",
+            "Highest priority cloud queue",
+            "Team workspace + bulk generation",
+            "API access for your own apps",
+            "500 AI background/wallpaper generations/day",
+            "20,000 personal memory items",
         ],
     },
 }
@@ -395,7 +429,19 @@ OWNER_ONLY_FEATURES: frozenset[str] = frozenset({
 
 CREATOR_FEATURES: frozenset[str] = STARTER_FEATURES | CREATOR_ONLY_FEATURES
 
-OWNER_FEATURES: frozenset[str] = CREATOR_FEATURES | OWNER_ONLY_FEATURES
+#: Extra entitlements Pro ($20/mo) adds on top of Creator (Dec 19, 2026).
+PRO_ONLY_FEATURES: frozenset[str] = frozenset({
+    "priority_queue_pro", "early_access_makers", "commercial_license",
+})
+PRO_FEATURES: frozenset[str] = CREATOR_FEATURES | PRO_ONLY_FEATURES
+
+#: Extra entitlements Studio ($50/mo) adds on top of Pro (Dec 19, 2026).
+STUDIO_ONLY_FEATURES: frozenset[str] = frozenset({
+    "priority_queue_studio", "team_workspace", "bulk_generation", "api_access",
+})
+STUDIO_FEATURES: frozenset[str] = PRO_FEATURES | STUDIO_ONLY_FEATURES
+
+OWNER_FEATURES: frozenset[str] = STUDIO_FEATURES | OWNER_ONLY_FEATURES
 
 #: Minimal feature set for a user with no trial and no paid plan.
 #: ``backgrounds`` (preset gallery + reset) is included for every
@@ -471,6 +517,30 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "ai_network_collaborations_per_day": 50,
         "learning_sets_per_day": 50,
         "memory_items_limit": 1000,
+    },
+    "pro": {
+        "characters": 50, "worlds": None, "projects": None,
+        "daily_jobs": 500, "daily_cost_cents": 2000,
+        "image_generations_per_day": 500, "music_generations_per_day": 500,
+        "rag_top_k": 20, "agent_runs_per_day": 100, "pipeline_runs_per_day": 100,
+        "voice_tts_per_day": 500, "search_top_k": 50, "recommendations_limit": 20,
+        "plans_limit": None, "wallpaper_generations_per_day": 150,
+        "maker_image_generations_per_day": 150, "maker_text_generations_per_day": 300,
+        "member_agents_limit": 50, "member_agent_runs_per_day": 500,
+        "ai_network_collaborations_per_day": 150, "learning_sets_per_day": 150,
+        "memory_items_limit": 5000,
+    },
+    "studio": {
+        "characters": 100, "worlds": None, "projects": None,
+        "daily_jobs": 1500, "daily_cost_cents": 5000,
+        "image_generations_per_day": 1500, "music_generations_per_day": 1500,
+        "rag_top_k": 50, "agent_runs_per_day": 300, "pipeline_runs_per_day": 300,
+        "voice_tts_per_day": 1500, "search_top_k": 100, "recommendations_limit": 50,
+        "plans_limit": None, "wallpaper_generations_per_day": 500,
+        "maker_image_generations_per_day": 500, "maker_text_generations_per_day": 1000,
+        "member_agents_limit": 200, "member_agent_runs_per_day": 2000,
+        "ai_network_collaborations_per_day": 500, "learning_sets_per_day": 500,
+        "memory_items_limit": 20000,
     },
     # Full Creator access during the 7-day trial: identical caps.
     "trial": None,  # filled from "creator" below
@@ -554,8 +624,8 @@ JOB_FEATURES: dict[str, str] = {
 #: as ``STARTER_FEATURES | {...}``), one display entry in ``PLANS``,
 #: and — only after explicit owner approval — a Stripe price. No
 #: router changes: every gate resolves through this registry by
-#: tier id. Prices of existing tiers are unchanged ($5/$10, owner
-#: free forever); ``purchasable`` marks tiers checkout may sell.
+#: tier id. Prices: $5/$10 kept, Pro $20 / Studio $50 added Dec 19, 2026, owner
+#: free forever; ``purchasable`` marks tiers checkout may sell.
 TIER_DEFINITIONS: list[dict] = [
     {"id": "free", "name": "Free", "price_cents": 0, "purchasable": False,
      "features": FREE_FEATURES, "limits": LIMITS["free"]},
@@ -565,6 +635,10 @@ TIER_DEFINITIONS: list[dict] = [
      "purchasable": True, "features": STARTER_FEATURES, "limits": LIMITS["starter"]},
     {"id": "creator", "name": "Creator", "price_cents": CREATOR_PRICE_CENTS,
      "purchasable": True, "features": CREATOR_FEATURES, "limits": LIMITS["creator"]},
+    {"id": "pro", "name": "Pro", "price_cents": PRO_PRICE_CENTS,
+     "purchasable": True, "features": PRO_FEATURES, "limits": LIMITS["pro"]},
+    {"id": "studio", "name": "Studio", "price_cents": STUDIO_PRICE_CENTS,
+     "purchasable": True, "features": STUDIO_FEATURES, "limits": LIMITS["studio"]},
     {"id": "owner", "name": "Owner", "price_cents": 0, "purchasable": False,
      "features": OWNER_FEATURES, "limits": LIMITS["owner"]},
 ]
@@ -649,11 +723,11 @@ def _trial_days_left(db: Session, user: m.User) -> int:
 
 
 def get_user_tier(db: Session, user: m.User) -> str:
-    """Effective tier: ``owner`` | ``creator`` | ``starter`` | ``trial`` | ``free``."""
+    """Effective tier: owner|studio|pro|creator|starter|trial|free."""
     if is_owner(user):
         return "owner"
     sub = latest_subscription(db, user)
-    if sub and sub.status == "active" and sub.plan in ("starter", "creator"):
+    if sub and sub.status == "active" and sub.plan in PURCHASABLE_PLAN_IDS:
         return sub.plan
     if sub and sub.status == "trialing" and trial_active(db, user):
         return "trial"
@@ -718,6 +792,10 @@ def require_feature(db: Session, user: m.User, feature: str) -> None:
         return
     if feature in OWNER_ONLY_FEATURES:
         detail = f"Feature '{feature}' is available only to the platform owner."
+    elif feature in STUDIO_ONLY_FEATURES:
+        detail = f"Feature '{feature}' requires the Studio plan ($50/mo)."
+    elif feature in PRO_ONLY_FEATURES:
+        detail = f"Feature '{feature}' requires the Pro plan ($20/mo) or Studio ($50/mo)."
     elif feature in CREATOR_ONLY_FEATURES:
         detail = f"Feature '{feature}' requires the Creator plan ($10/mo) or the 7-day free trial."
     else:

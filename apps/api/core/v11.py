@@ -157,7 +157,7 @@ def ensure_network_nodes(db: Session) -> int:
         configured = bool(st.get("configured"))
         upsert(
             f"provider-{st['provider']}", st.get("display_name") or st["provider"],
-            "local_model" if st["provider"] == "ollama" else "external_api",
+            "cloud_model",
             sorted(set(caps)) or ["reasoning"], "members",
             st.get("note") or "Connected AI provider routed through the Magic of AI gateway.",
             provider=st["provider"],

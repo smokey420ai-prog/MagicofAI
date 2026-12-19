@@ -9,23 +9,18 @@ Voice-in / voice-out pipeline over ``/ws/assistant``:
   TTS call is attempted and its MP3 returned as base64; a failed call
   degrades to the labelled stub instead of failing the reply.
 - STT: audio is transcribed ONLY through a real path, in this order:
-  1. local faster-whisper (MIT) when the ``faster-whisper`` package is
-     installed — fully local, free, no key; the tiny model downloads
-     once from Hugging Face on first use;
-  2. AssemblyAI when ``ASSEMBLYAI_API_KEY`` is set (free signup
+  1. AssemblyAI when ``ASSEMBLYAI_API_KEY`` is set (free signup
      credits, finite; async job polled inside the serverless cap,
      honest pending state with transcript id if unfinished —
      core/assemblyai.py, wired Dec 19, 2026);
-  3. OpenAI Whisper when ``OPENAI_API_KEY`` is set;
-  4. otherwise an honest "voice input not connected yet" response.
+  2. OpenAI Whisper when ``OPENAI_API_KEY`` is set;
+  3. otherwise an honest "voice input not connected yet" response.
   (Dec 10, 2026: the Groq Whisper path was removed — Groq dropped
   entirely per owner direction. No Groq STT here.)
   A transcription is never fabricated.
-- TTS: ElevenLabs when ``ELEVENLABS_API_KEY`` is set. Local Kokoro-82M
-  (Apache 2.0) is the documented next step for fully-local TTS — it is
-  NOT wired yet because it needs numpy/soundfile, which are not installed
-  in this environment (see ``voice_status()``); install with
-  ``pip install kokoro soundfile numpy`` and wire a ``_kokoro_tts`` helper.
+- TTS: ElevenLabs in the cloud when ``ELEVENLABS_API_KEY`` is set.
+  Cloud Network only: no local TTS install or connected device is
+  needed or used by default.
 
 No credentials are read from any store — environment variables only.
 """
@@ -76,24 +71,25 @@ def voice_status() -> dict:
     tts_key = bool(_env("ELEVENLABS_API_KEY"))
     stt_key = bool(_env("OPENAI_API_KEY"))
     assemblyai_key = bool(_env("ASSEMBLYAI_API_KEY"))
-    local_stt = _local_stt_available()
-    stt_provider = ("faster-whisper-local" if local_stt
-                    else ("assemblyai" if assemblyai_key
-                          else ("openai-whisper" if stt_key else None)))
+    from core.config import settings as _settings
+    # Cloud Network only: local STT is never the default/required path.
+    local_stt = _local_stt_available() and not _settings.CLOUD_NETWORK_ONLY
+    stt_provider = ("assemblyai" if assemblyai_key
+                    else ("openai-whisper" if stt_key
+                          else ("faster-whisper-local" if local_stt else None)))
     return {
         "tts_connected": tts_key,
         "tts_provider": "elevenlabs" if tts_key else "elevenlabs-stub",
         "tts_local_available": False,
-        "tts_local_note": "Local Kokoro-82M TTS is not wired yet (needs kokoro + soundfile + numpy). "
-                          "Install with: pip install kokoro soundfile numpy",
+        "tts_local_note": "Cloud Network only: TTS runs via ElevenLabs in the cloud; no device or local install is needed.",
         "stt_connected": stt_key or local_stt or assemblyai_key,
         "stt_provider": stt_provider,
         "stt_local_available": local_stt,
         "stt_assemblyai_configured": assemblyai_key,
         "note": (
-            "Real voice needs ELEVENLABS_API_KEY (TTS) and a speech-to-text path: "
-            "local faster-whisper (pip install faster-whisper), ASSEMBLYAI_API_KEY "
-            "(free credits), or OPENAI_API_KEY (Whisper STT). "
+            "Real voice runs in the cloud: ELEVENLABS_API_KEY (TTS) and "
+            "ASSEMBLYAI_API_KEY (speech-to-text, free credits) or "
+            "OPENAI_API_KEY (Whisper STT). No device needs to be connected. "
             "Without them, replies are text-only and voice calls return labelled stubs."
             if not (tts_key or local_stt) else "Voice input connected."
             if local_stt and not tts_key else "Voice fully connected."
@@ -248,13 +244,17 @@ def transcribe(audio_bytes: bytes, filename: str = "audio.webm") -> dict:
     if not audio_bytes:
         return {"transcribed": False, "text": None,
                 "detail": "No audio was received."}
-    # 1) local faster-whisper (free, no key)
-    local_text = _local_stt_transcribe(audio_bytes, filename)
+    # Cloud Network only (Dec 19, 2026): cloud STT is the path; the
+    # optional local faster-whisper path runs only if cloud-only mode
+    # is explicitly turned off for self-hosted dev. No device required.
+    from core.config import settings as _settings
+    local_text = (None if _settings.CLOUD_NETWORK_ONLY
+                  else _local_stt_transcribe(audio_bytes, filename))
     if local_text:
         return {"transcribed": True, "text": local_text, "stub": False,
                 "provider": "faster-whisper-local",
                 "detail": "Real local faster-whisper transcription."}
-    # 2) AssemblyAI (free signup credits, finite; async job polled
+    # 1) AssemblyAI (cloud) (free signup credits, finite; async job polled
     # within the serverless cap — honest pending state, never faked).
     if _env("ASSEMBLYAI_API_KEY"):
         from core import assemblyai
@@ -275,7 +275,7 @@ def transcribe(audio_bytes: bytes, filename: str = "audio.webm") -> dict:
                     "status": result.get("status"),
                     "detail": result.get("detail")
                     or "AssemblyAI produced no text."}
-    # 3) OpenAI Whisper (paid, key-gated). (Dec 10, 2026: the Groq Whisper
+    # 2) OpenAI Whisper (cloud) (paid, key-gated). (Dec 10, 2026: the Groq Whisper
     # path was removed — Groq dropped entirely per owner direction.)
     key = _env("OPENAI_API_KEY")
     if not key:
@@ -284,9 +284,9 @@ def transcribe(audio_bytes: bytes, filename: str = "audio.webm") -> dict:
             "text": None,
             "stub": True,
             "detail": "Voice input not connected yet — no speech-to-text provider is "
-                      "configured. Install faster-whisper locally (pip install faster-whisper), "
-                      "set ASSEMBLYAI_API_KEY (free credits), or set OPENAI_API_KEY "
-                      "to enable Whisper transcription. "
+                      "configured in the cloud. Set ASSEMBLYAI_API_KEY (free credits) "
+                      "or OPENAI_API_KEY to enable cloud transcription — no device "
+                      "needs to be connected. "
                       "No transcription was attempted and none is shown.",
         }
     import httpx
