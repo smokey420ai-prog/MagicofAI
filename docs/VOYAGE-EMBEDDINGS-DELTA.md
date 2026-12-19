@@ -53,11 +53,15 @@ The key value is never printed or committed.
   run — targeted only.)
 - Rate limit observed live: rapid ingests hit HTTP 429 and
   fell back to TF-IDF honestly (labelled in the response).
-- Pushed to `smokey420ai-prog/MagicofAI` main and deployed —
-  see git history / Vercel for the commit and deployment IDs
-  recorded after ship; `/health` and the live RAG path were
-  verified with a fresh test user (ingest labelled
-  `voyage-3-lite`, semantic search hit).
+- Pushed to `smokey420ai-prog/MagicofAI` main: **49cc29b**
+  (8 files, approved, secret-scanned clean). Canonical repo
+  mirrored to `magic-of-ai-deploy/api-repo`.
+- Fresh git deployment **dpl_HsKqfD9tHu5hR3vJLEeydmxR1YBk** at
+  49cc29b; `/health` ok prod.
+- Live app-path with a fresh test user: register 201 →
+  `/rag/ingest` 201 with `embedding_model: voyage-3-lite` →
+  semantic `/rag/search` 200, lighthouse hit labelled
+  `voyage-3-lite` (score 0.9836) → unauthenticated 401.
 
 ## Honest limits
 
