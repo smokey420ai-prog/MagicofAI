@@ -68,3 +68,5 @@ unlimited. Pricing/trial/credits/no-refund/auth unchanged.
   `/tv`, `/movies`).
 - Live verification after deploy: fresh trial user on live API +
   pricing page Studio features (see report).
+
+Studio $50 = everything included (219 features; only owner-only rules_engine + analytics_platform excluded), 10,000 credits/mo, highest caps. Pricing copy says so.

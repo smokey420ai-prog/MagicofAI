@@ -147,10 +147,10 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     price: 50,
     priceLabel: "$50/mo",
     monthlyCredits: 10000,
-    blurb: "Pro plus studio-scale caps, team workspace and API access.",
+    blurb: "Everything included — the whole app & website, highest caps, team workspace and API access.",
     features: [
       "10,000 free credits every month (text makers 1 credit, image makers 5)",
-      "Everything in Pro, with studio-scale caps",
+      "Everything included — every maker, studio, companion & feature in Magic of AI, highest caps",
       "AI 3D Companions — interactive 3D companions with memory, chat & voice",
       "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
       "TV Show Maker — seasons, episodes, script, storyboard, voiceover & trailer",

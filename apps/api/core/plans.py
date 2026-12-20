@@ -158,7 +158,7 @@ PLANS: dict[str, dict] = {
         "id": "studio", "name": "Studio", "price_cents": STUDIO_PRICE_CENTS,
         "currency": "usd", "interval": "month", "trial_days": TRIAL_DAYS,
         "features": [
-            "Everything in Pro, with studio-scale caps",
+            "Everything included — every maker, studio, companion & feature in Magic of AI, highest caps",
             "AI 3D Companions — interactive 3D companions with memory, chat & voice",
             "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
             "TV Show Maker — seasons, episodes, script, storyboard, voiceover & trailer",
