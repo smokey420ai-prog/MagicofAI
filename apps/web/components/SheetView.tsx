@@ -25,11 +25,8 @@ export default function SheetView({ id }: { id: string }) {
     setRendering(true);
     setRenderNote(null);
     try {
-      const base = process.env.NEXT_PUBLIC_API_URL || "";
-      if (!base) {
-        setRenderNote("Backend not connected — renders need the FastAPI backend plus an image provider key (fal.ai). Placeholder art is shown until then.");
-      } else {
-        const res = await fetch(`${base}/characters/${encodeURIComponent(id)}/sheet/render`, { method: "POST" });
+      {
+        const res = await fetch(`/api/backend/characters/${encodeURIComponent(id)}/sheet/render`, { method: "POST" });
         const data = await res.json();
         setRenderNote(data?.gateway?.stub ? "Render requested — gateway returned stub art (no image provider key connected yet). Placeholder art stays until a provider is connected." : "Render requested.");
       }

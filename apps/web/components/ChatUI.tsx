@@ -187,6 +187,9 @@ export default function ChatUI({
   // or OpenAI Whisper).
   const [recording, setRecording] = useState(false);
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+  // Backend conversation thread: kept across messages so Gody
+  // remembers the chat (Round 2 — was dropped, new conv per message).
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -245,8 +248,14 @@ export default function ChatUI({
     setBusy(true);
 
     try {
-      const history = [...messages, userMsg].map((m) => ({ role: m.role, text: m.text }));
-      const { reply, brain } = await chatAssistant(text, history, { fast: fastMode });
+      const history = [...messages, userMsg]
+        .filter((m) => m.id !== "welcome")
+        .map((m) => ({ role: m.role, text: m.text }));
+      const { reply, brain, conversation_id } = await chatAssistant(text, history, {
+        fast: fastMode,
+        conversationId,
+      });
+      if (conversation_id) setConversationId(conversation_id);
       if (brain && brain.fast_available !== undefined && brain.fast_available !== null) {
         setFastAvailable(brain.fast_available);
         setFastNote(brain.fast_note ?? null);
@@ -264,7 +273,7 @@ export default function ChatUI({
     } finally {
       setBusy(false);
     }
-  }, [input, busy, messages, fastMode]);
+  }, [input, busy, messages, fastMode, conversationId]);
 
   // Voice input: tap to record, tap again to stop; the recording is
   // transcribed (local faster-whisper or OpenAI Whisper) and the text

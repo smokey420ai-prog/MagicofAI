@@ -21,90 +21,57 @@ import { serverBackendBase } from "@/lib/backend";
  * this proxy.
  */
 
-const OWNER_PREFIXES = [
-  "rd/",
-  "owner/overview",
-  "gateway/health",
-  "cost/usage",
-  "evals/runs",
-  // V4 + GOD AI delta (§6 items 1–7): GOD OS / NEXUS, KeyForge,
-  // Self-Repair, Evolution. All mounted in the API (main.py) and
-  // reachable here; the UI shows "backend not connected" only when
-  // the backend is actually unreachable or returns an error.
-  "v1/nexus/",
-  "v1/keyforge/",
-  "v1/brain/",
-  "v1/self-repair/",
-  "v1/agents/factory",
-  "v1/code/",
-  "v1/cloudmine/",
-  // Support tickets are user-scoped server-side (users see only their
-  // own tickets; the owner sees all), so they are allowlisted for
-  // owners and users alike. The contact page creates tickets here;
-  // the /support page lists them.
-  "v1/support/",
-  // Owner user management (GET /owner/users) — owner-only; the
-  // Users page reads real platform users through the proxy.
-  "owner/users",
-  // Worlds / stories / characters are user-scoped resources (the
-  // backend filters every read by user_id and enforces tier gates
-  // server-side), so they are allowlisted for owners and users alike.
-  // The /v1/worlds + /v1/stories routers land with migration 0010
-  // (delta doc §6.9); until then these paths 404 and the UI says so.
-  "characters/",
-  "v1/worlds/",
-  "v1/stories/",
-  "v1/consent",
-  "v1/episodes/",
-  "v1/scenes/",
-  // AI wallpapers + custom backgrounds (Dec 11, 2026): user-scoped
-  // server-side (own rows only, tier gates enforced in the router),
-  // so allowlisted for owners and users alike. Image/download
-  // responses are binary — see the passthrough in forward().
-  "v1/wallpapers/",
-  "v1/backgrounds/",
-  // AI Makers (Dec 11, 2026 — continue-build 5): user-scoped
-  // server-side (own creations only, tier gates in the router).
-  "v1/makers/",
-  // Marketplace (real backend products/orders; checkout creates a
-  // real pending order — payment stays gated until Stripe is live).
-  "products",
-  "marketplace/",
-  // Subscriptions/entitlements: user-scoped server-side (own plan,
-  // checkout, cancel/reactivate/change-plan; owner free forever).
-  "subscriptions/",
-  "v1/credits",
-  "v1/companions/",
-  "v1/tv-movie/",
-  "voice/",
-  "assistant/",
-  // Social/profile (real backend routers users.py + feed.py, user-scoped
-  // server-side): own profile read/update, member list, follow graph,
-  // public posts + likes. Account export + notifications + social safety
-  // (v11_gaps.py, own rows only). Backend enforces auth/ownership.
-  "users/",
-  "users",
-  "posts/",
-  "posts",
-  "v1/account/",
-  "v1/notifications",
-  "v1/social/",
+// Round 2 (Dec 19, 2026): allowlist completed against every frontend
+// call site (contract test: scripts/check-proxy-contract.mjs). User
+// prefixes are user-scoped server-side (own rows / tier gates in the
+// routers); owner-only prefixes never reach a regular session here,
+// and the backend require_owner checks remain the hard boundary.
+const USER_PREFIXES = [
+  "v1/nexus/", "v1/cloudmine/", "characters/", "v1/worlds/", "v1/stories/",
+  "v1/consent", "v1/episodes/", "v1/scenes/", "v1/support/",
+  "v1/wallpapers/", "v1/backgrounds/", "v1/makers/", "products",
+  "marketplace/", "subscriptions/", "v1/credits", "v1/companions/",
+  "v1/tv-movie/", "voice/", "assistant/", "users/", "users", "posts/",
+  "posts", "v1/account/", "v1/notifications", "v1/social/",
+  // Round 2 additions (were 403 through the proxy / direct no-auth):
+  "v1/crypto-agents/", // paper trading only, tier-gated server-side
+  "v1/ai-network/", // owner subpaths guarded below
+  "v1/my-agents", "v1/my-memory", "v1/learning-sets", "v1/phone/",
+  "v1/speech/", "v1/universe",
+  "search", "recommendations", "graph/", "planning/", "analytics/",
+  "tools/", "rag/", "pipeline/", "studios/", "vision/",
+  "v1/share/", "v1/music/", "v1/weather/", "v1/news/", "v1/services/",
+  "v1/trading/", "v1/learning/", "billing/", "gateway/jobs",
+  "gateway/text", "gateway/acceptance/", "cost/", "evals/runs",
+  "evals/prompts", "evals/results",
 ];
 
-// Prefixes a regular (non-owner) session may reach. Reads are scoped to
-// the session user by the backend; admin mutations on these paths stay
-// owner-only server-side (require_owner → 403).
-const USER_PREFIXES = ["v1/nexus/", "v1/cloudmine/", "characters/", "v1/worlds/", "v1/stories/", "v1/consent", "v1/episodes/", "v1/scenes/", "v1/support/", "v1/wallpapers/", "v1/backgrounds/", "v1/makers/", "products", "marketplace/", "subscriptions/", "v1/credits", "v1/companions/",
-  "v1/tv-movie/", "voice/", "assistant/", "users/", "users", "posts/", "posts", "v1/account/", "v1/notifications", "v1/social/"];
+// Owner-only: brain/agents/cores/financials/controls stay invisible
+// to regular users (standing owner rule), enforced here AND server-side.
+const OWNER_ONLY_PREFIXES = [
+  "rd/", "owner/", "gateway/health", "gateway/routes", "gateway/providers",
+  "gateway/free-models", "evals/suggestions", "v1/keyforge/", "v1/brain/",
+  "v1/self-repair/", "v1/agents/factory", "v1/code/", "agents/",
+  "rules", "promo/", "finance/", "v1/owner/", "v1/mfa/",
+  "v1/ai-network/owner/", "v1/services/commission",
+  "analytics/earnings",
+];
 
-function allowed(joined: string, role: string): boolean {
-  const prefixes = role === "owner" ? OWNER_PREFIXES : USER_PREFIXES;
-  // Match the bare collection path ("characters", "v1/worlds") as well
-  // as any sub-path ("characters/<id>", "v1/worlds/<id>/check").
+const OWNER_PREFIXES = [...USER_PREFIXES, ...OWNER_ONLY_PREFIXES];
+
+function matches(joined: string, prefixes: string[]): boolean {
   return prefixes.some((p) => {
     const base = p.endsWith("/") ? p.slice(0, -1) : p;
     return joined === base || joined.startsWith(base + "/");
   });
+}
+
+function allowed(joined: string, role: string): boolean {
+  if (role !== "owner" && matches(joined, OWNER_ONLY_PREFIXES)) return false;
+  const prefixes = role === "owner" ? OWNER_PREFIXES : USER_PREFIXES;
+  // Match the bare collection path ("characters", "v1/worlds") as well
+  // as any sub-path ("characters/<id>", "v1/worlds/<id>/check").
+  return matches(joined, prefixes);
 }
 
 async function forward(req: NextRequest, path: string[]) {
@@ -149,7 +116,7 @@ async function forward(req: NextRequest, path: string[]) {
   // with the backend's content type + disposition untouched. JSON
   // keeps the text path below exactly as before.
   const contentType = res.headers.get("content-type") ?? "";
-  if (contentType.startsWith("image/") || contentType.startsWith("application/octet-stream")) {
+  if (contentType.startsWith("image/") || contentType.startsWith("audio/") || contentType.startsWith("application/octet-stream") || contentType.startsWith("text/csv")) {
     const bytes = await res.arrayBuffer();
     const outHeaders: Record<string, string> = { "Content-Type": contentType };
     const disposition = res.headers.get("content-disposition");

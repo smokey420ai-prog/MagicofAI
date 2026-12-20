@@ -16,7 +16,7 @@
      off as a real render.
    ============================================================ */
 
-import { backendBase } from "./backend";
+import { proxyUrl } from "./backend";
 
 export interface Appearance {
   style: string;
@@ -295,10 +295,8 @@ function saveDemo(list: CharacterItem[]) {
 }
 
 async function backendFetch<T>(path: string, init?: RequestInit): Promise<T | null> {
-  const base = backendBase();
-  if (!base) return null;
   try {
-    const res = await fetch(`${base}${path}`, {
+    const res = await fetch(proxyUrl(path), {
       ...init,
       headers: { "Content-Type": "application/json", Accept: "application/json", ...(init?.headers ?? {}) },
     });
@@ -353,10 +351,9 @@ export async function updateCharacter(
 }
 
 export async function deleteCharacter(id: string): Promise<boolean> {
-  const base = backendBase();
-  if (base) {
+  {
     try {
-      const res = await fetch(`${base}/characters/${encodeURIComponent(id)}`, { method: "DELETE" });
+      const res = await fetch(proxyUrl(`/characters/${encodeURIComponent(id)}`), { method: "DELETE" });
       if (res.ok || res.status === 204) return true;
     } catch { /* fall through to demo store */ }
   }

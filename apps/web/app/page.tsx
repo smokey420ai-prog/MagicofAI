@@ -8,22 +8,25 @@ import InstallAppButton from "@/components/InstallAppButton";
 
 export const metadata = {
   alternates: { canonical: "/" },
-  description: "Magic of AI — create worlds, stories, art, music and companions with Gody, your AI wizard. 7-day free trial, plans $5/$10/$20/$50.",
+  description: "Magic of AI — 153 AI makers, 3D companions, TV & movie makers, crypto agents (paper trading) and Gody, your AI wizard. 7-day free trial, plans $5/$10/$20/$50. All sales final — no refunds.",
 };
 
 const FEATURES = [
   { icon: "✨", title: "Gody, your avatar assistant", text: "A companion that remembers your projects and helps across every studio by text or voice." },
-  { icon: "🎨", title: "Creator studios", text: "Text, image, music, voice, audiobook and avatar generation from a single prompt — video arrives in Phase 3." },
+  { icon: "🎨", title: "153 AI Makers + creator studios", text: "Logos, stickers, memes, wallpapers, poems, recipes, resumes and 140+ more makers — plus text, image, music, voice and avatar studios from a single prompt." },
+  { icon: "🧑‍🚀", title: "AI 3D Companions + talk-to-talk", text: "Interactive 3D companions with memory, chat and voice — and speech-to-speech talk with Gody everywhere." },
+  { icon: "🎬", title: "TV Show & Movie Makers", text: "Seasons, episodes, acts and scenes with scripts, storyboards, voiceover and trailers." },
+  { icon: "🪙", title: "Crypto agents (paper only)", text: "Investment & trading agent team on live CoinGecko prices with simulated $100,000 paper trading — no real money, ever." },
   { icon: "🛍️", title: "Marketplace", text: "Owner-published characters, voices, avatar packs, backgrounds and templates with instant delivery." },
   { icon: "🌌", title: "Social feed", text: "Publish, like, comment and discover what the galaxy of creators is making right now." },
-  { icon: "💳", title: "Four simple plans", text: "7-day free trial with 10,000 credits, then Starter $5, Creator $10, Pro $20 or Studio $50/month — each with monthly free credits. Owner account free forever." },
+  { icon: "💳", title: "Four simple plans", text: "7-day free trial with 10,000 credits, then Starter $5, Creator $10, Pro $20 or Studio $50/month (Studio = everything included) — each with monthly free credits. All sales final, no refunds." },
   { icon: "🕸️", title: "AI Network", text: "Connected AIs, smart routing and agent collaboration — plus your own personal agents from 18 templates." },
   { icon: "🛡️", title: "Consent-gated AI", text: "Voice cloning and publishing run through consent checks and audit trails by design." },
 ];
 
 const STATS = [
+  { value: "153", label: "AI makers" },
   { value: "54", label: "AI cores in the brain" },
-  { value: "6", label: "creator studios" },
   { value: "7 days", label: "free trial" },
   { value: "$5", label: "starting price / month" },
 ];
@@ -42,7 +45,7 @@ export default function LandingPage() {
           <div className="epic-wizard-halo epic-rise mb-8 flex justify-center">
             <Logo variant="lockup" size="lg" />
           </div>
-          <p className="badge badge-violet epic-rise epic-rise-1 mb-6">✨ Video Studio enters Phase 3</p>
+          <p className="badge badge-violet epic-rise epic-rise-1 mb-6">✨ 153 AI makers · 3D companions · TV &amp; movie makers · crypto agents</p>
           <h1 className="epic-hero-title epic-rise epic-rise-1 mx-auto max-w-4xl font-extrabold text-white">
             Create entire worlds with <span className="text-glow">your AI companion</span>
           </h1>
@@ -50,8 +53,9 @@ export default function LandingPage() {
             Wish Upon a Galaxy Star and watch your dreams come true.
           </p>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-400">
-            Magic of AI unifies a social feed, the Gody avatar assistant, six creator studios
-            and a marketplace in one galaxy-themed platform.
+            Magic of AI unifies 153 AI makers, 3D companions, TV &amp; movie makers,
+            crypto agents, a social feed, the Gody avatar assistant and a marketplace
+            in one galaxy-themed platform.
           </p>
           <div className="epic-rise epic-rise-2 mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/register" className="btn-primary px-8 py-3 text-base">

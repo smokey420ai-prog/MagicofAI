@@ -1,5 +1,13 @@
 # Magic of AI — API (`apps/api`)
 
+> **Current state (Dec 19, 2026):** Magic of AI is LIVE (web + API on
+> Vercel, Neon Postgres). Own email+password auth (no Google sign-in),
+> Stripe-only payments, four tiers $5/$10/$20/$50 (Studio = everything
+> included), 7-day free trial, all sales final — no refunds,
+> charge-on-success only. 153 AI makers, 3D companions, TV/movie
+> makers, crypto agents (paper only). Free/cloud providers only.
+> Sections below that describe mocks/stubs/two tiers are historical.
+
 FastAPI backend for the unified app (one backend, role-based `owner`/`user`
 experiences). Own email+password auth and Stripe-only payments
 (Dec 16, 2026); some external services are credential-gated — see
@@ -16,7 +24,7 @@ apps/api/
 │   ├── deps.py        # engine, SessionLocal, get_db, init_db, maybe_seed,
 │   │                  #   sqlite<->Postgres UUID compatibility
 │   ├── ids.py         # UUID helpers (as_uuid / uuid_str)
-│   ├── plans.py       # CANONICAL two-tier split + entitlements (single source of truth)
+│   ├── plans.py       # CANONICAL four-tier split ($5/$10/$20/$50) + entitlements
 │   ├── gateway.py     # STUB model gateway: routing, fallback, cost ledger, budgets
 │   └── acceptance.py  # §72 acceptance checks per output type
 ├── schemas/           # pydantic v2: auth, user, post, assistant, studio,

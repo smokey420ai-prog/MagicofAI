@@ -13,9 +13,27 @@
    is live. Never silently mock a backend response as real.
    ============================================================ */
 
-/** Base URL of the FastAPI backend, e.g. http://localhost:8000. Empty = not configured. */
+/** Base URL of the FastAPI backend, e.g. http://localhost:8000. Empty = not configured.
+ *  SERVER-SIDE ONLY: browser code must never call the API directly (no
+ *  session token reaches it — the token is httpOnly). Browser helpers
+ *  below route through the same-origin /api/backend proxy, which
+ *  forwards the session as a Bearer token (Round 2, Dec 19, 2026). */
 export function backendBase(): string {
   return process.env.NEXT_PUBLIC_API_URL || "";
+}
+
+/** Same-origin proxy URL for a backend path ("/v1/makers/catalog"). */
+export function proxyUrl(path: string): string {
+  return `/api/backend${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+const inBrowser = () => typeof window !== "undefined";
+
+/** URL a helper should fetch: proxy in the browser, direct on server. */
+function helperUrl(path: string): string | null {
+  if (inBrowser()) return proxyUrl(path);
+  const base = backendBase();
+  return base ? `${base}${path}` : null;
 }
 
 /** Server-side base: NEXT_PUBLIC_API_URL, else local dev default. */
@@ -37,12 +55,12 @@ export async function backendGet<T>(
   path: string,
   opts: { timeoutMs?: number; headers?: Record<string, string> } = {}
 ): Promise<BackendResult<T>> {
-  const base = backendBase();
-  if (!base) return { live: false, data: null };
+  const url = helperUrl(path);
+  if (!url) return { live: false, data: null };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 5000);
   try {
-    const res = await fetch(`${base}${path}`, {
+    const res = await fetch(url, {
       signal: ctrl.signal,
       headers: { Accept: "application/json", ...(opts.headers ?? {}) },
       cache: "no-store",
@@ -63,12 +81,12 @@ export async function backendPost<T>(
   body: unknown,
   opts: { timeoutMs?: number; headers?: Record<string, string> } = {}
 ): Promise<BackendResult<T>> {
-  const base = backendBase();
-  if (!base) return { live: false, data: null };
+  const url = helperUrl(path);
+  if (!url) return { live: false, data: null };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 8000);
   try {
-    const res = await fetch(`${base}${path}`, {
+    const res = await fetch(url, {
       method: "POST",
       signal: ctrl.signal,
       headers: { "Content-Type": "application/json", Accept: "application/json", ...(opts.headers ?? {}) },
@@ -118,12 +136,12 @@ export async function backendPut<T>(
   body: unknown,
   opts: { timeoutMs?: number; headers?: Record<string, string> } = {}
 ): Promise<BackendResult<T>> {
-  const base = backendBase();
-  if (!base) return { live: false, data: null };
+  const url = helperUrl(path);
+  if (!url) return { live: false, data: null };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 8000);
   try {
-    const res = await fetch(`${base}${path}`, {
+    const res = await fetch(url, {
       method: "PUT",
       signal: ctrl.signal,
       headers: { "Content-Type": "application/json", Accept: "application/json", ...(opts.headers ?? {}) },

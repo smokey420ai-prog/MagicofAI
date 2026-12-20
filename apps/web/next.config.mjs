@@ -1,6 +1,43 @@
 /** @type {import('next').NextConfig} */
+
+// Security headers (Round 2, Dec 19, 2026 — live eval found the home
+// page missing CSP / X-Content-Type-Options). CSP is tuned to not
+// break the Galaxy/Three.js experience: inline styles/scripts (Next
+// runtime + shader canvases), blob/data media (generated images,
+// audio, workers), https images/media (provider + stock URLs), and
+// Stripe checkout form posts. No third-party script origins.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' https: wss:",
+  "worker-src 'self' blob:",
+  "frame-src 'self' https://js.stripe.com https://hooks.stripe.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://checkout.stripe.com",
+  "object-src 'none'",
+].join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), geolocation=(), payment=(self \"https://js.stripe.com\"), microphone=(self)",
+  },
+  { key: "X-Frame-Options", value: "DENY" },
+];
+
 const nextConfig = {
   reactStrictMode: true,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
 };
 
 export default nextConfig;

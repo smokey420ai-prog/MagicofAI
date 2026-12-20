@@ -12,13 +12,14 @@ function Spark({data}:{data:number[]}){
 export default function CryptoAgentsClient(){
   const [coins,setCoins]=useState<Coin[]>([]);const [port,setPort]=useState<any>(null);
   const [run,setRun]=useState<any>(null);const [err,setErr]=useState("");const [msg,setMsg]=useState("");
+  const [asOf,setAsOf]=useState<string|null>(null);
   const [sym,setSym]=useState("BTC");const [amt,setAmt]=useState("1000");const [watch,setWatch]=useState<string[]>([]);
   const [alerts,setAlerts]=useState<any[]>([]);const [target,setTarget]=useState("");
   async function load(){
     const [m,p,w,a]=await Promise.all([godGet<any>("v1/crypto-agents/market",true),
       godGet<any>("v1/crypto-agents/portfolio",true),godGet<any>("v1/crypto-agents/watchlist",true),
       godGet<any>("v1/crypto-agents/alerts",true)]);
-    if(m.data) setCoins(m.data.coins); else setErr(m.error||"Market unavailable");
+    if(m.data){setCoins(m.data.coins);setAsOf(m.data.as_of||null);} else setErr(m.error||"Market unavailable");
     if(p.data) setPort(p.data); if(w.data) setWatch(w.data.symbols); if(a.data) setAlerts(a.data.alerts);
   }
   useEffect(()=>{load();},[]);
@@ -54,7 +55,7 @@ export default function CryptoAgentsClient(){
       <p>🧭 Allocation research: {run.planner.suggested_allocation_research.map((a:any)=>`${a.symbol} ${a.weight_pct}%`).join(" · ")} — not a recommendation.</p>
       <p>📰 {(run.sentiment.articles||[]).slice(0,3).map((a:any)=>a.title).join(" | ")||run.sentiment.note||"No headlines."}</p>
     </div>}
-    <div className="galaxy-panel p-4"><h2 className="mb-3 font-bold text-white">Live market (CoinGecko)</h2>
+    <div className="galaxy-panel p-4"><h2 className="mb-3 font-bold text-white">Live market (CoinGecko){asOf?` · as of ${new Date(asOf).toLocaleTimeString()}`:""}</h2>
       <div className="space-y-2">{coins.map(c=><div key={c.symbol} className="flex flex-wrap items-center gap-3 border-b border-white/5 py-2 text-sm">
         <button onClick={()=>toggleWatch(c.symbol)}>{watch.includes(c.symbol)?"⭐":"☆"}</button>
         <b className="w-16 text-white">{c.symbol}</b><span className="w-28">{money(c.price_usd)}</span>

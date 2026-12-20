@@ -167,12 +167,15 @@ export interface ApiResult<T> {
   error?: string | null;
 }
 
-/** GET via the Next.js backend proxy (owner) or direct backend base (user reads).
+/** GET via the Next.js backend proxy (authenticated, user + owner).
  *  Resolves { live: false } when the endpoint does not exist yet — callers
  *  must show "backend not connected", never fake rows. */
 export async function godGet<T>(path: string, viaProxy = false): Promise<ApiResult<T>> {
-  const url = viaProxy ? `/api/backend/${path}` : `${process.env.NEXT_PUBLIC_API_URL || ""}/${path}`;
-  if (!viaProxy && !process.env.NEXT_PUBLIC_API_URL) return { live: false, data: null };
+  // Round 2: browser calls ALWAYS go through the same-origin proxy
+  // (direct browser->API carried no session token). viaProxy is kept
+  // for call-site compatibility; it no longer selects a direct call.
+  void viaProxy;
+  const url = `/api/backend/${path}`;
   try {
     const res = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
     const text = await res.text();
@@ -189,8 +192,11 @@ export async function godGet<T>(path: string, viaProxy = false): Promise<ApiResu
 }
 
 export async function godPost<T>(path: string, body: unknown, viaProxy = false): Promise<ApiResult<T>> {
-  const url = viaProxy ? `/api/backend/${path}` : `${process.env.NEXT_PUBLIC_API_URL || ""}/${path}`;
-  if (!viaProxy && !process.env.NEXT_PUBLIC_API_URL) return { live: false, data: null };
+  // Round 2: browser calls ALWAYS go through the same-origin proxy
+  // (direct browser->API carried no session token). viaProxy is kept
+  // for call-site compatibility; it no longer selects a direct call.
+  void viaProxy;
+  const url = `/api/backend/${path}`;
   try {
     const res = await fetch(url, {
       method: "POST",
@@ -212,8 +218,11 @@ export async function godPost<T>(path: string, body: unknown, viaProxy = false):
 }
 
 export async function godDelete<T>(path: string, viaProxy = false): Promise<ApiResult<T>> {
-  const url = viaProxy ? `/api/backend/${path}` : `${process.env.NEXT_PUBLIC_API_URL || ""}/${path}`;
-  if (!viaProxy && !process.env.NEXT_PUBLIC_API_URL) return { live: false, data: null };
+  // Round 2: browser calls ALWAYS go through the same-origin proxy
+  // (direct browser->API carried no session token). viaProxy is kept
+  // for call-site compatibility; it no longer selects a direct call.
+  void viaProxy;
+  const url = `/api/backend/${path}`;
   try {
     const res = await fetch(url, {
       method: "DELETE",
@@ -235,8 +244,11 @@ export async function godDelete<T>(path: string, viaProxy = false): Promise<ApiR
 }
 
 export async function godPatch<T>(path: string, body: unknown, viaProxy = false): Promise<ApiResult<T>> {
-  const url = viaProxy ? `/api/backend/${path}` : `${process.env.NEXT_PUBLIC_API_URL || ""}/${path}`;
-  if (!viaProxy && !process.env.NEXT_PUBLIC_API_URL) return { live: false, data: null };
+  // Round 2: browser calls ALWAYS go through the same-origin proxy
+  // (direct browser->API carried no session token). viaProxy is kept
+  // for call-site compatibility; it no longer selects a direct call.
+  void viaProxy;
+  const url = `/api/backend/${path}`;
   try {
     const res = await fetch(url, {
       method: "PATCH",

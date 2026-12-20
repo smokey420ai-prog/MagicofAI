@@ -7,19 +7,20 @@
  * No model calls anywhere — everything here is local and free.
  */
 
-import { backendBase, type BackendResult } from "./backend";
+import { proxyUrl, type BackendResult } from "./backend";
 
 async function request<T>(
   method: string,
   path: string,
   body?: unknown
 ): Promise<BackendResult<T>> {
-  const base = backendBase();
-  if (!base) return { live: false, data: null };
+  // Browser -> same-origin proxy (forwards the httpOnly session);
+  // direct browser->API calls carried no auth (Round 2 fix).
+  const url = proxyUrl(path);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
-    const res = await fetch(`${base}${path}`, {
+    const res = await fetch(url, {
       method,
       signal: ctrl.signal,
       headers: { "Content-Type": "application/json", Accept: "application/json" },

@@ -2,20 +2,21 @@
 
 /* ============================================================
    API client for the web app.
-   - All calls go to `${NEXT_PUBLIC_API_URL}/api/...`.
-   - When the env var is empty, calls hit this Next.js app's own
-     mock API routes (same origin).
+   - tryFetch paths are this Next.js app's own /api/* routes
+     (same origin; they proxy to the FastAPI backend server-side
+     with the session token). Backend resources go through
+     lib/backend.ts helpers -> /api/backend proxy. Never call the
+     FastAPI origin directly from the browser (no auth reaches it).
    - When the backend is unreachable, each call gracefully falls
      back to the local mock implementations so the UI keeps working.
    ============================================================ */
 
 import { lyraReply } from "./mock";
 
-const base = () => process.env.NEXT_PUBLIC_API_URL || "";
 
 async function tryFetch<T>(path: string, init: RequestInit, fallback: () => Promise<T> | T): Promise<T> {
   try {
-    const res = await fetch(base() + path, init);
+    const res = await fetch(path, init);
     if (!res.ok) throw new Error(`API ${res.status}`);
     return (await res.json()) as T;
   } catch {
@@ -120,14 +121,22 @@ export function getAssistantStatus(): Promise<AssistantStatus> {
 export function chatAssistant(
   message: string,
   history: ChatMsg[],
-  opts?: { fast?: boolean }
+  opts?: { fast?: boolean; conversationId?: string | null }
 ): Promise<AssistantReply> {
   return tryFetch(
     "/api/assistant/chat",
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, history, fast: !!opts?.fast }),
+      // conversation_id threads the backend conversation (history is
+      // loaded server-side from it); history rides along so a fresh
+      // conversation can be seeded / the mock fallback stays honest.
+      body: JSON.stringify({
+        message,
+        history,
+        fast: !!opts?.fast,
+        conversation_id: opts?.conversationId ?? null,
+      }),
     },
     () =>
       new Promise((resolve) =>
@@ -263,12 +272,10 @@ export interface ProjectItem {
  * The user's saved projects, from the backend's projects endpoint.
  * Returns `null` when the backend is not configured or the endpoint
  * is not implemented yet — callers must show an honest empty state,
- * never invented projects. (The Project Library backend is not
- * implemented yet as of this build; a parallel worker is building
- * the proof pipeline that will start saving real projects.)
+ * never invented projects. (Proof-pipeline projects: GET /pipeline/projects, user-scoped.)
  */
 export async function getMyProjects(): Promise<ProjectItem[] | null> {
-  const r = await backendGet<ProjectItem[] | { projects?: ProjectItem[] }>("/projects");
+  const r = await backendGet<ProjectItem[] | { projects?: ProjectItem[] }>("/pipeline/projects");
   if (!r.live || !r.data) return null;
   if (Array.isArray(r.data)) return r.data;
   return r.data.projects ?? [];

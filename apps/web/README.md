@@ -1,5 +1,13 @@
 # Magic of AI — Web App
 
+> **Current state (Dec 19, 2026):** Magic of AI is LIVE (web + API on
+> Vercel, Neon Postgres). Own email+password auth (no Google sign-in),
+> Stripe-only payments, four tiers $5/$10/$20/$50 (Studio = everything
+> included), 7-day free trial, all sales final — no refunds,
+> charge-on-success only. 153 AI makers, 3D companions, TV/movie
+> makers, crypto agents (paper only). Free/cloud providers only.
+> Sections below that describe mocks/stubs/two tiers are historical.
+
 Next.js 14 (App Router) + TypeScript + Tailwind CSS implementation of the
 **Magic of AI** unified platform: one codebase, two role-based experiences
 (User App + Owner Control Center). Mirrors the validated clickable prototype in
@@ -17,7 +25,7 @@ Copy `.env.example` to `.env` and set `NEXT_PUBLIC_API_URL` to point at a real
 backend. When unset (or unreachable), the app falls back to its built-in mock
 API routes and local mock implementations — the full demo works with no backend.
 
-## Demo accounts (mock Google OAuth)
+## Demo accounts (local dev picker only; real accounts register by email+password)
 
 sets the `acol_role` cookie), or pick a demo account:
 
@@ -43,11 +51,11 @@ Guards live in `middleware.ts`: unauthenticated users are sent to `/sign-in`;
 
 ## API surface (mocked in `app/api/`)
 
-- `GET /api/auth/google?account=…` → mock OAuth → `/api/auth/callback` sets cookies
+- `POST /api/auth/email` → own email+password register/sign-in (Google sign-in removed)
 - `POST /api/auth/view` → role-switcher view cookie · `GET /api/auth/logout`
-- `POST /api/assistant/chat` → Gody mock brain (keyword routing in `lib/mock.ts`)
+- `POST /api/assistant/chat` → Gody brain via backend (conversation_id threaded; mock fallback only when backend unreachable)
 - `POST /api/studios/jobs` + `GET /api/studios/jobs?id=…` → async generation jobs with polling
-- `POST /api/marketplace/checkout` → mock Stripe checkout
+- `POST /api/marketplace/checkout` → Stripe checkout (inside the app)
 
 Client calls go through `lib/api.ts`, which tries `${NEXT_PUBLIC_API_URL}/api/…`
 and gracefully falls back to local mocks when the backend is unreachable.

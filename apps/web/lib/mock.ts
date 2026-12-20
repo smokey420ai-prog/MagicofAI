@@ -2,7 +2,7 @@
    Magic of AI — mock data layer (TypeScript port of the
    validated prototype's data.js). Stands in for Postgres, Redis,
    Stripe, the AI gateway and the agent orchestration
-   framework until the real backend is wired via NEXT_PUBLIC_API_URL.
+   framework until the real backend is wired (server-side API URL).
    ============================================================ */
 
 export interface Account {

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSession } from "@/lib/auth";
+import { serverBackendBase } from "@/lib/backend";
 
 export const dynamic = "force-dynamic";
 
@@ -12,16 +14,17 @@ export const dynamic = "force-dynamic";
  * configured, or the call fails, returns the honest offline shape:
  * Fast mode unavailable.
  */
-export async function GET(request: NextRequest) {
-  const api = process.env.NEXT_PUBLIC_API_URL || "";
-  if (api) {
+export async function GET(_request: NextRequest) {
+  {
     try {
+      const session = getSession();
       const headers: Record<string, string> = {};
-      const cookie = request.headers.get("cookie");
-      if (cookie) headers.cookie = cookie;
-      const auth = request.headers.get("authorization");
-      if (auth) headers.authorization = auth;
-      const res = await fetch(`${api}/assistant/status`, { headers });
+      if (session.token) headers["Authorization"] = `Bearer ${session.token}`;
+      else if (session.role) {
+        headers["X-User-Role"] = session.role;
+        headers["X-User-Email"] = session.user?.email ?? "dev-user@example.com";
+      }
+      const res = await fetch(`${serverBackendBase()}/assistant/status`, { headers, cache: "no-store" });
       if (res.ok) {
         return NextResponse.json(await res.json());
       }

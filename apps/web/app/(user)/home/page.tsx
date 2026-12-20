@@ -64,6 +64,7 @@ export default function HomePage() {
   const [prompt, setPrompt] = useState("");
   const [sending, setSending] = useState(false);
   const [reply, setReply] = useState<string | null>(null);
+  const [godyConversationId, setGodyConversationId] = useState<string | null>(null);
   const [replyError, setReplyError] = useState<string | null>(null);
   const [projects, setProjects] = useState<ProjectItem[] | null>(null);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
@@ -116,7 +117,8 @@ export default function HomePage() {
     setReplyError(null);
     setReply(null);
     try {
-      const res = await chatAssistant(message, []);
+      const res = await chatAssistant(message, [], { conversationId: godyConversationId });
+      if (res.conversation_id) setGodyConversationId(res.conversation_id);
       setReply(res.reply);
     } catch {
       setReplyError("Gody couldn't be reached — try again, or open the AI Command Center.");
