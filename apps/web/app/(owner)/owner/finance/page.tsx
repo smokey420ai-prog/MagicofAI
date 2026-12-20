@@ -35,7 +35,7 @@ export default async function Page() {
             The finance summary needs the API running and an owner sign-in. When it connects you&apos;ll
             see settled revenue reconciled to the ledger, AI costs, MRR, net and available-to-withdraw,
             open problem flags, plain-language Q&amp;A, and a tax-ready CSV export. Money never moves
-            without your explicit approval, and payments stay stubbed until real Stripe keys are
+            without your explicit approval, and payments run live through Stripe; withdrawals still need your approval + passkey, and keys are
             supplied.
           </p>
         </Card>

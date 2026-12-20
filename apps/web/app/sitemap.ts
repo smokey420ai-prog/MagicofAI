@@ -7,7 +7,7 @@ import type { MetadataRoute } from "next";
  * to the real live domain if the deployment lands elsewhere.
  */
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://magic-of-ai.vercel.app";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://magic-of-ai-ai-open-world.vercel.app";
 
 const PUBLIC_PATHS = [
   "/",
@@ -19,6 +19,7 @@ const PUBLIC_PATHS = [
   "/register",
   "/legal/privacy",
   "/legal/terms",
+  "/legal/refunds",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

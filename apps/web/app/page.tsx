@@ -4,6 +4,7 @@ import Card from "@/components/Card";
 import Logo from "@/components/Logo";
 import ShaderBackground from "@/components/ShaderBackground";
 import ShareButton from "@/components/ShareButton";
+import InstallAppButton from "@/components/InstallAppButton";
 
 const FEATURES = [
   { icon: "✨", title: "Gody, your avatar assistant", text: "A companion that remembers your projects and helps across every studio by text or voice." },
@@ -55,6 +56,7 @@ export default function LandingPage() {
               Explore features
             </Link>
             <ShareButton className="btn-ghost px-8 py-3 text-base" />
+            <InstallAppButton />
           </div>
           <p className="mt-4 text-xs text-slate-500">7-day free trial · No credit card required · Cancel anytime</p>
 

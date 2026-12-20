@@ -65,10 +65,10 @@ export default function OwnerSettingsPage() {
       <Card title="Integrations" sub="Connectors for payments, comms & AI">
         <ul className="space-y-2.5">
           {[
-            ["💳 Stripe", "Payments & subscriptions — stubbed (demo checkout, no real charge)", "Stub"],
+            ["💳 Stripe", "Payments & subscriptions — LIVE (real checkout, Managed Payments tax)", "Live"],
             ["🏦 Stripe business account", "Daily settlement; business debit card ••••8365 spends from it", "Stripe"],
-            ["📧 Resend", "Transactional email — not connected in this build", "Stub"],
-            ["🤖 AI gateway", "Model routing & guardrails — not implemented (Part XIV)", "Stub"],
+            ["📧 Brevo", "Transactional email — LIVE (password reset verified)", "Live"],
+            ["🤖 AI gateway", "Model routing & guardrails — LIVE (cloud providers)", "Live"],
             ["📺 TV app", "Big-screen experience (later phase)", "Off"],
           ].map(([name, desc, status]) => (
             <li key={name as string} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
