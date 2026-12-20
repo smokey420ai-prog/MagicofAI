@@ -2323,6 +2323,7 @@ export default function MakersClient() {
         <a href="/tv" className="galaxy-panel block p-4"><span className="font-bold text-white">📺 TV Show Maker</span><span className="block text-sm text-slate-300">Seasons, episodes, script, storyboard, voiceover &amp; trailer.</span></a>
         <a href="/movies" className="galaxy-panel block p-4"><span className="font-bold text-white">🎬 Movie Maker</span><span className="block text-sm text-slate-300">Acts, scenes, script, storyboard, voiceover &amp; trailer.</span></a>
       </div>
+      <a href="/crypto-agents" className="galaxy-panel block p-4"><span className="font-bold text-white">🪙 Crypto Investment &amp; Trading Agents</span><span className="block text-sm text-slate-300">Market Scout, Analyst, Risk Guardian, Planner, Trading Agent &amp; News Sentiment — live prices, paper trading only.</span></a>
       <a href="/companions-3d" className="galaxy-panel block p-4">
         <span className="font-bold text-white">🧙 AI 3D Companion Maker</span>
         <span className="block text-sm text-slate-300">Create an interactive 3D companion — chat &amp; talk voice-to-voice, with memory. Creator/trial.</span>

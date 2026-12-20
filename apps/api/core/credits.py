@@ -49,7 +49,7 @@ MONTHLY_CREDITS: dict[str, int] = {
 CREDIT_PACKS: dict[int, int] = {1000: 500, 3000: 1000, 10000: 2500}
 
 #: Credit cost per action.
-CREDIT_COSTS = {"maker_image": 5, "maker_text": 1, "gateway_job": 1}
+CREDIT_COSTS = {"maker_image": 5, "maker_text": 1, "gateway_job": 1, "crypto_agent_run": 1}
 
 
 def _now() -> dt.datetime:

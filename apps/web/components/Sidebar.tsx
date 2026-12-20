@@ -37,6 +37,7 @@ const USER_SECTIONS: NavSection[] = [
     heading: "Characters & worlds",
     items: [
       { href: "/companions-3d", label: "AI 3D Companions", icon: "🧙", creatorOnly: true },
+      { href: "/crypto-agents", label: "Crypto Agents", icon: "🪙", creatorOnly: true },
       { href: "/companions", label: "Companion Maker", icon: "🤝" },
       { href: "/characters", label: "Character Forge", icon: "🧑‍🎤" },
       { href: "/avatar", label: "Avatar Maker", icon: "🧑‍🚀" },

@@ -116,6 +116,7 @@ PLANS: dict[str, dict] = {
             "Social Media Maker + publishing",
             "Business Services",
             "Trading Intelligence (research + paper trading)",
+            "Crypto Investment & Trading Agents — live prices, signals, paper trading, watchlist & alerts",
             "CloudMine dashboard",
             "Full Avatar Universe (21 characters, advanced customization, rigging/animation)",
             "Full signature effects library (all 14 character effects)",
@@ -163,6 +164,7 @@ PLANS: dict[str, dict] = {
             "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
             "TV Show Maker — seasons, episodes, script, storyboard, voiceover & trailer",
             "Movie Maker — acts, scenes, script, storyboard, voiceover & trailer — highest caps",
+            "Crypto Investment & Trading Agents — live prices, signals, paper trading, watchlist & alerts (paper only)",
             "500 AI image + 1,000 AI text maker generations/day",
             "200 personal AI agents · 2,000 agent runs/day",
             "Highest priority cloud queue",
@@ -409,6 +411,7 @@ CREATOR_ONLY_FEATURES: frozenset[str] = frozenset({
     "social_media_maker",  # + publishing
     "business_services",
     "trading_intelligence",
+    "crypto_agents",  # Crypto Investment & Trading Agents, paper only (Dec 19, 2026)
     "cloudmine",
     "avatar_universe_full",  # 21 characters, advanced customization
     "avatar_effects_full",  # full 14-effect signature effects library
