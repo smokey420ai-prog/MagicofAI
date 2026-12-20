@@ -72,6 +72,22 @@ licensing + social linking. Live entries appear after the batch
 deploy + next bug sweep (owner auth unavailable to this cycle, so no
 live items were created directly — mechanism + seeds are in code).
 
+## 🗝️ ALL keys in KeyForge (James addendum)
+
+Audit of every env var in `.env.example` files + code references
+(181 vars): registry already covered all credentials incl. new free
+lanes (OpenCode, Cerebras, GrexLabs, Vaaya, OrcaRouter, AIHubMix +
+26 more lanes/slots), Stripe (secret/publishable/webhook/all prices),
+Neon `DATABASE_URL`, Brevo SMTP, `CRON_SECRET`, withdrawal passkey
+HASH presence. The 26 missing were non-credential config vars — now
+registered too (app_config, web_urls, owner_identity, pricing_config,
+session_config, stripe_mock): **131 entries covering 181 env vars,
+zero missing, zero exceptions** in the test. Presence/health only,
+never values; health wired via brain key-health (70 keys, stale
+count test fixed); KeyForge UI shows all + new search/configured
+filter. Live owner gate verified: anon **401**, fresh trial user
+**403 Owner only** on registry + health.
+
 ## Verification
 
 - New `tests/test_upgrade_cycle.py`: **5 passed** (Gody realistic

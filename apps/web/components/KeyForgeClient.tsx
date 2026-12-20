@@ -63,6 +63,13 @@ export default function KeyForgeClient() {
   const [checkingHealth, setCheckingHealth] = useState(false);
   const [registry, setRegistry] = useState<RegistryEntry[]>([]);
   const [registryMeta, setRegistryMeta] = useState<{ entry_count: number; env_var_count: number; configured_count: number } | null>(null);
+  const [keyQuery, setKeyQuery] = useState("");
+  const [onlyConfigured, setOnlyConfigured] = useState(false);
+  const shownRegistry = registry.filter((e) =>
+    (!onlyConfigured || e.configured) &&
+    (!keyQuery.trim() ||
+      `${e.provider} ${e.display_name} ${e.category} ${e.env_vars.join(" ")}`
+        .toLowerCase().includes(keyQuery.trim().toLowerCase())));
   useEffect(() => {
     godGet<{ entries: RegistryEntry[]; entry_count: number; env_var_count: number; configured_count: number }>("v1/keyforge/registry", true).then((r) => {
       if (r.live && r.data) { setRegistry(r.data.entries); setRegistryMeta(r.data); }
@@ -194,8 +201,20 @@ export default function KeyForgeClient() {
         <p className="mt-1 text-sm text-slate-400">
           {registryMeta ? `${registryMeta.entry_count} entries covering ${registryMeta.env_var_count} credential env vars · ${registryMeta.configured_count} configured · zero missing. Presence + health only — values stay in Vercel env, never shown here.` : "Loading all-keys registry…"}
         </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <input className="input min-h-[48px] flex-1" value={keyQuery}
+            onChange={(e) => setKeyQuery(e.target.value)}
+            placeholder="Search all keys — provider, env var, category…"
+            aria-label="Search KeyForge registry" />
+          <label className="flex min-h-[48px] items-center gap-2 text-sm text-slate-200">
+            <input type="checkbox" checked={onlyConfigured}
+              onChange={(e) => setOnlyConfigured(e.target.checked)} />
+            Configured only
+          </label>
+          <span className="text-xs text-slate-500">Showing {shownRegistry.length} of {registry.length}</span>
+        </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {registry.map((e) => (
+          {shownRegistry.map((e) => (
             <div key={e.provider} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
               <p className="text-sm font-semibold text-white">{LIGHT[e.light] ?? "⚪"} {e.display_name} <span className="font-normal text-slate-400">· {e.category} · {e.configured ? "configured" : "not configured"} · {e.health_state.replace(/_/g, " ")}</span></p>
               <p className="mt-0.5 break-words text-xs text-slate-400">{e.env_vars.length ? e.env_vars.map((v) => `${e.env_present[v] ? "✓" : "✗"} ${v}`).join(" · ") : "keyless"}</p>

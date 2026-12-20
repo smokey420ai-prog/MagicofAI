@@ -127,6 +127,23 @@ REGISTRY: dict[str, dict] = {
     "figma": ("Figma (catalog)", "design", ["FIGMA_ACCESS_TOKEN"], "presence"),
     "notion": ("Notion (catalog)", "productivity", ["NOTION_API_KEY"], "presence"),
     "slack": ("Slack (catalog)", "productivity", ["SLACK_BOT_TOKEN"], "presence"),
+    # --- app config env (Dec 20, 2026: ALL keys/env in KeyForge) ---
+    "app_config": ("App config (env/flags)", "infra",
+                   ["APP_NAME", "ENV", "APP_ENV", "NODE_ENV", "DEBUG",
+                    "INIT_DB_ON_STARTUP", "SEED_DEMO", "DEMO_SIGNIN_ENABLED",
+                    "CLOUD_NETWORK_ONLY", "RD_GATE_NESTED"], "presence"),
+    "web_urls": ("Web/API URLs + CORS", "infra",
+                 ["API_URL", "NEXT_PUBLIC_API_URL", "NEXT_PUBLIC_SITE_URL",
+                  "WEB_BASE_URL", "PUBLIC_WEB_URL", "CORS_ORIGINS"], "presence"),
+    "owner_identity": ("Owner identity", "infra", ["OWNER_EMAIL"], "presence"),
+    "pricing_config": ("Pricing/trial config", "commerce",
+                       ["STARTER_PRICE_CENTS", "CREATOR_PRICE_CENTS",
+                        "PRO_PRICE_CENTS", "STUDIO_PRICE_CENTS",
+                        "BILLING_CURRENCY", "TRIAL_DAYS"], "presence"),
+    "session_config": ("Session config", "infra",
+                       ["SESSION_COOKIE_NAME", "SESSION_EXPIRE_MINUTES"], "presence"),
+    "stripe_mock": ("Stripe mock switch (must stay off in prod)", "commerce",
+                    ["STRIPE_MOCK_ENABLED"], "presence"),
 }
 
 # More free LLM lanes (Dec 20, 2026 addendum): presence + health only.

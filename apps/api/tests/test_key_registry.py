@@ -9,15 +9,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "pa
 from core.key_registry import REGISTRY, credential_env_vars  # noqa: E402
 from core.keyforge import CATALOG  # noqa: E402
 
-# Non-credential settings in .env.example (no KeyForge entry needed).
-NON_CREDENTIAL = {
-    "APP_NAME", "ENV", "DEBUG", "SEED_DEMO", "OWNER_EMAIL", "WEB_BASE_URL",
-    "PUBLIC_WEB_URL", "CORS_ORIGINS", "CLOUD_NETWORK_ONLY", "INIT_DB_ON_STARTUP",
-    "DEMO_SIGNIN_ENABLED", "NEXT_PUBLIC_API_URL", "NEXT_PUBLIC_SITE_URL",
-    "STARTER_PRICE_CENTS", "CREATOR_PRICE_CENTS", "PRO_PRICE_CENTS",
-    "STUDIO_PRICE_CENTS", "BILLING_CURRENCY", "TRIAL_DAYS", "SESSION_COOKIE_NAME",
-    "SESSION_EXPIRE_MINUTES", "STRIPE_MOCK_ENABLED",
-}
+# Dec 20, 2026 (James: ALL keys in KeyForge): config env vars are
+# registered too — zero exceptions, zero missing.
+NON_CREDENTIAL: set = set()
 
 
 def test_every_credential_env_var_in_keyforge():
@@ -40,7 +34,10 @@ def test_required_entries():
               "pollinations", "huggingface", "unsplash", "jamendo", "openweather",
               "coingecko", "alphavantage", "newsapi", "voyage", "brevo", "neon",
               "stripe", "cron_secret", "withdrawal_passkey", "custom",
-              "app_secret", "keyforge_vault", "redis"):
+              "app_secret", "keyforge_vault", "redis", "app_config",
+              "web_urls", "owner_identity", "pricing_config",
+              "session_config", "stripe_mock", "opencode", "cerebras",
+              "grexlabs", "vaaya", "orcarouter", "aihubmix"):
         assert p in REGISTRY, p
     stripe_envs = REGISTRY["stripe"][2]
     for e in ("STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_WEBHOOK_SECRET",
