@@ -20,7 +20,7 @@ def catalog(user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
 @router.get("/market")
 def market(user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
     gate(db,user)
-    try: return {"coins":ca.market(),"source":"coingecko","disclaimer":ca.DISCLAIMER}
+    try: return {"coins":ca.market(),"as_of":ca.market_as_of(),"source":"coingecko","disclaimer":ca.DISCLAIMER}
     except Exception as e: raise HTTPException(502,f"CoinGecko unavailable: {e}")
 @router.post("/run")
 def run(user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):

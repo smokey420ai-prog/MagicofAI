@@ -627,7 +627,7 @@ def test_gody_fast_mode_gating():
     assert r.status_code == 200, r.text
     assert r.json()["fast"]["available"] is False, r.json()["fast"]
     assert r.json()["fast"]["provider"] == "gemini"
-    assert r.json()["fast"]["model"] == "gemini-2.5-flash"
+    assert r.json()["fast"]["model"] == "gemini-3.5-flash-lite"
     providers = {p["provider"]: p for p in r.json()["providers"]}
     assert providers["openrouter"]["configured"] is False, providers
     assert providers["nvidia-nim"]["configured"] is False, providers
@@ -677,7 +677,7 @@ def test_voice_stt_gating():
     assert r.status_code == 200, r.text
     assert r.json()["transcribed"] is False and r.json()["stub"] is True, r.json()
     assert "Groq" not in r.json()["detail"], r.json()
-    assert "faster-whisper" in r.json()["detail"], r.json()
+    assert "ASSEMBLYAI_API_KEY" in r.json()["detail"], r.json()  # cloud-only STT
 
 
 def test_new_free_adapters_registered():
@@ -720,7 +720,7 @@ def test_new_free_adapters_registered():
     from core import gateway as _gateway
 
     class EmptyAdapter:
-        def generate_text(self, prompt, model=None):
+        def generate_text(self, prompt, model=None, **kwargs):
             return _providers.ProviderResult(
                 provider="openrouter", model=model or "test", text="  ")
 

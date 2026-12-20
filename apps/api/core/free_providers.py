@@ -267,3 +267,58 @@ def pixabay_search(query: str, max_results: int = 8) -> list[dict]:
 
 def geoapify_configured() -> bool:
     return bool(_key("GEOAPIFY_API_KEY"))
+
+
+# ------------------------------------------- Round 2 free providers
+# Slots ready-to-drop-in (Dec 19, 2026). Agnes/OVH route in the
+# gateway (providers.py); search/STT slots are presence-tested in
+# KeyForge until James's free signup verifies live endpoints with
+# his key — endpoints are never guessed. Empty env = not configured.
+def agnes_configured() -> bool:
+    return bool(_key("AGNES_API_KEY"))
+
+
+def tinyfish_configured() -> bool:
+    return bool(_key("TINYFISH_API_KEY"))
+
+
+def diffbot_configured() -> bool:
+    return bool(_key("DIFFBOT_TOKEN"))
+
+
+def linkup_configured() -> bool:
+    return bool(_key("LINKUP_API_KEY"))
+
+
+def ovh_configured() -> bool:
+    return (_key("OVH_AI_ENDPOINTS_ENABLED").lower() in ("1", "true", "yes")
+            and bool(_key("OVH_BASE_URL")) and bool(_key("OVH_MODEL")))
+
+
+def gonka_configured() -> bool:
+    return bool(_key("GONKA_BROKER_API_KEY"))
+
+
+def you_configured() -> bool:
+    return bool(_key("YDC_API_KEY"))
+
+
+def speechmatics_configured() -> bool:
+    return bool(_key("SPEECHMATICS_API_KEY"))
+
+
+def gladia_configured() -> bool:
+    return bool(_key("GLADIA_API_KEY"))
+
+
+ROUND2_SLOTS = {
+    "agnes": ("AGNES_API_KEY", agnes_configured),
+    "tinyfish": ("TINYFISH_API_KEY", tinyfish_configured),
+    "diffbot": ("DIFFBOT_TOKEN", diffbot_configured),
+    "linkup": ("LINKUP_API_KEY", linkup_configured),
+    "ovh": ("OVH_AI_ENDPOINTS_ENABLED+OVH_BASE_URL+OVH_MODEL", ovh_configured),
+    "gonka": ("GONKA_BROKER_API_KEY", gonka_configured),
+    "you": ("YDC_API_KEY", you_configured),
+    "speechmatics": ("SPEECHMATICS_API_KEY", speechmatics_configured),
+    "gladia": ("GLADIA_API_KEY", gladia_configured),
+}

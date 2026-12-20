@@ -19,7 +19,7 @@ def run_eval_suite(db=None) -> dict:
     from core import free_models, gateway, plans
 
     cat = free_models.catalog()
-    check("free_model_catalog", cat["count"] >= 40 and cat["paid_models_included"] == 0,
+    check("free_model_catalog", cat["count"] >= 60 and cat["paid_models_included"] == 0,
           f"{cat['count']} free models, 0 paid")
     check("free_models_quality_scored",
           all(0 < m["quality"] <= 1 for m in cat["models"]), "all scored 0-1")
@@ -60,6 +60,65 @@ def run_eval_suite(db=None) -> dict:
               "no credit-back function exists")
     except Exception as exc:  # noqa: BLE001
         check("no_credit_refund_path", False, str(exc)[:120])
+
+    # --- Round 2 checks (Dec 19, 2026) ---
+    try:
+        from core import makers as _mk
+        check("makers_catalog_count", len(_mk.MAKERS) >= 153,
+              f"{len(_mk.MAKERS)} makers")
+        static = _mk._catalog_static("studio")
+        check("makers_catalog_cache",
+              _mk._CATALOG_CACHE is not None and len(static["makers"]) == len(_mk.MAKERS)
+              and all(m["unlocked"] for m in static["makers"]),
+              "per-tier static catalog, Studio unlocks every maker")
+    except Exception as exc:  # noqa: BLE001
+        check("makers_catalog_count", False, str(exc)[:120])
+        check("makers_catalog_cache", False, str(exc)[:120])
+
+    try:
+        check("studio_everything",
+              plans.STUDIO_FEATURES >= plans.CREATOR_FEATURES
+              and not (plans.STUDIO_FEATURES & plans.OWNER_ONLY_FEATURES),
+              "Studio = everything except owner-only internals")
+        check("owner_only_internals",
+              "analytics_platform" in plans.OWNER_ONLY_FEATURES
+              and "rules_engine" in plans.OWNER_ONLY_FEATURES,
+              "platform analytics + rules stay owner-only")
+    except Exception as exc:  # noqa: BLE001
+        check("studio_everything", False, str(exc)[:120])
+        check("owner_only_internals", False, str(exc)[:120])
+
+    try:
+        check("interactive_deadline_budget",
+              gateway.INTERACTIVE_DEADLINE_S <= 45.0
+              and gateway.MAX_REAL_CANDIDATES <= 5
+              and all(v <= 30.0 for v in gateway.PER_ATTEMPT_CAP_S.values()),
+              f"deadline {gateway.INTERACTIVE_DEADLINE_S}s, "
+              f"max {gateway.MAX_REAL_CANDIDATES} real candidates")
+        check("round2_free_routes",
+              {"agnes", "ovh"} <= gateway.FREE_TEXT_PROVIDERS
+              and "openai" not in gateway.FREE_TEXT_PROVIDERS,
+              "Agnes/OVH free fallback routes; paid never routed")
+    except Exception as exc:  # noqa: BLE001
+        check("interactive_deadline_budget", False, str(exc)[:120])
+        check("round2_free_routes", False, str(exc)[:120])
+
+    try:
+        from core import free_providers, key_registry
+        slots = set(free_providers.ROUND2_SLOTS)
+        registered = set(key_registry.REGISTRY)
+        check("round2_key_slots_registered", slots <= registered,
+              f"slots {sorted(slots)} in KeyForge registry")
+    except Exception as exc:  # noqa: BLE001
+        check("round2_key_slots_registered", False, str(exc)[:120])
+
+    try:
+        from core import crypto_agents as _ca
+        check("crypto_as_of", callable(_ca.market_as_of)
+              and "paper" in _ca.DISCLAIMER.lower(),
+              "crypto payloads carry as_of; paper-only disclaimer")
+    except Exception as exc:  # noqa: BLE001
+        check("crypto_as_of", False, str(exc)[:120])
 
     passed = sum(1 for c in checks if c["ok"])
     return {"score": f"{passed}/{len(checks)}", "passed": passed,

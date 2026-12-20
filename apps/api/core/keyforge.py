@@ -289,6 +289,44 @@ CATALOG: list[dict] = [
      "auth_type": "api_key", "docs_url": "https://sightengine.com", "scopes": ["moderation"],
      "pricing_terms": "Free 2,000 moderation ops/mo. Set SIGHTENGINE_API_USER + SIGHTENGINE_API_SECRET.",
      "region": "global", "status": "discovered"},
+    # --- Round 2 free providers (Dec 19, 2026 research; slots ready,
+    # James signs up free + pastes keys into Vercel env, never chat) ---
+    {"provider": "agnes", "display_name": "Agnes AI (trial fallback)", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://apihub.agnes-ai.com", "scopes": ["chat"],
+     "pricing_terms": "agnes-3.0-flash text/image/video on $0 trial tier, OpenAI-compatible. CAUTION: commercial-use terms not stated — wired as text fallback only. Set AGNES_API_KEY.",
+     "region": "global", "status": "discovered"},
+    {"provider": "tinyfish", "display_name": "TinyFish search/fetch", "category": "research",
+     "auth_type": "api_key", "docs_url": "https://tinyfish.ai", "scopes": ["search", "fetch"],
+     "pricing_terms": "Free search/fetch tier. Research fallback slot; set TINYFISH_API_KEY (live endpoint verified after signup).",
+     "region": "global", "status": "discovered"},
+    {"provider": "diffbot", "display_name": "Diffbot", "category": "research",
+     "auth_type": "api_key", "docs_url": "https://docs.diffbot.com", "scopes": ["extract"],
+     "pricing_terms": "Free 10,000 calls/mo. Research/extract slot; set DIFFBOT_TOKEN.",
+     "region": "global", "status": "discovered"},
+    {"provider": "linkup", "display_name": "Linkup search", "category": "research",
+     "auth_type": "api_key", "docs_url": "https://docs.linkup.so", "scopes": ["search"],
+     "pricing_terms": "$20/mo credit (work email). Research slot; set LINKUP_API_KEY.",
+     "region": "global", "status": "discovered"},
+    {"provider": "ovh", "display_name": "OVHcloud AI Endpoints (keyless opt-in)", "category": "model",
+     "auth_type": "none", "docs_url": "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/", "scopes": ["chat"],
+     "pricing_terms": "Anonymous keyless lane ~2 req/min. OPT-IN: set OVH_AI_ENDPOINTS_ENABLED=true + OVH_BASE_URL + OVH_MODEL from the OVH console; optional OVH_API_KEY.",
+     "region": "global", "status": "discovered"},
+    {"provider": "gonka", "display_name": "Gonka broker", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://gonka.ai", "scopes": ["chat"],
+     "pricing_terms": "1M tokens/mo free (SMS verify). Model slot; set GONKA_BROKER_API_KEY.",
+     "region": "global", "status": "discovered"},
+    {"provider": "you", "display_name": "You.com search", "category": "research",
+     "auth_type": "api_key", "docs_url": "https://documentation.you.com", "scopes": ["search"],
+     "pricing_terms": "$100 credit/60 days; keyless MCP also exists. Research slot; set YDC_API_KEY.",
+     "region": "global", "status": "discovered"},
+    {"provider": "speechmatics", "display_name": "Speechmatics STT", "category": "audio",
+     "auth_type": "api_key", "docs_url": "https://docs.speechmatics.com", "scopes": ["transcribe"],
+     "pricing_terms": "$100 credit/12 months. STT fallback slot; set SPEECHMATICS_API_KEY.",
+     "region": "global", "status": "discovered"},
+    {"provider": "gladia", "display_name": "Gladia STT", "category": "audio",
+     "auth_type": "api_key", "docs_url": "https://docs.gladia.io", "scopes": ["transcribe"],
+     "pricing_terms": "€50 credit/1 year. STT fallback slot; set GLADIA_API_KEY.",
+     "region": "global", "status": "discovered"},
     # --- social posting (owner-linked only, Dec 19, 2026) ---
     # Promo agent team posts ONLY to accounts James links himself via
     # each platform's OAuth (token in env/KeyForge), ONLY after his
@@ -865,6 +903,11 @@ def _test_cartesia(secret):
                         {"X-API-Key": secret, "Cartesia-Version": "2024-11-13"})
 
 
+def _test_agnes(secret):
+    return _simple_test("Agnes AI", "GET", "https://apihub.agnes-ai.com/v1/models",
+                        {"Authorization": f"Bearer {secret}"})
+
+
 def _test_resend(secret):
     return _simple_test("Resend", "GET", "https://api.resend.com/domains",
                         {"Authorization": f"Bearer {secret}"})
@@ -897,6 +940,7 @@ _TESTERS = {
     "deepgram": ("DEEPGRAM_API_KEY", _test_deepgram),
     "cartesia": ("CARTESIA_API_KEY", _test_cartesia),
     "resend": ("RESEND_API_KEY", _test_resend),
+    "agnes": ("AGNES_API_KEY", _test_agnes),
 }
 
 

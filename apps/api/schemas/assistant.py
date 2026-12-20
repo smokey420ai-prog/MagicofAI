@@ -9,9 +9,19 @@ from pydantic import BaseModel, ConfigDict, Field
 from . import UUIDStr
 
 
+class HistoryTurnIn(BaseModel):
+    role: str = Field(max_length=16)  # user | assistant
+    text: str = Field(default="", max_length=4000)
+
+
 class ChatMessageIn(BaseModel):
     message: str = Field(max_length=8000)
     conversation_id: str | None = None  # UUID string
+    # Prior turns from the client, used ONLY to seed a brand-new
+    # conversation (e.g. first message after the web layer dropped the
+    # id, or a stale id). With a valid conversation_id the server-side
+    # history is authoritative and this is ignored.
+    history: list[HistoryTurnIn] = Field(default_factory=list, max_length=40)
     stream: bool = True
     fast: bool = False  # Fast mode: prefer the first configured fast provider (Gemini first) when its key is set; honest "needs key" status otherwise
 

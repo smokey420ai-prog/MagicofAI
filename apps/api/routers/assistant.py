@@ -190,6 +190,19 @@ def status(user: m.User = Depends(get_current_user)):
 @router.post("/chat")
 def chat(payload: ChatMessageIn, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     conv = _get_or_create_conversation(db, user, payload.conversation_id, payload.message)
+    if not payload.conversation_id and payload.history:
+        # Seed the new conversation with the client's prior turns so
+        # Gody keeps context (Round 2: history was dropped web-side,
+        # starting a new conversation per message). The trailing turn
+        # is the current message itself — it is added just below.
+        turns = list(payload.history[-20:])
+        if turns and turns[-1].role == "user" and turns[-1].text.strip() == payload.message.strip():
+            turns = turns[:-1]
+        for turn in turns:
+            if turn.role in ("user", "assistant") and turn.text.strip():
+                db.add(m.AssistantMessage(conversation_id=conv.id, role=turn.role,
+                                          content=turn.text[:4000]))
+        db.flush()
     db.add(m.AssistantMessage(conversation_id=conv.id, role="user", content=payload.message))
 
     brain = assistant_brain.answer(db, user, payload.message, conversation_id=str(conv.id),

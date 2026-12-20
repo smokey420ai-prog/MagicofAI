@@ -87,6 +87,11 @@ FREE_MODELS: list[dict] = [
     {"provider": "zai", "model": "glm-4.7-flash", "capability": "text", "quality": 0.80, "note": "free permanently, key pending"},
     {"provider": "zai", "model": "glm-4.5-flash", "capability": "text", "quality": 0.74, "note": "free permanently, key pending"},
     {"provider": "zai", "model": "glm-4.6v-flash", "capability": "text", "quality": 0.76, "note": "free vision, key pending"},
+    # --- Round 2 (Dec 19, 2026 research) ---
+    {"provider": "agnes", "model": "agnes-3.0-flash", "capability": "text", "quality": 0.60,
+     "note": "$0 trial; commercial terms NOT stated — text fallback only, caution"},
+    {"provider": "ovh", "model": "ovh-keyless-open-models", "capability": "text", "quality": 0.58,
+     "note": "anonymous keyless ~2rpm, opt-in via OVH_* env; model set by owner"},
 ]
 
 QUALITY_MAP: dict[tuple[str, str], float] = {

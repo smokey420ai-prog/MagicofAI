@@ -678,6 +678,6 @@ def request_refund(db: Session, owner: m.User, user_id: str | None, subscription
     created or queued in-app. Owner exceptions are manual in the
     Stripe Dashboard only."""
     raise ValueError(
-        "refused_no_refund_policy: all sales in Magic of AI are final and there "
+        "No-refunds policy (refused_no_refund_policy): all sales in Magic of AI are final and there "
         "is no refund-request flow. Owner exceptions are manual in Stripe only.")
 

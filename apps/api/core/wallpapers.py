@@ -39,6 +39,19 @@ from .config import settings
 
 PROVIDER = "pollinations"
 FALLBACK_PROVIDER = "ai_horde"
+# Round 2: Cloudflare Workers AI FLUX is the primary image route when
+# configured (free neurons, no logo, faster than Pollinations anon);
+# Pollinations + AI Horde remain fallbacks. Rows are always labelled
+# with the provider that actually generated the image.
+CLOUDFLARE_PROVIDER = "cloudflare_workers_ai"
+CLOUDFLARE_LICENSE = (
+    "Cloudflare Workers AI FLUX.1 Schnell (free neurons) — "
+    "see Cloudflare Workers AI terms + FLUX.1 Schnell license."
+)
+CLOUDFLARE_PROVIDER_NOTE = (
+    "Generated free via Cloudflare Workers AI FLUX (primary route). "
+    "Pollinations / AI Horde are the fallbacks."
+)
 FALLBACK_LICENSE = (
     "AI Horde free generation (community workers, anonymous/free key) — "
     "see aihorde.net terms."
@@ -275,6 +288,30 @@ def require_generation_budget(db: Session, user: m.User) -> None:
         )
 
 
+def _cloudflare_configured() -> bool:
+    from .config import env_or_setting
+    return bool(env_or_setting("CLOUDFLARE_API_TOKEN")
+                and env_or_setting("CLOUDFLARE_ACCOUNT_ID"))
+
+
+def _fetch_cloudflare_flux(prompt: str, width: int, height: int) -> tuple[bytes, str, str]:
+    """Cloudflare FLUX primary. Raises HTTPException honestly on failure
+    so the caller falls through to Pollinations -> AI Horde."""
+    from . import providers as _providers
+    try:
+        result = _providers.get_adapter("cloudflare_workers_ai").generate_image(
+            prompt, timeout=30.0)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Cloudflare FLUX failed: {exc}") from exc
+    if not result.data:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Cloudflare FLUX returned no image bytes.")
+    return result.data, result.mime_type or "image/png", f"cloudflare:{result.model}"
+
+
 def _fetch_pollinations(prompt: str, width: int, height: int) -> tuple[bytes, str, str]:
     """Real Pollinations call. Returns (image_bytes, content_type, url).
 
@@ -411,25 +448,33 @@ def _fetch_ai_horde(prompt: str, width: int, height: int) -> tuple[bytes, str, s
 
 
 def _fetch_image(prompt: str, width: int, height: int) -> tuple[bytes, str, str, str, str]:
-    """Pollinations first; AI Horde fallback on any Pollinations failure.
+    """Cloudflare FLUX (when configured) -> Pollinations -> AI Horde.
 
     Returns (bytes, content_type, url, provider, license) so rows are
     labeled with the provider that actually generated the image.
     """
+    errors: list[str] = []
+    if _cloudflare_configured():
+        try:
+            image_bytes, content_type, url = _fetch_cloudflare_flux(prompt, width, height)
+            return image_bytes, content_type, url, CLOUDFLARE_PROVIDER, CLOUDFLARE_LICENSE
+        except HTTPException as exc:
+            errors.append(f"Cloudflare FLUX: {exc.detail}")
     try:
         image_bytes, content_type, url = _fetch_pollinations(prompt, width, height)
         return image_bytes, content_type, url, PROVIDER, LICENSE
     except HTTPException as primary_exc:
+        errors.append(f"Pollinations: {primary_exc.detail}")
         try:
             image_bytes, content_type, url = _fetch_ai_horde(prompt, width, height)
             return image_bytes, content_type, url, FALLBACK_PROVIDER, FALLBACK_LICENSE
         except HTTPException as fallback_exc:
+            errors.append(f"AI Horde: {fallback_exc.detail}")
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail=(
-                    "Both free image providers failed, so no image was "
-                    f"generated and nothing was faked. Pollinations: "
-                    f"{primary_exc.detail} AI Horde: {fallback_exc.detail}"
+                    "All free image providers failed, so no image was "
+                    "generated and nothing was faked. " + " ".join(errors)
                 ),
             ) from fallback_exc
 

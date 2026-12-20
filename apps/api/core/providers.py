@@ -183,7 +183,10 @@ def _estimate_tokens(text: str) -> int:
 #: Capability names used across adapters and the gateway.
 CAPABILITIES = ("text", "image", "speech", "transcribe")
 
-HTTP_TIMEOUT_S = 120.0
+# Interactive deadline budget (Round 2): a single provider call may
+# not hang the request. Gateway passes a per-attempt timeout derived
+# from its ~45s overall deadline; this is the default cap.
+HTTP_TIMEOUT_S = 45.0
 
 
 class BaseProvider:
@@ -267,7 +270,7 @@ class BaseProvider:
 
     # -- HTTP helpers ---------------------------------------------------------
     @staticmethod
-    def _client() -> httpx.Client:
+    def _client(timeout: float | None = None) -> httpx.Client:
         # Default trust_env (use the ambient proxy): direct connections do
         # NOT work in this sandbox — the egress proxy is mandatory (direct
         # HTTPS fails with SSL WRONG_VERSION_NUMBER) — so provider calls
@@ -279,10 +282,11 @@ class BaseProvider:
         # construction still fails (a differently malformed proxy env),
         # fall back to direct so the gateway can report honestly instead
         # of crashing the call.
+        cap = timeout if timeout and timeout > 0 else HTTP_TIMEOUT_S
         try:
-            return httpx.Client(timeout=HTTP_TIMEOUT_S)
+            return httpx.Client(timeout=cap)
         except Exception:  # noqa: BLE001 - malformed proxy env; direct fallback
-            return httpx.Client(timeout=HTTP_TIMEOUT_S, trust_env=False)
+            return httpx.Client(timeout=cap, trust_env=False)
 
     @staticmethod
     def _raise_for_response(resp: httpx.Response, provider: str) -> None:
@@ -341,7 +345,7 @@ class OpenAICompatibleAdapter(BaseProvider):
             "temperature": kwargs.get("temperature", 0.7),
             "max_tokens": kwargs.get("max_tokens", 2048),
         }
-        with self._client() as client:
+        with self._client(kwargs.get("timeout")) as client:
             resp = client.post(f"{self.base_url}/chat/completions",
                                headers=self._headers(), json=payload)
         self._raise_for_response(resp, self.name)
@@ -363,7 +367,7 @@ class OpenAICompatibleAdapter(BaseProvider):
                    "size": kwargs.get("size", "1024x1024"), "n": 1}
         if model == "dall-e-3":
             payload["response_format"] = "b64_json"
-        with self._client() as client:
+        with self._client(kwargs.get("timeout")) as client:
             resp = client.post(f"{self.base_url}/images/generations",
                                headers=self._headers(), json=payload)
         self._raise_for_response(resp, self.name)
@@ -384,7 +388,7 @@ class OpenAICompatibleAdapter(BaseProvider):
         model = model or self.default_models["speech"]
         started = time.monotonic()
         payload = {"model": model, "input": text, "voice": voice_id or "alloy"}
-        with self._client() as client:
+        with self._client(kwargs.get("timeout")) as client:
             resp = client.post(f"{self.base_url}/audio/speech",
                                headers=self._headers(), json=payload)
         self._raise_for_response(resp, self.name)
@@ -486,7 +490,7 @@ class GeminiAdapter(BaseProvider):
         payload: dict[str, Any] = {"contents": [{"parts": [{"text": prompt}]}]}
         if kwargs.get("generation_config"):
             payload["generationConfig"] = kwargs["generation_config"]
-        with self._client() as client:
+        with self._client(kwargs.get("timeout")) as client:
             resp = client.post(
                 f"{self._API}/models/{model}:generateContent",
                 params={"key": settings.GEMINI_API_KEY}, json=payload)
@@ -677,8 +681,9 @@ class CloudflareAdapter(BaseProvider):
 
     name = "cloudflare_workers_ai"
     display_name = "Cloudflare Workers AI"
-    capabilities = frozenset({"text"})
-    default_models = {"text": CLOUDFLARE_DEFAULT_MODEL}
+    capabilities = frozenset({"text", "image"})
+    default_models = {"text": CLOUDFLARE_DEFAULT_MODEL,
+                      "image": "@cf/black-forest-labs/flux-1-schnell"}
     paid_only = False
     free_tier = ("Free: 10,000 Neurons/day, no card. Token must be a Workers AI "
                  "API token (dashboard: AI -> Workers AI -> REST API -> Create token)")
@@ -752,12 +757,13 @@ class CloudflareAdapter(BaseProvider):
         started = time.monotonic()
         url = (f"https://api.cloudflare.com/client/v4/accounts/"
                f"{settings.CLOUDFLARE_ACCOUNT_ID}/ai/run/{model}")
-        with self._client() as client:
+        cap = min(60.0, kwargs.get("timeout") or 60.0)
+        with self._client(cap) as client:
             resp = client.post(url,
                                headers={"Authorization": f"Bearer {settings.CLOUDFLARE_API_TOKEN}",
                                         "Content-Type": "application/json"},
                                json={"messages": [{"role": "user", "content": prompt}]},
-                               timeout=60)
+                               timeout=cap)
             if resp.status_code in (403, 410):
                 # Deprecated model (410) or not on the Workers Free plan
                 # (403): retry once with a different live-listed model.
@@ -790,6 +796,39 @@ class CloudflareAdapter(BaseProvider):
             text = _json.dumps(raw)
         return ProviderResult(provider=self.name, model=model, text=text,
                               cost_cents=0, cost_estimated=True,
+                              latency_ms=int((time.monotonic() - started) * 1000),
+                              usage={})
+
+    def generate_image(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        """FLUX image on Workers AI free neurons (Round 2 primary image
+        route ahead of Pollinations/AI Horde). Handles both binary and
+        base64-JSON responses; honest ProviderError on anything else."""
+        self.require_configured()
+        model = model or self.default_models["image"]
+        started = time.monotonic()
+        cap = min(45.0, kwargs.get("timeout") or 45.0)
+        url = (f"https://api.cloudflare.com/client/v4/accounts/"
+               f"{settings.CLOUDFLARE_ACCOUNT_ID}/ai/run/{model}")
+        with self._client(cap) as client:
+            resp = client.post(url,
+                               headers={"Authorization": f"Bearer {settings.CLOUDFLARE_API_TOKEN}",
+                                        "Content-Type": "application/json"},
+                               json={"prompt": prompt[:2000], "steps": 4},
+                               timeout=cap)
+        self._raise_for_response(resp, self.name)
+        ctype = (resp.headers.get("content-type") or "").split(";")[0].strip()
+        if ctype.startswith("image/") and resp.content:
+            data, mime = resp.content, ctype
+        else:
+            try:
+                b64 = (resp.json().get("result") or {}).get("image")
+            except Exception:  # noqa: BLE001
+                b64 = None
+            if not b64:
+                raise ProviderError("cloudflare FLUX returned no image data")
+            data, mime = base64.b64decode(b64), "image/png"
+        return ProviderResult(provider=self.name, model=model, data=data,
+                              mime_type=mime, cost_cents=0, cost_estimated=True,
                               latency_ms=int((time.monotonic() - started) * 1000),
                               usage={})
 
@@ -1251,6 +1290,56 @@ class ZaiAdapter(OpenAICompatibleAdapter):
         return bool(settings.ZAI_API_KEY)
 
 
+class AgnesAdapter(OpenAICompatibleAdapter):
+    """Agnes AI (Round 2 research): agnes-3.0-flash text/image/video
+    on a $0 trial tier, OpenAI-compatible. CAUTION: commercial-use
+    terms are not stated by the provider, so this is wired as a
+    low-quality TEXT FALLBACK only (behind every established free
+    route), labelled with the caution wherever it surfaces. Image/
+    video are deliberately not wired until terms are clear."""
+
+    name = "agnes"
+    display_name = "Agnes AI (trial — commercial terms unstated)"
+    capabilities = frozenset({"text"})
+    default_models = {"text": "agnes-3.0-flash"}
+    paid_only = False
+    free_tier = ("$0 trial tier (agnes-3.0-flash); commercial-use terms "
+                 "NOT stated — fallback only, use with caution")
+    not_configured_note = "Free trial: set AGNES_API_KEY after signup"
+
+    def __init__(self):
+        super().__init__(base_url="https://apihub.agnes-ai.com/v1",
+                         api_key=settings.AGNES_API_KEY)
+
+    def is_configured(self) -> bool:
+        return bool(settings.AGNES_API_KEY)
+
+
+class OvhAdapter(OpenAICompatibleAdapter):
+    """OVHcloud AI Endpoints (Round 2 research): anonymous keyless
+    lane (~2 req/min) on open models. OPT-IN ONLY — configured only
+    when OVH_AI_ENDPOINTS_ENABLED=true and OVH_BASE_URL + OVH_MODEL
+    are set from the OVH console (endpoint shapes vary per model, so
+    nothing is guessed). Optional OVH_API_KEY raises limits."""
+
+    name = "ovh"
+    display_name = "OVHcloud AI Endpoints (keyless, opt-in)"
+    capabilities = frozenset({"text"})
+    paid_only = False
+    free_tier = "Anonymous keyless ~2 req/min (opt-in); key raises limits"
+    not_configured_note = ("Opt-in: set OVH_AI_ENDPOINTS_ENABLED=true, "
+                           "OVH_BASE_URL and OVH_MODEL")
+
+    def __init__(self):
+        super().__init__(base_url=settings.OVH_BASE_URL or "https://invalid.local/v1",
+                         api_key=settings.OVH_API_KEY or "anonymous")
+        self.default_models = {"text": settings.OVH_MODEL}
+
+    def is_configured(self) -> bool:
+        return (settings.OVH_AI_ENDPOINTS_ENABLED.strip().lower() in ("1", "true", "yes")
+                and bool(settings.OVH_BASE_URL) and bool(settings.OVH_MODEL))
+
+
 class PollinationsTextAdapter(BaseProvider):
     """Pollinations text generation — free, keyless (text.pollinations.ai).
 
@@ -1295,7 +1384,7 @@ class PollinationsTextAdapter(BaseProvider):
                + f"?model={urllib.parse.quote(model)}")
         try:
             with self._client() as client:
-                resp = client.get(url, timeout=45.0)
+                resp = client.get(url, timeout=min(45.0, kwargs.get("timeout") or 45.0))
         except httpx.HTTPError as exc:
             raise ProviderError(f"pollinations text request failed: {exc}") from exc
         self._raise_for_response(resp, self.name)
@@ -1327,6 +1416,8 @@ ADAPTERS: dict[str, type[BaseProvider]] = {
     "siliconflow": SiliconFlowAdapter,
     "kilo": KiloAdapter,
     "zai": ZaiAdapter,
+    "agnes": AgnesAdapter,
+    "ovh": OvhAdapter,
     "custom": CustomOpenAIAdapter,
 }
 

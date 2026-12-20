@@ -292,6 +292,37 @@ class Settings(BaseSettings):
     SIGHTENGINE_API_USER: str = ""  # 2K moderation ops/mo free
     SIGHTENGINE_API_SECRET: str = ""
 
+    # --- Round 2 free providers (Dec 19, 2026; research-verified free
+    # tiers, no paid services, no accounts created by this build).
+    # Empty = honestly not configured; existing fallbacks keep working.
+    # Keys are set by James in Vercel env after his own free signup —
+    # never pasted in chat, never shown in KeyForge (presence only).
+    # Agnes AI: agnes-3.0-flash text/image/video, $0 trial tier,
+    # OpenAI-compatible. Commercial-use terms NOT stated — caution:
+    # wired as text fallback only, labelled everywhere it appears.
+    AGNES_API_KEY: str = ""
+    # TinyFish search/fetch (free tier) — research fallback slot.
+    TINYFISH_API_KEY: str = ""
+    # Diffbot extract/knowledge (10k calls/mo free) — research slot.
+    DIFFBOT_TOKEN: str = ""
+    # Linkup search ($20/mo credit, work email) — research slot.
+    LINKUP_API_KEY: str = ""
+    # OVHcloud AI Endpoints: anonymous keyless lane (~2 req/min).
+    # OPT-IN only: set OVH_AI_ENDPOINTS_ENABLED=true + OVH_BASE_URL +
+    # OVH_MODEL from the OVH console; optional OVH_API_KEY raises limits.
+    OVH_AI_ENDPOINTS_ENABLED: str = ""
+    OVH_BASE_URL: str = ""
+    OVH_MODEL: str = ""
+    OVH_API_KEY: str = ""
+    # Gonka broker (1M tokens/mo free, SMS verify) — model slot.
+    GONKA_BROKER_API_KEY: str = ""
+    # You.com search ($100 credit/60d; keyless MCP exists) — research slot.
+    YDC_API_KEY: str = ""
+    # Speechmatics STT ($100 credit/12mo) + Gladia STT (€50 credit/1yr):
+    # transcription fallback slots behind AssemblyAI/Deepgram.
+    SPEECHMATICS_API_KEY: str = ""
+    GLADIA_API_KEY: str = ""
+
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive
     # from SECRET_KEY (still env-managed, server-side only). Labelled

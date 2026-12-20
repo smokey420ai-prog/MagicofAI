@@ -28,6 +28,12 @@ AGENTS = [
  {"id":"sentiment","name":"News Sentiment","icon":"📰","role":"Crypto headlines via NewsAPI"}]
 _cache: dict = {}
 
+def market_as_of() -> str | None:
+    """ISO timestamp of the cached CoinGecko snapshot (Round 2:
+    payloads carried no as_of, so stale prices looked live)."""
+    hit = _cache.get("m")
+    return hit[2] if hit and len(hit) > 2 else None
+
 def market() -> list[dict]:
     import time
     hit = _cache.get("m")
@@ -48,7 +54,8 @@ def market() -> list[dict]:
           "change_7d_pct":d.get("price_change_percentage_7d_in_currency"),
           "market_cap_usd":d.get("market_cap"),"volume_24h_usd":d.get("total_volume"),
           "sparkline":[round(float(x),6) for x in spark[::6]][-28:]})
-    _cache["m"]=(time.monotonic(),out)
+    import time as _t
+    _cache["m"]=(_t.monotonic(),out,dt.datetime.now(dt.timezone.utc).isoformat())
     return out
 
 def _signal(c: dict) -> dict:
@@ -88,7 +95,7 @@ def portfolio(db,user) -> dict:
     acct=tr.get_or_create_paper_account(db,user); pos=positions(db,user,prices)
     value=sum(p["value_usd"] for p in pos); cash=acct.balance_cents/100
     orders=db.query(m.PaperOrder).filter(m.PaperOrder.user_id==user.id,m.PaperOrder.symbol.in_(list(SYM))).order_by(m.PaperOrder.created_at.desc()).limit(30).all()
-    return {"simulated":True,"cash_usd":round(cash,2),"positions_value_usd":round(value,2),
+    return {"simulated":True,"as_of":market_as_of(),"cash_usd":round(cash,2),"positions_value_usd":round(value,2),
       "total_value_usd":round(cash+value,2),"starting_usd":100000,
       "total_pnl_usd":round(cash+value-100000,2),"positions":pos,
       "kill_switch":tr.kill_switch_on(db,user),
@@ -184,7 +191,7 @@ def run_agents(db,user) -> dict:
     if newsapi.newsapi_configured():
         try: news=newsapi.search_news("cryptocurrency bitcoin ethereum",limit=6)
         except Exception as e: news={"articles":[],"note":f"News unavailable: {e}"}
-    return {"agents":AGENTS,"generated_at":dt.datetime.now(dt.timezone.utc).isoformat(),
+    return {"agents":AGENTS,"as_of":market_as_of(),"generated_at":dt.datetime.now(dt.timezone.utc).isoformat(),
       "scout":{"top_movers":[{"symbol":c["symbol"],"price_usd":c["price_usd"],"change_24h_pct":c["change_24h_pct"]} for c in movers]},
       "analyst":{"signals":sigs},
       "risk":{"concentration_pct":round(conc*100,1),"cash_pct":round(port["cash_usd"]/total*100,1),

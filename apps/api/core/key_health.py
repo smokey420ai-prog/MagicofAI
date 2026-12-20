@@ -65,13 +65,24 @@ BRAIN_KEYS: dict[str, dict] = {
     "cartesia": {"display": "Cartesia", "env": ["CARTESIA_API_KEY"], "category": "voice", "recheck_h": 24},
     "resend": {"display": "Resend email", "env": ["RESEND_API_KEY"], "category": "email", "recheck_h": 24},
     "stripe": {"display": "Stripe", "env": ["STRIPE_SECRET_KEY"], "category": "commerce", "recheck_h": 6},
+    # Round 2 free providers: presence-tested until James's signup
+    # verifies a live endpoint with his key (never guessed).
+    "agnes": {"display": "Agnes AI (trial fallback)", "env": ["AGNES_API_KEY"], "category": "model", "recheck_h": 24},
+    "tinyfish": {"display": "TinyFish search/fetch", "env": ["TINYFISH_API_KEY"], "category": "research", "recheck_h": 24},
+    "diffbot": {"display": "Diffbot", "env": ["DIFFBOT_TOKEN"], "category": "research", "recheck_h": 24},
+    "linkup": {"display": "Linkup search", "env": ["LINKUP_API_KEY"], "category": "research", "recheck_h": 24},
+    "gonka": {"display": "Gonka broker", "env": ["GONKA_BROKER_API_KEY"], "category": "model", "recheck_h": 24},
+    "you": {"display": "You.com search", "env": ["YDC_API_KEY"], "category": "research", "recheck_h": 24},
+    "speechmatics": {"display": "Speechmatics STT", "env": ["SPEECHMATICS_API_KEY"], "category": "audio", "recheck_h": 24},
+    "gladia": {"display": "Gladia STT", "env": ["GLADIA_API_KEY"], "category": "audio", "recheck_h": 24},
 }
 
 # Gateway adapter name -> brain-key provider id.
 ADAPTER_TO_KEY = {"gemini": "google_ai", "cloudflare_workers_ai": "cloudflare_workers_ai",
                   "openrouter": "openrouter", "cohere": "cohere",
                   "pollinations": "pollinations", "huggingface": "huggingface",
-                  "elevenlabs": "elevenlabs", "custom": "custom", "siliconflow": "siliconflow"}
+                  "elevenlabs": "elevenlabs", "custom": "custom", "siliconflow": "siliconflow",
+                  "agnes": "agnes", "ovh": "ovh", "kilo": "kilo", "zai": "zai"}
 
 _DEGRADED = ("429", "rate limit", "rate-limit", "quota", "too many",
              "temporarily", "overloaded", "402", "credits", "exhausted",
@@ -191,6 +202,15 @@ def _test_stripe(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"Stripe request failed: {type(exc).__name__}"
 
 
+# Presence-only testers (Round 2 slots): honest "key present" state,
+# never a fake live pass. Agnes gets a real tester via KeyForge.
+_PRESENCE_ONLY = {
+    "tinyfish": "TINYFISH_API_KEY", "diffbot": "DIFFBOT_TOKEN",
+    "linkup": "LINKUP_API_KEY", "gonka": "GONKA_BROKER_API_KEY",
+    "you": "YDC_API_KEY", "speechmatics": "SPEECHMATICS_API_KEY",
+    "gladia": "GLADIA_API_KEY",
+}
+
 _EXTRA_TESTERS = {
     "huggingface": ("HF_TOKEN", _test_huggingface),
     "ai_horde": ("AI_HORDE_API_KEY", _test_ai_horde),
@@ -265,6 +285,14 @@ def check_one(db: Session, owner: m.User, provider: str) -> dict:
             passed, latency, detail = False, None, f"No credential stored for {provider} ({env_var} not set)"
         else:
             passed, latency, detail = tester(secret)
+    elif provider in _PRESENCE_ONLY:
+        env_var = _PRESENCE_ONLY[provider]
+        if env_or_setting(env_var):
+            passed, latency, detail = True, None, (
+                f"{meta['display']} key present in env (presence-only; "
+                "live endpoint verified after signup, never guessed)")
+        else:
+            passed, latency, detail = False, None, f"No credential stored for {provider} ({env_var} not set)"
     elif row is not None:
         result = kf.test_integration(db, owner, row)
         passed, latency, detail = result["passed"], result.get("latency_ms"), result["detail"]
@@ -274,6 +302,8 @@ def check_one(db: Session, owner: m.User, provider: str) -> dict:
     # HF token valid but inference paid-only: honest degraded, not green.
     if provider == "huggingface" and passed:
         state, reason = "degraded", "paid_credits_needed_for_inference"
+    if provider in _PRESENCE_ONLY and passed:
+        state, reason = "degraded", "presence_only_live_test_pending_signup"
     record_health(db, provider, state, detail, latency)
     if row is not None:
         row.last_tested_at = _now()

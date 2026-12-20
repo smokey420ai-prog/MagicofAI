@@ -212,7 +212,16 @@ def _estimate_real_cost_cents(provider: str, model: str, capability: str, prompt
 #: ("Don't use Groq no more") — it is no longer a free route here.
 #: Cloudflare Workers AI joined the free routes Dec 10, 2026 (live: token
 #: verifies 200, 52 models listed, real inference reply).
-FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations", "cohere", "siliconflow", "kilo", "zai"})  # cloud only (Dec 19, 2026)
+FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations", "cohere", "siliconflow", "kilo", "zai", "agnes", "ovh"})  # cloud only; agnes=trial fallback (commercial terms unstated), ovh=keyless opt-in
+
+# Interactive deadline budget (Round 2, Dec 19, 2026): one gateway job
+# gets ~45s total (inside the 60s serverless cap). Per-attempt timeout
+# is capped, real candidates tried are capped, and a same-provider
+# retry only happens when it failed fast and time remains — before,
+# 3 attempts x 120s HTTP timeouts per provider could hang for minutes.
+INTERACTIVE_DEADLINE_S = 45.0
+MAX_REAL_CANDIDATES = 5
+PER_ATTEMPT_CAP_S = {"text": 20.0, "image": 30.0, "speech": 30.0}
 
 
 def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
@@ -257,7 +266,7 @@ def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
                 "quality": QUALITY.get((name, model), 0.60),
                 # Free route: local Ollama, or Gemini's free hosted tier.
                 "free": name in FREE_TEXT_PROVIDERS and capability == "text",
-                "real": True, "adapter": name, "route": None, "max_retries": 2,
+                "real": True, "adapter": name, "route": None, "max_retries": 1,
             })
             replaced_stub_providers.add(name)
     # Brain key health (Dec 19, 2026): keys in cooldown (auth-dead or
@@ -288,6 +297,7 @@ def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
 
 def _call_real_provider(candidate: dict, job_type: str, prompt: str,
                         tier: str, style: str | None = None,
+                        timeout: float | None = None,
                         ) -> tuple[str, providers.ProviderResult, str | None]:
     """Dispatch one candidate to its real adapter. Returns
     ``(output, result, audio_b64)`` — ``audio_b64`` only for voice jobs.
@@ -299,7 +309,7 @@ def _call_real_provider(candidate: dict, job_type: str, prompt: str,
     model = candidate["model"]
     try:
         if capability == "text":
-            result = adapter.generate_text(prompt, model=model)
+            result = adapter.generate_text(prompt, model=model, timeout=timeout)
             output = result.text or ""
             if not output.strip():
                 raise providers.ProviderError(
@@ -307,7 +317,7 @@ def _call_real_provider(candidate: dict, job_type: str, prompt: str,
             return output, result, None
         if capability == "image":
             styled = apply_image_style(prompt, style) if job_type == "image" else prompt
-            result = adapter.generate_image(styled, model=model)
+            result = adapter.generate_image(styled, model=model, timeout=timeout)
             output = result.image_data_uri() or result.text or ""
             if not output.strip():
                 raise providers.ProviderError(
@@ -632,6 +642,7 @@ def route_job(
     style: str | None = None,
     preferred_provider: str | None = None,
     charge_credits: bool = True,
+    deadline_s: float = INTERACTIVE_DEADLINE_S,
 ) -> dict:
     """Route one job through the gateway. Returns the job result dict.
 
@@ -657,10 +668,13 @@ def route_job(
     if not plans.has_feature(db, user, feature):
         raise TierGateError(
             f"Job type '{job_type}' requires feature '{feature}' — "
-            "upgrade to the Creator plan ($10/mo) or use the 7-day free trial."
+            "included on Creator ($10/mo), Pro ($20/mo) and Studio "
+            "($50/mo, everything included), or use the 7-day free trial."
         )
     if voice_clone and not plans.has_feature(db, user, "voice_cloning"):
-        raise TierGateError("Voice cloning requires the Creator plan ($10/mo).")
+        raise TierGateError(
+            "Voice cloning is included on Creator ($10/mo), Pro ($20/mo) "
+            "and Studio ($50/mo, everything included).")
 
     routes = get_routes(db, job_type, tier)
     if not routes:
@@ -688,22 +702,37 @@ def route_job(
 
     trace_id = uuid.uuid4().hex
     started = _utcnow()
+    deadline_at = time.monotonic() + max(5.0, deadline_s)
+    real_tried = 0
     attempts: list[dict] = []
     output: str | None = None
     audio_b64: str | None = None
     chosen: dict | None = None
     real_result: providers.ProviderResult | None = None
     for candidate in candidates:
+        if candidate["real"]:
+            remaining = deadline_at - time.monotonic()
+            if remaining < 3.0 or real_tried >= MAX_REAL_CANDIDATES:
+                attempts.append({"provider": candidate["provider"], "model": candidate["model"],
+                                 "ok": False, "real": True,
+                                 "error": "skipped: interactive deadline budget exhausted"})
+                continue
+            real_tried += 1
         if not candidate["real"] and provider_is_down(db, candidate["provider"]):
             attempts.append({"provider": candidate["provider"], "model": candidate["model"],
                              "ok": False, "error": "provider marked down"})
             continue
         last_error: Exception | None = None
+        attempt = 0
         for attempt in range(candidate["max_retries"] + 1):
+            attempt_started = time.monotonic()
             try:
                 if candidate["real"]:
+                    remaining = deadline_at - time.monotonic()
+                    cap = PER_ATTEMPT_CAP_S.get(JOB_CAPABILITY.get(job_type) or "text", 20.0)
                     output, real_result, audio_b64 = _call_real_provider(
-                        candidate, job_type, prompt, tier, style=style)
+                        candidate, job_type, prompt, tier, style=style,
+                        timeout=max(2.0, min(cap, remaining)))
                 else:
                     output = _call_stub_provider(candidate["route"], prompt)
                 chosen = candidate
@@ -719,6 +748,12 @@ def route_job(
                     _kh2.record_health(db, _kh2.ADAPTER_TO_KEY.get(candidate["provider"], candidate["provider"]),
                                        _state, str(exc))
                 if _reason in ("auth_rejected", "rate_limit_or_quota", "missing_key"):
+                    break
+                # Retry same provider only on a fast transient failure
+                # with deadline headroom; slow failures move on.
+                if time.monotonic() - attempt_started > 5.0:
+                    break
+                if deadline_at - time.monotonic() < 10.0:
                     break
                 time.sleep(0.05 * (2 ** attempt))  # exponential backoff
         if chosen is not None:

@@ -42,6 +42,7 @@ import db_models as m
 
 from . import gateway, plans
 from .wallpapers import LICENSE as IMAGE_LICENSE
+from .wallpapers import CLOUDFLARE_PROVIDER_NOTE, FALLBACK_PROVIDER_NOTE
 from .wallpapers import PROVIDER_NOTE as IMAGE_PROVIDER_NOTE
 from .wallpapers import _fetch_image, _fetch_pollinations  # noqa: F401 (_fetch_pollinations kept for tests/monkeypatching)
 
@@ -2227,8 +2228,11 @@ def creation_out(row: m.AiCreation) -> dict:
         "width": row.width,
         "height": row.height,
         "provider": row.provider,
+        # Honest per-provider label (Round 2: FLUX primary).
         "provider_note": (
-            IMAGE_PROVIDER_NOTE if row.kind in m.MAKER_IMAGE_KINDS
+            CLOUDFLARE_PROVIDER_NOTE if row.provider == "cloudflare_workers_ai"
+            else FALLBACK_PROVIDER_NOTE if row.provider == "ai_horde"
+            else IMAGE_PROVIDER_NOTE if row.kind in m.MAKER_IMAGE_KINDS
             else AUDIO_PROVIDER_NOTE if row.kind in m.MAKER_AUDIO_KINDS
             else None
         ),
@@ -2264,9 +2268,31 @@ def usage_state(db: Session, user: m.User) -> dict:
     }
 
 
+# Per-tier catalog cache (Round 2, Dec 19, 2026): the catalog is
+# static per tier except the daily-idea theme (weekday) and the
+# caller's usage counts. Before, has_feature() ran a subscription
+# DB query per maker + per style (~7.2s live). Now: one tier lookup,
+# feature set computed once, static payload cached per (tier, weekday);
+# usage stays fresh per user.
+_CATALOG_CACHE: dict[tuple[str, int], dict] = {}
+
+
 def catalog(db: Session, user: m.User) -> dict:
     """Maker catalog for the UI: kinds, styles, tier locks, usage."""
     tier = plans.get_user_tier(db, user)
+    key = (tier, _utcnow().weekday())
+    static = _CATALOG_CACHE.get(key)
+    if static is None:
+        static = _catalog_static(tier)
+        _CATALOG_CACHE[key] = static
+    return {**static, "usage": usage_state(db, user), "tier": tier,
+            "maker_count": len(static["makers"]), "cached": True}
+
+
+def _catalog_static(tier: str) -> dict:
+    allowed = plans.features_for_tier(tier)
+    is_owner_tier = tier == "owner"
+    makers_full = is_owner_tier or "makers_full" in allowed
     makers = []
     for kind, maker in MAKERS.items():
         styles = [
@@ -2274,7 +2300,7 @@ def catalog(db: Session, user: m.User) -> dict:
                 "id": sid,
                 "label": s["label"],
                 "creator_only": s["creator_only"],
-                "locked": s["creator_only"] and not plans.has_feature(db, user, "makers_full"),
+                "locked": s["creator_only"] and not makers_full,
             }
             for sid, s in (maker.get("styles") or {}).items()
         ]
@@ -2284,7 +2310,7 @@ def catalog(db: Session, user: m.User) -> dict:
             "blurb": maker["blurb"],
             "media": maker["media"],
             "feature": maker["feature"],
-            "unlocked": plans.has_feature(db, user, maker["feature"]),
+            "unlocked": is_owner_tier or maker["feature"] in allowed,
             "default_style": maker.get("default_style"),
             "styles": styles,
         })
@@ -2804,9 +2830,7 @@ def catalog(db: Session, user: m.User) -> dict:
         "secret_code_creator_styles": list(SECRET_CODE_CREATOR_STYLES),
         "secret_code_starter_max": SECRET_CODE_STARTER_MAX,
         "secret_code_max": SECRET_CODE_MAX,
-        "provider_note": IMAGE_PROVIDER_NOTE,
-        "usage": usage_state(db, user),
-        "tier": tier,
+        "provider_note": CLOUDFLARE_PROVIDER_NOTE + " " + IMAGE_PROVIDER_NOTE,
     }
 
 
