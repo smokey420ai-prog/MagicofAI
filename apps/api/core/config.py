@@ -342,6 +342,26 @@ class Settings(BaseSettings):
     B2_BUCKET: str = ""
     SUPABASE_URL: str = ""
     SUPABASE_SERVICE_KEY: str = ""
+    # Cloud storage connectors (official OAuth/API slots; TeraBox manual, no creds)
+    MEGA_SESSION_TOKEN: str = ""
+    PCLOUD_CLIENT_ID: str = ""
+    PCLOUD_CLIENT_SECRET: str = ""
+    PCLOUD_ACCESS_TOKEN: str = ""
+    FILEN_API_KEY: str = ""
+    INTERNXT_API_TOKEN: str = ""
+    GOOGLE_DRIVE_CLIENT_ID: str = ""
+    GOOGLE_DRIVE_CLIENT_SECRET: str = ""
+    GOOGLE_DRIVE_REFRESH_TOKEN: str = ""
+    GOOGLE_DRIVE_FOLDER_ID: str = ""
+    ONEDRIVE_CLIENT_ID: str = ""
+    ONEDRIVE_CLIENT_SECRET: str = ""
+    ONEDRIVE_REFRESH_TOKEN: str = ""
+    DROPBOX_CLIENT_ID: str = ""
+    DROPBOX_CLIENT_SECRET: str = ""
+    DROPBOX_REFRESH_TOKEN: str = ""
+    BOX_CLIENT_ID: str = ""
+    BOX_CLIENT_SECRET: str = ""
+    BOX_REFRESH_TOKEN: str = ""
 
     # Dec 20, 2026 more-free-LLM addendum (core/free_lanes.py):
     # permanent/renewable free lanes + finite trial lanes (fallback
@@ -392,6 +412,17 @@ class Settings(BaseSettings):
     VLLM_API_KEY: str = ""
     LLAMA_CPP_API_KEY: str = ""
     GPT4ALL_API_KEY: str = ""
+    # Local AI servers: catalog-only slots, NEVER routed (cloud-only)
+    LM_STUDIO_BASE_URL: str = ""
+    VLLM_BASE_URL: str = ""
+    LLAMA_CPP_BASE_URL: str = ""
+    GPT4ALL_BASE_URL: str = ""
+    JAN_BASE_URL: str = ""
+    JAN_API_KEY: str = ""
+    LOCALAI_BASE_URL: str = ""
+    LOCALAI_API_KEY: str = ""
+    TEXTGEN_WEBUI_BASE_URL: str = ""
+    TEXTGEN_WEBUI_API_KEY: str = ""
     FREETOKEN_API_KEY: str = ""
     BITNET_API_KEY: str = ""  # slot only, not routed
 

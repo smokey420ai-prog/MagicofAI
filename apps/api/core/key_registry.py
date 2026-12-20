@@ -69,7 +69,8 @@ REGISTRY: dict[str, dict] = {
     "ovh": ("OVHcloud AI Endpoints (keyless opt-in)", "model",
             ["OVH_AI_ENDPOINTS_ENABLED", "OVH_BASE_URL", "OVH_MODEL", "OVH_API_KEY"], "presence"),
     "gonka": ("Gonka broker (1M tokens/mo free)", "model", ["GONKA_BROKER_API_KEY"], "presence"),
-    "storage_tiers": ("Terabyte-ready storage (R2/B2/Supabase free tiers)", "storage", ["R2_ACCOUNT_ID","R2_ACCESS_KEY_ID","R2_SECRET_ACCESS_KEY","R2_BUCKET","B2_KEY_ID","B2_APPLICATION_KEY","B2_BUCKET","SUPABASE_URL","SUPABASE_SERVICE_KEY"], "presence"),
+    "storage_tiers": ("Cloud storage connectors (R2/B2/Supabase + official OAuth/API slots; TeraBox manual no creds)", "storage", ["R2_ACCOUNT_ID","R2_ACCESS_KEY_ID","R2_SECRET_ACCESS_KEY","R2_BUCKET","B2_KEY_ID","B2_APPLICATION_KEY","B2_BUCKET","SUPABASE_URL","SUPABASE_SERVICE_KEY","MEGA_SESSION_TOKEN","PCLOUD_CLIENT_ID","PCLOUD_CLIENT_SECRET","PCLOUD_ACCESS_TOKEN","FILEN_API_KEY","INTERNXT_API_TOKEN","GOOGLE_DRIVE_CLIENT_ID","GOOGLE_DRIVE_CLIENT_SECRET","GOOGLE_DRIVE_REFRESH_TOKEN","GOOGLE_DRIVE_FOLDER_ID","ONEDRIVE_CLIENT_ID","ONEDRIVE_CLIENT_SECRET","ONEDRIVE_REFRESH_TOKEN","DROPBOX_CLIENT_ID","DROPBOX_CLIENT_SECRET","DROPBOX_REFRESH_TOKEN","BOX_CLIENT_ID","BOX_CLIENT_SECRET","BOX_REFRESH_TOKEN"], "presence"),
+    "local_ai_servers": ("Local AI servers (catalog only, NEVER routed, cloud-only)", "model", ["OLLAMA_BASE_URL","LM_STUDIO_BASE_URL","LM_STUDIO_API_KEY","VLLM_BASE_URL","VLLM_API_KEY","LLAMA_CPP_BASE_URL","LLAMA_CPP_API_KEY","GPT4ALL_BASE_URL","GPT4ALL_API_KEY","JAN_BASE_URL","JAN_API_KEY","LOCALAI_BASE_URL","LOCALAI_API_KEY","TEXTGEN_WEBUI_BASE_URL","TEXTGEN_WEBUI_API_KEY"], "presence"),
     "mcp_servers": ("MCP / AI servers (owner-connected)", "ai-network", ["MCP_SERVER_TOKEN","CONTEXT7_API_KEY","GITHUB_MCP_TOKEN","SENTRY_MCP_TOKEN","MCP_SERVERS_JSON"], "presence"),
     "you": ("You.com search ($100/60d credit)", "research", ["YDC_API_KEY"], "presence"),
     "speechmatics": ("Speechmatics STT ($100/12mo credit)", "audio", ["SPEECHMATICS_API_KEY"], "presence"),
@@ -208,6 +209,7 @@ _CATEGORY_FEATURES = {
     "moderation": ["social", "tools"],
     "crypto": ["crypto", "finance_watch"],
     "utilities": ["tools", "share"],
+    "storage": ["storage_manager", "universe", "archive"],
 }
 _FEATURE_OVERRIDES = {
     "stripe": ["billing", "subscriptions", "credits", "marketplace"],
@@ -218,6 +220,7 @@ _FEATURE_OVERRIDES = {
     "geoapify": ["maps", "tools", "promo"],
     "sightengine": ["moderation", "social"],
     "semantic_scholar": ["brain", "research", "workforce"],
+    "local_ai_servers": ["owner_catalog_only_never_routed"],
 }
 
 

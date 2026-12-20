@@ -4,6 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 import db_models as m
+from core import local_ai_servers as las
 from core import mcp_servers as mc
 from core.security import get_current_user, require_owner
 router=APIRouter(prefix="/mcp",tags=["mcp"])
@@ -11,6 +12,8 @@ class DiscoverIn(BaseModel): server_id:str=""; url:str=""
 class InvokeIn(BaseModel): server_id:str=""; url:str=""; tool:str; arguments:dict={}; approved:bool=False
 @router.get("/catalog")
 def catalog(user:m.User=Depends(get_current_user)): return mc.catalog()
+@router.get("/owner/local-ai")
+def local_ai(owner:m.User=Depends(require_owner)): return las.catalog()
 @router.post("/owner/discover")
 def discover(body:DiscoverIn,owner:m.User=Depends(require_owner)):
     try: return mc.discover(body.server_id,body.url)
