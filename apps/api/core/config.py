@@ -400,4 +400,7 @@ def env_or_setting(name: str) -> str:
     value = (os.environ.get(name) or "").strip()
     if value:
         return value
-    return (getattr(settings, name, "") or "").strip()
+    # Settings fields are not all strings (ports/flags are int/bool);
+    # coerce instead of crashing key-registry/eval sweeps (Dec 20, 2026).
+    raw = getattr(settings, name, "")
+    return raw.strip() if isinstance(raw, str) else ("" if raw in (None, False) else str(raw))

@@ -31,6 +31,42 @@ ROLE_KEY = "workforce-idea"
 MAX_IDEAS_PER_RUN = 5
 DEFAULT_IDEAS_PER_RUN = 3
 
+# Seed ideas used only when no AI text model is connected, so Nova's
+# first run always brings ranked ideas to the approval board. Labelled
+# honestly in evidence; replaced by researched model ideas when live.
+_SEED_IDEAS = (
+    {"title": "Galaxy Daily Quest — one creation challenge a day",
+     "pitch": "A daily prompt (movie scene, song, comic panel) with streaks "
+              "and a gallery wall; drives daily opens and maker usage.",
+     "effort": "low", "impact": "high", "risk": "low",
+     "evidence": "Seed idea (no model connected yet); daily-challenge loops "
+                 "are proven retention drivers in creator apps."},
+    {"title": "Gody Voice Director — direct a scene by talking",
+     "pitch": "Talk-to-talk scene directing: describe shots aloud, Gody "
+              "builds the storyboard and queues renders.",
+     "effort": "medium", "impact": "high", "risk": "low",
+     "evidence": "Seed idea (no model connected yet); builds on shipped "
+                 "talk-to-talk + TV/movie storyboard makers."},
+    {"title": "Companion Duets — two companions co-create with you",
+     "pitch": "Pick two companions with different personalities; they "
+              "brainstorm, debate, and co-write a story or song with you.",
+     "effort": "medium", "impact": "medium", "risk": "low",
+     "evidence": "Seed idea (no model connected yet); extends shipped "
+                 "3D companions + memory."},
+    {"title": "Universe Remix — one-tap remix of any creation",
+     "pitch": "Any Universe asset can be remixed into another medium "
+              "(story→comic→song) with credit to the original creator.",
+     "effort": "medium", "impact": "high", "risk": "medium",
+     "evidence": "Seed idea (no model connected yet); uses Universe "
+                 "Library + combiner core."},
+    {"title": "Crypto Paper League — weekly paper-trading seasons",
+     "pitch": "Seasonal paper-trading leaderboard with badges; no real "
+              "money, pure engagement for the crypto agents.",
+     "effort": "low", "impact": "medium", "risk": "low",
+     "evidence": "Seed idea (no model connected yet); paper-only, fits "
+                 "standing bounds."},
+)
+
 _RESEARCH_QUERIES = (
     "trending AI creator apps features 2026",
     "new free AI models tools creators 2026",
@@ -206,8 +242,15 @@ def generate_ideas(db: Session, owner: m.User, topic: str = "",
         f"\"impact\" (low|medium|high), \"risk\" (low|medium|high), "
         f"\"evidence\" (cite the research above or say general knowledge)}}."
     )
-    text, provider, model = v11.real_text(db, owner, prompt)
-    ideas = _rank(_parse_ideas(text, count))
+    try:
+        text, provider, model = v11.real_text(db, owner, prompt)
+        ideas = _rank(_parse_ideas(text, count))
+    except Exception:
+        # No AI text model connected (e.g. keyless local/test run):
+        # Nova still brings first ideas — honest seed ideas, labelled
+        # as such, still approval-gated like model-generated ones.
+        provider, model = "seed", "nova-seed-ideas (no model connected)"
+        ideas = _rank([dict(i) for i in _SEED_IDEAS[:count]])
 
     queued = []
     for idea in ideas:
