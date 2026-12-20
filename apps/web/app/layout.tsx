@@ -14,7 +14,6 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://magic-of-ai-ai-open-world.vercel.app"),
-  alternates: { canonical: "/" },
   title: {
     default: "Magic of AI",
     template: "%s · Magic of AI",
@@ -27,14 +26,14 @@ export const metadata: Metadata = {
       "Create entire worlds with your AI companion — stories, art, music, voices, audiobooks and avatars in one galaxy-themed platform.",
     siteName: "Magic of AI",
     type: "website",
-    images: [{ url: "/logo-wizard.webp", alt: "Magic of AI — the wizard" }],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Magic of AI — Gody the wizard" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Magic of AI",
     description:
       "Create entire worlds with your AI companion — stories, art, music, voices, audiobooks and avatars.",
-    images: ["/logo-wizard.webp"],
+    images: ["/og-image.png"],
   },
   manifest: "/manifest.webmanifest",
   appleWebApp: {

@@ -78,13 +78,24 @@ const OWNER_PREFIXES = [
   "v1/tv-movie/",
   "voice/",
   "assistant/",
+  // Social/profile (real backend routers users.py + feed.py, user-scoped
+  // server-side): own profile read/update, member list, follow graph,
+  // public posts + likes. Account export + notifications + social safety
+  // (v11_gaps.py, own rows only). Backend enforces auth/ownership.
+  "users/",
+  "users",
+  "posts/",
+  "posts",
+  "v1/account/",
+  "v1/notifications",
+  "v1/social/",
 ];
 
 // Prefixes a regular (non-owner) session may reach. Reads are scoped to
 // the session user by the backend; admin mutations on these paths stay
 // owner-only server-side (require_owner → 403).
 const USER_PREFIXES = ["v1/nexus/", "v1/cloudmine/", "characters/", "v1/worlds/", "v1/stories/", "v1/consent", "v1/episodes/", "v1/scenes/", "v1/support/", "v1/wallpapers/", "v1/backgrounds/", "v1/makers/", "products", "marketplace/", "subscriptions/", "v1/credits", "v1/companions/",
-  "v1/tv-movie/", "voice/", "assistant/"];
+  "v1/tv-movie/", "voice/", "assistant/", "users/", "users", "posts/", "posts", "v1/account/", "v1/notifications", "v1/social/"];
 
 function allowed(joined: string, role: string): boolean {
   const prefixes = role === "owner" ? OWNER_PREFIXES : USER_PREFIXES;

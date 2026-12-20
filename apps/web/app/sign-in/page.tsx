@@ -5,8 +5,9 @@ import EmailAuthForm from "@/components/EmailAuthForm";
 import InstallAppButton from "@/components/InstallAppButton";
 import Logo from "@/components/Logo";
 import { demoSigninEnabled } from "@/lib/demoSignin";
+import { safeNext } from "@/lib/safeNext";
 
-export const metadata = { title: "Sign in" };
+export const metadata = { title: "Sign in", description: "Sign in to Magic of AI with your email and password.", alternates: { canonical: "/sign-in" } };
 
 const DEMO_ORDER = ["u_nova", "u_owner"] as const;
 
@@ -20,8 +21,9 @@ const ERROR_TEXT: Record<string, string> = {
 export default function SignInPage({
   searchParams,
 }: {
-  searchParams?: { error?: string };
+  searchParams?: { error?: string; next?: string };
 }) {
+  const next = safeNext(searchParams?.next);
   const demoEnabled = demoSigninEnabled();
   const error = searchParams?.error ? ERROR_TEXT[searchParams.error] ?? "Sign-in failed." : null;
 
@@ -45,7 +47,7 @@ export default function SignInPage({
           )}
 
           <div className="mt-8">
-            <EmailAuthForm mode="in" />
+            <EmailAuthForm mode="in" next={next} />
           </div>
 
           <InstallAppButton className="mt-4" />
@@ -64,7 +66,7 @@ export default function SignInPage({
                   return (
                     <a
                       key={id}
-                      href={`/api/auth/demo?account=${id}`}
+                      href={`/api/auth/demo?account=${id}${next ? `&next=${encodeURIComponent(next)}` : ""}`}
                       className="glass flex items-center gap-3 p-3 transition-[border-color,background-color] hover:border-fuchsia-500/40 hover:bg-white/[0.06]"
                     >
                       <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600/60 to-cyan-500/60 text-sm font-bold text-white">
@@ -90,7 +92,7 @@ export default function SignInPage({
 
           <div className="mt-6 flex items-center justify-between text-sm">
             <Link href="/forgot-password" className="text-slate-400 hover:text-white">Forgot password?</Link>
-            <Link href="/register" className="font-medium text-fuchsia-300 hover:text-fuchsia-200">Create account</Link>
+            <Link href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"} className="font-medium text-fuchsia-300 hover:text-fuchsia-200">Create account</Link>
           </div>
         </div>
       </main>

@@ -5,7 +5,7 @@
 
    - trial:   free, 7 days, full Creator access
    - starter: $5/mo, partial features
-   - creator: $10/mo, everything
+   - creator: $10/mo, Creator features (Studio $50 = everything)
    - pro:     $20/mo, Creator + much higher caps/priority/early access
    - studio:  $50/mo, Pro + studio-scale caps/team/API entitlements
    - owner:   smokey420ai@gmail.com only, free forever, everything
@@ -85,7 +85,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     price: 10,
     priceLabel: "$10/mo",
     monthlyCredits: 1500,
-    blurb: "Everything — every studio, uncapped (fair use), priority queue.",
+    blurb: "Every Creator studio, uncapped (fair use), priority queue. Studio ($50) includes everything at the highest caps.",
     features: [
       "1,500 free credits every month (text makers 1 credit, image makers 5)",
       "Everything in Starter, uncapped (fair use)",

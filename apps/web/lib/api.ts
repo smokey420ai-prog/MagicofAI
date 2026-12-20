@@ -131,7 +131,7 @@ export function chatAssistant(
     },
     () =>
       new Promise((resolve) =>
-        setTimeout(() => resolve({ reply: lyraReply(message), brain: null }), 600)
+        setTimeout(() => resolve({ reply: lyraReply(message), brain: { stub: true, provider: null, model: null, plan_steps: [], citations: [], explanation: ["Backend unreachable — local demo reply, no model connected."], intent: "demo" } }), 600)
       )
   );
 }
@@ -173,6 +173,8 @@ export interface StudioJob {
   progress: number;
   result?: unknown;
   error?: string;
+  /** true = simulated demo generation, not a real model call. */
+  demo?: boolean;
 }
 
 const jobStore = new Map<string, StudioJob>();
@@ -218,6 +220,7 @@ export function createStudioJob(type: string, prompt: string): Promise<StudioJob
         prompt,
         status: "running",
         progress: 5,
+        demo: true,
       };
       jobStore.set(job.id, job);
       const tick = () => {

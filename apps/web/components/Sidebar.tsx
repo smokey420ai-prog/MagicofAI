@@ -31,6 +31,9 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/assistant", label: "Assistant (Gody)", icon: "✨" },
       { href: "/agents", label: "AI Agents", icon: "🤖", creatorOnly: true, ownerOnly: true },
       { href: "/projects", label: "Project Library", icon: "📁" },
+      { href: "/analytics", label: "Analytics", icon: "📈" },
+      { href: "/planning", label: "Planning", icon: "🗓️" },
+      { href: "/tools", label: "Creator Tools", icon: "🧰" },
     ],
   },
   {
@@ -50,6 +53,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/studios", label: "All Studios", icon: "🎨" },
       { href: "/stories", label: "Story Studio", icon: "📝" },
       { href: "/tv", label: "TV Show Maker", icon: "📺", creatorOnly: true },
+      { href: "/tv/action-clips", label: "Action Clips", icon: "🥋", creatorOnly: true },
       { href: "/movies", label: "Movie Maker", icon: "🎬", creatorOnly: true },
       { href: "/cartoons", label: "Cartoon & Anime", icon: "🎭", creatorOnly: true },
       { href: "/images", label: "Image Studio", icon: "🖼️" },
@@ -124,6 +128,7 @@ const OWNER_NAV: NavItem[] = [
   { href: "/owner/upgrades", label: "Research & Upgrades", icon: "🔬" },
   { href: "/owner/studio3d", label: "3D Studio", icon: "🧊" },
   { href: "/owner/flags", label: "Feature Flags", icon: "🚩" },
+  { href: "/owner/rules", label: "Automation Rules", icon: "📜" },
   { href: "/owner/settings", label: "Settings", icon: "⚙️" },
 ];
 
@@ -188,7 +193,7 @@ export default function Sidebar({
                 <span className="flex-1">{item.label}</span>
                 {item.creatorOnly && (
                   <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
-                    $10
+                    Creator+
                   </span>
                 )}
               </Link>

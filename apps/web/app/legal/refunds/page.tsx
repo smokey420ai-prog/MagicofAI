@@ -1,6 +1,6 @@
 import { PublicHeader, PublicFooter } from "@/components/Public";
 
-export const metadata = { title: "No-Refunds Policy" };
+export const metadata = { title: "No-Refunds Policy", alternates: { canonical: "/legal/refunds" } };
 
 export default function RefundsPage() {
   return (

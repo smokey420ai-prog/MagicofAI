@@ -3,7 +3,7 @@ import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
 import { TIERS, TRIAL } from "@/lib/tiers";
 
-export const metadata = { title: "Pricing" };
+export const metadata = { title: "Pricing", description: "7-day free trial, then Starter $5, Creator $10, Pro $20 or Studio $50/month — Studio includes everything. Cancel anytime.", alternates: { canonical: "/pricing" } };
 
 export default function PricingPage() {
   return (

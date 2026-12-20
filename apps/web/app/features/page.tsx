@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
 
-export const metadata = { title: "Features" };
+export const metadata = { title: "Features", description: "Gody the AI wizard, creator studios, social feed, marketplace and AI makers in one galaxy-themed platform.", alternates: { canonical: "/features" } };
 
 const GROUPS = [
   {

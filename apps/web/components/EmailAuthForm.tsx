@@ -10,8 +10,11 @@ import { useState } from "react";
  */
 export default function EmailAuthForm({
   mode,
+  next,
 }: {
   mode: "in" | "up";
+  /** Validated same-origin post-login target (see lib/safeNext). */
+  next?: string | null;
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -27,11 +30,13 @@ export default function EmailAuthForm({
       const res = await fetch("/api/auth/email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, name, email, password }),
+        body: JSON.stringify({ mode, name, email, password, next: next ?? undefined }),
       });
       const data = (await res.json()) as { ok?: boolean; redirect?: string; error?: string };
       if (data.ok && data.redirect) {
-        window.location.href = data.redirect;
+        // Server already validated; re-check same-origin before navigating.
+        const { safeNext } = await import("@/lib/safeNext");
+        window.location.href = safeNext(data.redirect) ?? "/home";
         return;
       }
       setError(data.error ?? "Sign-in failed.");

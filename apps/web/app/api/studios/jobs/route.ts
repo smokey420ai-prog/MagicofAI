@@ -10,6 +10,7 @@ interface ServerJob {
   status: JobStatus;
   progress: number;
   result?: unknown;
+  demo: boolean;
 }
 
 /** In-memory job store (mock). The real backend persists these in Postgres + a render queue. */
@@ -73,6 +74,7 @@ export async function POST(request: NextRequest) {
     prompt,
     status: "running",
     progress: 5,
+    demo: true, // simulated generation — not a real model call
   };
   jobs.set(job.id, job);
   setTimeout(() => advance(job), 600);

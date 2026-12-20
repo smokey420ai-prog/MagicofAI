@@ -1,6 +1,6 @@
 import { PublicHeader, PublicFooter } from "@/components/Public";
 
-export const metadata = { title: "Privacy Policy" };
+export const metadata = { title: "Privacy Policy", alternates: { canonical: "/legal/privacy" } };
 
 export default function PrivacyPage() {
   return (

@@ -27,7 +27,7 @@ export default function ProBadge() {
 
   if (tierRank(tier) >= 2) {
     return (
-      <span className="pro-badge" title={tier === "owner" ? "Owner — everything unlocked, free forever" : tier === "trial" ? "Free trial — full Creator access" : "Creator — $10/mo"}>
+      <span className="pro-badge" title={tier === "owner" ? "Owner — everything unlocked, free forever" : tier === "trial" ? "Free trial — full Creator access" : tier === "studio" ? "Studio — $50/mo, everything" : tier === "pro" ? "Pro — $20/mo" : "Creator — $10/mo"}>
         <CrownIcon />
         PRO
       </span>
@@ -35,7 +35,7 @@ export default function ProBadge() {
   }
 
   return (
-    <Link href="/pricing" className="upgrade-pill" title="Upgrade to Creator — $10/mo for everything">
+    <Link href="/pricing" className="upgrade-pill" title="Upgrade — Creator $10/mo, Pro $20/mo, Studio $50/mo (everything)">
       <CrownIcon />
       Upgrade
     </Link>

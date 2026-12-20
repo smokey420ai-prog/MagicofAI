@@ -53,3 +53,18 @@ export function isIOS(): boolean {
   if (typeof window === "undefined") return false;
   return /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !(window as unknown as { MSStream?: unknown }).MSStream;
 }
+
+/** Wipe the SW runtime cache (per-session content) before logout
+ *  navigation, so nothing signed-in survives on a shared device. */
+export async function clearRuntimeCacheOnLogout(): Promise<void> {
+  try {
+    if ("serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      (reg?.active ?? navigator.serviceWorker.controller)?.postMessage({ type: "LOGOUT" });
+    }
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k.includes("runtime")).map((k) => caches.delete(k)));
+    }
+  } catch { /* best-effort; SW also clears on the logout request itself */ }
+}

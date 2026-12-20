@@ -47,7 +47,9 @@ export function middleware(request: NextRequest) {
   // Owner routes require the owner role.
   if (pathname === "/owner" || pathname.startsWith("/owner/")) {
     if (!role) {
-      return NextResponse.redirect(new URL("/sign-in", request.url));
+      const url = new URL("/sign-in", request.url);
+      url.searchParams.set("next", pathname);
+      return NextResponse.redirect(url);
     }
     if (role !== "owner") {
       return NextResponse.redirect(new URL("/home", request.url));

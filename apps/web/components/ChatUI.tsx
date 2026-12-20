@@ -319,7 +319,7 @@ export default function ChatUI({
             <p className="font-semibold text-white">Gody</p>
             <p className="text-xs text-slate-400">
               {busy ? "thinking…" : "online"} · remembers your projects
-              {lastBrain && !lastBrain.stub ? (isOwner ? ` · real model (${lastBrain.provider})` : " · real model") : ""}
+              {lastBrain ? (lastBrain.stub ? " · demo stub — no model connected" : isOwner ? ` · real model (${lastBrain.provider})` : " · real model") : ""}
               {fastMode && fastAvailable ? " · ⚡ Fast" : ""}
             </p>
           </div>

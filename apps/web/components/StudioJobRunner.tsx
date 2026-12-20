@@ -59,6 +59,7 @@ export default function StudioJobRunner({
 }) {
   const [prompt, setPrompt] = useState("");
   const [jobs, setJobs] = useState<StudioJob[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const timers = useRef<Record<string, ReturnType<typeof setInterval>>>({});
 
   useEffect(() => () => Object.values(timers.current).forEach(clearInterval), []);
@@ -72,9 +73,10 @@ export default function StudioJobRunner({
           clearInterval(timers.current[id]);
           delete timers.current[id];
         }
-      } catch {
+      } catch (e) {
         clearInterval(timers.current[id]);
         delete timers.current[id];
+        setError(`Lost track of a generation job (${e instanceof Error ? e.message : "poll failed"}).`);
       }
     }, 1000);
   };
@@ -86,8 +88,8 @@ export default function StudioJobRunner({
       setJobs((js) => [job, ...js]);
       setPrompt("");
       poll(job.id);
-    } catch {
-      /* mock fallback already handled in the api client */
+    } catch (e) {
+      setError(`Generation failed to start (${e instanceof Error ? e.message : "unknown error"}). Nothing was charged.`);
     }
   };
 
@@ -130,6 +132,7 @@ export default function StudioJobRunner({
         </button>
       </div>
       {note && <p className="mt-2 text-xs text-amber-300/80">{note}</p>}
+      {error && <p className="mt-3 rounded-xl border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">{error}</p>}
       <div className="mt-6 space-y-4">
         {jobs.length === 0 && (
           <p className="py-4 text-center text-sm text-slate-500">
@@ -142,10 +145,12 @@ export default function StudioJobRunner({
             <div className="mb-2 flex items-center justify-between gap-3">
               <p className="truncate text-sm text-slate-400">“{job.prompt}”</p>
               <span className={`badge shrink-0 ${job.status === "completed" ? "badge-green" : "badge-violet"}`}>
-                {job.status}
+                {job.status}{job.demo ? " · demo" : ""}
               </span>
             </div>
-            {job.status !== "completed" ? (
+            {job.status === "failed" ? (
+              <p className="text-sm text-red-300">Generation failed{job.error ? `: ${job.error}` : "."}</p>
+            ) : job.status !== "completed" ? (
               <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
                 <div
                   className="shimmer h-full rounded-full transition-[width] duration-500"

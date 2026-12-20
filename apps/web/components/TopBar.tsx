@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { initialsBg } from "@/lib/mock";
 import Logo from "@/components/Logo";
 import ProBadge from "@/components/ProBadge";
 import ShareButton from "@/components/ShareButton";
+import { clearRuntimeCacheOnLogout } from "@/components/ServiceWorkerRegister";
 
 interface TopBarProps {
   title: string;
@@ -21,6 +22,23 @@ interface TopBarProps {
 export default function TopBar({ title, userName, userEmail, initials, role, view }: TopBarProps) {
   const router = useRouter();
   const [switching, setSwitching] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Account menu: click/tap + keyboard (Escape closes, focus returns).
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    const onClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, [menuOpen]);
 
   const switchView = async (nextView: "user" | "owner") => {
     setSwitching(true);
@@ -73,8 +91,16 @@ export default function TopBar({ title, userName, userEmail, initials, role, vie
             </div>
           )}
 
-          <div className="group relative">
-            <button className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 transition-colors hover:bg-white/10">
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-controls="account-menu"
+              aria-label={`Account menu for ${userName}`}
+              onClick={() => setMenuOpen((o) => !o)}
+              className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400"
+            >
               <span
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold text-white"
                 style={{ background: initialsBg(initials) }}
@@ -83,7 +109,8 @@ export default function TopBar({ title, userName, userEmail, initials, role, vie
               </span>
               <span className="hidden max-w-28 truncate text-sm font-medium text-slate-200 sm:block">{userName}</span>
             </button>
-            <div className="invisible absolute right-0 top-full mt-2 w-60 rounded-2xl border border-white/10 bg-[var(--acol-surface)] p-2 opacity-0 shadow-2xl transition-[opacity,visibility] group-hover:visible group-hover:opacity-100">
+            {menuOpen && (
+            <div id="account-menu" role="menu" className="absolute right-0 top-full z-40 mt-2 w-60 rounded-2xl border border-white/10 bg-[var(--acol-surface)] p-2 shadow-2xl">
               <div className="px-3 py-2">
                 <p className="truncate text-sm font-semibold text-white">{userName}</p>
                 <p className="truncate text-xs text-slate-400">{userEmail}</p>
@@ -95,11 +122,28 @@ export default function TopBar({ title, userName, userEmail, initials, role, vie
                 <div className="px-2 py-1 sm:hidden">
                   <ShareButton />
                 </div>
-                <a href="/api/auth/logout" className="navlink text-red-300 hover:text-red-200">
+                <Link href="/profile" role="menuitem" className="navlink" onClick={() => setMenuOpen(false)}>
+                  <span>👤</span> Profile
+                </Link>
+                <Link href="/settings" role="menuitem" className="navlink" onClick={() => setMenuOpen(false)}>
+                  <span>⚙️</span> Settings
+                </Link>
+                <a
+                  href="/api/auth/logout"
+                  role="menuitem"
+                  className="navlink text-red-300 hover:text-red-200"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    void clearRuntimeCacheOnLogout().finally(() => {
+                      window.location.href = "/api/auth/logout";
+                    });
+                  }}
+                >
                   <span>🚪</span> Sign out
                 </a>
               </div>
             </div>
+            )}
           </div>
         </div>
       </div>

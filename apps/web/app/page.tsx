@@ -6,6 +6,11 @@ import ShaderBackground from "@/components/ShaderBackground";
 import ShareButton from "@/components/ShareButton";
 import InstallAppButton from "@/components/InstallAppButton";
 
+export const metadata = {
+  alternates: { canonical: "/" },
+  description: "Magic of AI — create worlds, stories, art, music and companions with Gody, your AI wizard. 7-day free trial, plans $5/$10/$20/$50.",
+};
+
 const FEATURES = [
   { icon: "✨", title: "Gody, your avatar assistant", text: "A companion that remembers your projects and helps across every studio by text or voice." },
   { icon: "🎨", title: "Creator studios", text: "Text, image, music, voice, audiobook and avatar generation from a single prompt — video arrives in Phase 3." },
