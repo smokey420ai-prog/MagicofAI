@@ -212,7 +212,7 @@ def _estimate_real_cost_cents(provider: str, model: str, capability: str, prompt
 #: ("Don't use Groq no more") — it is no longer a free route here.
 #: Cloudflare Workers AI joined the free routes Dec 10, 2026 (live: token
 #: verifies 200, 52 models listed, real inference reply).
-FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations", "cohere", "siliconflow", "kilo", "zai", "agnes", "ovh"})  # cloud only; agnes=trial fallback (commercial terms unstated), ovh=keyless opt-in
+FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations", "cohere", "siliconflow", "kilo", "zai", "agnes", "ovh", "gonka", "llm7", "requesty"})  # cloud only; agnes=trial fallback (commercial terms unstated), ovh=keyless opt-in
 
 # Interactive deadline budget (Round 2, Dec 19, 2026): one gateway job
 # gets ~45s total (inside the 60s serverless cap). Per-attempt timeout
@@ -269,6 +269,20 @@ def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
                 "real": True, "adapter": name, "route": None, "max_retries": 1,
             })
             replaced_stub_providers.add(name)
+            # Alternate free models for the same provider (Dec 20, 2026
+            # all-free-LLM round): if the primary model is rate-limited
+            # or retired, the next catalog model for that provider is
+            # tried before giving up on the provider. Spend-safe: only
+            # catalog free text models, quality-ranked, max 2 alternates.
+            if capability == "text" and name in FREE_TEXT_PROVIDERS:
+                for alt in free_models.alternates(name, model, job_type, tier):
+                    real.append({
+                        "provider": name, "model": alt,
+                        "est_cost_cents": 0,
+                        "quality": QUALITY.get((name, alt), 0.60),
+                        "free": True, "real": True, "adapter": name,
+                        "route": None, "max_retries": 1, "alternate": True,
+                    })
     # Brain key health (Dec 19, 2026): keys in cooldown (auth-dead or
     # rate-limited) route last — the brain goes around them while any
     # healthy key remains, and only falls back to them if nothing else.

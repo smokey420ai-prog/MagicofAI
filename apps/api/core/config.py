@@ -322,6 +322,10 @@ class Settings(BaseSettings):
     # transcription fallback slots behind AssemblyAI/Deepgram.
     SPEECHMATICS_API_KEY: str = ""
     GLADIA_API_KEY: str = ""
+    # Dec 20, 2026 all-free-LLM round: LLM7 turbo free-token lane +
+    # Requesty free plan (200 free-model req/day). Keys by James signup.
+    LLM7_API_KEY: str = ""
+    REQUESTY_API_KEY: str = ""
 
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive

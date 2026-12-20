@@ -106,7 +106,7 @@ def _execute_cycle(db: Session, user: m.User, cycle: m.BrainCycle, dry_run: bool
             try:
                 from core import eval_suite, free_models
                 cycle_eval = eval_suite.run_eval_suite(db)
-                cycle_drift = free_models.openrouter_free_drift()
+                cycle_drift = free_models.free_model_drift()
             except Exception:
                 cycle_eval, cycle_drift = {}, {}
             try:

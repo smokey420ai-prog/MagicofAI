@@ -1340,6 +1340,55 @@ class OvhAdapter(OpenAICompatibleAdapter):
                 and bool(settings.OVH_BASE_URL) and bool(settings.OVH_MODEL))
 
 
+class GonkaAdapter(OpenAICompatibleAdapter):
+    """Gonka Broker (Dec 20, 2026): ~1M tokens/mo free, SMS verify,
+    OpenAI-compatible. Only catalog free models defaulted."""
+    name = "gonka"; display_name = "Gonka Broker (free tokens)"
+    capabilities = frozenset({"text"})
+    default_models = {"text": "zai-org-glm-5-3-flash"}
+    paid_only = False
+    free_tier = "~1M tokens/month free (SMS verification), 6 RPM"
+    not_configured_note = "Free: signup at app.gonkabroker.com, set GONKA_BROKER_API_KEY"
+    def __init__(self):
+        super().__init__(base_url="https://proxy.gonkabroker.com/v1",
+                         api_key=settings.GONKA_BROKER_API_KEY)
+    def is_configured(self) -> bool:
+        return bool(settings.GONKA_BROKER_API_KEY)
+
+
+class Llm7Adapter(OpenAICompatibleAdapter):
+    """LLM7.io (Dec 20, 2026): free token, turbo-tier models only
+    (gemma4:31b, gpt-oss:20b, mistral-Nemo) — pro tier never defaulted,
+    so a free token can never spend."""
+    name = "llm7"; display_name = "LLM7.io (free turbo models)"
+    capabilities = frozenset({"text"})
+    default_models = {"text": "gemma4:31b"}
+    paid_only = False
+    free_tier = "Free token: turbo models, 60 RPM / 250 req/hr, no card"
+    not_configured_note = "Free token at token.llm7.io, set LLM7_API_KEY"
+    def __init__(self):
+        super().__init__(base_url="https://api.llm7.io/v1",
+                         api_key=settings.LLM7_API_KEY)
+    def is_configured(self) -> bool:
+        return bool(settings.LLM7_API_KEY)
+
+
+class RequestyAdapter(OpenAICompatibleAdapter):
+    """Requesty (Dec 20, 2026): free plan 200 free-model req/day,
+    20 RPM, no card. Only zero-priced models defaulted."""
+    name = "requesty"; display_name = "Requesty (free plan)"
+    capabilities = frozenset({"text"})
+    default_models = {"text": "nvidia/nemotron-3-ultra-550b-a55b"}
+    paid_only = False
+    free_tier = "Free plan: 200 free-model requests/day, 20 RPM, no card"
+    not_configured_note = "Free signup at requesty.ai, set REQUESTY_API_KEY"
+    def __init__(self):
+        super().__init__(base_url="https://router.requesty.ai/v1",
+                         api_key=settings.REQUESTY_API_KEY)
+    def is_configured(self) -> bool:
+        return bool(settings.REQUESTY_API_KEY)
+
+
 class PollinationsTextAdapter(BaseProvider):
     """Pollinations text generation — free, keyless (text.pollinations.ai).
 
@@ -1418,6 +1467,9 @@ ADAPTERS: dict[str, type[BaseProvider]] = {
     "zai": ZaiAdapter,
     "agnes": AgnesAdapter,
     "ovh": OvhAdapter,
+    "gonka": GonkaAdapter,
+    "llm7": Llm7Adapter,
+    "requesty": RequestyAdapter,
     "custom": CustomOpenAIAdapter,
 }
 

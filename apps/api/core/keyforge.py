@@ -327,6 +327,14 @@ CATALOG: list[dict] = [
      "auth_type": "api_key", "docs_url": "https://docs.gladia.io", "scopes": ["transcribe"],
      "pricing_terms": "€50 credit/1 year. STT fallback slot; set GLADIA_API_KEY.",
      "region": "global", "status": "discovered"},
+    {"provider": "llm7", "display_name": "LLM7.io (free turbo models)", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://token.llm7.io", "scopes": ["chat"],
+     "pricing_terms": "Free token, turbo models only (gemma4:31b, gpt-oss:20b, mistral-Nemo), 60 RPM/250 req/hr, no card. Set LLM7_API_KEY.",
+     "region": "global", "status": "discovered"},
+    {"provider": "requesty", "display_name": "Requesty (free plan)", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://requesty.ai", "scopes": ["chat"],
+     "pricing_terms": "Free plan 200 free-model requests/day, 20 RPM, no card. Only zero-priced models routed. Set REQUESTY_API_KEY.",
+     "region": "global", "status": "discovered"},
     # --- social posting (owner-linked only, Dec 19, 2026) ---
     # Promo agent team posts ONLY to accounts James links himself via
     # each platform's OAuth (token in env/KeyForge), ONLY after his

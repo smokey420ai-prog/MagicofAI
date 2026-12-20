@@ -72,6 +72,8 @@ REGISTRY: dict[str, dict] = {
     "you": ("You.com search ($100/60d credit)", "research", ["YDC_API_KEY"], "presence"),
     "speechmatics": ("Speechmatics STT ($100/12mo credit)", "audio", ["SPEECHMATICS_API_KEY"], "presence"),
     "gladia": ("Gladia STT (€50/1yr credit)", "audio", ["GLADIA_API_KEY"], "presence"),
+    "llm7": ("LLM7.io free turbo models", "model", ["LLM7_API_KEY"], "presence"),
+    "requesty": ("Requesty free plan (200/day)", "model", ["REQUESTY_API_KEY"], "presence"),
     "openweather": ("OpenWeather", "data", ["OPENWEATHER_API_KEY"], "live"),
     "coingecko": ("CoinGecko", "finance", ["COINGECKO_API_KEY"], "live"),
     "alphavantage": ("Alpha Vantage", "finance", ["ALPHA_VANTAGE_API_KEY"], "live"),

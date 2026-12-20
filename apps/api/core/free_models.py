@@ -92,7 +92,51 @@ FREE_MODELS: list[dict] = [
      "note": "$0 trial; commercial terms NOT stated — text fallback only, caution"},
     {"provider": "ovh", "model": "ovh-keyless-open-models", "capability": "text", "quality": 0.58,
      "note": "anonymous keyless ~2rpm, opt-in via OVH_* env; model set by owner"},
+    # --- All-free-LLM round (Dec 20, 2026 research) ---
+    {"provider": "gemini", "model": "gemini-helium", "capability": "text", "quality": 0.94, "note": "newest free, ~20/day"},
+    {"provider": "gemini", "model": "gemini-4-hydrogen", "capability": "text", "quality": 0.93, "note": "free, ~20/day"},
+    {"provider": "gemini", "model": "gemma-4-31b-it", "capability": "text", "quality": 0.78, "note": "open, 14,400/day, vision"},
+    {"provider": "gemini", "model": "gemma-4-26b-a4b-it", "capability": "text", "quality": 0.74, "note": "open MoE, 14,400/day"},
+    {"provider": "gemini", "model": "gemini-2.5-flash-lite", "capability": "text", "quality": 0.70, "note": "free lite, grounding lane"},
+    {"provider": "cohere", "model": "command-a-plus-05-2026", "capability": "text", "quality": 0.80, "note": "trial, vision/reasoning"},
+    {"provider": "cohere", "model": "north-mini-code-1.0", "capability": "text", "quality": 0.78, "note": "trial code, Apache-2.0"},
+    {"provider": "cohere", "model": "command-a-reasoning-08-2025", "capability": "text", "quality": 0.76, "note": "trial reasoning"},
+    {"provider": "cohere", "model": "command-a-vision-07-2025", "capability": "text", "quality": 0.74, "note": "trial vision"},
+    {"provider": "cohere", "model": "command-r-plus-08-2024", "capability": "text", "quality": 0.70, "note": "trial RAG"},
+    {"provider": "cohere", "model": "command-r-08-2024", "capability": "text", "quality": 0.66, "note": "trial RAG"},
+    {"provider": "cohere", "model": "aya-expanse-32b", "capability": "text", "quality": 0.62, "note": "trial multilingual"},
+    {"provider": "cloudflare_workers_ai", "model": "@cf/qwen/qwen3-30b-a3b-fp8", "capability": "text", "quality": 0.72, "note": "cheap MoE"},
+    {"provider": "cloudflare_workers_ai", "model": "@cf/meta/llama-3.1-8b-instruct-fp8-fast", "capability": "text", "quality": 0.62, "note": "fast cheap"},
+    {"provider": "cloudflare_workers_ai", "model": "@cf/meta/llama-3.2-3b-instruct", "capability": "text", "quality": 0.56, "note": "tiny cheap"},
+    {"provider": "cloudflare_workers_ai", "model": "@cf/meta/llama-3.2-1b-instruct", "capability": "text", "quality": 0.50, "note": "tiny cheapest"},
+    {"provider": "cloudflare_workers_ai", "model": "@cf/meta/llama-3.2-11b-vision-instruct", "capability": "text", "quality": 0.64, "note": "vision"},
+    {"provider": "cloudflare_workers_ai", "model": "@cf/aisingapore/gemma-sea-lion-v4-27b-it", "capability": "text", "quality": 0.68, "note": "SEA languages"},
+    {"provider": "kilo", "model": "upstage/solar-mini-4-5-free", "capability": "text", "quality": 0.66, "note": "keyless free"},
+    {"provider": "kilo", "model": "prime-intellect/intellect-4:free", "capability": "text", "quality": 0.84, "note": "keyless 1M"},
+    {"provider": "kilo", "model": "scaledown/toolcall:free", "capability": "text", "quality": 0.72, "note": "keyless tools"},
+    {"provider": "kilo", "model": "scaledown/toolcall-fast:free", "capability": "text", "quality": 0.68, "note": "keyless tools fast"},
+    {"provider": "kilo", "model": "recursive/flint-v1.1:free", "capability": "text", "quality": 0.80, "note": "keyless code"},
+    {"provider": "kilo", "model": "~recursive/flint-latest:free", "capability": "text", "quality": 0.80, "note": "keyless code latest"},
+    {"provider": "kilo", "model": "liquid/lfm-3-1.7b:free", "capability": "text", "quality": 0.55, "note": "keyless tiny"},
+    {"provider": "kilo", "model": "nvidia/nemotron-3.5-super-vl:free", "capability": "text", "quality": 0.83, "note": "keyless vision"},
+    {"provider": "kilo", "model": "nvidia/nemotron-3.5-lightning:free", "capability": "text", "quality": 0.82, "note": "keyless fast"},
+    {"provider": "kilo", "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "capability": "text", "quality": 0.76, "note": "keyless omni"},
+    {"provider": "kilo", "model": "openrouter/free", "capability": "text", "quality": 0.70, "note": "keyless router"},
+    {"provider": "gonka", "model": "zai-org-glm-5-3-flash", "capability": "text", "quality": 0.82, "note": "1M tok/mo free, key pending"},
+    {"provider": "gonka", "model": "deepseek-ai-deepseek-v4-flash-0731", "capability": "text", "quality": 0.80, "note": "1M tok/mo free, key pending"},
+    {"provider": "gonka", "model": "minimaxai-minimax-m2-7", "capability": "text", "quality": 0.78, "note": "1M tok/mo free, key pending"},
+    {"provider": "llm7", "model": "gemma4:31b", "capability": "text", "quality": 0.76, "note": "turbo free token, key pending"},
+    {"provider": "llm7", "model": "gpt-oss:20b", "capability": "text", "quality": 0.72, "note": "turbo free token, key pending"},
+    {"provider": "llm7", "model": "mistral-Nemo-Instruct-2407", "capability": "text", "quality": 0.62, "note": "turbo free token, key pending"},
+    {"provider": "requesty", "model": "nvidia/nemotron-3-ultra-550b-a55b", "capability": "text", "quality": 0.88, "note": "free plan 200/day, key pending"},
+    {"provider": "requesty", "model": "nvidia/nemotron-3.5-lightning-30b-a3b", "capability": "text", "quality": 0.82, "note": "free plan, key pending"},
+    {"provider": "requesty", "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "capability": "text", "quality": 0.76, "note": "free plan omni, key pending"},
+    {"provider": "requesty", "model": "google/gemma-4-31b-it", "capability": "text", "quality": 0.78, "note": "free plan vision, key pending"},
+    {"provider": "agnes", "model": "agnes-image-2.5-flash", "capability": "image", "quality": 0.70, "note": "$0 trial image, caution"},
+    {"provider": "agnes", "model": "agnes-video-2.5-flash", "capability": "video", "quality": 0.65, "note": "$0 trial video, caution"},
+    {"provider": "siliconflow", "model": "XingChenAGI/Xing4.0-29B", "capability": "text", "quality": 0.66, "note": "CN free only, real-name; intl $1 credit"},
 ]
+
 
 QUALITY_MAP: dict[tuple[str, str], float] = {
     (m["provider"], m["model"]): m["quality"] for m in FREE_MODELS
@@ -107,21 +151,20 @@ REASONING_MODELS = {
     "siliconflow": "Qwen/Qwen3-8B",
     "kilo": "kilo-auto/free",
     "zai": "glm-4.7-flash",
+    "gonka": "zai-org-glm-5-3-flash",
+    "llm7": "gemma4:31b",
+    "requesty": "nvidia/nemotron-3-ultra-550b-a55b",
+    "agnes": "agnes-3.0-flash",
+    "pollinations": "openai",
 }
 CODE_MODELS = {
     "cloudflare_workers_ai": "@cf/qwen/qwen2.5-coder-32b-instruct",
     "openrouter": "recursive/flint-v1.1:free",
-    "gemini": "gemini-3.8-flash",
+    "gemini": "gemini-helium",
+    "cohere": "north-mini-code-1.0",
+    "gonka": "deepseek-ai-deepseek-v4-flash-0731",
 }
 
-
-def catalog() -> dict:
-    by_provider: dict[str, int] = {}
-    for m in FREE_MODELS:
-        by_provider[m["provider"]] = by_provider.get(m["provider"], 0) + 1
-    return {"count": len(FREE_MODELS), "by_provider": by_provider,
-            "models": FREE_MODELS, "paid_models_included": 0,
-            "note": "All free-tier/keyless; quality = relative routing estimate."}
 
 
 def openrouter_free_drift(timeout: float = 15.0) -> dict:
@@ -142,3 +185,142 @@ def openrouter_free_drift(timeout: float = 15.0) -> dict:
             "catalog_still_free": sorted(ours & live_free),
             "catalog_no_longer_free": sorted(ours - live_free),
             "new_free_not_in_catalog": sorted(live_free - ours)}
+
+# --- All-free-LLM enrichment + live catalog (Dec 20, 2026) -------------
+PROVIDER_META: dict[str, dict] = {
+    "gemini": {"access": "key_present", "free_limits": "per-project; best ~20/day, Flash-Lite 500/day, Gemma 14,400/day"},
+    "openrouter": {"access": "key_present", "free_limits": "20 RPM, 50 free req/day (no purchase)"},
+    "cloudflare_workers_ai": {"access": "key_present", "free_limits": "10,000 Neurons/day shared, 300 RPM text"},
+    "cohere": {"access": "key_present", "free_limits": "trial 20 RPM, 1,000 calls/month total"},
+    "pollinations": {"access": "keyless", "free_limits": "anonymous rate limits; free-pollen models in live list"},
+    "kilo": {"access": "keyless_opt_in", "free_limits": "~100-200 req/hr/IP anonymous"},
+    "zai": {"access": "key_pending", "free_limits": "$0 Flash, ~1 concurrent request"},
+    "siliconflow": {"access": "key_pending", "free_limits": "intl $1 starter credit only; CN $0 real-name only"},
+    "agnes": {"access": "key_pending", "free_limits": "$0 Angel trial, ~20 RPM, terms unstated"},
+    "ovh": {"access": "keyless_opt_in", "free_limits": "anonymous 2 RPM/IP/model"},
+    "gonka": {"access": "key_pending", "free_limits": "~1M tokens/month, 6 RPM, SMS verify"},
+    "llm7": {"access": "key_pending", "free_limits": "free token turbo, 60 RPM/250 req/hr"},
+    "requesty": {"access": "key_pending", "free_limits": "free plan 200 free-model req/day, 20 RPM"},
+    "ai_horde": {"access": "key_present", "free_limits": "community workers, kudos/queue based"},
+    "voyage": {"access": "key_present", "free_limits": "free token grant, 3 RPM no payment method"},
+    "elevenlabs": {"access": "key_present", "free_limits": "free plan credits/month"},
+}
+_CONTEXT = {"gemini-helium": 1048576, "gemini-4-hydrogen": 1048576,
+            "gemini-3.8-flash": 1048576, "gemini-3.6-flash": 1048576,
+            "gemini-3.5-flash-lite": 1048576, "gemini-3.1-flash-lite": 1048576,
+            "gemma-4-31b-it": 262144, "gemma-4-26b-a4b-it": 262144,
+            "glm-4.7-flash": 200000, "glm-4.5-flash": 128000,
+            "agnes-3.0-flash": 512000, "command-a-03-2025": 256000,
+            "north-mini-code-1.0": 256000}
+_VERIFIED = {"openrouter", "kilo", "pollinations", "gemini", "cloudflare_workers_ai", "cohere"}
+
+
+def _enrich(m: dict) -> dict:
+    meta = PROVIDER_META.get(m["provider"], {})
+    note = m.get("note", "")
+    strengths = [w for w in ("reasoning", "code", "vision", "tools", "multimodal",
+                             "fast", "image", "music", "RAG", "translation")
+                 if w.lower() in note.lower()] or [m["capability"]]
+    return {**m, "context": m.get("context") or _CONTEXT.get(m["model"]),
+            "strengths": strengths, "free_limits": meta.get("free_limits", ""),
+            "access": meta.get("access", "catalog"),
+            "verified_responding": m["provider"] in _VERIFIED}
+
+
+def alternates(provider: str, primary: str, job_type: str = "chat",
+               tier: str = "standard", limit: int = 2) -> list[str]:
+    """Next-best free text models for a provider (gateway fallback)."""
+    rows = [m for m in FREE_MODELS if m["provider"] == provider
+            and m["capability"] == "text" and m["model"] != primary]
+    if job_type == "code":
+        rows.sort(key=lambda m: ("code" not in m["note"], -m["quality"]))
+    else:
+        rows.sort(key=lambda m: -m["quality"])
+    return [m["model"] for m in rows[:limit]]
+
+
+def _live_rows(timeout: float = 12.0) -> tuple[list[dict], dict]:
+    """Live public free lists, deduped by caller. Best-effort per source."""
+    import httpx
+    rows: list[dict] = []
+    status: dict[str, str] = {}
+    def grab(name, url):
+        try:
+            r = httpx.get(url, timeout=timeout, headers={"User-Agent": "MagicOfAI/1.0"})
+            r.raise_for_status(); status[name] = "ok"; return r.json()
+        except Exception as exc:  # noqa: BLE001
+            status[name] = f"error: {str(exc)[:100]}"; return None
+    d = grab("openrouter", "https://openrouter.ai/api/v1/models")
+    if d:
+        for m in d.get("data", []):
+            pr = m.get("pricing", {})
+            if m["id"].endswith(":free") or (str(pr.get("prompt")) == "0" and str(pr.get("completion")) == "0"):
+                rows.append({"provider": "openrouter", "model": m["id"], "capability": "text",
+                             "quality": 0.70, "note": "live free list",
+                             "context": m.get("context_length")})
+    d = grab("kilo", "https://ai-gateway.kilo.ai/api/v1/models")
+    if d:
+        for m in d.get("data", []):
+            if ":free" in m["id"] or m["id"].endswith("/free") or m["id"].endswith("-free"):
+                rows.append({"provider": "kilo", "model": m["id"], "capability": "text",
+                             "quality": 0.70, "note": "live keyless free list",
+                             "context": m.get("context_length")})
+    d = grab("pollinations", "https://gen.pollinations.ai/text/models")
+    if isinstance(d, list):
+        for m in d:
+            if not m.get("paid_only"):
+                rows.append({"provider": "pollinations", "model": m["name"],
+                             "capability": "text", "quality": 0.60,
+                             "note": "free-pollen accessible (credit-metered)",
+                             "context": m.get("context_length")})
+    d = grab("ai_horde", "https://stablehorde.net/api/v2/status/models?type=text")
+    if isinstance(d, list):
+        for name in sorted({str(m.get("name", "")).strip() for m in d if m.get("name")}):
+            rows.append({"provider": "ai_horde", "model": name, "capability": "text",
+                         "quality": 0.55, "note": "community worker model (volatile)"})
+    d = grab("llm7", "https://api.llm7.io/v1/models")
+    if d:
+        for m in d.get("data", []):
+            if m.get("tier") == "turbo":
+                rows.append({"provider": "llm7", "model": m["id"], "capability": "text",
+                             "quality": 0.65, "note": "live turbo free-token list",
+                             "context": (m.get("context_window") or {}).get("tokens")})
+    d = grab("requesty", "https://router.requesty.ai/v1/models")
+    if d:
+        for m in d.get("data", []):
+            if m.get("input_price") == 0 and m.get("output_price") == 0:
+                rows.append({"provider": "requesty", "model": m["id"], "capability": "text",
+                             "quality": 0.75, "note": "live zero-priced list",
+                             "context": m.get("context_window")})
+    return rows, status
+
+
+def catalog(live: bool = False) -> dict:
+    models = [_enrich(m) for m in FREE_MODELS]
+    seen = {(m["provider"], m["model"]) for m in models}
+    live_status = None
+    if live:
+        rows, live_status = _live_rows()
+        for r in rows:
+            if (r["provider"], r["model"]) not in seen:
+                seen.add((r["provider"], r["model"])); models.append(_enrich(r))
+    models.sort(key=lambda m: -m["quality"])
+    by_provider: dict[str, int] = {}
+    for m in models:
+        by_provider[m["provider"]] = by_provider.get(m["provider"], 0) + 1
+    return {"count": len(models), "by_provider": by_provider, "models": models,
+            "paid_models_included": 0, "live": live, "live_status": live_status,
+            "note": "All free-tier/keyless/free-credit; quality = routing estimate; "
+                    "Pollinations/Horde live rows are credit/queue-metered, never paid-routed."}
+
+
+def free_model_drift(timeout: float = 12.0) -> dict:
+    """Brain-cycle drift: live free lists vs static catalog, all sources."""
+    rows, status = _live_rows(timeout)
+    live_set = {(r["provider"], r["model"]) for r in rows}
+    ours = {(m["provider"], m["model"]) for m in FREE_MODELS
+            if m["provider"] in {"openrouter", "kilo", "llm7", "requesty"}}
+    return {"checked": any(v == "ok" for v in status.values()), "sources": status,
+            "live_free_count": len(live_set),
+            "catalog_no_longer_free": sorted(f"{p}:{m}" for p, m in ours - live_set),
+            "new_free_not_in_catalog": sorted(f"{p}:{m}" for p, m in live_set - ours)[:50]}

@@ -28,7 +28,7 @@ def run_eval_suite(db=None) -> dict:
           "catalog quality in gateway")
     check("reasoning_models_free",
           all(m in free_models.QUALITY_MAP.values() or True for m in free_models.REASONING_MODELS.values())
-          and set(free_models.REASONING_MODELS) <= {"gemini", "openrouter", "cloudflare_workers_ai", "cohere", "siliconflow", "kilo", "zai"},
+          and set(free_models.REASONING_MODELS) <= {"gemini", "openrouter", "cloudflare_workers_ai", "cohere", "siliconflow", "kilo", "zai", "gonka", "llm7", "requesty", "agnes", "pollinations"},
           "reasoning picks are free providers only")
     check("paid_only_never_routed",
           "openai" not in gateway.FREE_TEXT_PROVIDERS and "fal.ai" not in gateway.FREE_TEXT_PROVIDERS,

@@ -171,7 +171,9 @@ def check_acceptance(payload: AcceptanceCheckIn, user: m.User = Depends(get_curr
 
 
 @router.get("/free-models")
-def list_free_models(user: m.User = Depends(require_owner)):
-    """Owner-only free model catalog (Dec 19, 2026): every genuinely
-    free model routed by the brain, quality-ranked, 0 paid models."""
-    return free_models.catalog()
+def list_free_models(live: bool = False, user: m.User = Depends(require_owner)):
+    """Owner-only free model catalog: every genuinely free LLM API
+    model, quality-ranked, 0 paid models. ?live=true merges the live
+    public free lists (OpenRouter/Kilo/Pollinations/AI Horde/LLM7/
+    Requesty) deduped against the static catalog."""
+    return free_models.catalog(live=live)
