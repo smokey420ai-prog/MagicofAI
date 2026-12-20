@@ -42,11 +42,12 @@ _CACHE_TTL_S = 300
 # Priority order for the speed path: primary free provider first, then
 # the two live free fallbacks. (SambaNova was removed entirely Dec 10,
 # 2026 per owner direction — do not re-add it.)
-SPEED_PROVIDERS: tuple[str, ...] = ("gemini", "cloudflare_workers_ai", "openrouter")
+SPEED_PROVIDERS: tuple[str, ...] = ("gemini", "cerebras", "cloudflare_workers_ai", "openrouter")
 SPEED_PROVIDER_LABELS = {
     "gemini": "Gemini (gemini-2.5-flash, free, no card)",
     "cloudflare_workers_ai": "Cloudflare Workers AI (@cf/qwen/qwen2.5-coder-32b-instruct, free 10,000 Neurons/day)",
     "openrouter": "OpenRouter free models (z-ai/glm-5.3:free, 20/min, 50/day)",
+    "cerebras": "Cerebras (gpt-oss-120b, very fast; free tier card-required, key-pending)",
 }
 PUBLISHED_LIMIT = ("Gemini free tier (Flash), no card, limits per project in AI Studio; "
                    "Cloudflare Workers AI 10,000 Neurons/day free; "

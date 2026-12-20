@@ -23,3 +23,12 @@ def test_qwen_routing_and_adapter():
 def test_qwen_keyforge_slots():
     assert "QWEN_API_KEY" in REGISTRY["qwen_dashscope"][2]
     assert "DASHSCOPE_API_KEY" in REGISTRY["qwen_dashscope"][2]
+
+def test_cerebras_speed_and_catalog():
+    from core import cerebras, brain_speed, assistant_brain
+    c = cerebras.catalog()
+    assert "card" in c["free_terms"].lower()
+    assert "cerebras" in brain_speed.SPEED_PROVIDERS
+    assert assistant_brain.FAST_MODELS["cerebras"] == "gpt-oss-120b"
+    assert "cerebras" in LANE_ADAPTERS
+    assert "CEREBRAS_API_KEY" in REGISTRY["cerebras"][2]

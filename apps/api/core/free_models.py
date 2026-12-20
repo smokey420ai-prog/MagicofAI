@@ -176,7 +176,7 @@ REASONING_MODELS = {
     "pollinations": "openai",
     "grexlabs": "zhipu/glm-5.3:free", "vaaya": "openai/gpt-oss-120b:free",
     "orcarouter": "z-ai/glm-5.3-flash-free", "aihubmix": "coding-glm-5.3-free",
-    "nlp_cloud": "gpt-oss-120b", "qwen_dashscope": "qwen3.8-max", "llmtr": "nvidia/nemotron-3-ultra-550b-a55b",
+    "nlp_cloud": "gpt-oss-120b", "qwen_dashscope": "qwen3.8-max", "cerebras": "gpt-oss-120b", "llmtr": "nvidia/nemotron-3-ultra-550b-a55b",
 }
 CODE_MODELS = {
     "cloudflare_workers_ai": "@cf/qwen/qwen2.5-coder-32b-instruct",

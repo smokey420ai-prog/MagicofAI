@@ -40,7 +40,7 @@ WIZARD_NAME = "Gody"
 #: Google AI key is the priority key); OpenRouter :free models and
 #: Cloudflare Workers AI are the fallbacks (both live Dec 10, 2026);
 #: NVIDIA NIM is prototyping-only; local Ollama is last.
-FAST_PROVIDERS: tuple[str, ...] = ("gemini", "openrouter", "cloudflare_workers_ai", "cohere", "pollinations")  # cloud network only
+FAST_PROVIDERS: tuple[str, ...] = ("gemini", "cerebras", "openrouter", "cloudflare_workers_ai", "cohere", "pollinations")  # cloud network only
 FAST_MODELS: dict[str, str] = {
     "gemini": "gemini-3.5-flash-lite",
     "openrouter": "z-ai/glm-5.3:free",
@@ -48,6 +48,7 @@ FAST_MODELS: dict[str, str] = {
     "nvidia-nim": "nvidia/nemotron-3.5-lightning-30b-a3b",
     "cohere": "command-a-03-2025",
     "pollinations": "openai",
+    "cerebras": "gpt-oss-120b",
 }
 
 
