@@ -404,6 +404,7 @@ export default function ChatUI({
                   <img
                     src={`/api/backend/${m.brain.creation.image_path}`}
                     alt={m.brain.creation.prompt ?? "AI creation"}
+                    loading="lazy" decoding="async"
                     className="max-h-80 w-full object-cover"
                   />
                   <figcaption className="flex flex-wrap items-center gap-2 p-3">

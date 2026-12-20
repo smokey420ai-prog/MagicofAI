@@ -55,7 +55,17 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preload" as="image" href="/brand/wizard-dragon-loading.webp" fetchPriority="high" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('moa-splash-seen'))document.documentElement.classList.add('splash-seen')}catch(e){}",
+          }}
+        />
+      </head>
       <body>
+        <a href="#main-content" className="skip-link">Skip to content</a>
         <InitialSplash />
         <ServiceWorkerRegister />
         <OfflineBanner />

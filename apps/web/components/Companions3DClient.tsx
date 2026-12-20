@@ -1,7 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Companion3D from "@/components/Companion3D";
+import dynamic from "next/dynamic";
+const Companion3D = dynamic(() => import("@/components/Companion3D"), {
+  ssr: false,
+  loading: () => <div role="status" aria-label="Loading 3D companion" className="grid h-[380px] place-items-center text-sm text-slate-400">Summoning your companion…</div>,
+});
 import GodyRealistic from "@/components/GodyRealistic";
 import { godGet, godPost } from "@/lib/god";
 

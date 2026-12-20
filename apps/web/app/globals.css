@@ -892,3 +892,20 @@ main { animation: epic-page-in 0.45s ease both; }
 @media (prefers-reduced-motion: reduce) {
   .dragon-loading-nebula, .dragon-loading-stars, .dragon-loading-flight, .dragon-loading-art, .dragon-loading-dots span, .dragon-loading-bar-fill { animation: none !important; }
 }
+
+/* Cycle 3: keyboard skip link (visible only on focus) + touch targets */
+.skip-link{position:fixed;left:12px;top:-64px;z-index:100;background:#7c3aed;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;transition:top .15s ease}
+.skip-link:focus{top:12px}
+@media (pointer:coarse){.navlink,button,a.btn-primary,a.btn-ghost{min-height:44px}}
+
+/* Cycle 3 loading upgrade: no-flash repeat visits + epic parallax */
+html.splash-seen .initial-splash{display:none!important}
+.dragon-loading-stars--mid{background-image:radial-gradient(1.5px 1.5px at 90px 60px,#e9d5ff,transparent),radial-gradient(1px 1px at 260px 150px,#a5f3fc,transparent),radial-gradient(2px 2px at 420px 40px,#fff,transparent);background-size:520px 240px;opacity:.55;animation:dragon-stars 19s linear infinite}
+.dragon-loading-glow{position:absolute;left:50%;top:52%;width:min(720px,90vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,.34),rgba(34,211,238,.12) 45%,transparent 68%);filter:blur(18px);animation:dragon-glow 3.4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes dragon-glow{from{opacity:.55;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+.dragon-loading-shooting{position:absolute;top:12%;left:-12%;width:180px;height:2px;border-radius:999px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:0;transform:rotate(-18deg);animation:dragon-shoot 4.6s ease-in infinite;pointer-events:none}
+@keyframes dragon-shoot{0%,62%{opacity:0;transform:translate(0,0) rotate(-18deg)}70%{opacity:.95}88%,100%{opacity:0;transform:translate(72vw,26vh) rotate(-18deg)}}
+@media (prefers-reduced-motion: reduce){
+  .dragon-loading-stars--mid,.dragon-loading-glow,.dragon-loading-shooting{animation:none!important}
+  .dragon-loading-shooting{display:none}
+}

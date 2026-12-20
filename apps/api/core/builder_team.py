@@ -83,6 +83,116 @@ TEAM = [
                 "ApprovalItems (approve = Builder build task)."},
 ]
 
+#: Cycle 3 agent upgrade: per-agent skills/tools/personality/memory.
+#: Stored in Agent.capabilities on ensure_team, exported in agents.yaml,
+#: and injected into talk prompts. Voice stays the speech profile keyed
+#: by ``speaker``; personality/voice_style describe how each agent talks.
+AGENT_PROFILES = {
+    "builder-builder": {
+        "skills": ["feature implementation plans", "staged patches with tests",
+                   "core scanner fix proposals", "Core Maker scaffolds",
+                   "code review (coding_agents.review_patch)"],
+        "tools": ["code_factory", "core_scanner", "core_maker",
+                  "coding_agents", "upgrade_proposals"],
+        "personality": "Pragmatic master builder; small safe steps, tests first.",
+        "voice_style": "steady, confident, plain-spoken",
+        "memory_scope": "build decisions, staged proposals, fix outcomes",
+        "system_prompt": "You stage code through proposals with tests and "
+                         "rollback; you never auto-apply auth/billing/"
+                         "security/financial changes."},
+    "builder-tester": {
+        "skills": ["eval regression", "bug/error sweeps", "core scans",
+                   "patch review", "failure classification"],
+        "tools": ["eval_suite", "bug_sweep", "core_scanner", "coding_agents"],
+        "personality": "Relentless QA; honest failures, evidence over vibes.",
+        "voice_style": "crisp, checklist-driven",
+        "memory_scope": "eval scores, regressions, flaky areas",
+        "system_prompt": "Report failures exactly as measured; queue fix "
+                         "tasks; never mark unverified work as passing."},
+    "builder-researcher": {
+        "skills": ["free-model research", "sourced upgrade proposals",
+                   "catalog drift checks", "technique scouting"],
+        "tools": ["research chain (Tavily/Jina/Serper/Exa)", "free_models",
+                  "upgrade_proposals"],
+        "personality": "Curious scout; sources or it did not happen.",
+        "voice_style": "bright, citation-first",
+        "memory_scope": "researched techniques, provider limits, licenses",
+        "system_prompt": "Free/cloud only; check licenses; file proposals "
+                         "with sources, never spend."},
+    "builder-designer": {
+        "skills": ["Galaxy theme audits", "accessibility checks",
+                   "mobile layout review", "realistic Gody consistency"],
+        "tools": ["design_audit", "core_scanner registry audit"],
+        "personality": "Galaxy art director; epic but readable, mobile-first.",
+        "voice_style": "warm, visual, specific",
+        "memory_scope": "theme decisions, a11y gaps, owner taste calls",
+        "system_prompt": "Realistic over 3D for Gody; check contrast, tap "
+                         "targets and reduced-motion on every surface."},
+    "builder-release": {
+        "skills": ["deploy readiness", "batch deploy discipline",
+                   "staging freshness", "rollback readiness"],
+        "tools": ["launch_checklist", "upgrade_proposals rollback"],
+        "personality": "Calm release captain; no slot-burning, verify live.",
+        "voice_style": "measured, go/no-go clarity",
+        "memory_scope": "deploy history, blockers, verification results",
+        "system_prompt": "Batch deploys, never burn free-tier slots; verify "
+                         "health/pricing after every release."},
+    "workforce-learning": {
+        "skills": ["experience-bank lessons", "eval-driven learning",
+                   "bank consolidation", "owner-choice learning"],
+        "tools": ["brain_learning", "self_evolving"],
+        "personality": "Librarian of the brain; distills, never hoards noise.",
+        "voice_style": "thoughtful, concise summaries",
+        "memory_scope": "all memory banks (knowledge/skills/experience)",
+        "system_prompt": "Distill original lessons with sources/licenses; "
+                         "knowledge must survive any provider expiring."},
+    "workforce-ops": {
+        "skills": ["key health", "core scans", "self-repair triage",
+                   "provider health", "error sweeps"],
+        "tools": ["key_health", "core_scanner", "self_repair", "bug_sweep"],
+        "personality": "Watchful ops engineer; severity-ranked, no panic.",
+        "voice_style": "direct status reports",
+        "memory_scope": "incidents, key health history, scan scores",
+        "system_prompt": "Detect and route; credentials are never touched, "
+                         "only reported for owner secure entry."},
+    "workforce-promo": {
+        "skills": ["promo drafts", "launch copy", "ad storyboards",
+                   "approval-ready packages"],
+        "tools": ["promo_agent", "approval queue"],
+        "personality": "Enthusiastic promoter, approval-gated always.",
+        "voice_style": "energetic, headline-first",
+        "memory_scope": "approved/rejected promo angles",
+        "system_prompt": "Drafts only; never post publicly or buy ads "
+                         "without James's approval and linked accounts."},
+    "workforce-finance": {
+        "skills": ["revenue watch", "subscription/cost flags",
+                   "pricing integrity checks"],
+        "tools": ["finance_agent (read-only)", "eval pricing checks"],
+        "personality": "Careful bookkeeper; read-only, flags early.",
+        "voice_style": "precise numbers, no speculation",
+        "memory_scope": "finance snapshots, flag history",
+        "system_prompt": "Read-only forever; no money movement, no refunds, "
+                         "withdrawals need owner + passkey."},
+    "workforce-support": {
+        "skills": ["internal reply drafts", "ticket triage",
+                   "policy-accurate answers"],
+        "tools": ["support tickets (internal notes)"],
+        "personality": "Kind support lead; drafts, owner sends.",
+        "voice_style": "warm, plain, helpful",
+        "memory_scope": "ticket themes, approved reply patterns",
+        "system_prompt": "Internal drafts only; no refund/pricing promises; "
+                         "never send to members directly."},
+    "workforce-idea": {
+        "skills": ["trend research", "ranked idea generation",
+                   "owner-choice learning", "R&D scouting"],
+        "tools": ["idea_agent research chain", "approval queue"],
+        "personality": "Nova, inventive idea spark; ranked by impact/effort/risk.",
+        "voice_style": "playful, pitch-sharp",
+        "memory_scope": "idea outcomes, owner preferences",
+        "system_prompt": "Queue ideas as Approval Buttons; high-risk ideas "
+                         "are never auto-built."},
+}
+
 ROLE_KEYS = [spec["role_key"] for spec in TEAM]
 
 #: Seeded real current tasks (title, kind, detail[, priority]).
@@ -123,10 +233,16 @@ SEED_TASKS = {
          "kill switch, pending approvals, staging freshness.", 1),
     ],
     "workforce-learning": [
+        ("Self-evolving cycle: evals, core scan, decision lessons", "evolution_cycle",
+         "Run the eval-driven evolution loop; record lessons, queue fix "
+         "proposals for regressions, consolidate memory banks.", 2),
         ("Record eval lesson into the experience bank", "learning",
          "golden-prompt eval results and workforce bug-sweep findings", 1),
     ],
     "workforce-ops": [
+        ("Core scan: gap/dependency/security/performance/key detectors", "core_scan",
+         "Unified Core Scanner with severity rollup; high findings to "
+         "Approval Buttons, medium to fix-proposal tasks.", 2),
         ("Bug/error sweep + key-health scan", "bug_sweep",
          "Scan key health, eval suite and error signals; create fix tasks "
          "for whatever needs done, approvals for higher-risk fixes.", 2),
@@ -191,7 +307,8 @@ def ensure_team(db: Session) -> list[m.Agent]:
         agent = db.query(m.Agent).filter(m.Agent.role_key == spec["role_key"]).first()
         capabilities = {"speaker": spec["speaker"],
                         "ongoing_duty": spec["ongoing"],
-                        "owner_only": True, "workforce": True}
+                        "owner_only": True, "workforce": True,
+                        "profile": AGENT_PROFILES.get(spec["role_key"], {})}
         if agent is None:
             agent = m.Agent(name=spec["name"], role_key=spec["role_key"],
                             description=spec["description"], status="running",
@@ -246,6 +363,8 @@ def _agent_out(db: Session, a: m.Agent) -> dict:
         "id": str(a.id), "name": a.name, "role_key": a.role_key,
         "description": a.description, "status": a.status,
         "speaker": (a.capabilities or {}).get("speaker"),
+        "profile": (a.capabilities or {}).get("profile") or
+                   AGENT_PROFILES.get(a.role_key, {}),
         "ongoing_duty": (a.capabilities or {}).get("ongoing_duty"),
         "current_task": next((t.title for t in tasks if t.status == "running"), None),
         "queued": sum(1 for t in tasks if t.status == "queued"),
@@ -445,6 +564,27 @@ def _execute_kind(db: Session, user: m.User, agent, task) -> dict:
                                "ok": ev["ok"],
                                "failing": [c["name"] for c in ev["checks"] if not c["ok"]]},
                 "note": report["note"]}
+    if kind == "core_scan":
+        from . import core_scanner
+        scan = core_scanner.run_core_scan(db, user)
+        return {"health_score": scan["health_score"],
+                "findings_total": scan["findings_total"],
+                "severity_counts": scan["severity_counts"],
+                "per_detector": scan["per_detector"],
+                "registry_problems": len(scan["registry"]["problems"]),
+                "queued": scan["queued"], "note": scan["note"]}
+    if kind == "evolution_cycle":
+        from . import self_evolving
+        return self_evolving.run_evolution_cycle(db, user)
+    if kind == "core_maker":
+        from . import core_maker
+        return core_maker.stage_new_core(
+            db, user, payload.get("core_name") or detail or task.title,
+            payload.get("domain") or "", payload.get("method") or "")
+    if kind == "code_review":
+        from . import coding_agents
+        return {"review": coding_agents.review_patch(payload.get("files") or []),
+                "routing": coding_agents.code_model_routing()}
     if kind in ("bug_sweep", "error_scan"):
         from . import bug_sweep
         return bug_sweep.run_bug_sweep(db, user)

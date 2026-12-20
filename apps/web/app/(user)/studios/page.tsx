@@ -1,24 +1,71 @@
+import Link from "next/link";
+
 export const metadata = { title: "🎨 Creator Studios — Magic of AI" };
+
+/** Every studio/maker surface (Cycle 3 audit): all real, saved to
+ *  Universe, talk-to-talk via Gody in the corner. Studio plan ($50)
+ *  includes everything; owner free forever. */
+const GROUPS: { title: string; items: [string, string, string][] }[] = [
+  { title: "🎬 Screen & Story", items: [
+    ["/tv", "📺 TV Show Maker", "Seasons, episodes, storyboards"],
+    ["/movies", "🎥 Movie Maker", "Acts, scenes, trailers"],
+    ["/videos", "🎬 Video Studio", "Storyboard frames + scripts"],
+    ["/stories", "📝 Story Studio", "Genre + length controls"],
+    ["/comics", "💬 Comic Studio", "Panels and speech bubbles"],
+    ["/cartoons", "🎭 Cartoon & Anime", "2D frames, any style"],
+    ["/audiobooks", "📚 Audiobook Studio", "Narrate chapters to audio"],
+  ]},
+  { title: "🖼️ Image & Design", items: [
+    ["/images", "🖼️ Image Studio", "Styles, aspect, negative prompt"],
+    ["/cgi", "🧊 CGI & 3D", "CGI frames + 3D companions"],
+    ["/wallpapers", "📱 Wallpaper Maker", "Phone sizes + download"],
+    ["/phone", "📲 Phone Studio", "Themes and backgrounds"],
+    ["/makers", "✨ AI Makers", "153 makers, real generation"],
+  ]},
+  { title: "🎵 Sound & Voice", items: [
+    ["/music", "🎵 Music Studio", "Generated tracks + Jamendo stock"],
+    ["/voice", "🎙️ Voice Studio", "Text-to-speech + talk-to-talk"],
+  ]},
+  { title: "🧑‍🚀 Characters & Companions", items: [
+    ["/characters", "🧙 Character Maker", "Realistic, cartoon, anime"],
+    ["/avatar", "🪞 Avatar Studio", "Signature effects, customizer"],
+    ["/companions", "💜 Companions", "Chat, memory, voice"],
+    ["/companions-3d", "🌌 3D Companions", "Interactive 3D + talk"],
+    ["/companions-2d", "🎨 2D Companions", "Any realism, chat + talk"],
+    ["/worlds", "🌍 World Maker", "Build whole worlds"],
+  ]},
+  { title: "🕹️ Play & Money (paper)", items: [
+    ["/games", "🎮 Game Maker", "Playable mini-games"],
+    ["/crypto-agents", "🪙 Crypto Agents", "Paper trading only, no real money"],
+    ["/learning", "🎓 Learning Studio", "Companions and study sets"],
+    ["/app-builder", "🛠️ App Builder", "Build apps from a prompt"],
+  ]},
+];
 
 export default function Page() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
         <h1 className="page-title">🎨 Creator Studios</h1>
-        <p className="page-sub">Every studio is real — generate, save to Universe, download</p>
+        <p className="page-sub">
+          Every studio is real — generate, save to Universe, download, share.
+          Talk to Gody (corner) to control any studio by voice.
+          Studio plan includes everything.
+        </p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <a href="/images" className="galaxy-panel block p-4"><span className="font-bold text-white">🖼️ Image Studio</span><span className="block text-sm text-slate-300">Real AI images in any style</span></a>
-        <a href="/music" className="galaxy-panel block p-4"><span className="font-bold text-white">🎵 Music Studio</span><span className="block text-sm text-slate-300">Real generated tracks + Jamendo stock</span></a>
-        <a href="/stories" className="galaxy-panel block p-4"><span className="font-bold text-white">📝 Story Studio</span><span className="block text-sm text-slate-300">Real stories, episodes, scenes</span></a>
-        <a href="/voice" className="galaxy-panel block p-4"><span className="font-bold text-white">🎙️ Voice Studio</span><span className="block text-sm text-slate-300">Real text-to-speech + talk-to-talk</span></a>
-        <a href="/audiobooks" className="galaxy-panel block p-4"><span className="font-bold text-white">📚 Audiobook Studio</span><span className="block text-sm text-slate-300">Narrate chapters to audio</span></a>
-        <a href="/cartoons" className="galaxy-panel block p-4"><span className="font-bold text-white">🎭 Cartoon & Anime</span><span className="block text-sm text-slate-300">Real 2D cartoon/anime frames</span></a>
-        <a href="/videos" className="galaxy-panel block p-4"><span className="font-bold text-white">🎬 Video Studio</span><span className="block text-sm text-slate-300">Real storyboard frames + scripts</span></a>
-        <a href="/cgi" className="galaxy-panel block p-4"><span className="font-bold text-white">🧊 CGI & 3D</span><span className="block text-sm text-slate-300">CGI frames + 3D companions</span></a>
-        <a href="/companions-2d" className="galaxy-panel block p-4"><span className="font-bold text-white">🎨 2D Characters & Companions</span><span className="block text-sm text-slate-300">Any realism, chat + talk</span></a>
-        <a href="/makers" className="galaxy-panel block p-4"><span className="font-bold text-white">✨ AI Makers</span><span className="block text-sm text-slate-300">153 makers, real generation</span></a>
-      </div>
+      {GROUPS.map((group) => (
+        <section key={group.title} aria-label={group.title}>
+          <h2 className="mb-3 text-lg font-bold text-white">{group.title}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {group.items.map(([href, title, sub]) => (
+              <Link key={href} href={href} className="galaxy-panel block p-4">
+                <span className="font-bold text-white">{title}</span>
+                <span className="block text-sm text-slate-300">{sub}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

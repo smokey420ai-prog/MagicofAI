@@ -271,8 +271,12 @@ def talk(db: Session, owner: m.User, role_key: str, *,
         extra = {"executed": False}
     else:  # chat in role, with real context
         ctx = _agent_context(db, agent)
+        _prof = (agent.capabilities or {}).get("profile") or {}
         prompt = (f"You are {agent.name}, an owner-only workforce agent for "
                   f"Magic of AI. Persona: {profile.get('persona')}. "
+                  f"Personality: {_prof.get('personality', '')} "
+                  f"Skills: {', '.join(_prof.get('skills', []))}. "
+                  f"Rules: {_prof.get('system_prompt', '')} "
                   f"Your ongoing duty: {ctx['ongoing_duty']}. "
                   f"Queued tasks: {ctx['queued']}. Awaiting approval: "
                   f"{ctx['awaiting_approval']}. Recently completed: "

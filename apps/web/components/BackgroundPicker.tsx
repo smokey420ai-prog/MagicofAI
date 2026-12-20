@@ -109,7 +109,7 @@ export default function BackgroundPicker() {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={wallpaperImageUrl(state.wallpaper)}
-              alt="Current background"
+              alt="Current background" loading="lazy" decoding="async"
               className="h-full w-full object-cover"
             />
           ) : (

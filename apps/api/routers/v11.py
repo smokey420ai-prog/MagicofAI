@@ -411,6 +411,70 @@ def workforce_run_now(owner: m.User = Depends(require_owner),
     return builder_team.run_cycle(db, owner)
 
 
+# --- Cycle 3: Core Scanner / Core Maker / self-evolving / coding agents
+@router.post("/v1/owner/core-scanner/run")
+def core_scanner_run(owner: m.User = Depends(require_owner),
+                     db: Session = Depends(get_db)):
+    """Unified detector scan + registry audit; findings routed to
+    Approval Buttons / workforce fix-proposal tasks. Owner-only."""
+    from core import core_scanner
+    return core_scanner.run_core_scan(db, owner)
+
+
+@router.get("/v1/owner/core-scanner/registry")
+def core_scanner_registry(_owner: m.User = Depends(require_owner)):
+    from core import core_scanner
+    return core_scanner.registry_audit()
+
+
+class CoreMakerIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    domain: str = Field(default="", max_length=120)
+    method: str = Field(default="", max_length=300)
+
+
+@router.post("/v1/owner/core-maker/stage", status_code=201)
+def core_maker_stage(payload: CoreMakerIn,
+                     owner: m.User = Depends(require_owner),
+                     db: Session = Depends(get_db)):
+    """Scaffold a new brain core + tests, staged as a proposal on the
+    Approval board. Nothing live until approved + applied."""
+    from core import core_maker
+    from fastapi import HTTPException
+    try:
+        return core_maker.stage_new_core(db, owner, payload.name,
+                                         payload.domain, payload.method)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.post("/v1/owner/self-evolving/run")
+def self_evolving_run(owner: m.User = Depends(require_owner),
+                      db: Session = Depends(get_db)):
+    """Eval-driven evolution cycle: evals + core scan + decision
+    lessons + memory-bank consolidation. Owner-only."""
+    from core import self_evolving
+    return self_evolving.run_evolution_cycle(db, owner)
+
+
+@router.get("/v1/owner/coding-agents/routing")
+def coding_agents_routing(_owner: m.User = Depends(require_owner)):
+    """Quality-ranked FREE code-model routing (spend-safe)."""
+    from core import coding_agents
+    return coding_agents.code_model_routing()
+
+
+class CodeReviewIn(BaseModel):
+    files: list[dict] = Field(default_factory=list, max_length=50)
+
+
+@router.post("/v1/owner/coding-agents/review")
+def coding_agents_review(payload: CodeReviewIn,
+                         _owner: m.User = Depends(require_owner)):
+    from core import coding_agents
+    return coding_agents.review_patch(payload.files)
+
+
 @router.get("/v1/owner/workforce/agents.yaml")
 def workforce_agents_yaml(_owner: m.User = Depends(require_owner),
                           db: Session = Depends(get_db)):
@@ -563,6 +627,8 @@ class StudioImageIn(BaseModel):
     prompt: str = Field(min_length=1, max_length=500)
     style: str = "cinematic-realistic"
     kind: str = "studio_image"  # studio_image|cartoon_frame|storyboard|cgi_frame
+    aspect: str = "4:3"  # 1:1|4:3|16:9|9:16 (Cycle 3 studio controls)
+    negative_prompt: str = Field(default="", max_length=300)
 
 
 @router.post("/v1/studios/image", status_code=201)
@@ -578,15 +644,22 @@ def studio_image(payload: StudioImageIn,
     kind = payload.kind if payload.kind in (
         "studio_image", "cartoon_frame", "storyboard", "cgi_frame") else "studio_image"
     prompt = _styles.prompt_for(style_id, payload.prompt)
-    image_bytes, content_type, url, provider, license_ = _fetch_image(prompt, 1024, 768)
+    if payload.negative_prompt.strip():
+        prompt = f"{prompt}. Avoid: {payload.negative_prompt.strip()}"
+    sizes = {"1:1": (1024, 1024), "4:3": (1024, 768),
+             "16:9": (1280, 720), "9:16": (720, 1280)}
+    aspect = payload.aspect if payload.aspect in sizes else "4:3"
+    width, height = sizes[aspect]
+    image_bytes, content_type, url, provider, license_ = _fetch_image(prompt, width, height)
     row = m.AiCreation(
         user_id=user.id, kind=kind, title=payload.prompt[:200],
-        prompt=prompt[:2000], style=style_id, aspect="4:3",
-        width=1024, height=768, provider=provider, provider_url=url,
+        prompt=prompt[:2000], style=style_id, aspect=aspect,
+        width=width, height=height, provider=provider, provider_url=url,
         license=license_, content_type=content_type, image_bytes=image_bytes,
         meta={"studio": kind})
     db.add(row); db.commit(); db.refresh(row)
     return {"creation_id": str(row.id), "provider": provider, "style": style_id,
+            "aspect": aspect, "width": width, "height": height,
             "image_url": f"/v1/makers/creations/{row.id}/image",
             "in_universe": True}
 
@@ -594,6 +667,7 @@ def studio_image(payload: StudioImageIn,
 class StudioStoryIn(BaseModel):
     prompt: str = Field(min_length=1, max_length=1000)
     genre: str = "fantasy"
+    length: str = "short"  # flash|short|chapter (Cycle 3)
 
 
 @router.post("/v1/studios/story", status_code=201)
@@ -603,7 +677,10 @@ def studio_story(payload: StudioStoryIn,
     """Real story generation via the free model gateway, saved to
     Universe. Honest stub label only if no model is connected."""
     from core import gateway as _gw
-    prompt = (f"Write a {payload.genre} short story (600-900 words) with a "
+    words = {"flash": "200-350", "short": "600-900",
+             "chapter": "1400-2000"}.get(payload.length, "600-900")
+    genre = payload.genre.strip()[:40] or "fantasy"
+    prompt = (f"Write a {genre} story ({words} words) with a "
               f"title, beginning, middle and end. Premise: {payload.prompt}")
     try:
         result = _gw.route_job(db, user, job_type="chat", tier="standard",

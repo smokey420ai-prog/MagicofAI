@@ -111,6 +111,22 @@ APPROVAL_SEED_QUEUE = (
      "detail": "Music stock + Promo publishing stay labelled/draft-only until "
                "Jamendo commercial status and linked social accounts are "
                "confirmed by James. No spend, no posting without approval."},
+    {"title": "Web push notifications (VAPID keys = credentials)",
+     "kind": "upgrade", "risk": "medium",
+     "detail": "Real push for approvals/creations needs VAPID key pair "
+               "generated + stored as secrets and a subscription table — "
+               "credential + schema change, approve before any build. "
+               "In-app notifications already work."},
+    {"title": "Public creator profile pages (privacy policy first)",
+     "kind": "upgrade", "risk": "medium",
+     "detail": "SEO creator pages would expose usernames/creations "
+               "publicly — needs James's privacy/opt-in policy decision "
+               "before building; nothing public without approval."},
+    {"title": "Offline creation queue + sync conflict policy",
+     "kind": "upgrade", "risk": "medium",
+     "detail": "Queue creations offline in the PWA and sync later; "
+               "conflict/credit-charge timing is a policy call (charge "
+               "only on success stands) — approve semantics first."},
 )
 
 

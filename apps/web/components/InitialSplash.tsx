@@ -3,8 +3,13 @@
 import { useEffect, useState } from "react";
 import LoadingScreen from "./LoadingScreen";
 
-/** First-open splash: wizard flying on a dragon, once per session,
-    fades out after the app is ready (max ~1.6s, never blocks longer). */
+/** First-open splash: wizard flying on a dragon, once per session.
+ *  No-flash: an inline script in the root layout adds `splash-seen`
+ *  to <html> before first paint on repeat visits, and CSS hides this
+ *  wrapper instantly — the session check no longer waits for hydration.
+ *  Timing: shows at least ~900ms (so the flight reads), fades once the
+ *  window has loaded, hard cap 1.8s — never blocks the app longer.
+ *  Reduced motion: brief 400ms static hold. */
 export default function InitialSplash() {
   const [show, setShow] = useState(true);
   const [fade, setFade] = useState(false);
@@ -20,18 +25,41 @@ export default function InitialSplash() {
       /* private mode — still show briefly */
     }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = reduced ? 500 : 1500;
-    const t1 = setTimeout(() => setFade(true), hold);
-    const t2 = setTimeout(() => setShow(false), hold + 450);
+    const minHold = reduced ? 400 : 900;
+    const maxHold = reduced ? 700 : 1800;
+    const started = performance.now();
+    let fadeTimer: ReturnType<typeof setTimeout>;
+    let hideTimer: ReturnType<typeof setTimeout>;
+    const beginFade = () => {
+      setFade(true);
+      hideTimer = setTimeout(() => setShow(false), 450);
+    };
+    const schedule = () => {
+      const wait = Math.max(0, minHold - (performance.now() - started));
+      fadeTimer = setTimeout(beginFade, wait);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    const cap = setTimeout(beginFade, maxHold);
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
+      window.removeEventListener("load", schedule);
+      clearTimeout(fadeTimer);
+      clearTimeout(hideTimer);
+      clearTimeout(cap);
     };
   }, []);
 
   if (!show) return null;
   return (
-    <div style={{ opacity: fade ? 0 : 1, transition: "opacity 450ms ease", pointerEvents: fade ? "none" : "auto" }}>
+    <div
+      className="initial-splash"
+      aria-hidden={fade}
+      style={{
+        opacity: fade ? 0 : 1,
+        transition: "opacity 450ms ease",
+        pointerEvents: fade ? "none" : "auto",
+      }}
+    >
       <LoadingScreen />
     </div>
   );

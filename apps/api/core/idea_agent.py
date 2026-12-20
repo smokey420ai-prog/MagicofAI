@@ -105,6 +105,25 @@ _SEED_IDEAS = (
      "effort": "low", "impact": "medium", "risk": "low",
      "evidence": "Seed idea (no model connected yet); paper-only, fits "
                  "standing bounds."},
+    {"title": "Weather-Reactive Galaxy — skies that match your day",
+     "pitch": "Galaxy background + Gody greeting react to live local "
+              "weather (OpenWeather already wired): storm nebula, "
+              "sunrise gold, snow stars. Opt-in location only.",
+     "effort": "low", "impact": "medium", "risk": "low",
+     "evidence": "Seed idea (Dec 20 upgrade cycle 3); reuses shipped "
+                 "weather provider + galaxy backgrounds."},
+    {"title": "Story-to-Audiobook — one tap, full cast",
+     "pitch": "Any story becomes a narrated audiobook with distinct "
+              "character voices and chapter art, queued in background.",
+     "effort": "medium", "impact": "high", "risk": "low",
+     "evidence": "Seed idea (Dec 20 upgrade cycle 3); Story + Voice + "
+                 "Audiobook studios already shipped separately."},
+    {"title": "Companion Memory Timeline — your story together",
+     "pitch": "A visual timeline of companion memories, creations and "
+              "milestones users can revisit and share as a card.",
+     "effort": "medium", "impact": "medium", "risk": "low",
+     "evidence": "Seed idea (Dec 20 upgrade cycle 3); companion memory "
+                 "already stored, this is presentation + sharing."},
 )
 
 _RESEARCH_QUERIES = (

@@ -11,6 +11,7 @@
    ============================================================ */
 
 import { useCallback, useEffect, useState } from "react";
+import { atLeastTier } from "@/lib/tier";
 import Card from "@/components/Card";
 import BackgroundPicker from "@/components/BackgroundPicker";
 import {
@@ -69,7 +70,7 @@ export default function WallpaperMakerClient() {
   }, [load]);
 
   const tier = state?.tier ?? "free";
-  const isCreatorTier = tier === "creator" || tier === "trial" || tier === "owner";
+  const isCreatorTier = atLeastTier(tier, "creator"); // pro/studio/owner included
   const canGenerate = tier !== "free";
   const cap = state?.generations_limit;
   const used = state?.generations_used_today ?? 0;

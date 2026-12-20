@@ -27,6 +27,8 @@ from contextlib import asynccontextmanager  # noqa: E402
 
 from fastapi import FastAPI, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
+from fastapi.responses import JSONResponse  # noqa: E402
 
 import db_models as m  # noqa: E402
 from core.config import settings  # noqa: E402
@@ -91,6 +93,16 @@ def create_app() -> FastAPI:
     )
     # Correlation IDs on every response (V4 §17 / GOD §16).
     app.add_middleware(CorrelationIdMiddleware)
+    # Cycle 3 speed: gzip large JSON (catalogs/plans) for direct API
+    # clients; small responses untouched.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+    @app.exception_handler(Exception)
+    async def _honest_500(request: Request, exc: Exception):
+        # Never leak stack traces/internals; honest, retryable message.
+        return JSONResponse(status_code=500, content={
+            "detail": "Something went wrong on our side. "
+                      "Please try again in a moment."})
 
     # Security + Copyright core (#51): audit-log every 403 on an
     # owner-only surface (brain, R&D, agents, promo, finance, owner,

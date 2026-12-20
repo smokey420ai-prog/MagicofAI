@@ -31,11 +31,27 @@ const STATS = [
   { value: "$5", label: "starting price / month" },
 ];
 
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Magic of AI",
+  applicationCategory: "MultimediaApplication",
+  operatingSystem: "Web, Android, iOS (PWA)",
+  description: "153 AI makers, Gody the realistic wizard assistant, 3D companions, music, TV & movie makers and a marketplace in one galaxy-themed platform.",
+  offers: [
+    { "@type": "Offer", name: "Starter", price: "5.00", priceCurrency: "USD" },
+    { "@type": "Offer", name: "Creator", price: "10.00", priceCurrency: "USD" },
+    { "@type": "Offer", name: "Pro", price: "20.00", priceCurrency: "USD" },
+    { "@type": "Offer", name: "Studio (everything included)", price: "50.00", priceCurrency: "USD" },
+  ],
+};
+
 export default function LandingPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <PublicHeader />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {/* Hero — Galaxy shader nebula (WebGPU) with a static nebula fallback. */}
         <section className="relative mx-auto max-w-7xl px-4 pb-20 pt-20 text-center sm:px-6 sm:pt-28">
           <ShaderBackground variant="hero" />

@@ -28,6 +28,7 @@ def export_yaml(db: Session) -> str:
                 "speaker": specs.get(a.role_key, {}).get("speaker"),
                 "description": a.description,
                 "ongoing_duty": specs.get(a.role_key, {}).get("ongoing"),
+                "profile": builder_team.AGENT_PROFILES.get(a.role_key, {}),
                 "seed_tasks": [
                     {"title": t[0], "kind": t[1], "detail": t[2]}
                     for t in builder_team.SEED_TASKS.get(a.role_key, [])

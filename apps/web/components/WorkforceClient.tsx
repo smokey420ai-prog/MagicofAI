@@ -461,6 +461,26 @@ export default function WorkforceClient() {
     setBusy(null);
   }
 
+  async function runBrain(kind: "core-scanner" | "self-evolving") {
+    setBusy(kind);
+    setError(null);
+    setNotice(null);
+    const r = await godPost<Record<string, unknown>>(
+      `v1/owner/${kind}/run`, {}, true);
+    if (r.live && r.data) {
+      const d = r.data as Record<string, unknown>;
+      const scan = (d.core_scan ?? d) as Record<string, unknown>;
+      setNotice(
+        kind === "core-scanner"
+          ? `🔍 Core scan done — health ${scan.health_score}/100, ${scan.findings_total} finding(s). High findings are on your Approval Buttons; medium ones became fix tasks.`
+          : `🧬 Self-evolving cycle done — eval ${(d.eval as Record<string, unknown>)?.passed}/${(d.eval as Record<string, unknown>)?.total}, core health ${scan.health_score}/100, lessons recorded ${d.decision_lessons_recorded}.`);
+    } else {
+      setError(r.error || "That run did not go through (it rides the next deploy if not live yet).");
+    }
+    await load();
+    setBusy(null);
+  }
+
   async function decideApproval(
     idea: { id: string; title: string; kind?: string },
     decision: "approved" | "rejected"
@@ -591,6 +611,12 @@ export default function WorkforceClient() {
           )}
           {pendingApprovals === 0 && <span className="text-xs text-slate-400">all clear</span>}
         </Link>
+        <button className="btn-ghost px-5 py-3" disabled={busy !== null} onClick={() => void runBrain("core-scanner")}>
+          {busy === "core-scanner" ? "Scanning cores…" : "🔍 Run Core Scanner"}
+        </button>
+        <button className="btn-ghost px-5 py-3" disabled={busy !== null} onClick={() => void runBrain("self-evolving")}>
+          {busy === "self-evolving" ? "Evolving…" : "🧬 Run Self-Evolving Cycle"}
+        </button>
         <button className="btn-ghost px-5 py-3" disabled={busy !== null || loading} onClick={() => void load()}>
           {loading ? "Refreshing…" : "↻ Refresh"}
         </button>
