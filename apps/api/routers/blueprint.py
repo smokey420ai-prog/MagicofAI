@@ -42,3 +42,29 @@ def continuity(body:ContinuityIn,user:m.User=Depends(get_current_user),db:Sessio
 @router.post("/business-quote")
 def quote(body:QuoteIn,user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
     return _wrap(bp.business_quote,body.category,body.service,body.deliverables,body.revisions,body.complexity)
+
+# --- 3-cycle blueprint upgrade endpoints (A/B/C), auth required ---
+from core import blueprint_cycles as bc
+class DictIn(BaseModel): data:dict={}
+@router.get("/cycles")
+def cycles(): return bc.cycles_summary()
+@router.get("/cycles/core-health")
+def core_health(): return bc.core_health()
+def _post(fn):
+    def handler(body:DictIn,user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
+        return _wrap(fn,**body.data)
+    return handler
+router.post("/cycles/task-transition")(_post(bc.task_transition))
+router.post("/cycles/skill-gate")(_post(bc.skill_gate))
+router.post("/cycles/select-model")(_post(bc.select_model))
+router.post("/cycles/creative-manifest")(_post(lambda project: bc.creative_manifest(project)))
+router.post("/cycles/character-package")(_post(lambda char: bc.character_package(char)))
+router.post("/cycles/episode-runtime")(_post(bc.episode_runtime))
+router.post("/cycles/storyboard")(_post(lambda scenes: bc.storyboard(scenes)))
+router.post("/cycles/game-design")(_post(lambda g: bc.game_design_check(g)))
+router.post("/cycles/social-package")(_post(lambda post: bc.social_package(post)))
+router.post("/cycles/order-transition")(_post(bc.order_transition))
+router.post("/cycles/owner-metrics")(_post(lambda raw: bc.owner_metrics(raw)))
+router.post("/cycles/incident-step")(_post(bc.incident_step))
+router.post("/cycles/learning-plan")(_post(bc.learning_plan))
+router.post("/cycles/notification-route")(_post(bc.notification_route))

@@ -154,6 +154,23 @@ APPROVAL_SEED_QUEUE = (
      "detail": "MyMemory free API commercial terms are not stated; it "
                "runs labelled as fallback only. Approve keeping it, or "
                "restrict to owner-only until terms are confirmed."},
+    {"title": "Blueprint Cycle A: skill publishing audience policy",
+     "kind": "upgrade", "risk": "medium",
+     "detail": "Which published native skills each tier may run is a "
+               "product policy. Pricing unchanged; approve tier mapping "
+               "before exposing skill execution beyond owner."},
+    {"title": "Blueprint Cycle B: external social publishing accounts",
+     "kind": "upgrade", "risk": "medium",
+     "detail": "Social packages draft-only. Linking accounts + publishing "
+               "needs James's accounts and per-post approval."},
+    {"title": "Blueprint Cycle C: business marketplace public launch",
+     "kind": "upgrade", "risk": "high",
+     "detail": "Quote/order engines ready; public paid launch touches "
+               "Stripe/tax/support. No refunds disclosed. Pricing/payouts unchanged."},
+    {"title": "Nova: GOD AI Project Timeline + Continuity Guardian + Runtime Director",
+     "kind": "upgrade", "risk": "low",
+     "detail": "Nova blueprint-cycle ideas: visual task timeline, continuity "
+               "alerts while writing, live episode runtime meter. Approve to build."},
 )
 
 

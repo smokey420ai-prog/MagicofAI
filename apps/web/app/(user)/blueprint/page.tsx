@@ -12,6 +12,9 @@ export default function BlueprintPage(){
   const [data,setData]=useState<Data|null>(null);
   const [req,setReq]=useState("Make me an animated television show about an alien civilization");
   const [plan,setPlan]=useState<Record<string,unknown>|null>(null);
+  const [cycles,setCycles]=useState<Record<string,unknown>|null>(null);
+  const [toolOut,setToolOut]=useState<Record<string,unknown>|null>(null);
+  useEffect(()=>{backendGet<Record<string,unknown>>("/blueprint/cycles").then(r=>setCycles(r.data));},[]);
   useEffect(()=>{backendGet<Data>("/blueprint").then(r=>setData(r.data));},[]);
   const badge=(s:string)=>s==="operational"?"badge badge-green":s==="tested"?"badge badge-amber":"badge";
   return <div className="space-y-6">
@@ -24,6 +27,19 @@ export default function BlueprintPage(){
       <div className="mt-3 flex gap-2"><input className="input flex-1" value={req} onChange={e=>setReq(e.target.value)}/>
       <button className="btn-primary" onClick={async()=>setPlan((await backendPost<Record<string,unknown>>("/blueprint/god-plan",{request:req})).data)}>Plan it</button></div>
       {plan && <pre className="mt-3 max-h-96 overflow-auto text-xs text-slate-300">{JSON.stringify(plan,null,2)}</pre>}
+    </section>
+
+    <section className="galaxy-panel p-5"><h2 className="font-bold text-white">🔄 Blueprint Cycles A · B · C</h2>
+      <p className="text-sm text-slate-400">A foundations (GOD AI states, skill gates, model selection) · B creative universe
+      (GENESIS manifest, character package, episode runtime, storyboard, game, social) · C business/owner/NEXUS
+      (order flow, owner metrics, incidents, adaptive learning, notifications). Pricing/payouts unchanged, no refunds.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button className="btn-primary" onClick={async()=>setToolOut((await backendPost<Record<string,unknown>>("/blueprint/cycles/episode-runtime",{data:{scenes:[{title:"Opening",dialogue:"We came in peace to explore this alien world together",action_seconds:120}],target_minutes:15}})).data)}>⏱️ Episode runtime check</button>
+        <button className="btn-primary" onClick={async()=>setToolOut((await backendPost<Record<string,unknown>>("/blueprint/cycles/learning-plan",{data:{profile:{subject:"math"},results:[{topic:"fractions",correct:false}]}})).data)}>🎓 Adaptive learning plan</button>
+        <button className="btn-primary" onClick={async()=>setToolOut((await backendGet<Record<string,unknown>>("/blueprint/cycles/core-health")).data)}>⚙️ Core health</button>
+      </div>
+      {toolOut && <pre className="mt-3 max-h-64 overflow-auto text-xs text-slate-300">{JSON.stringify(toolOut,null,2)}</pre>}
+      {cycles && <pre className="mt-3 max-h-64 overflow-auto text-xs text-slate-300">{JSON.stringify(cycles,null,2)}</pre>}
     </section>
 
     {!data && <p className="text-slate-400">Loading blueprint from the live API…</p>}
