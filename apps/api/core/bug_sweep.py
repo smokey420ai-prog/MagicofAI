@@ -262,7 +262,13 @@ def run_bug_sweep(db: Session, owner: m.User) -> dict:
                                   "task_id": task["id"],
                                   "assigned_to": finding["assign_to"],
                                   "kind": finding["task_kind"]})
+    # Higher-risk upgrade-cycle items wait as Approval Buttons (once each).
+    try:
+        seeded = approvals.ensure_seed_approvals(db, owner)
+    except Exception:  # noqa: BLE001 - sweep must not fail on seeding
+        seeded = []
     return {"checks": checks, "findings": findings,
+            "seed_approvals_created": seeded,
             "findings_count": len(findings),
             "fix_tasks_created": created_tasks,
             "approvals_created": created_approvals,

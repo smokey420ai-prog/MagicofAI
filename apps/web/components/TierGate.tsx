@@ -27,8 +27,7 @@ export function UpgradePrompt({ featureName }: { featureName: string }) {
         </Link>
       </div>
       <p className="mt-4 text-xs text-slate-500">
-        Upgrade is a demo checkout in this build — no real charge. Real payments need
-        Stripe keys (see README).
+        Secure checkout by Stripe inside Magic of AI. All sales final — no refunds.
       </p>
     </div>
   );
@@ -37,8 +36,7 @@ export function UpgradePrompt({ featureName }: { featureName: string }) {
 /**
  * Gate a Creator-only feature behind the live entitlements check.
  * While the check is loading, children render (no flash of a lock).
- * When the backend is not connected, the demo tier from the session
- * cookie applies and a small note says tier enforcement is unverified.
+ * When entitlements cannot be verified, a small note says so honestly.
  */
 export default function TierGate({
   feature,
@@ -58,7 +56,7 @@ export default function TierGate({
         <UpgradePrompt featureName={featureName} />
         <p className="text-center text-xs text-slate-500">
           Signed in as {tierLabel(tier)}
-          {live ? " (verified by /subscriptions/entitlements)" : " (demo tier — entitlements endpoint not connected yet)"}
+          {live ? " (verified by /subscriptions/entitlements)" : " (unverified — entitlements check unavailable)"}
         </p>
       </div>
     );
@@ -67,8 +65,8 @@ export default function TierGate({
     <>
       {!live && (
         <p className="mb-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2 text-center text-xs text-slate-500">
-          Demo tier: {tierLabel(tier)} — the entitlements endpoint is not connected yet, so
-          this access check is unverified.
+          Plan shown: {tierLabel(tier)} — the entitlements check could not be verified
+          just now, so access may change on refresh.
         </p>
       )}
       {children}

@@ -8,10 +8,15 @@ import {
   updateMe, type RealUser,
 } from "@/lib/social";
 
-function Toggle({ on, label, sub }: { on: boolean; label: string; sub?: string }) {
+const PREF_KEY = "magic-of-ai:device-prefs";
+type DevicePrefs = Record<string, boolean>;
+function Toggle({ on, label, sub, onChange }: {
+  on: boolean; label: string; sub?: string; onChange: (v: boolean) => void;
+}) {
   return (
-    <button disabled aria-disabled="true" title="Not saved yet — no preferences API"
-      className="flex w-full cursor-not-allowed items-center justify-between gap-4 py-3 text-left opacity-50">
+    <button type="button" role="switch" aria-checked={on} aria-label={label}
+      onClick={() => onChange(!on)}
+      className="flex min-h-[52px] w-full items-center justify-between gap-4 py-3 text-left">
       <span>
         <span className="block text-sm font-medium text-white">{label}</span>
         {sub && <span className="block text-xs text-slate-500">{sub}</span>}
@@ -35,6 +40,22 @@ export default function SettingsPage() {
   const [exporting, setExporting] = useState(false);
   const [exportMsg, setExportMsg] = useState<string | null>(null);
   const [cloneCount, setCloneCount] = useState<number | null>(null);
+  const [prefs, setPrefs] = useState<DevicePrefs>({
+    likes: true, followers: true, renders: true, digest: false,
+    publicProfile: true, sensitiveFilter: true,
+  });
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(PREF_KEY);
+      if (raw) setPrefs((p) => ({ ...p, ...(JSON.parse(raw) as DevicePrefs) }));
+    } catch { /* device prefs are best-effort */ }
+  }, []);
+  const setPref = (key: string) => (v: boolean) =>
+    setPrefs((p) => {
+      const next = { ...p, [key]: v };
+      try { localStorage.setItem(PREF_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
 
   const load = useCallback(async () => {
     setState("loading"); setError(null);
@@ -124,14 +145,14 @@ export default function SettingsPage() {
         <BackgroundPicker />
       </Card>
 
-      <Card title="Notifications & privacy" sub="Coming soon — these preferences are not saved yet (no preferences API on the backend), so the switches are disabled rather than pretending to save.">
+      <Card title="Notifications & privacy" sub="Saved on this device right away. Account-wide sync is queued for owner approval — until then these apply to this browser/app only.">
         <div className="divide-y divide-white/5">
-          <Toggle on label="Likes" sub="When someone likes your post" />
-          <Toggle on label="New followers" />
-          <Toggle on label="Render finished" sub="When a studio job completes" />
-          <Toggle on={false} label="Weekly email digest" sub="Top creations in your inbox" />
-          <Toggle on label="Public profile" sub="Anyone can see your posts" />
-          <Toggle on label="Sensitive content filter" sub="Blur flagged creations" />
+          <Toggle on={prefs.likes} onChange={setPref("likes")} label="Likes" sub="When someone likes your post" />
+          <Toggle on={prefs.followers} onChange={setPref("followers")} label="New followers" />
+          <Toggle on={prefs.renders} onChange={setPref("renders")} label="Render finished" sub="When a studio job completes" />
+          <Toggle on={prefs.digest} onChange={setPref("digest")} label="Weekly email digest" sub="Top creations in your inbox" />
+          <Toggle on={prefs.publicProfile} onChange={setPref("publicProfile")} label="Public profile" sub="Anyone can see your posts" />
+          <Toggle on={prefs.sensitiveFilter} onChange={setPref("sensitiveFilter")} label="Sensitive content filter" sub="Blur flagged creations" />
         </div>
       </Card>
 

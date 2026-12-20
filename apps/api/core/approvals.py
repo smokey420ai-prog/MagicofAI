@@ -76,6 +76,63 @@ def create_approval(db: Session, owner: m.User | None, *, title: str,
     return item
 
 
+# ------------------------------------------------------------ seed queue
+#: Higher-risk items from the Dec 20, 2026 upgrade cycle. These NEVER
+#: auto-apply: the bug sweep enqueues each once (deduped by title in any
+#: status, so a rejection is never re-queued) as an Approval Button.
+APPROVAL_SEED_QUEUE = (
+    {"title": "Account-wide notification/privacy preferences API",
+     "kind": "upgrade", "risk": "medium",
+     "detail": "Settings toggles now save on-device. Syncing them account-wide "
+               "needs a preferences table + migration (schema change) — "
+               "approve to build it; until then device-local only."},
+    {"title": "Realistic Gody expression pack (license check first)",
+     "kind": "upgrade", "risk": "medium",
+     "detail": "Generate/license realistic Gody idle/thinking/speaking/"
+               "celebrating variants. Gody voice option 1 stays unshipped "
+               "until its license clears — same gate applies here."},
+    {"title": "Delete voice-clone endpoint (auth-sensitive)",
+     "kind": "upgrade", "risk": "high",
+     "detail": "Settings delete-voice button is honestly disabled: no delete "
+               "endpoint exists. Building one touches auth/voice data — "
+               "approve to build with owner-reviewed deletion semantics."},
+    {"title": "Owner settings save endpoint (replaces demo button)",
+     "kind": "upgrade", "risk": "high",
+     "detail": "Owner settings screen has a disabled demo save button. A real "
+               "save path writes platform settings — approve to wire it "
+               "server-side with audit logging."},
+    {"title": "Jamendo commercial licensing + social account linking",
+     "kind": "upgrade", "risk": "medium",
+     "detail": "Music stock + Promo publishing stay labelled/draft-only until "
+               "Jamendo commercial status and linked social accounts are "
+               "confirmed by James. No spend, no posting without approval."},
+)
+
+
+def ensure_seed_approvals(db: Session, owner: m.User | None = None) -> list[str]:
+    """Enqueue APPROVAL_SEED_QUEUE once each. Returns titles created."""
+    created = []
+    for seed in APPROVAL_SEED_QUEUE:
+        exists = (db.query(m.ApprovalItem)
+                  .filter(m.ApprovalItem.title == seed["title"]).first())
+        if exists is not None:
+            continue
+        # kind="idea" so Approve queues a real Builder build task
+        # (never a fake "generic executed"); Reject discards + learns.
+        create_approval(db, owner, title=seed["title"], kind="idea",
+                        detail=seed["detail"], risk=seed["risk"],
+                        payload={"action": "build_idea",
+                                 "seed": "dec20-upgrade-cycle",
+                                 "idea": {"title": seed["title"],
+                                          "pitch": seed["detail"],
+                                          "effort": "medium", "impact": "high",
+                                          "risk": seed["risk"],
+                                          "evidence": "Dec 20 upgrade-cycle audit"}},
+                        requested_by="workforce-upgrade-cycle")
+        created.append(seed["title"])
+    return created
+
+
 def _audit(db: Session, owner: m.User, action: str, item: m.ApprovalItem,
            status: str = "success", details: dict | None = None) -> None:
     db.add(m.AuditLog(user_id=owner.id, action=action,

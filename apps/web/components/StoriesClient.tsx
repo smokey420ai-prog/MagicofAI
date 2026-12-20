@@ -11,8 +11,8 @@
  * content) appends an immutable version row, so a revision never
  * destroys a prior version — the history is shown below.
  *
- * Generation itself is still the demo studio job pipeline below
- * (StudioJobRunner) — simulated renders, not real model calls.
+ * Generation runs through the real backend makers/studios —
+ * simulated studio jobs were retired Dec 20, 2026 (NO DEMOS).
  */
 
 import { useEffect, useState } from "react";

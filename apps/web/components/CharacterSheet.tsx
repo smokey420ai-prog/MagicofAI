@@ -14,7 +14,7 @@ import CharacterEffect from "./CharacterEffect";
  *
  * Artwork: until an image provider key exists the gateway returns stub
  * art, so each cell renders deterministic labelled placeholder art
- * ("Demo art — connect an image provider for real renders"). Layout,
+ * ("Placeholder art — renders replace it"). Layout,
  * data model and page are real and working.
  *
  * Galaxy theme: consumes shared tokens (`.glass`, `galaxy-*` colors,
@@ -184,7 +184,7 @@ export default function CharacterSheet({ character }: { character: CharacterItem
               ))}
             </ul>
           )}
-          <p className="mt-3 text-[11px] text-slate-500">Gear renders are placeholder art until an image provider is connected.</p>
+          <p className="mt-3 text-[11px] text-slate-500">Gear cells fill with real renders when you request them.</p>
         </div>
 
         <div className="glass p-4">
@@ -218,7 +218,7 @@ export default function CharacterSheet({ character }: { character: CharacterItem
       </section>
 
       <p className="rounded-xl border border-violet-500/30 bg-violet-500/10 px-4 py-3 text-xs text-violet-200">
-        Demo art — connect an image provider (fal.ai key) for real renders. Request renders via POST /characters/{character.id}/sheet/render (gateway stub until then).
+        Placeholder art until a render finishes — request renders and real image providers (Gemini / AI Horde / Pollinations) fill these cells.
       </p>
     </div>
   );

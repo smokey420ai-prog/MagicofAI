@@ -13,6 +13,13 @@ import { godGet, godPost } from "@/lib/god";
 
 const GENRES = ["lofi", "pop", "ambient", "electronic", "cinematic", "jazz", "rock", "classical"];
 const MOODS = ["dreamy", "happy", "calm", "sad", "epic", "energetic", "dark", "romantic"];
+const PRESETS = [
+  { label: "🌌 Galaxy lo-fi", prompt: "Galaxy lo-fi beat for a rainy night drive", genre: "lofi", mood: "dreamy" },
+  { label: "🐉 Epic dragon theme", prompt: "Epic orchestral dragon flight over a nebula sea", genre: "cinematic", mood: "epic" },
+  { label: "💃 Party pop", prompt: "Bright party pop anthem with a huge chorus", genre: "pop", mood: "happy" },
+  { label: "🌙 Midnight jazz", prompt: "Smoky midnight jazz trio in a space station lounge", genre: "jazz", mood: "calm" },
+  { label: "⚡ Cyber chase", prompt: "Fast electronic chase through a neon galaxy city", genre: "electronic", mood: "energetic" },
+];
 
 interface Track {
   creation_id: string; title: string; genre: string; mood: string;
@@ -57,6 +64,14 @@ export default function MusicStudioClient() {
           Honest label: procedural composition, not a neural music model, no singing —
           lyrics are saved as text. Saved to your Universe.
         </p>
+        <div className="mt-3 flex flex-wrap gap-2" aria-label="Track presets">
+          {PRESETS.map((p) => (
+            <button key={p.label} type="button" className="btn-ghost btn-sm min-h-[44px]"
+              onClick={() => { setPrompt(p.prompt); setGenre(p.genre); setMood(p.mood); }}>
+              {p.label}
+            </button>
+          ))}
+        </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <input className="input sm:col-span-2" value={prompt} aria-label="Prompt"
             onChange={(e) => setPrompt(e.target.value)} placeholder="Describe your track…" />

@@ -186,75 +186,18 @@ export interface StudioJob {
   demo?: boolean;
 }
 
-const jobStore = new Map<string, StudioJob>();
-
-function localJobResult(type: string, prompt: string) {
-  switch (type) {
-    case "text":
-      return {
-        title: "“Starlight Rebellion” — draft",
-        body: `Logline: ${prompt || "A crew of dream-cartographers maps the last uncharted nebula."}\n\nBeat 1 — We open on a drifting observatory above a violet storm. Our cartographer finds a star that isn't on any chart.\nBeat 2 — The crew debates: log it, or follow it? The signal answers in a voice like wind chimes.\nBeat 3 — They follow. The nebula unfolds like a paper flower, and inside is a map of every story ever told — with one blank page.\nBeat 4 — Someone has to draw the next one. (That's you.)`,
-      };
-    case "image":
-      return {
-        svg: `data:image/svg+xml,${encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><defs><radialGradient id="g" cx="30%" cy="20%"><stop offset="0%" stop-color="#7c3aed"/><stop offset="60%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#05060f"/></radialGradient></defs><rect width="640" height="360" fill="url(#g)"/><circle cx="180" cy="90" r="46" fill="#e879f9" opacity="0.85"/><circle cx="470" cy="240" r="70" fill="#22d3ee" opacity="0.35"/><g fill="#fff">${Array.from({ length: 60 }, (_, i) => `<circle cx="${(i * 97) % 640}" cy="${(i * 53) % 360}" r="${1 + (i % 3)}" opacity="${0.4 + (i % 5) / 10}"/>`).join("")}</g><text x="32" y="330" fill="#fff" font-size="22" font-family="sans-serif" opacity="0.9">${prompt.slice(0, 48) || "Neon Harbor"}</text></svg>`
-        )}`,
-      };
-    case "music":
-      return { title: prompt || "Midnight Nebula (demo mix)", duration: "2:47", bpm: 92, seed: Math.floor(Math.random() * 99999) };
-    case "voice":
-      return { script: prompt || "Welcome to Magic of AI.", voice: "Velvet Voice", duration: "0:18", languages: 32 };
-    case "audiobook":
-      return { title: prompt || "Chapter One", chapters: 3, duration: "14:32", narrator: "Oracle Voice" };
-    case "avatar":
-      return { name: prompt || "Gody", personality: "Creative partner", traits: ["Remembers your projects", "Voice + text"] };
-    default:
-      return { note: "Mock result" };
-  }
-}
-
-export function createStudioJob(type: string, prompt: string): Promise<StudioJob> {
-  return tryFetch(
-    "/api/studios/jobs",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type, prompt }),
-    },
-    () => {
-      const job: StudioJob = {
-        id: `job_${Date.now()}`,
-        type,
-        prompt,
-        status: "running",
-        progress: 5,
-        demo: true,
-      };
-      jobStore.set(job.id, job);
-      const tick = () => {
-        const j = jobStore.get(job.id);
-        if (!j) return;
-        j.progress = Math.min(100, j.progress + 12 + Math.random() * 15);
-        if (j.progress >= 100) {
-          j.status = "completed";
-          j.result = localJobResult(type, prompt);
-        } else {
-          setTimeout(tick, 500);
-        }
-      };
-      setTimeout(tick, 500);
-      return { ...job };
-    }
+/**
+ * RETIRED Dec 20, 2026 (NO DEMOS): simulated studio jobs are gone.
+ * Real generation: AI Makers / Music Studio / TV & Movie makers.
+ */
+export async function createStudioJob(_type: string, _prompt: string): Promise<StudioJob> {
+  throw new Error(
+    "Simulated studio jobs were retired — use the real AI Makers, Music Studio or TV & Movie makers."
   );
 }
 
-export function getStudioJob(id: string): Promise<StudioJob> {
-  return tryFetch(`/api/studios/jobs?id=${encodeURIComponent(id)}`, {}, () => {
-    const job = jobStore.get(id);
-    if (!job) throw new Error("Job not found");
-    return { ...job };
-  });
+export async function getStudioJob(_id: string): Promise<StudioJob> {
+  throw new Error("Simulated studio jobs were retired — see AI Makers for real generations.");
 }
 
 /* ---------- projects (Project Library) ---------- */

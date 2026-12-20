@@ -166,6 +166,24 @@ def run_eval_suite(db=None) -> dict:
         check("defensive_owner_surface_present", False, str(exc)[:120])
         check("fastrag_hybrid_retrieval", False, str(exc)[:120])
 
+    # Upgrade cycle Dec 20, 2026: exact credits/trial + realistic Gody.
+    try:
+        from core import credits as _cr
+        check("monthly_credits_exact",
+              _cr.MONTHLY_CREDITS == {"free": 0, "starter": 500, "creator": 1500,
+                                      "pro": 4000, "studio": 10000, "trial": 10000},
+              f"credits {_cr.MONTHLY_CREDITS}")
+        from routers.companions import CATALOG as _comp_cat
+        _gody = next(c for c in _comp_cat if c["id"] == "gody")
+        check("gody_realistic_not_3d",
+              _gody.get("look") == "realistic"
+              and _gody.get("portrait", "").endswith("gody-realistic-portrait.webp")
+              and all(c.get("look") != "realistic" for c in _comp_cat if c["id"] != "gody"),
+              "Gody realistic portrait; other companions stay 3D")
+    except Exception as exc:  # noqa: BLE001
+        check("monthly_credits_exact", False, str(exc)[:120])
+        check("gody_realistic_not_3d", False, str(exc)[:120])
+
     passed = sum(1 for c in checks if c["ok"])
     return {"score": f"{passed}/{len(checks)}", "passed": passed,
             "total": len(checks), "ok": passed == len(checks), "checks": checks}

@@ -59,6 +59,25 @@ _SEED_IDEAS = (
      "effort": "medium", "impact": "high", "risk": "medium",
      "evidence": "Seed idea (no model connected yet); uses Universe "
                  "Library + combiner core."},
+    {"title": "Realistic Gody Expression Pack — talking-idle variants",
+     "pitch": "Licensed realistic Gody portrait variants (idle, thinking, "
+              "speaking, celebrating) for chat/talk/home, replacing CSS-only "
+              "state cues. Needs owner pick + license check before shipping.",
+     "effort": "low", "impact": "high", "risk": "medium",
+     "evidence": "Seed idea (Dec 20 upgrade cycle); James directed realistic "
+                 "Gody over 3D — expressions deepen that without a 3D model."},
+    {"title": "Creator Streaks + Galaxy Badges",
+     "pitch": "Creation streaks and collectible badges across makers, "
+              "music and companions; weekly recap from Gody.",
+     "effort": "medium", "impact": "high", "risk": "low",
+     "evidence": "Seed idea (Dec 20 upgrade cycle); retention loop on top "
+                 "of shipped makers + Universe Library."},
+    {"title": "Universe Collections — themed galleries you can share",
+     "pitch": "Group creations into shareable collections with a public "
+              "gallery link; drives discovery without new infra.",
+     "effort": "medium", "impact": "medium", "risk": "low",
+     "evidence": "Seed idea (Dec 20 upgrade cycle); extends Universe "
+                 "Library + share buttons already shipped."},
     {"title": "Crypto Paper League — weekly paper-trading seasons",
      "pitch": "Seasonal paper-trading leaderboard with badges; no real "
               "money, pure engagement for the crypto agents.",
