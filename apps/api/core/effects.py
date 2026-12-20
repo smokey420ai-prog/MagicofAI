@@ -13,7 +13,7 @@ other effect follows that same style, matched to its archetype.
 
 Tiers (unchanged pricing: $5 Starter / $10 Creator / owner free):
 - ``starter`` effects: arcane, fire, ice, nature, cosmic.
-- ``creator`` effects: the other nine — enforced server-side in the
+- ``creator`` effects: the other twelve — enforced server-side in the
   characters router via the dedicated ``avatar_effects_full`` Creator
   flag (``core.plans`` helpers).
 """
@@ -151,6 +151,46 @@ EFFECTS: list[dict[str, Any]] = [
         "archetypes": ["void", "voidwalker", "abyss", "dark"],
         "colors": {"aura": "#6D28D9", "primary": "#C4B5FD", "secondary": "#0F0A1E", "glow": "#4C1D95"},
         "particles": {"kind": "star", "motion": "swirl", "count": 14},
+        "swirl": True,
+    },
+    {
+        "id": "crystal",
+        "name": "Crystal",
+        "description": "Faceted crystal shards refracting rainbow light — gem-cutters, seers and the precise.",
+        "tier": "starter",
+        "archetypes": ["crystal", "gem", "seer", "jeweler"],
+        "colors": {"aura": "#E0E7FF", "primary": "#C7D2FE", "secondary": "#F9A8D4", "glow": "#818CF8"},
+        "particles": {"kind": "crystal", "motion": "drift", "count": 12},
+        "swirl": False,
+    },
+    {
+        "id": "gold",
+        "name": "Gold",
+        "description": "Molten gold sparks and a royal golden aura — champions, merchants and the triumphant.",
+        "tier": "creator",
+        "archetypes": ["gold", "champion", "merchant", "royal", "king", "queen"],
+        "colors": {"aura": "#F59E0B", "primary": "#FCD34D", "secondary": "#FFF7ED", "glow": "#B45309"},
+        "particles": {"kind": "sparkle", "motion": "rise", "count": 14},
+        "swirl": True,
+    },
+    {
+        "id": "prism",
+        "name": "Prism",
+        "description": "Rainbow light bending through a prism aura — artists, illusionists and the joyful.",
+        "tier": "creator",
+        "archetypes": ["prism", "artist", "illusionist", "rainbow"],
+        "colors": {"aura": "#E879F9", "primary": "#F0ABFC", "secondary": "#67E8F9", "glow": "#A21CAF"},
+        "particles": {"kind": "sparkle", "motion": "flicker", "count": 16},
+        "swirl": True,
+    },
+    {
+        "id": "thorn",
+        "name": "Thorn",
+        "description": "Dark vines and rose thorns curling through green mist — gardeners of dangerous places.",
+        "tier": "creator",
+        "archetypes": ["thorn", "rose", "vine", "briar"],
+        "colors": {"aura": "#166534", "primary": "#4ADE80", "secondary": "#E11D48", "glow": "#14532D"},
+        "particles": {"kind": "leaf", "motion": "swirl", "count": 12},
         "swirl": True,
     },
     {

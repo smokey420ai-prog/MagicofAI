@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import credits, effects, gateway, plans, styles
+from core import character_options, credits, effects, gateway, plans, styles
 from core.deps import get_db
 from core.gateway import GatewayError, to_http_error
 from core.ids import as_uuid
@@ -27,9 +27,9 @@ from core.security import get_current_user
 
 router = APIRouter(prefix="/v1/companions", tags=["companions"])
 
-FORMS = ("wizard", "guardian", "explorer", "sprite", "scholar", "dragon_rider")
-VOICES = ("warm-narrator", "bright-hero", "deep-commander", "playful-scout", "soft-storyteller")
-PERSONALITIES = ("warm", "playful", "wise", "bold", "calm", "witty", "curious", "loyal")
+FORMS = character_options.FORMS
+VOICES = character_options.VOICES
+PERSONALITIES = character_options.PERSONALITIES
 
 CATALOG = [
     # Gody is REALISTIC (James, Dec 20, 2026) — cinematic portrait,
@@ -87,6 +87,8 @@ def _out(char: m.Character) -> dict[str, Any]:
         "style": comp.get("style"),
         "appearance": comp.get("appearance"),
         "art": comp.get("art"),
+        "options": comp.get("options", {}),
+        "is_public": bool(char.is_public),
         "memory_count": len(memory),
         "memory": memory[-20:],
         "created_at": char.created_at.isoformat() if char.created_at else None,
@@ -116,6 +118,10 @@ def catalog(user: m.User = Depends(get_current_user), db: Session = Depends(get_
         "personalities": list(PERSONALITIES),
         "effects": [{"id": e["id"], "name": e["name"], "tier": e["tier"]} for e in effects.list_effects()],
         "modes": ["3d", "2d"],
+        "options": character_options.CATALOG,
+        "styles_all": [{"id": k, "name": v["name"],
+                        "dimension": v.get("dimension", "2d")}
+                       for k, v in styles.STYLE_PRESETS.items()],
         "styles_2d": [{"id": k, "name": v[0]} for k, v in styles.TWO_D_STYLES.items()],
         "unlocked": plans.has_feature(db, user, "ai_3d_companions"),
         "tier_note": "AI 3D + 2D Companions are full on Creator ($10/mo), Pro, Studio (everything), the 7-day free trial, and owner (unlimited).",
@@ -142,6 +148,8 @@ class CompanionCreate(BaseModel):
     mode: str = "3d"  # "3d" | "2d" (Dec 20, 2026)
     style: str | None = None  # 2D style preset id
     appearance: str | None = Field(default=None, max_length=500)
+    options: dict | None = None  # pose/outfit/traits/memory (Cycle 5)
+    is_public: bool = False  # share to Universe/gallery
 
 
 @router.post("", status_code=201)
@@ -169,6 +177,10 @@ def create_companion(payload: CompanionCreate,
         if limit is not None and count >= limit:
             raise HTTPException(status_code=403,
                                 detail=f"Character limit reached ({limit} on your plan).")
+    try:
+        options = character_options.validate_options(payload.options)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
     colors = {"primary": "#4c1d95", "accent": "#22d3ee"}
     if payload.colors:
         for k in ("primary", "accent"):
@@ -185,14 +197,17 @@ def create_companion(payload: CompanionCreate,
                 "mode": payload.mode, "style": style_2d if payload.mode == "2d" else None,
                 "appearance": payload.appearance,
                 "form": payload.form, "personality": payload.personality,
-                "voice": payload.voice, "effect": payload.effect, "colors": colors},
+                "voice": payload.voice, "effect": payload.effect, "colors": colors,
+                "options": options},
             "voice": {"preset": payload.voice, "pitch": "medium", "speed": "normal",
                       "clone_voice_id": None, "clone_requested": False},
             "effect": {"id": payload.effect, "intensity": 0.8},
             "colors": {"primary": colors["primary"], "accent": colors["accent"]},
         },
-        sheet={"companion_memory": []},
-        is_public=False,
+        sheet={"companion_memory": [
+            {"role": "memory_fact", "content": f}
+            for f in options.get("memory_facts", [])]},
+        is_public=payload.is_public,
     )
     db.add(char)
     db.commit()
@@ -212,7 +227,10 @@ def companion_reply(db: Session, user: m.User, char: m.Character, message: str) 
     recent = "\n".join(f"{t.get('role')}: {t.get('content')}" for t in memory[-10:])
     prompt = (
         f"You are {char.name}, an AI 3D companion in Magic of AI. Role: {char.role}. "
-        f"Personality: {comp.get('personality', 'warm')}. Backstory: {char.backstory or ''} "
+        f"Personality: {comp.get('personality', 'warm')}. "
+        f"Traits: {', '.join((comp.get('options') or {}).get('traits', [])) or 'none set'}. "
+        f"Catchphrase: {(comp.get('options') or {}).get('catchphrase') or 'none'}. "
+        f"Backstory: {char.backstory or ''} "
         "You are an AI companion, never claim to be human. Reply in character, warmly and "
         "concisely (2-5 sentences unless asked for more). Remember the conversation below.\n"
         f"Conversation so far:\n{recent or '(new conversation)'}\nUser: {message}\n{char.name}:"
@@ -259,6 +277,8 @@ class CompanionUpdate(BaseModel):
     role: str | None = Field(default=None, max_length=120)
     backstory: str | None = Field(default=None, max_length=2000)
     colors: dict[str, str] | None = None
+    options: dict | None = None
+    is_public: bool | None = None
 
 
 @router.patch("/{companion_id}")
@@ -281,8 +301,11 @@ def update_companion(companion_id: str, payload: CompanionUpdate,
         char.role = payload.role
     if payload.backstory is not None:
         char.backstory = payload.backstory
+    if payload.is_public is not None:
+        char.is_public = payload.is_public
     appearance = dict(char.appearance or {})
-    comp = dict(appearance.get("companion3d") or {})
+    mode_key = "companion2d" if appearance.get("companion2d") else "companion3d"
+    comp = dict(appearance.get(mode_key) or {})
     for field in ("form", "personality", "voice", "effect"):
         value = getattr(payload, field)
         if value is not None:
@@ -295,7 +318,12 @@ def update_companion(companion_id: str, payload: CompanionUpdate,
                 colors[k] = v
         comp["colors"] = colors
         appearance["colors"] = colors
-    appearance["companion3d"] = comp
+    if payload.options is not None:
+        try:
+            comp["options"] = character_options.validate_options(payload.options)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+    appearance[mode_key] = comp
     if payload.voice is not None:
         voice_cfg = dict(appearance.get("voice") or {})
         voice_cfg["preset"] = payload.voice
@@ -334,14 +362,15 @@ def generate_companion_art(companion_id: str, payload: CompanionArtIn,
     char = _get(db, user, companion_id)
     comp = dict(_companion_of(char) or {})
     style_id = payload.style or comp.get("style") or "2d-anime"
-    if style_id not in styles.TWO_D_STYLES:
+    if not styles.is_valid_preset(style_id):
         raise HTTPException(status_code=422,
-                            detail=f"style must be one of {list(styles.TWO_D_STYLES)}")
+                            detail=f"style must be one of {list(styles.STYLE_PRESETS)}")
     appearance = payload.appearance or comp.get("appearance") or char.backstory or char.name
     prompt = styles.prompt_for(
         style_id,
         f"{char.name}, {comp.get('personality', 'warm')} companion, {appearance}, "
-        f"{comp.get('effect', 'arcane')} aura effect")
+        + character_options.prompt_fragment(comp.get("options"),
+                                            comp.get("effect", "arcane")))
     from core.wallpapers import _fetch_image
     image_bytes, content_type, url, provider, license_ = _fetch_image(prompt, 768, 1024)
     row = m.AiCreation(

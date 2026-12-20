@@ -61,7 +61,7 @@ TOOLS = [
      "https://api.crossref.org/",
      ["brain", "research", "workforce"]),
     ("semantic_scholar", "Semantic Scholar Paper Search", "research",
-     "keyless", "", "Free Graph API, shared rate limit without key",
+     "keyless", "SEMANTIC_SCHOLAR_API_KEY", "Free Graph API, shared rate limit without key",
      "Optional free key raises limits (SEMANTIC_SCHOLAR_API_KEY).",
      "https://api.semanticscholar.org/graph/v1",
      ["brain", "research", "workforce"]),
@@ -122,6 +122,177 @@ TOOLS = [
      "REJECTED Dec 20, 2026: free tier ended Mar 2026, top-up required",
      "Never routed; slot only so it is not re-researched.",
      "https://chutes.ai/pricing", []),
+    # --- Cycle 5 keyless, live now ------------------------------------
+    ("nominatim_geocode", "OpenStreetMap Nominatim Geocode", "maps",
+     "keyless", "", "Free public server, max 1 req/sec whole app, no key",
+     "ODbL: credit OpenStreetMap; moderate user-triggered use only, "
+     "no autocomplete/bulk; Geoapify key is the scale path.",
+     "https://operations.osmfoundation.org/policies/nominatim/",
+     ["gody", "tools", "studios", "promo"]),
+    ("nager_holidays", "Nager.Date Public Holidays", "calendar",
+     "keyless", "", "Free, no key, no stated rate limit",
+     "Commercial terms not stated — labelled; v3 API EOL Jan 31, 2027, "
+     "migrate to v4 before then.",
+     "https://date.nager.at/Api", ["promo", "tools", "gody", "workforce"]),
+    ("open_food_facts", "Open Food Facts Nutrition Lookup", "health",
+     "keyless", "", "Free, no key, ~15 product reads/min per IP",
+     "ODbL: credit Open Food Facts; images CC BY-SA.",
+     "https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/",
+     ["gody", "tools", "studios"]),
+    ("pubmed_search", "PubMed Biomedical Search (NCBI)", "research",
+     "keyless", "", "Free E-utilities, no key (3 req/sec keyless)",
+     "US government data; abstracts keep publisher copyright.",
+     "https://www.ncbi.nlm.nih.gov/books/NBK25501/",
+     ["brain", "research", "gody", "tools"]),
+    ("openalex_works", "OpenAlex Scholarly Works", "research",
+     "keyless", "OPENALEX_API_KEY", "Free, CC0 data; keyless shares a daily IP budget (429 when used up)",
+     "Optional free key (OPENALEX_API_KEY) gives own budget; cite originals.",
+     "https://docs.openalex.org/", ["brain", "research", "workforce", "tools"]),
+    ("hackernews_search", "Hacker News Search (Algolia)", "knowledge",
+     "keyless", "", "Free, no key",
+     "Community posts — verify before trusting.",
+     "https://hn.algolia.com/api", ["brain", "research", "gody", "tools"]),
+    ("stackexchange_search", "Stack Exchange / Stack Overflow Search",
+     "code", "keyless", "", "Free, no key, ~300 req/day per IP keyless",
+     "Content CC BY-SA: attribution + share-alike.",
+     "https://api.stackexchange.com/docs",
+     ["workforce", "coding", "gody", "tools"]),
+    ("npm_package_search", "npm Package Search", "code", "keyless", "",
+     "Free registry search, no key", "Each package keeps its own license.",
+     "https://github.com/npm/registry/blob/main/docs/REGISTRY-API.md",
+     ["workforce", "coding", "tools"]),
+    ("pypi_package", "PyPI Package Lookup", "code", "keyless", "",
+     "Free JSON API, no key", "Each package keeps its own license.",
+     "https://docs.pypi.org/api/json/", ["workforce", "coding", "tools"]),
+    ("qr_code", "QR Code Generator (goQR.me)", "utilities", "keyless", "",
+     "Free, no key, commercial use allowed, small-scale API",
+     "No SLA; static codes only (dynamic codes are paid, never bought).",
+     "https://goqr.me/api/", ["promo", "share", "tools", "studios"]),
+    ("color_palette", "The Color API Palette + Schemes", "design",
+     "keyless", "", "Free, no key", "",
+     "https://www.thecolorapi.com/", ["studios", "tools", "gody"]),
+    ("iconify_search", "Iconify Icon Search", "design", "keyless", "",
+     "Free API, no key",
+     "Each icon set keeps its own license — check before shipping.",
+     "https://iconify.design/docs/api/", ["studios", "tools"]),
+    ("sunrise_sunset", "Sunrise-Sunset Times", "data", "keyless", "",
+     "Free, no key", "Attribution to sunrise-sunset.org requested.",
+     "https://sunrise-sunset.org/api", ["tools", "gody", "studios"]),
+    ("usgs_earthquakes", "USGS Earthquake Feed", "data", "keyless", "",
+     "Free, no key, US government public data", "",
+     "https://earthquake.usgs.gov/fdsnws/event/1/",
+     ["gody", "tools", "brain"]),
+    ("openfda_drug", "openFDA Drug Label Search", "health", "keyless", "",
+     "Free, no key (240 req/min keyless), US government data",
+     "Reference only — not medical advice.",
+     "https://open.fda.gov/apis/", ["gody", "tools", "research"]),
+    ("musicbrainz_search", "MusicBrainz Artist/Recording Search", "music",
+     "keyless", "", "Free, no key, 1 req/sec",
+     "Core data CC0; credit MusicBrainz.",
+     "https://musicbrainz.org/doc/MusicBrainz_API",
+     ["studios", "music", "tools", "gody"]),
+    ("tvmaze_search", "TVmaze Show Search", "media", "keyless", "",
+     "Free, no key", "CC BY-SA: attribution + share-alike.",
+     "https://www.tvmaze.com/api", ["studios", "tools", "gody"]),
+    ("openverse_media", "Openverse CC Media Search", "media", "keyless",
+     "", "Free anonymous 20/min, 200/day; commercial-license filter on",
+     "Per-item CC license: keep attribution; Openverse does not verify "
+     "licenses. Made with Openverse.",
+     "https://docs.openverse.org/", ["studios", "promo", "tools"]),
+    ("purgomalum_filter", "PurgoMalum Profanity Filter", "moderation",
+     "keyless", "", "Free, no key",
+     "Word-list filter only — a first pass, not full moderation.",
+     "https://www.purgomalum.com/", ["social", "gody", "tools", "workforce"]),
+    ("local_text_nlp", "Local Text NLP (sentiment/readability/keywords)",
+     "language", "keyless", "",
+     "Runs in-app, own code, no network, no key, no limits",
+     "Lexicon/heuristic scores — labelled estimates, not a model.",
+     "", ["gody", "studios", "tools", "workforce", "brain"]),
+    ("stooq_quote", "Stooq Market Quote (bot-walled)", "data",
+     "catalog_only", "STOOQ_API_KEY",
+     "REJECTED Dec 20, 2026 live check: quote endpoint 404 and site "
+     "behind JS bot verification",
+     "Never routed; Alpha Vantage/CoinGecko/mempool cover markets.",
+     "https://stooq.com/", []),
+    ("mempool_bitcoin", "mempool.space Bitcoin Fees + Price", "crypto",
+     "keyless", "", "Free public API, no key",
+     "Reference data, not trading advice.",
+     "https://mempool.space/docs/api/rest",
+     ["crypto", "finance_watch", "tools"]),
+    ("internet_archive_search", "Internet Archive Search", "knowledge",
+     "keyless", "", "Free, no key",
+     "Per-item rights vary — check before reuse.",
+     "https://archive.org/developers/", ["studios", "research", "tools"]),
+    ("gbif_species", "GBIF Species Search", "data", "keyless", "",
+     "Free, no key, CC-licensed occurrence/species data",
+     "Credit GBIF and dataset publishers.",
+     "https://www.gbif.org/developer/summary",
+     ["gody", "tools", "research"]),
+    # --- Cycle 5 key-pending free signups ------------------------------
+    ("nasa_apod", "NASA Astronomy Picture of the Day", "media",
+     "key_pending", "NASA_API_KEY",
+     "Free key 1,000 req/hour; NASA content generally public domain",
+     "Legacy APOD endpoint retired Dec 2026 — adapter uses the new "
+     "science.nasa.gov endpoint; verify with James's key.",
+     "https://api.nasa.gov/", ["studios", "gody", "tools", "promo"]),
+    ("openaq_air", "OpenAQ Air Quality Locations", "data", "key_pending",
+     "OPENAQ_API_KEY", "Free key required for v3 API",
+     "Data CC BY: credit OpenAQ + original providers.",
+     "https://docs.openaq.org/", ["gody", "tools", "brain"]),
+    ("usda_fooddata", "USDA FoodData Central Nutrition", "health",
+     "key_pending", "USDA_FOODDATA_API_KEY",
+     "Free api.data.gov key, 1,000 req/hour, public-domain data",
+     "Reference nutrition data — not medical advice.",
+     "https://fdc.nal.usda.gov/api-guide.html", ["gody", "tools", "studios"]),
+    # --- Cycle 5 catalog only / rejected: NEVER routed -----------------
+    ("ip_api_geo", "ip-api.com IP Geolocation (non-commercial)", "data",
+     "catalog_only", "IP_API_KEY",
+     "Free endpoint non-commercial only, HTTP only, 45/min",
+     "Paid app = commercial: not routed.",
+     "https://ip-api.com/docs/legal", []),
+    ("osrm_demo", "OSRM Routing Demo Server (testing only)", "maps",
+     "catalog_only", "OSRM_API_KEY",
+     "Free demo server for testing only; self-host for real use",
+     "Not routed: demo terms. Geoapify key is the routing path.",
+     "https://router.project-osrm.org/", []),
+    ("giphy_search", "GIPHY GIF Search (content rights unclear)", "media",
+     "catalog_only", "GIPHY_API_KEY",
+     "Free beta key 100 calls/hour, Powered-by mark required",
+     "GIFs carry third-party IP; personal/non-commercial posture — "
+     "not routed in a paid app.",
+     "https://developers.giphy.com/docs/api/", []),
+    ("tenor_gif", "Tenor GIF API (shut down)", "media", "rejected",
+     "TENOR_API_KEY",
+     "REJECTED: Google shut the Tenor API down Jun 30, 2026",
+     "Never routed; slot only so it is not re-researched.",
+     "https://developers.google.com/tenor", []),
+    ("perspective_api", "Perspective API Toxicity (sunsetting)",
+     "moderation", "rejected", "PERSPECTIVE_API_KEY",
+     "REJECTED: service ends after 2026; access requests closed Feb 2026",
+     "Never routed; PurgoMalum + Sightengine key cover moderation.",
+     "https://support.perspectiveapi.com/s/about-the-api-faqs", []),
+    ("rest_countries", "REST Countries (keyed, eval free tier)", "data",
+     "catalog_only", "REST_COUNTRIES_API_KEY",
+     "v3.1 keyless retired; v5 key, free tier evaluation/personal",
+     "Not routed in a paid app on eval terms.",
+     "https://restcountries.com/", []),
+    ("libretranslate_hosted", "LibreTranslate Hosted (paid key)", "language",
+     "catalog_only", "LIBRETRANSLATE_API_KEY",
+     "Hosted API needs paid key (no free keys); software AGPL self-host",
+     "Not routed: no free hosted tier; cloud-only rule blocks self-host.",
+     "https://docs.libretranslate.com/", []),
+    ("fred_economic", "FRED Economic Data (AI/caching terms)", "data",
+     "catalog_only", "FRED_API_KEY",
+     "Free key, but terms forbid AI training use + caching; many series "
+     "third-party copyrighted",
+     "Not routed into an AI app on those terms.",
+     "https://fred.stlouisfed.org/docs/api/terms_of_use.html", []),
+    ("rawg_games", "RAWG Games Database (conflicting terms)", "media",
+     "catalog_only", "RAWG_API_KEY",
+     "Free 20k req/mo; plan card says non-commercial, API terms allow "
+     "small commercial use — conflicting",
+     "Not routed until RAWG confirms commercial use in writing.",
+     "https://rawg.io/tos_api", []),
 ]
 
 TOOL_IDS = [t[0] for t in TOOLS]
@@ -436,6 +607,426 @@ def _llamaparse(p):
                        "yet — use OCR.space / RAG upload (honest stub).")
 
 
+# ------------------------------------------------- Cycle 5 adapters
+def _f(p, name, lo, hi, default=None):
+    try:
+        v = float(p.get(name, default))
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} must be a number")
+    if not lo <= v <= hi:
+        raise ValueError(f"{name} out of range {lo}..{hi}")
+    return v
+
+
+def _nominatim(p):
+    q = _q(p, "query", "q", "place")
+    data = _get("https://nominatim.openstreetmap.org/search",
+                {"q": q, "format": "jsonv2", "limit": 5}).json()
+    return {"places": [{"name": d.get("display_name"), "lat": d.get("lat"),
+                        "lon": d.get("lon"), "type": d.get("type")}
+                       for d in data if isinstance(d, dict)],
+            "attribution": "© OpenStreetMap contributors, ODbL"}
+
+
+def _nager(p):
+    year = int(_f(p, "year", 2000, 2100, 2026))
+    country = re.sub(r"[^A-Z]", "", str(p.get("country") or "US").upper())
+    if len(country) != 2:
+        raise ValueError("country must be a 2-letter code")
+    data = _get(f"https://date.nager.at/api/v3/PublicHolidays/{year}/{country}").json()
+    return {"year": year, "country": country,
+            "holidays": [{"date": h.get("date"), "name": h.get("name"),
+                          "local_name": h.get("localName")}
+                         for h in data[:40] if isinstance(h, dict)]}
+
+
+def _open_food_facts(p):
+    barcode = re.sub(r"\D", "", str(p.get("barcode") or ""))[:20]
+    if barcode:
+        data = _get(f"https://world.openfoodfacts.org/api/v2/product/{barcode}.json").json()
+        prod = data.get("product") or {}
+        if not prod:
+            raise RuntimeError("Open Food Facts: product not found")
+        return {"product": _off_row(prod),
+                "attribution": "Open Food Facts, ODbL"}
+    q = _q(p, "query", "q")
+    data = _get("https://world.openfoodfacts.org/cgi/search.pl",
+                {"search_terms": q, "search_simple": 1, "action": "process",
+                 "json": 1, "page_size": 8}).json()
+    return {"products": [_off_row(x) for x in data.get("products", [])[:8]],
+            "attribution": "Open Food Facts, ODbL"}
+
+
+def _off_row(x):
+    n = x.get("nutriments") or {}
+    return {"name": x.get("product_name"), "brands": x.get("brands"),
+            "code": x.get("code"),
+            "nutriscore": x.get("nutriscore_grade"),
+            "energy_kcal_100g": n.get("energy-kcal_100g"),
+            "proteins_100g": n.get("proteins_100g"),
+            "sugars_100g": n.get("sugars_100g")}
+
+
+def _pubmed(p):
+    q = _q(p, "query", "q")
+    ids = _get("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+               {"db": "pubmed", "term": q, "retmode": "json",
+                "retmax": 8}).json().get("esearchresult", {}).get("idlist", [])
+    if not ids:
+        return {"papers": []}
+    summ = _get("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+                {"db": "pubmed", "id": ",".join(ids),
+                 "retmode": "json"}).json().get("result", {})
+    return {"papers": [{"pmid": i, "title": (summ.get(i) or {}).get("title"),
+                        "journal": (summ.get(i) or {}).get("fulljournalname"),
+                        "pubdate": (summ.get(i) or {}).get("pubdate"),
+                        "url": f"https://pubmed.ncbi.nlm.nih.gov/{i}/"}
+                       for i in ids]}
+
+
+def openalex_search(query: str, max_results: int = 5) -> list[dict]:
+    params = {"search": query, "per-page": max_results,
+              "select": "id,title,publication_year,doi,primary_location"}
+    key = env_or_setting("OPENALEX_API_KEY")
+    if key:
+        params["api_key"] = key
+    data = _get("https://api.openalex.org/works", params).json()
+    out = []
+    for w in data.get("results", []):
+        loc = (w.get("primary_location") or {}).get("landing_page_url")
+        out.append({"title": w.get("title") or "",
+                    "url": loc or w.get("doi") or w.get("id") or "",
+                    "summary": f"OpenAlex work, {w.get('publication_year')}",
+                    "source": "openalex"})
+    return out
+
+
+def hackernews_search(query: str, max_results: int = 5) -> list[dict]:
+    data = _get("https://hn.algolia.com/api/v1/search",
+                {"query": query, "hitsPerPage": max_results}).json()
+    return [{"title": h.get("title") or h.get("story_title") or "",
+             "url": h.get("url") or
+             f"https://news.ycombinator.com/item?id={h.get('objectID')}",
+             "summary": f"Hacker News, {h.get('points')} points, "
+                        f"{h.get('num_comments')} comments",
+             "source": "hackernews"}
+            for h in data.get("hits", []) if h.get("title") or h.get("story_title")]
+
+
+def _stackexchange(p):
+    q = _q(p, "query", "q")
+    site = re.sub(r"[^a-z.]", "", str(p.get("site") or "stackoverflow"))[:40]
+    data = _get("https://api.stackexchange.com/2.3/search/advanced",
+                {"order": "desc", "sort": "relevance", "q": q,
+                 "site": site, "pagesize": 8}).json()
+    return {"questions": [{"title": i.get("title"), "link": i.get("link"),
+                           "score": i.get("score"),
+                           "answered": i.get("is_answered"),
+                           "tags": i.get("tags", [])[:5]}
+                          for i in data.get("items", [])],
+            "attribution": "Stack Exchange, CC BY-SA"}
+
+
+def _npm(p):
+    q = _q(p, "query", "q", "package")
+    data = _get("https://registry.npmjs.org/-/v1/search",
+                {"text": q, "size": 8}).json()
+    return {"packages": [{"name": (o.get("package") or {}).get("name"),
+                          "version": (o.get("package") or {}).get("version"),
+                          "description": ((o.get("package") or {})
+                                          .get("description") or "")[:200],
+                          "license": (o.get("package") or {}).get("license")}
+                         for o in data.get("objects", [])]}
+
+
+def _pypi(p):
+    name = re.sub(r"[^A-Za-z0-9_.-]", "", _q(p, "package", "query"))[:80]
+    if not name:
+        raise ValueError("package required")
+    info = _get(f"https://pypi.org/pypi/{name}/json").json().get("info", {})
+    return {"name": info.get("name"), "version": info.get("version"),
+            "summary": info.get("summary"), "license": info.get("license"),
+            "home_page": info.get("home_page") or info.get("project_url")}
+
+
+def _qr(p):
+    import base64
+    from urllib.parse import quote
+    data_text = _q(p, "data", "text", "url")[:900]
+    size = int(_f(p, "size", 80, 600, 240))
+    r = _get("https://api.qrserver.com/v1/create-qr-code/",
+             {"size": f"{size}x{size}", "data": data_text})
+    if len(r.content) > 300_000 or not r.content.startswith(b"\x89PNG"):
+        raise RuntimeError("QR service returned an unexpected payload")
+    return {"image_png_base64": base64.b64encode(r.content).decode(),
+            "image_url": "https://api.qrserver.com/v1/create-qr-code/"
+                         f"?size={size}x{size}&data={quote(data_text, safe='')}",
+            "note": "Static QR code (goQR.me free API, commercial OK)."}
+
+
+def _color(p):
+    hexv = re.sub(r"[^0-9A-Fa-f]", "", str(p.get("hex") or "7C3AED"))[:6]
+    if len(hexv) != 6:
+        raise ValueError("hex must be 6 hex digits")
+    mode = str(p.get("mode") or "analogic")
+    if mode not in ("monochrome", "monochrome-dark", "monochrome-light",
+                    "analogic", "complement", "analogic-complement",
+                    "triad", "quad"):
+        raise ValueError("unknown color mode")
+    data = _get("https://www.thecolorapi.com/scheme",
+                {"hex": hexv, "mode": mode, "count": 5}).json()
+    return {"seed": f"#{hexv.upper()}", "mode": mode,
+            "colors": [{"hex": (c.get("hex") or {}).get("value"),
+                        "name": (c.get("name") or {}).get("value")}
+                       for c in data.get("colors", [])]}
+
+
+def _iconify(p):
+    q = _q(p, "query", "q")
+    data = _get("https://api.iconify.design/search",
+                {"query": q, "limit": 16}).json()
+    return {"icons": data.get("icons", [])[:16],
+            "note": "Each icon set keeps its own license — check before "
+                    "shipping. SVG: https://api.iconify.design/{prefix}/"
+                    "{name}.svg"}
+
+
+def _sunrise(p):
+    lat = _f(p, "lat", -90, 90)
+    lng = _f(p, "lng", -180, 180)
+    data = _get("https://api.sunrise-sunset.org/json",
+                {"lat": lat, "lng": lng, "formatted": 0}).json()
+    if data.get("status") != "OK":
+        raise RuntimeError(f"sunrise-sunset: {data.get('status')}")
+    r = data.get("results", {})
+    return {"sunrise_utc": r.get("sunrise"), "sunset_utc": r.get("sunset"),
+            "solar_noon_utc": r.get("solar_noon"),
+            "day_length_seconds": r.get("day_length"),
+            "attribution": "sunrise-sunset.org"}
+
+
+def _usgs(p):
+    minmag = _f(p, "min_magnitude", 0, 10, 4.5)
+    data = _get("https://earthquake.usgs.gov/fdsnws/event/1/query",
+                {"format": "geojson", "limit": 10, "orderby": "time",
+                 "minmagnitude": minmag}).json()
+    return {"earthquakes": [
+        {"place": (f.get("properties") or {}).get("place"),
+         "magnitude": (f.get("properties") or {}).get("mag"),
+         "time_ms": (f.get("properties") or {}).get("time"),
+         "url": (f.get("properties") or {}).get("url")}
+        for f in data.get("features", [])]}
+
+
+def _openfda(p):
+    q = _q(p, "query", "q", "drug")
+    r = httpx.get("https://api.fda.gov/drug/label.json",
+                  params={"search": f'openfda.brand_name:"{q}"', "limit": 3},
+                  headers=_UA, timeout=20)
+    if r.status_code == 404:
+        return {"drugs": [], "note": "No openFDA label matched."}
+    if r.status_code != 200:
+        raise RuntimeError(f"openFDA HTTP {r.status_code}")
+    return {"drugs": [{"brand": ((d.get("openfda") or {})
+                                 .get("brand_name") or [None])[0],
+                       "generic": ((d.get("openfda") or {})
+                                   .get("generic_name") or [None])[0],
+                       "purpose": (d.get("purpose") or [""])[0][:300]}
+                      for d in r.json().get("results", [])],
+            "note": "Reference only — not medical advice."}
+
+
+def _musicbrainz(p):
+    q = _q(p, "query", "q")
+    kind = str(p.get("kind") or "artist")
+    if kind not in ("artist", "recording", "release"):
+        raise ValueError("kind must be artist/recording/release")
+    data = _get(f"https://musicbrainz.org/ws/2/{kind}/",
+                {"query": q, "fmt": "json", "limit": 8}).json()
+    rows = data.get(kind + "s", [])
+    return {"results": [{"name": r.get("name") or r.get("title"),
+                         "id": r.get("id"), "score": r.get("score"),
+                         "type": r.get("type"),
+                         "country": r.get("country")}
+                        for r in rows],
+            "attribution": "MusicBrainz"}
+
+
+def _tvmaze(p):
+    q = _q(p, "query", "q")
+    data = _get("https://api.tvmaze.com/search/shows", {"q": q}).json()
+    return {"shows": [{"name": (d.get("show") or {}).get("name"),
+                       "genres": (d.get("show") or {}).get("genres"),
+                       "premiered": (d.get("show") or {}).get("premiered"),
+                       "rating": ((d.get("show") or {}).get("rating")
+                                  or {}).get("average"),
+                       "url": (d.get("show") or {}).get("url")}
+                      for d in data[:8] if isinstance(d, dict)],
+            "attribution": "TVmaze, CC BY-SA"}
+
+
+def _openverse(p):
+    q = _q(p, "query", "q")
+    kind = str(p.get("kind") or "images")
+    if kind not in ("images", "audio"):
+        raise ValueError("kind must be images/audio")
+    data = _get(f"https://api.openverse.org/v1/{kind}/",
+                {"q": q, "license_type": "commercial",
+                 "page_size": 8}).json()
+    return {"results": [{"title": r.get("title"), "url": r.get("url"),
+                         "license": r.get("license"),
+                         "license_url": r.get("license_url"),
+                         "attribution": r.get("attribution"),
+                         "creator": r.get("creator")}
+                        for r in data.get("results", [])],
+            "note": "Commercial-license filter on; keep attribution. "
+                    "Made with Openverse."}
+
+
+def _purgomalum(p):
+    text = _q(p, "text")[:1000]
+    data = _get("https://www.purgomalum.com/service/json",
+                {"text": text}).json()
+    cleaned = data.get("result", "")
+    return {"cleaned": cleaned, "changed": cleaned != text,
+            "note": "Word-list first pass, not full moderation."}
+
+
+_POS = set("good great love amazing awesome happy best beautiful win "
+           "success excellent fantastic wonderful glad enjoy brilliant "
+           "perfect fun cool nice strong hope proud".split())
+_NEG = set("bad hate terrible awful worst sad angry fail failure broken "
+           "ugly boring stupid wrong problem fear pain lose lost horrible "
+           "poor weak".split())
+_STOP = set("the a an and or but if then else for to of in on at by with "
+            "is are was were be been it its this that these those i you "
+            "he she we they as from not no do does have has had will "
+            "would can could should".split())
+
+
+def _local_nlp(p):
+    text = _q(p, "text")[:20000]
+    words = re.findall(r"[A-Za-z']+", text.lower())
+    sentences = [s.strip() for s in re.split(r"[.!?]+", text) if s.strip()]
+    pos = sum(w in _POS for w in words)
+    neg = sum(w in _NEG for w in words)
+    score = (pos - neg) / max(1, pos + neg)
+    freq: dict[str, int] = {}
+    for w in words:
+        if w not in _STOP and len(w) > 2:
+            freq[w] = freq.get(w, 0) + 1
+    keywords = [w for w, _ in sorted(freq.items(),
+                                     key=lambda kv: -kv[1])[:10]]
+    syll = sum(max(1, len(re.findall(r"[aeiouy]+", w))) for w in words)
+    flesch = (206.835 - 1.015 * (len(words) / max(1, len(sentences)))
+              - 84.6 * (syll / max(1, len(words)))) if words else 0
+    ranked = sorted(sentences,
+                    key=lambda s: -sum(freq.get(w, 0) for w in
+                                       re.findall(r"[a-z']+", s.lower())))
+    return {"sentiment_score": round(score, 3),
+            "sentiment_label": ("positive" if score > 0.15 else
+                                "negative" if score < -0.15 else "neutral"),
+            "positive_hits": pos, "negative_hits": neg,
+            "word_count": len(words), "sentence_count": len(sentences),
+            "reading_ease_flesch": round(flesch, 1),
+            "keywords": keywords,
+            "extractive_summary": ". ".join(ranked[:3])[:800],
+            "note": "Local lexicon/heuristic estimates — not a model."}
+
+
+def _stooq(p):
+    symbol = re.sub(r"[^A-Za-z0-9.^_-]", "",
+                    str(p.get("symbol") or "aapl.us"))[:20].lower()
+    text = _get("https://stooq.com/q/l/",
+                {"s": symbol, "f": "sd2t2ohlcv", "h": "", "e": "csv"}).text
+    lines = [ln for ln in text.strip().splitlines() if ln]
+    if len(lines) < 2 or "N/D" in lines[1]:
+        raise RuntimeError(f"Stooq: no quote for {symbol}")
+    cols = lines[0].split(",")
+    vals = lines[1].split(",")
+    return {"symbol": symbol, "quote": dict(zip(cols, vals)),
+            "note": "Delayed/reference quote, not trading."}
+
+
+def _mempool(p):
+    fees = _get("https://mempool.space/api/v1/fees/recommended").json()
+    prices = _get("https://mempool.space/api/v1/prices").json()
+    return {"fees_sat_vb": fees,
+            "btc_price": {k: prices.get(k) for k in ("USD", "EUR", "GBP")},
+            "note": "Reference data, not trading advice."}
+
+
+def _archive(p):
+    q = _q(p, "query", "q")
+    data = _get("https://archive.org/advancedsearch.php",
+                {"q": q, "fl[]": ["identifier", "title", "mediatype"],
+                 "rows": 8, "output": "json"}).json()
+    docs = (data.get("response") or {}).get("docs", [])
+    return {"items": [{"identifier": d.get("identifier"),
+                       "title": d.get("title"),
+                       "mediatype": d.get("mediatype"),
+                       "url": f"https://archive.org/details/"
+                              f"{d.get('identifier')}"} for d in docs],
+            "note": "Per-item rights vary — check before reuse."}
+
+
+def _gbif(p):
+    q = _q(p, "query", "q")
+    data = _get("https://api.gbif.org/v1/species/search",
+                {"q": q, "limit": 8}).json()
+    return {"species": [{"scientific_name": r.get("scientificName"),
+                         "rank": r.get("rank"), "kingdom": r.get("kingdom"),
+                         "status": r.get("taxonomicStatus")}
+                        for r in data.get("results", [])],
+            "attribution": "GBIF"}
+
+
+def _nasa(p):
+    r = httpx.get("https://science.nasa.gov/wp-json/wp/v2/apod-basic/",
+                  params={"api_key": env_or_setting("NASA_API_KEY")},
+                  headers=_UA, timeout=25)
+    if r.status_code != 200:
+        raise RuntimeError(f"NASA APOD HTTP {r.status_code} "
+                           "(new endpoint; verify with James's key)")
+    data = r.json()
+    rows = data if isinstance(data, list) else [data]
+    return {"entries": [{"title": (x.get("title") or {}).get("rendered")
+                         if isinstance(x.get("title"), dict)
+                         else x.get("title"),
+                         "date": x.get("date"),
+                         "link": x.get("link")} for x in rows[:3]],
+            "note": "NASA content generally public domain; credit NASA."}
+
+
+def _openaq(p):
+    r = httpx.get("https://api.openaq.org/v3/locations",
+                  params={"limit": 8},
+                  headers={**_UA, "X-API-Key":
+                           env_or_setting("OPENAQ_API_KEY")}, timeout=20)
+    if r.status_code != 200:
+        raise RuntimeError(f"OpenAQ HTTP {r.status_code}")
+    return {"locations": [{"id": x.get("id"), "name": x.get("name"),
+                           "locality": x.get("locality"),
+                           "country": (x.get("country") or {}).get("code")}
+                          for x in r.json().get("results", [])],
+            "attribution": "OpenAQ, CC BY"}
+
+
+def _usda(p):
+    q = _q(p, "query", "q")
+    r = httpx.get("https://api.nal.usda.gov/fdc/v1/foods/search",
+                  params={"query": q, "pageSize": 8,
+                          "api_key": env_or_setting("USDA_FOODDATA_API_KEY")},
+                  headers=_UA, timeout=20)
+    if r.status_code != 200:
+        raise RuntimeError(f"USDA FoodData HTTP {r.status_code}")
+    return {"foods": [{"description": f.get("description"),
+                       "brand": f.get("brandOwner"),
+                       "data_type": f.get("dataType")}
+                      for f in r.json().get("foods", [])],
+            "note": "USDA public-domain reference data."}
+
+
 _IMPL = {
     "mymemory_translate": _mymemory,
     "languagetool_check": _languagetool,
@@ -455,4 +1046,33 @@ _IMPL = {
     "voicerss_tts": _voicerss,
     "brave_search": _brave,
     "llamaparse": _llamaparse,
+    # Cycle 5
+    "nominatim_geocode": _nominatim,
+    "nager_holidays": _nager,
+    "open_food_facts": _open_food_facts,
+    "pubmed_search": _pubmed,
+    "openalex_works": lambda p: {
+        "works": openalex_search(_q(p, "query", "q"), 8)},
+    "hackernews_search": lambda p: {
+        "results": hackernews_search(_q(p, "query", "q"), 8)},
+    "stackexchange_search": _stackexchange,
+    "npm_package_search": _npm,
+    "pypi_package": _pypi,
+    "qr_code": _qr,
+    "color_palette": _color,
+    "iconify_search": _iconify,
+    "sunrise_sunset": _sunrise,
+    "usgs_earthquakes": _usgs,
+    "openfda_drug": _openfda,
+    "musicbrainz_search": _musicbrainz,
+    "tvmaze_search": _tvmaze,
+    "openverse_media": _openverse,
+    "purgomalum_filter": _purgomalum,
+    "local_text_nlp": _local_nlp,
+    "mempool_bitcoin": _mempool,
+    "internet_archive_search": _archive,
+    "gbif_species": _gbif,
+    "nasa_apod": _nasa,
+    "openaq_air": _openaq,
+    "usda_fooddata": _usda,
 }

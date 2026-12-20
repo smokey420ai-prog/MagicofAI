@@ -155,11 +155,141 @@ for _n, _d, _b, _e, _a, _lim, _q, _models, _url, _c in _REG_LANES:
 for _n, _d, _e, _terms, _url in _REG_SLOTS:
     REGISTRY[_n] = (_d, "model", [_e], "presence")
 
-# Cycle 4 free tools: presence only.
+# Cycle 4+5 free tools: presence only.
 from .free_tools import TOOLS as _REG_TOOLS  # noqa: E402
 for _tid, _name, _cat, _access, _env, _lim, _caution, _docs, _wired in _REG_TOOLS:
     if _env:
         REGISTRY[_tid] = (_name, _cat, [_env], "presence")
+# Cycle 5 orphan-audit fixes: secondary/optional env vars that code
+# reads but no registry entry owned (zero orphan keys rule).
+if "imagga_tags" in REGISTRY:
+    _d, _c, _e, _t = REGISTRY["imagga_tags"]
+    REGISTRY["imagga_tags"] = (_d, _c, [*_e, "IMAGGA_API_SECRET"], _t)
+REGISTRY.setdefault(
+    "openalex_works",
+    ("OpenAlex (optional key = own daily budget)", "research",
+     ["OPENALEX_API_KEY"], "presence"))
+REGISTRY.setdefault(
+    "semantic_scholar",
+    ("Semantic Scholar (optional key raises keyless limit)", "research",
+     ["SEMANTIC_SCHOLAR_API_KEY"], "presence"))
+
+# ------------------------------------------------- key -> feature map
+#: Every registry provider mapped to the app/website surfaces its key
+#: powers (Cycle 5: zero orphan keys, zero orphan keyed features).
+#: Free tools inherit their catalog ``connected_to`` surfaces; other
+#: providers map by category with explicit overrides for majors.
+_CATEGORY_FEATURES = {
+    "model": ["gody", "brain", "makers", "workforce"],
+    "research": ["brain", "research", "gody", "workforce"],
+    "voice": ["voice", "companions", "studios"],
+    "audio": ["voice", "studios"],
+    "image": ["studios", "makers"],
+    "video": ["studios", "makers"],
+    "data": ["tools", "gody"],
+    "finance": ["crypto", "finance_watch"],
+    "email": ["account", "notifications"],
+    "commerce": ["billing"],
+    "infra": ["platform"],
+    "social": ["promo", "social"],
+    "language": ["gody", "studios", "tools"],
+    "knowledge": ["brain", "research", "tools"],
+    "vision": ["studios", "vision", "tools"],
+    "documents": ["rag", "tools"],
+    "maps": ["tools", "promo"],
+    "calendar": ["promo", "tools"],
+    "health": ["gody", "tools"],
+    "code": ["workforce", "coding"],
+    "design": ["studios", "tools"],
+    "media": ["studios", "tools"],
+    "music": ["studios", "music"],
+    "moderation": ["social", "tools"],
+    "crypto": ["crypto", "finance_watch"],
+    "utilities": ["tools", "share"],
+}
+_FEATURE_OVERRIDES = {
+    "stripe": ["billing", "subscriptions", "credits", "marketplace"],
+    "google_ai": ["gody", "brain", "makers", "companions", "workforce"],
+    "elevenlabs": ["voice", "companions", "gody_voice_license_gated"],
+    "ocr_space": ["documents", "rag", "tools"],
+    "pixabay": ["studios", "makers", "promo"],
+    "geoapify": ["maps", "tools", "promo"],
+    "sightengine": ["moderation", "social"],
+    "semantic_scholar": ["brain", "research", "workforce"],
+}
+
+
+def key_feature_map() -> dict[str, list[str]]:
+    """provider -> feature surfaces its key powers. Never values."""
+    wired = {t[0]: list(t[8]) for t in _REG_TOOLS}
+    out: dict[str, list[str]] = {}
+    for provider, (_disp, category, _envs, _tester) in REGISTRY.items():
+        feats = (_FEATURE_OVERRIDES.get(provider)
+                 or wired.get(provider)
+                 or _CATEGORY_FEATURES.get(category)
+                 or ["tools"])
+        # Catalog-only/rejected free tools are never routed: map them
+        # to the owner catalog only, not to a live feature.
+        access = next((t[3] for t in _REG_TOOLS if t[0] == provider), None)
+        if access in ("catalog_only", "rejected"):
+            feats = ["owner_keyforge_catalog_only"]
+        out[provider] = feats
+    return out
+
+
+def orphan_audit() -> dict:
+    """Zero-orphan integrity audit (Cycle 5). Presence/metadata only.
+
+    Orphans = config credential fields or code credential reads with
+    no registry entry, registry providers with no feature mapping, or
+    KeyForge catalog providers missing from the registry (and back).
+    """
+    import os as _os
+
+    from .config import Settings
+
+    reg_envs = set(credential_env_vars())
+    cred_re = re.compile(r"(API_KEY|SECRET|TOKEN|PASSWORD|_KEY)$")
+    config_creds = {f for f in Settings.model_fields if cred_re.search(f)}
+    code_reads: set[str] = set()
+    core_dir = _os.path.dirname(_os.path.abspath(__file__))
+    for fn in _os.listdir(core_dir):
+        if not fn.endswith(".py"):
+            continue
+        with open(_os.path.join(core_dir, fn), encoding="utf-8",
+                  errors="ignore") as fh:
+            src = fh.read()
+        for pat in (r'env_or_setting\("([A-Z0-9_]+)"\)',
+                    r'_key\("([A-Z0-9_]+)"\)',
+                    r'os\.environ(?:\.get)?\(?"([A-Z0-9_]+)"',
+                    r'getenv\("([A-Z0-9_]+)"'):
+            code_reads |= set(re.findall(pat, src))
+    code_creds = {r for r in code_reads if cred_re.search(r)}
+    fmap = key_feature_map()
+    try:
+        from . import keyforge as _kf
+        kf_providers = {e["provider"] for e in _kf.CATALOG}
+    except Exception:  # noqa: BLE001
+        kf_providers = set()
+    audit = {
+        "registry_providers": len(REGISTRY),
+        "registry_env_vars": len(reg_envs),
+        "keyforge_providers": len(kf_providers),
+        "config_credential_fields": len(config_creds),
+        "code_credential_reads": len(code_creds),
+        "orphan_config_credentials": sorted(config_creds - reg_envs),
+        "orphan_code_credentials": sorted(code_creds - reg_envs),
+        "providers_without_features": sorted(
+            p for p, f in fmap.items() if not f),
+        "registry_not_in_keyforge": sorted(set(REGISTRY) - kf_providers),
+        "keyforge_not_in_registry": sorted(kf_providers - set(REGISTRY)),
+    }
+    audit["orphan_count"] = sum(
+        len(audit[k]) for k in (
+            "orphan_config_credentials", "orphan_code_credentials",
+            "providers_without_features", "registry_not_in_keyforge",
+            "keyforge_not_in_registry"))
+    return audit
 
 _ROTATE = ("Rotate: create new key at provider → secure entry (never chat) → "
            "paste into Vercel env → redeploy → verify health → delete old key.")
@@ -188,6 +318,7 @@ def registry_report(db: Session) -> dict:
     """Every key in KeyForge: presence + health, never values. Owner-only
     at the router. Health from brain key-health where a tester exists."""
     health = {k["provider"]: k for k in key_health.health_report(db)["keys"]}
+    fmap = key_feature_map()
     entries = []
     for provider, (display, category, envs, tester) in REGISTRY.items():
         present = {e: bool(env_or_setting(e)) for e in envs}
@@ -212,6 +343,7 @@ def registry_report(db: Session) -> dict:
                       "configured": "green"}.get(state, "grey"),
             "health_detail": detail, "checked_at": checked,
             "tester": tester, "rotate_guidance": _guidance(category),
+            "features": fmap.get(provider, []),
         })
     env_total = len(credential_env_vars())
     return {
@@ -219,6 +351,7 @@ def registry_report(db: Session) -> dict:
         "env_var_count": env_total,
         "configured_count": sum(1 for e in entries if e["configured"]),
         "missing_env_vars": [],
+        "orphan_audit": orphan_audit(),
         "note": ("Every credential env var maps to a KeyForge entry. "
                  "Presence + health only — values stay in Vercel env, "
                  "never stored/displayed/logged here."),

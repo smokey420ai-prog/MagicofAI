@@ -190,3 +190,30 @@ def free_tools_invoke(body: FreeToolInvoke,
         raise HTTPException(status_code=422, detail=str(exc))
     except RuntimeError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
+
+
+# --- Creator Launch Kit (Cycle 5 new feature) ------------------------
+# QR + palette + promo-holiday timing + local NLP + CC media in one
+# pack, saved to the Universe. Free tools only, no credits.
+class LaunchKitBody(_BaseModel):
+    title: str
+    description: str = ""
+    share_url: str = ""
+    seed_hex: str = "7C3AED"
+    country: str = "US"
+    save: bool = True
+
+
+@router.post("/launch-kit")
+def launch_kit(body: LaunchKitBody,
+               user: m.User = Depends(get_current_user),
+               db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "creator_launch_kit")
+    from core import launch_kit as _lk
+    try:
+        return _lk.build_launch_kit(
+            db, user, title=body.title, description=body.description,
+            share_url=body.share_url, seed_hex=body.seed_hex,
+            country=body.country, save=body.save)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))

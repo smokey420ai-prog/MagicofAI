@@ -28,7 +28,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import effects, gateway, plans, styles
+from core import character_options, effects, gateway, plans, styles
 from core.deps import get_db
 from core.ids import as_uuid
 from core.security import get_current_user
@@ -233,6 +233,15 @@ def _check_effect(db: Session, user: m.User, appearance: dict[str, Any] | None) 
         plans.require_feature(db, user, "avatar_effects_full")
 
 
+def _check_options(appearance: dict[str, Any] | None) -> None:
+    if appearance and appearance.get("options") is not None:
+        try:
+            appearance["options"] = character_options.validate_options(
+                appearance["options"])
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+
+
 def _character_out(char: m.Character) -> dict[str, Any]:
     return CharacterOut.model_validate(char).model_dump(mode="json")
 
@@ -256,6 +265,14 @@ def list_effects(user: m.User = Depends(get_current_user), db: Session = Depends
         item["available"] = effect["tier"] == "starter" or can_full
         out.append(item)
     return {"tier": plans.get_user_tier(db, user), "effects": out}
+
+
+@router.get("/options", summary="Character/companion/avatar options catalog (Cycle 5)")
+def character_options_catalog(user: m.User = Depends(get_current_user),
+                              db: Session = Depends(get_db)):
+    return {"options": character_options.CATALOG,
+            "styles": styles.list_presets(),
+            "effects": effects.list_effects()}
 
 
 @router.get("/roster", summary="List the 21-avatar starter roster from the API")
@@ -311,6 +328,7 @@ def create_character(payload: CharacterCreate, user: m.User = Depends(get_curren
     _check_voice_clone(db, user, payload.appearance)
     _check_advanced(db, user, payload.appearance)
     _check_effect(db, user, payload.appearance)
+    _check_options(payload.appearance)
     appearance = payload.appearance or default_appearance()
     appearance.setdefault("style", payload.style_preset)
     appearance.setdefault("effect", effects.default_effect(payload.role))
@@ -345,6 +363,7 @@ def update_character(character_id: str, payload: CharacterUpdate,
     _check_voice_clone(db, user, payload.appearance)
     _check_advanced(db, user, payload.appearance)
     _check_effect(db, user, payload.appearance)
+    _check_options(payload.appearance)
     data = payload.model_dump(exclude_unset=True)
     for key, value in data.items():
         setattr(char, key, value)
@@ -423,7 +442,12 @@ def generate_character_art(character_id: str, payload: CharacterArtIn,
     if not styles.is_valid_preset(style_id):
         raise HTTPException(status_code=422, detail=f"Unknown style '{style_id}'")
     appearance = payload.appearance or char.backstory or char.role or char.name
-    prompt = styles.prompt_for(style_id, f"{char.name}, {appearance}")
+    _opts = (char.appearance or {}).get("options") if isinstance(char.appearance, dict) else None
+    _eff = ((char.appearance or {}).get("effect") or {})
+    _frag = character_options.prompt_fragment(
+        _opts, _eff.get("id") if isinstance(_eff, dict) else _eff)
+    prompt = styles.prompt_for(
+        style_id, f"{char.name}, {appearance}" + (f", {_frag}" if _frag else ""))
     from core.wallpapers import _fetch_image
     image_bytes, content_type, url, provider, license_ = _fetch_image(prompt, 768, 1024)
     row = m.AiCreation(
@@ -441,3 +465,35 @@ def generate_character_art(character_id: str, payload: CharacterArtIn,
             "provider": provider, "style": style_id,
             "image_url": f"/v1/makers/creations/{row.id}/image",
             "sheet_url": f"/characters/{char.id}/sheet", "in_universe": True}
+
+
+
+class CharacterShareIn(BaseModel):
+    is_public: bool = True
+    share_url: str = ""
+
+
+@router.post("/{character_id}/share")
+def share_character(character_id: str, payload: CharacterShareIn,
+                    user: m.User = Depends(get_current_user),
+                    db: Session = Depends(get_db)):
+    """Share/unshare a character (Universe/gallery visibility) and
+    return a free QR code for the share link. Nothing is posted to
+    external platforms — sharing stays in-app until James approves."""
+    plans.require_feature(db, user, "character_forge")
+    char = _get_or_404(db, user, character_id)
+    char.is_public = payload.is_public
+    db.commit()
+    qr = None
+    if payload.is_public:
+        from core import free_tools
+        try:
+            qr = free_tools.invoke(
+                "qr_code",
+                {"data": payload.share_url or f"magic-of-ai character {char.name}"}
+            )["result"]
+        except Exception as exc:  # noqa: BLE001 - honest QR failure
+            qr = {"error": f"QR unavailable: {exc}"[:200]}
+    return {"character_id": str(char.id), "is_public": char.is_public,
+            "in_universe": True, "qr": qr,
+            "note": "In-app share only; external posting needs approval."}

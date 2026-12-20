@@ -1,7 +1,7 @@
 """Wire-everything contract tests (Dec 20, 2026 final pass).
 
 Every named system must be reachable end-to-end: Gody, Promo team,
-companions, crypto agents, workforce (11 incl. Nova), brain (54 cores),
+companions, crypto agents, workforce (11 incl. Nova), brain (56 cores),
 motherboard, KeyForge/health, talk-to-talk, Approval Buttons,
 notifications, Universe — with owner-only internals gated server-side.
 
@@ -100,15 +100,15 @@ def test_promo_team_five_agents():
         assert name in text, name
 
 
-def test_brain_54_cores_and_motherboard():
+def test_brain_56_cores_and_motherboard():
     h = owner()
     r = client.get("/v1/brain/cores", headers=h)
     assert r.status_code == 200, r.text
     cores = r.json().get("cores") or r.json()
-    assert len(cores) == 50  # cores #5-54; #1 brain + #2-4 engines in overview
-    assert sorted(c["number"] for c in cores) == list(range(5, 55))
+    assert len(cores) == 52  # cores #5-56; #1 brain + #2-4 engines in overview
+    assert sorted(c["number"] for c in cores) == list(range(5, 57))
     mb = client.get("/v1/brain/motherboard", headers=h)
-    assert mb.status_code == 200 and mb.json().get("plugged_in") == 54
+    assert mb.status_code == 200 and mb.json().get("plugged_in") == 56
     ov = client.get("/v1/brain/overview", headers=h)
     assert ov.status_code == 200, ov.text
 

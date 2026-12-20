@@ -138,6 +138,24 @@ _SEED_IDEAS = (
      "effort": "medium", "impact": "medium", "risk": "low",
      "evidence": "Seed idea (Dec 20 upgrade cycle 4); MyMemory + "
                  "LanguageTool adapters shipped."},
+    {"title": "Launch Kit Pro — full release pack from one creation",
+     "pitch": "Extend Creator Launch Kit: QR + palette + promo calendar "
+              "+ CC media + caption drafts + share card, saved to Universe.",
+     "effort": "medium", "impact": "high", "risk": "low",
+     "evidence": "Seed idea (Dec 20 cycle 5); Launch Kit v1 shipped on "
+                 "free tools, no credits."},
+    {"title": "Companion Memory Journal — visible, editable memories",
+     "pitch": "Companions keep a journal page of memory facts the user "
+              "can view, pin, edit or delete; chat uses pinned facts first.",
+     "effort": "medium", "impact": "high", "risk": "low",
+     "evidence": "Seed idea (Dec 20 cycle 5); memory_facts + companion "
+                 "memory already persist in sheet JSON."},
+    {"title": "Character Pose Sheet Maker — 8-pose turnaround pack",
+     "pitch": "Generate an 8-pose sheet (heroic/action/casting/seated...) "
+              "in any style/effect/outfit, saved to Universe as one pack.",
+     "effort": "medium", "impact": "medium", "risk": "low",
+     "evidence": "Seed idea (Dec 20 cycle 5); pose/outfit/effect options "
+                 "catalog shipped with prompt builder."},
     {"title": "Background-Remove Studio — cutouts for avatars",
      "pitch": "One-tap background removal for avatar/character art "
               "once remove.bg/Photoroom free keys are added.",

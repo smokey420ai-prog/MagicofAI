@@ -39,7 +39,7 @@ const USER_PREFIXES = [
   "v1/my-agents", "v1/my-memory", "v1/learning-sets", "v1/phone/",
   "v1/speech/", "v1/universe",
   "search", "recommendations", "graph/", "planning/", "analytics/",
-  "tools/", "rag/", "pipeline/", "studios/", "vision/",
+  "tools/", "blueprint", "blueprint/", "rag/", "pipeline/", "studios/", "vision/",
   "v1/share/", "v1/tools/", "v1/studios/", "v1/messages", "v1/music/", "v1/weather/", "v1/news/", "v1/services/",
   "v1/trading/", "v1/learning/", "billing/", "gateway/jobs",
   "gateway/text", "gateway/acceptance/", "cost/", "evals/runs",

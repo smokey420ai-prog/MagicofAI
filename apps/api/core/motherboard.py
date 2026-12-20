@@ -16,7 +16,7 @@ recorded in docs/INTELLIGENCE-SOURCES.md (§17 free tiers, §18
 motherboard technologies).
 
 ONE CENTRAL BRAIN (Dec 8, 2026 consolidation): there is exactly one
-brain. All 54 cores AND all brands (every provider/technology above
+brain. All 56 cores AND all brands (every provider/technology above
 plus every KeyForge integration) combine into this one motherboard —
 no separate brains, no parallel brains, no core with its own private
 intelligence. The Brain Core (core/brain.py) is the single front door

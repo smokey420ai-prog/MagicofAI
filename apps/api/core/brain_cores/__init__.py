@@ -60,6 +60,8 @@ from core.brain_cores import security_copyright
 from core.brain_cores import social_media
 from core.brain_cores import publishing
 from core.brain_cores import app_connector
+from core.brain_cores import universal_creation
+from core.brain_cores import gpu_cloud_catalog
 
 MODULES = {
     "research": research,
@@ -112,6 +114,8 @@ MODULES = {
     "social_media": social_media,
     "publishing": publishing,
     "app_connector": app_connector,
+    "universal_creation": universal_creation,
+    "gpu_cloud_catalog": gpu_cloud_catalog,
 }
 
 META = {cid: mod.META for cid, mod in MODULES.items()}

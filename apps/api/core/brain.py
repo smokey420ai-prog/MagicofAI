@@ -1,6 +1,6 @@
 """Brain Core (id ``brain``, #1) — the single front door for all app AI.
 
-ONE BIG AI BRAIN — fifty-four numbered subsystems, one entry point, one
+ONE BIG AI BRAIN — fifty-six numbered subsystems, one entry point, one
 shared state (canon graph + knowledge base + NEXUS jobs + cost ledger +
 KeyForge status, read/written through this module, no per-core state
 stores), one shared verification rule (no code is "working" without a
@@ -70,6 +70,8 @@ ROSTER
 52  social_media           Social Media Core (in-app page + linked-platform shares)
 53  publishing             Publishing Core (draft → review → publish, approval-gated external)
 54  app_connector          App Connector Core (discovers / proposes / links apps via KeyForge)
+55  universal_creation     Universal Creation Orchestration Core (GOD AI multi-department plans)
+56  gpu_cloud_catalog      GPU Compute Orchestration Core (cloud catalog/status only, no hardware)
 
 WHAT IT CAN DO WITH ZERO KEYS: templates, rules, planning, local
 intelligence, RAG, paper trading, offline automation, Pollinations
@@ -178,14 +180,14 @@ CORE_META = {
                    {"provider": "stripe", "limit": "Payouts via Stripe only (business account daily settlement + debit card); queued until real payout credentials exist."}),
 }
 
-# Cores 33-54: metadata comes from each core's own module (the
+# Cores 33-56: metadata comes from each core's own module (the
 # motherboard registry) so the roster can never drift from the modules.
 for _cid in ("speech_to_speech", "avatar_maker", "character_maker", "model_3d_maker",
              "cartoon_maker", "voice_maker", "app_website_maker", "tv_movie_maker",
              "episode_maker", "audiobook_maker", "comic_audiobook_maker",
              "moving_picture_book_maker", "novel_builder", "api_maker", "ui_maker",
              "companion_maker", "combiner", "world_building", "security_copyright",
-             "social_media", "publishing", "app_connector"):
+             "social_media", "publishing", "app_connector", "universal_creation", "gpu_cloud_catalog"):
     _mm = _CORE_MODULE_META[_cid]
     CORE_META[_cid] = (_mm["number"], _mm["name"], _mm["method"],
                        _mm["key_required"], _mm.get("free_tier"))
@@ -563,7 +565,7 @@ def task_detail_out(db: Session, task: m.BrainTask) -> dict:
                     "episode_maker", "audiobook_maker", "comic_audiobook_maker",
                     "moving_picture_book_maker", "novel_builder", "api_maker", "ui_maker",
                     "companion_maker", "combiner", "world_building", "security_copyright",
-                    "social_media", "publishing", "app_connector"):
+                    "social_media", "publishing", "app_connector", "universal_creation", "gpu_cloud_catalog"):
             if key in detail:
                 out[key] = detail[key]
         if "publishing" in detail:

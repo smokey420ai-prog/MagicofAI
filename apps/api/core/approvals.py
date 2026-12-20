@@ -134,6 +134,21 @@ APPROVAL_SEED_QUEUE = (
                "free accounts, keys into Vercel env (never chat), then "
                "each verifies live. No spend; free-plan limits labelled "
                "(attribution/watermark/preview-size)."},
+    {"title": "Cycle 5 free-tool signups (NASA/OpenAQ/USDA FoodData)",
+     "kind": "upgrade", "risk": "low",
+     "detail": "Adapters wired and honest-stubbed. James creates the "
+               "free accounts, keys into Vercel env (never chat), then "
+               "each verifies live. No spend."},
+    {"title": "Nominatim scale decision (geocoding volume)",
+     "kind": "upgrade", "risk": "medium",
+     "detail": "Keyless Nominatim is moderate-use only (1 req/sec whole "
+               "app, ODbL credit). Approve keeping it labelled, or rely "
+               "on the Geoapify free key as the scale path."},
+    {"title": "RAWG commercial-use confirmation (conflicting terms)",
+     "kind": "upgrade", "risk": "medium",
+     "detail": "RAWG free-plan card says non-commercial; API terms allow "
+               "small commercial use. Catalog-only until RAWG confirms "
+               "in writing — approve asking them, or leave unrouted."},
     {"title": "MyMemory commercial-terms decision (fallback translator)",
      "kind": "upgrade", "risk": "medium",
      "detail": "MyMemory free API commercial terms are not stated; it "
@@ -459,3 +474,54 @@ def decide_approval(db: Session, owner: m.User, item: m.ApprovalItem,
 def execute_approval(db: Session, owner: m.User, item: m.ApprovalItem) -> dict:
     """Approve + execute (the spec entry point). See decide_approval."""
     return decide_approval(db, owner, item, "approved")
+
+
+def execute_approved_unexecuted(db: Session,
+                                owner: m.User | None = None) -> list[dict]:
+    """Execute approved items that have no execution record yet.
+
+    Approval normally executes at decision time (decide_approval).
+    This sweep (Cycle 5, James: "do everything he approved") catches
+    items approved through any path that only flipped status. It
+    NEVER approves pending items and never re-executes decided ones
+    with an execution record. Money/refund kinds keep their hard
+    bounds inside _dispatch_approve. Each execution is audited.
+    """
+    owner = _owner_user(db, owner)
+    if owner is None:
+        return []
+    rows = (db.query(m.ApprovalItem)
+            .filter(m.ApprovalItem.status == "approved")
+            .order_by(m.ApprovalItem.created_at.asc()).all())
+    results = []
+    for item in rows:
+        payload = dict(item.payload or {})
+        if payload.get("execution"):
+            continue  # already executed at decision time
+        try:
+            _precheck(db, owner, item, "approved")
+            execution = _dispatch_approve(db, owner, item)
+            execution.setdefault("ok", True)
+        except HTTPException as exc:
+            db.rollback()
+            execution = {"ok": False, "executed": False,
+                         "error": str(exc.detail)[:500]}
+        except Exception as exc:  # noqa: BLE001 - recorded honestly
+            db.rollback()
+            execution = {"ok": False, "executed": False,
+                         "error": f"{type(exc).__name__}: {exc}"[:500]}
+        db.refresh(item)
+        payload = dict(item.payload or {})
+        payload["execution"] = {**execution, "decision": "approved",
+                                "via": "approved_sweep",
+                                "decided_at": _utcnow().isoformat()}
+        item.payload = payload
+        _audit(db, owner, "approval.approved_sweep", item,
+               status="success" if execution.get("ok") else "failure",
+               details={"execution_action": execution.get("action"),
+                        "executed": execution.get("executed")})
+        db.commit()
+        results.append({"approval_item_id": str(item.id),
+                        "title": item.title, "kind": item.kind,
+                        "execution": execution})
+    return results

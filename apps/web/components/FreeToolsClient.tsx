@@ -27,6 +27,20 @@ const QUICK: { tool: string; label: string; placeholder: string;
     placeholder: "Book or author…", params: (q) => ({ query: q }) },
   { tool: "arxiv", label: "arXiv papers",
     placeholder: "Research topic…", params: (q) => ({ query: q }) },
+  { tool: "nominatim_geocode", label: "Place search (OpenStreetMap)",
+    placeholder: "Place or address…", params: (q) => ({ query: q }) },
+  { tool: "qr_code", label: "QR code",
+    placeholder: "Link or text for the QR code…",
+    params: (q) => ({ data: q }) },
+  { tool: "openverse_media", label: "CC media search",
+    placeholder: "Image topic (commercial-license filter on)…",
+    params: (q) => ({ query: q, kind: "images" }) },
+  { tool: "hackernews_search", label: "Hacker News",
+    placeholder: "Tech topic…", params: (q) => ({ query: q }) },
+  { tool: "npm_package_search", label: "npm packages",
+    placeholder: "Package search…", params: (q) => ({ query: q }) },
+  { tool: "local_text_nlp", label: "Text read (sentiment/keywords)",
+    placeholder: "Paste text…", params: (q) => ({ text: q }) },
   { tool: "frankfurter_fx", label: "FX rates (USD)",
     placeholder: "Currencies e.g. EUR,GBP",
     params: (q) => ({ base: "USD", symbols: q || "EUR,GBP,JPY" }) },
@@ -70,7 +84,7 @@ export default function FreeToolsClient() {
       <h2 className="font-bold text-white">🆓 Free AI tools — connected</h2>
       <p className="mt-0.5 text-xs text-slate-400">
         {live.length} keyless tools live now (translate, grammar, Wikipedia,
-        dictionary, books, papers, FX and more), wired into Gody, the brain,
+        dictionary, books, papers, maps, QR, CC media, FX and more), wired into Gody, the brain,
         studios and the workforce. {pending.length} more unlock with free
         signups — keys go in Vercel env, never chat.
       </p>

@@ -111,6 +111,32 @@ for _sid, (_name, _suffix) in TWO_D_STYLES.items():
         "palette_hint": ["#7c3aed", "#22d3ee", "#e879f9", "#05060f"],
     }
 
+# --- Cycle 5 extra styles: 3D + themed looks for characters/avatars ---
+# (Gody himself stays cinematic-realistic, never 3D.)
+EXTRA_STYLES: dict[str, dict[str, Any]] = {
+    "3d-render": ("3D Render", "3d", "polished 3D character render, soft studio lighting, detailed materials, game-ready character, clean background"),
+    "3d-anime": ("3D Anime", "3d", "3D anime character render, cel-shaded 3D, expressive eyes, clean background"),
+    "3d-chibi": ("3D Chibi", "3d", "cute 3D chibi character render, tiny body, huge head, soft pastel, clean background"),
+    "realistic-portrait": ("Realistic Portrait", "realistic", "photorealistic portrait, natural skin texture, cinematic light, shallow depth of field"),
+    "watercolor": ("Watercolor", "2d", "delicate watercolor illustration, soft pigment bleeds, storybook character, clean background"),
+    "neon-cyberpunk": ("Neon Cyberpunk", "cartoon", "neon cyberpunk character, glowing violet and cyan rim light, futuristic streetwear, dark city glow"),
+    "dark-fantasy": ("Dark Fantasy", "realistic", "dark fantasy character concept art, moody candlelight, ornate armor, painterly realism"),
+    "solarpunk": ("Solarpunk", "cartoon", "solarpunk character, lush greenery, warm sunlight, hopeful eco-future clothing, vibrant"),
+    "retro-80s": ("Retro 80s", "cartoon", "retro 1980s cartoon character, bold outlines, chrome and neon palette, VHS glow"),
+    "stained-glass": ("Stained Glass", "2d", "stained glass window character art, jewel tones, leaded outlines, radiant backlight"),
+}
+for _sid, (_name, _dim, _suffix) in EXTRA_STYLES.items():
+    STYLE_PRESETS[_sid] = {
+        "id": _sid, "name": _name, "dimension": _dim,
+        "description": f"{_name} character/companion/avatar art (Cycle 5).",
+        "use_for": ["character", "companion", "avatar", "character_sheet"],
+        "prompt_suffix": _suffix + ", full body, centered, Galaxy violet nebula accents",
+        "negative_prompt": "blurry, deformed hands, extra fingers, watermark, text, logo",
+        "recommended_aspect": "3:4 portrait",
+        "recommended_model_notes": "Cloudflare FLUX -> Pollinations -> AI Horde free chain.",
+        "palette_hint": ["#7c3aed", "#22d3ee", "#e879f9", "#05060f"],
+    }
+
 
 def list_presets() -> list[dict[str, Any]]:
     """All presets, in canonical order."""

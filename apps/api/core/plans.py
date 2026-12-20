@@ -206,6 +206,7 @@ STARTER_FEATURES: frozenset[str] = frozenset({
     "planning_basic",  # up to 3 active plans, basic templates
     "analytics_basic",  # own usage dashboard, last 30 days
     "creator_tools",  # calculators, converters, reference data (free tools)
+    "creator_launch_kit",  # Cycle 5: QR + palette + promo timing + CC media kit
     # --- AI backgrounds + Wallpaper Maker (Dec 11 build) ---
     "backgrounds",  # preset gallery + reset + set own wallpaper (all users, incl. free)
     "backgrounds_ai",  # AI-generate a custom app background (daily cap)

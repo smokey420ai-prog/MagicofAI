@@ -265,10 +265,15 @@ def run_bug_sweep(db: Session, owner: m.User) -> dict:
     # Higher-risk upgrade-cycle items wait as Approval Buttons (once each).
     try:
         seeded = approvals.ensure_seed_approvals(db, owner)
+        # James: do everything approved — execute any approved item
+        # that has no execution record (never auto-approves pending).
+        approved_executed = approvals.execute_approved_unexecuted(db, owner)
     except Exception:  # noqa: BLE001 - sweep must not fail on seeding
         seeded = []
+        approved_executed = []
     return {"checks": checks, "findings": findings,
             "seed_approvals_created": seeded,
+            "approved_executed": approved_executed,
             "findings_count": len(findings),
             "fix_tasks_created": created_tasks,
             "approvals_created": created_approvals,

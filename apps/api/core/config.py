@@ -392,6 +392,31 @@ class Settings(BaseSettings):
     OPEN_METEO_API_KEY: str = ""      # catalog only, non-commercial
     MODELSCOPE_API_KEY: str = ""      # catalog only, non-commercial
     CHUTES_API_KEY: str = ""          # rejected, no free tier
+    # Cycle 5 free tools + KeyForge orphan-audit slots (presence only;
+    # keys into Vercel env never chat; catalog-only slots never routed).
+    NASA_API_KEY: str = ""
+    OPENALEX_API_KEY: str = ""
+    STOOQ_API_KEY: str = ""
+    OPENAQ_API_KEY: str = ""
+    USDA_FOODDATA_API_KEY: str = ""
+    IP_API_KEY: str = ""
+    OSRM_API_KEY: str = ""
+    GIPHY_API_KEY: str = ""
+    TENOR_API_KEY: str = ""
+    PERSPECTIVE_API_KEY: str = ""
+    REST_COUNTRIES_API_KEY: str = ""
+    LIBRETRANSLATE_API_KEY: str = ""
+    FRED_API_KEY: str = ""
+    RAWG_API_KEY: str = ""
+    ANTHROPIC_API_KEY: str = ""
+    CANVA_ACCESS_TOKEN: str = ""
+    FIGMA_ACCESS_TOKEN: str = ""
+    GITHUB_TOKEN: str = ""
+    HEYGEN_API_KEY: str = ""
+    NOTION_API_KEY: str = ""
+    SLACK_BOT_TOKEN: str = ""
+    SUPABASE_ANON_KEY: str = ""
+    VERCEL_TOKEN: str = ""
 
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive

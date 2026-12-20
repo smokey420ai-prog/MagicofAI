@@ -34,6 +34,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/analytics", label: "Analytics", icon: "📈" },
       { href: "/planning", label: "Planning", icon: "🗓️" },
       { href: "/tools", label: "Creator Tools", icon: "🧰" },
+      { href: "/blueprint", label: "Blueprint & Ledger", icon: "🌌" },
     ],
   },
   {

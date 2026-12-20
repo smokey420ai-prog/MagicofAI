@@ -685,6 +685,10 @@ def run_research(
             from core import free_tools as _ft
             live.append(("wikipedia", _ft.wikipedia_search))
             live.append(("duckduckgo", _ft.duckduckgo_search))
+            # Cycle 5: more keyless knowledge fallbacks (CC0 OpenAlex,
+            # Hacker News) after Cycle 4 sources.
+            live.append(("openalex", _ft.openalex_search))
+            live.append(("hackernews", _ft.hackernews_search))
             errors = []
             for source_name, search_fn in live:
                 try:
