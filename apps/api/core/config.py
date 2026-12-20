@@ -279,6 +279,18 @@ class Settings(BaseSettings):
     # Resend email (3,000/mo free): password-reset fallback behind Brevo.
     RESEND_API_KEY: str = ""
     RESEND_FROM: str = ""
+    # --- Brain upgrades Dec 19, 2026: more free models/keys (no paid) ---
+    KILO_API_KEY: str = ""          # optional; Kilo free gateway is anonymous
+    KILO_FREE_ENABLED: str = ""     # set true in prod to enable keyless lane
+    ZAI_API_KEY: str = ""           # Z.ai GLM-4.7-Flash free permanently
+    SPEECHIFY_API_KEY: str = ""     # 500K TTS chars/mo free, commercial OK
+    RIME_API_KEY: str = ""          # $50/mo renewing TTS/STT credit
+    OCR_SPACE_API_KEY: str = ""     # 25K OCR conversions/mo free
+    BRIGHTDATA_API_KEY: str = ""    # 5K SERP requests/mo free
+    PIXABAY_API_KEY: str = ""       # stock photo/video/music free
+    GEOAPIFY_API_KEY: str = ""      # 3K credits/day maps/places free
+    SIGHTENGINE_API_USER: str = ""  # 2K moderation ops/mo free
+    SIGHTENGINE_API_SECRET: str = ""
 
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive

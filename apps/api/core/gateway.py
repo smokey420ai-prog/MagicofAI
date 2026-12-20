@@ -33,7 +33,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from . import acceptance, plans, providers
+from . import acceptance, free_models, plans, providers
 from .config import settings
 
 # --- image style presets (owned by the parallel redesign worker) -----------
@@ -105,6 +105,8 @@ QUALITY: dict[tuple[str, str], float] = {
 }
 #: Quality of any stub route (fake output is never "good").
 STUB_QUALITY = 0.30
+# Dec 19, 2026: full free-model catalog quality scores merge in.
+QUALITY.update(free_models.QUALITY_MAP)
 
 
 def apply_image_style(prompt: str, style: str | None = None) -> str:
@@ -161,13 +163,9 @@ def _real_model_for(provider: str, job_type: str, tier: str) -> str:
     # model; code jobs use the coder model. Standard/efficient jobs keep
     # the fast free defaults (cascade: cheap first, escalate on hard).
     if capability == "text" and tier == "reasoning":
-        return {
-            "gemini": "gemini-3.8-flash",
-            "openrouter": "nvidia/nemotron-3-ultra-550b-a55b:free",
-            "cloudflare_workers_ai": "@cf/openai/gpt-oss-120b",
-        }.get(provider, model)
-    if capability == "text" and job_type == "code" and provider == "cloudflare_workers_ai":
-        return "@cf/qwen/qwen2.5-coder-32b-instruct"
+        return free_models.REASONING_MODELS.get(provider, model)
+    if capability == "text" and job_type == "code":
+        return free_models.CODE_MODELS.get(provider, model)
     return model
 
 
@@ -214,7 +212,7 @@ def _estimate_real_cost_cents(provider: str, model: str, capability: str, prompt
 #: ("Don't use Groq no more") — it is no longer a free route here.
 #: Cloudflare Workers AI joined the free routes Dec 10, 2026 (live: token
 #: verifies 200, 52 models listed, real inference reply).
-FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations", "cohere", "siliconflow"})  # cloud only (Dec 19, 2026)
+FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations", "cohere", "siliconflow", "kilo", "zai"})  # cloud only (Dec 19, 2026)
 
 
 def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,

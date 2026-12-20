@@ -1204,6 +1204,53 @@ class SiliconFlowAdapter(OpenAICompatibleAdapter):
                          api_key=settings.SILICONFLOW_API_KEY)
 
 
+
+class KiloAdapter(OpenAICompatibleAdapter):
+    """Kilo Gateway free models (Dec 19, 2026) — anonymous :free lane,
+    ~100-200 req/hr per IP, no signup/card. Verified live Dec 19, 2026
+    (kilo-auto/free answered). Fallback only: prompts may train
+    upstream, no SLA. Opt-in via KILO_FREE_ENABLED=true (same rule as
+    Pollinations) so tests stay deterministic; optional KILO_API_KEY
+    raises limits. Only :free models defaulted — can never spend."""
+
+    name = "kilo"
+    display_name = "Kilo Gateway (free models)"
+    capabilities = frozenset({"text"})
+    default_models = {"text": "kilo-auto/free"}
+    paid_only = False
+    free_tier = "Free :free models anonymous ~100-200 req/hr/IP, no card"
+    not_configured_note = "Keyless free lane; set KILO_FREE_ENABLED=true"
+
+    def __init__(self):
+        super().__init__(base_url="https://ai-gateway.kilo.ai/api/v1",
+                         api_key=settings.KILO_API_KEY or "anonymous")
+
+    def is_configured(self) -> bool:
+        import os
+        return os.environ.get("KILO_FREE_ENABLED", "").strip().lower() in ("1", "true", "yes") or bool(settings.KILO_API_KEY)
+
+
+class ZaiAdapter(OpenAICompatibleAdapter):
+    """Z.ai (Zhipu GLM) free models (Dec 19, 2026): GLM-4.7-Flash and
+    GLM-4.5-Flash $0 permanently, no card, OpenAI-compatible. Key
+    pending James signup. Only free Flash models defaulted."""
+
+    name = "zai"
+    display_name = "Z.ai GLM (free Flash)"
+    capabilities = frozenset({"text"})
+    default_models = {"text": "glm-4.7-flash"}
+    paid_only = False
+    free_tier = "GLM-4.7-Flash / GLM-4.5-Flash free permanently, no card"
+    not_configured_note = "Free: create key at z.ai, set ZAI_API_KEY"
+
+    def __init__(self):
+        super().__init__(base_url="https://api.z.ai/api/paas/v4",
+                         api_key=settings.ZAI_API_KEY)
+
+    def is_configured(self) -> bool:
+        return bool(settings.ZAI_API_KEY)
+
+
 class PollinationsTextAdapter(BaseProvider):
     """Pollinations text generation — free, keyless (text.pollinations.ai).
 
@@ -1278,6 +1325,8 @@ ADAPTERS: dict[str, type[BaseProvider]] = {
     "pollinations": PollinationsTextAdapter,
     "cohere": CohereAdapter,
     "siliconflow": SiliconFlowAdapter,
+    "kilo": KiloAdapter,
+    "zai": ZaiAdapter,
     "custom": CustomOpenAIAdapter,
 }
 

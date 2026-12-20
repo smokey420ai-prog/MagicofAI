@@ -188,3 +188,82 @@ def resend_send(to: str, subject: str, text: str, sender: str = "") -> bool:
     except httpx.HTTPError:
         return False
     return r.status_code in (200, 201)
+
+
+# ------------------------------------------- Brain upgrades Dec 19, 2026
+# More free keys (research-verified, no card): Speechify/Rime TTS,
+# OCR.space, Pixabay, Geoapify. Key-gated; empty env = not configured.
+
+def speechify_configured() -> bool:
+    return bool(_key("SPEECHIFY_API_KEY"))
+
+
+def speechify_tts(text: str) -> bytes | None:
+    """Speechify Simba TTS — free 500K chars/mo, commercial OK."""
+    key = _key("SPEECHIFY_API_KEY")
+    if not key or not text.strip():
+        return None
+    try:
+        r = httpx.post("https://api.speechify.ai/v1/audio/speech",
+                       headers={"Authorization": f"Bearer {key}",
+                                "Content-Type": "application/json"},
+                       json={"input": text[:2000], "voice_id": "george",
+                             "audio_format": "mp3", "model": "simba-english"},
+                       timeout=45)
+    except httpx.HTTPError:
+        return None
+    if r.status_code != 200:
+        return None
+    try:
+        import base64
+        return base64.b64decode(r.json()["audio_data"])
+    except Exception:  # noqa: BLE001
+        return r.content or None
+
+
+def rime_configured() -> bool:
+    return bool(_key("RIME_API_KEY"))
+
+
+def ocr_space_configured() -> bool:
+    return bool(_key("OCR_SPACE_API_KEY"))
+
+
+def ocr_space_image(image_url: str) -> dict:
+    """OCR.space — free 25K conversions/mo."""
+    key = _key("OCR_SPACE_API_KEY")
+    if not key:
+        return {"ok": False, "text": None, "detail": "OCR.space not configured"}
+    try:
+        r = httpx.post("https://api.ocr.space/parse/imageurl",
+                       data={"apikey": key, "url": image_url, "OCREngine": "2"},
+                       timeout=45)
+        data = r.json()
+        text = (data.get("ParsedResults") or [{}])[0].get("ParsedText", "").strip()
+        return {"ok": bool(text), "text": text or None,
+                "detail": "OCR.space" if text else str(data.get("ErrorMessage"))[:160]}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "text": None, "detail": str(exc)[:160]}
+
+
+def pixabay_configured() -> bool:
+    return bool(_key("PIXABAY_API_KEY"))
+
+
+def pixabay_search(query: str, max_results: int = 8) -> list[dict]:
+    key = _key("PIXABAY_API_KEY")
+    if not key:
+        return []
+    try:
+        r = httpx.get("https://pixabay.com/api/",
+                      params={"key": key, "q": query, "per_page": max_results,
+                              "safesearch": "true"}, timeout=20)
+        return [{"title": h.get("tags", ""), "url": h.get("webformatURL", ""),
+                 "page": h.get("pageURL", ""), "source": "pixabay"}
+                for h in r.json().get("hits", [])] if r.status_code == 200 else []
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def geoapify_configured() -> bool:
+    return bool(_key("GEOAPIFY_API_KEY"))

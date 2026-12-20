@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import acceptance, gateway, providers
+from core import acceptance, free_models, gateway, providers
 from core.deps import get_db
 from core.security import get_current_user, require_owner
 from schemas.gateway import (
@@ -168,3 +168,10 @@ def check_acceptance(payload: AcceptanceCheckIn, user: m.User = Depends(get_curr
         from fastapi import HTTPException
 
         raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.get("/free-models")
+def list_free_models(user: m.User = Depends(require_owner)):
+    """Owner-only free model catalog (Dec 19, 2026): every genuinely
+    free model routed by the brain, quality-ranked, 0 paid models."""
+    return free_models.catalog()

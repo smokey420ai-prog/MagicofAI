@@ -99,6 +99,16 @@ def _execute_cycle(db: Session, user: m.User, cycle: m.BrainCycle, dry_run: bool
             # + R&D agents research new AI technology online and stream
             # findings into the motherboard. Best-effort — a failed pass
             # never fails the cycle. Dry runs skip it (no writes).
+            # Brain evaluations + free-model drift (Dec 19, 2026):
+            # deterministic eval gate + live OpenRouter free-list check
+            # so upgrades only auto-apply while evals stay green and a
+            # model that stops being free is detected, never spent on.
+            try:
+                from core import eval_suite, free_models
+                cycle_eval = eval_suite.run_eval_suite(db)
+                cycle_drift = free_models.openrouter_free_drift()
+            except Exception:
+                cycle_eval, cycle_drift = {}, {}
             try:
                 from core import brain_research_stream
                 stream = brain_research_stream.run_stream(db, user, origin="scheduled")
@@ -106,7 +116,9 @@ def _execute_cycle(db: Session, user: m.User, cycle: m.BrainCycle, dry_run: bool
             except Exception:
                 stream_entries = 0
         cycle.findings = {"per_core": {k: len(v) for k, v in findings.items()}, "total": total,
-                          "research_stream_entries": stream_entries}
+                          "research_stream_entries": stream_entries,
+                          "eval_suite": locals().get("cycle_eval", {}),
+                          "free_model_drift": locals().get("cycle_drift", {})}
         cycle.proposals = proposals
         cycle.applied = applied
         cycle.queued = queued
