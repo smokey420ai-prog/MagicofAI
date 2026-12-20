@@ -326,6 +326,22 @@ class Settings(BaseSettings):
     # Requesty free plan (200 free-model req/day). Keys by James signup.
     LLM7_API_KEY: str = ""
     REQUESTY_API_KEY: str = ""
+    # MCP servers (Dec 20 2026): owner-connected MCP/AI servers.
+    MCP_SERVER_TOKEN: str = ""
+    CONTEXT7_API_KEY: str = ""
+    GITHUB_MCP_TOKEN: str = ""
+    SENTRY_MCP_TOKEN: str = ""
+    MCP_SERVERS_JSON: str = ""
+    # Terabyte-ready storage slots (free tiers; paid 1TB needs approval)
+    R2_ACCOUNT_ID: str = ""
+    R2_ACCESS_KEY_ID: str = ""
+    R2_SECRET_ACCESS_KEY: str = ""
+    R2_BUCKET: str = ""
+    B2_KEY_ID: str = ""
+    B2_APPLICATION_KEY: str = ""
+    B2_BUCKET: str = ""
+    SUPABASE_URL: str = ""
+    SUPABASE_SERVICE_KEY: str = ""
 
     # Dec 20, 2026 more-free-LLM addendum (core/free_lanes.py):
     # permanent/renewable free lanes + finite trial lanes (fallback

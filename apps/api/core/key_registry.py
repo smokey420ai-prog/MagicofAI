@@ -69,6 +69,8 @@ REGISTRY: dict[str, dict] = {
     "ovh": ("OVHcloud AI Endpoints (keyless opt-in)", "model",
             ["OVH_AI_ENDPOINTS_ENABLED", "OVH_BASE_URL", "OVH_MODEL", "OVH_API_KEY"], "presence"),
     "gonka": ("Gonka broker (1M tokens/mo free)", "model", ["GONKA_BROKER_API_KEY"], "presence"),
+    "storage_tiers": ("Terabyte-ready storage (R2/B2/Supabase free tiers)", "storage", ["R2_ACCOUNT_ID","R2_ACCESS_KEY_ID","R2_SECRET_ACCESS_KEY","R2_BUCKET","B2_KEY_ID","B2_APPLICATION_KEY","B2_BUCKET","SUPABASE_URL","SUPABASE_SERVICE_KEY"], "presence"),
+    "mcp_servers": ("MCP / AI servers (owner-connected)", "ai-network", ["MCP_SERVER_TOKEN","CONTEXT7_API_KEY","GITHUB_MCP_TOKEN","SENTRY_MCP_TOKEN","MCP_SERVERS_JSON"], "presence"),
     "you": ("You.com search ($100/60d credit)", "research", ["YDC_API_KEY"], "presence"),
     "speechmatics": ("Speechmatics STT ($100/12mo credit)", "audio", ["SPEECHMATICS_API_KEY"], "presence"),
     "gladia": ("Gladia STT (€50/1yr credit)", "audio", ["GLADIA_API_KEY"], "presence"),

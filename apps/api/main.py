@@ -34,7 +34,7 @@ import db_models as m  # noqa: E402
 from core.config import settings  # noqa: E402
 from core.deps import SessionLocal, effective_env, init_db, is_prod_or_serverless, maybe_seed, should_init_db  # noqa: E402
 from core.tracing import CorrelationIdMiddleware  # noqa: E402
-from routers import agent_factory, blueprint, companions, crypto_agents, credits, agents, analytics, assistant, auth, billing, brain, brain_learning, characters, cloudmine, code, consent, cost, cron, evals, feed, finance, gateway, graph, keyforge, learning, makers, marketplace, music, mfa, news, nexus, owner, pipeline, planning, promo, rag, rd, rules, search, self_repair, services, share, studios, subscriptions, support, tools, trading, tv_movie, users, v11, v11_gaps, vision, voice, wallpapers, weather, worlds  # noqa: E402
+from routers import agent_factory, blueprint, companions, crypto_agents, credits, agents, analytics, assistant, auth, billing, brain, brain_learning, characters, cloudmine, code, consent, cost, cron, evals, feed, finance, gateway, graph, keyforge, learning, makers, marketplace, mcp, music, mfa, news, nexus, owner, pipeline, planning, promo, rag, rd, rules, search, self_repair, services, share, storage, studios, subscriptions, support, tools, trading, tv_movie, users, v11, v11_gaps, vision, voice, wallpapers, weather, worlds  # noqa: E402
 import ws  # noqa: E402
 
 
@@ -211,6 +211,8 @@ def create_app() -> FastAPI:
     app.include_router(share.router)
     app.include_router(brain_learning.router)
     app.include_router(blueprint.router)
+    app.include_router(mcp.router)
+    app.include_router(storage.router)
 
     # WebSocket routes
     app.include_router(ws.router)
