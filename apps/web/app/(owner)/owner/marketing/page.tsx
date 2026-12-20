@@ -48,7 +48,6 @@ export default async function MarketingPage() {
   if (campaigns === null) {
     return (
       <div className="space-y-6">
-        <DemoBanner />
         <FeaturePage
           icon="📣"
           title="Marketing & Promotions"

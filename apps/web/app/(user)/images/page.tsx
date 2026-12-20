@@ -1,20 +1,15 @@
-import FeaturePage from "@/components/FeaturePage";
-import StudioJobRunner from "@/components/StudioJobRunner";
+import RealStudioClient from "@/components/RealStudioClient";
 
-export const metadata = { title: "Image Studio" };
+export const metadata = { title: "🖼️ Image Studio — Magic of AI" };
 
 export default function Page() {
   return (
-    <FeaturePage
-      icon="🖼️"
-      title="Image Studio"
-      sub="Art & illustration — Starter: capped generations, Creator: uncapped (fair use)"
-      status={{ kind: "demo", detail: "Generations run through the demo studio job pipeline (POST /api/studios/jobs) — simulated renders, not real model calls. No paid provider is called." }}
-      
-      
-    >
-      <StudioJobRunner jobType="image" title="Image Studio" placeholder="Neon harbor at midnight, cinematic…"  />
-      
-    </FeaturePage>
+    <div className="space-y-6">
+      <div>
+        <h1 className="page-title">🖼️ Image Studio</h1>
+        <p className="page-sub">Real AI images in any style — saved to your Universe</p>
+      </div>
+      <RealStudioClient mode="image" placeholder="A galaxy wizard casting a nebula spell…" />
+    </div>
   );
 }

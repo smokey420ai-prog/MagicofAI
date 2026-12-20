@@ -1,18 +1,15 @@
-import FeaturePage from "@/components/FeaturePage";
+import RealStudioClient from "@/components/RealStudioClient";
 
-export const metadata = { title: "Video Studio" };
+export const metadata = { title: "🎬 Video Studio — Magic of AI" };
 
 export default function Page() {
   return (
-    <FeaturePage
-      icon="🎬"
-      title="Video Studio"
-      sub="Short-form & long-form video — Creator plan · Phase 3"
-      status={{ kind: "planned", detail: "Full video generation is deferred to Phase 3 per the launch plan. Generate storyboards in Image Studio and scripts in Story Studio for now." }}
-      tierFeature="video-studio" tierFeatureName="Video Studio"
-      links={[{ href: "/images", label: "Open Image Studio", primary: true }, { href: "/stories", label: "Open Story Studio" }]}
-    >
-      
-    </FeaturePage>
+    <div className="space-y-6">
+      <div>
+        <h1 className="page-title">🎬 Video Studio</h1>
+        <p className="page-sub">Real storyboard frames for your scenes (full video rendering is cloud-GPU bound — frames + scripts are real today)</p>
+      </div>
+      <RealStudioClient mode="storyboard" placeholder="Opening shot: starship over a violet nebula city…" />
+    </div>
   );
 }

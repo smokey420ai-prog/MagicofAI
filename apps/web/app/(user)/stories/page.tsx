@@ -1,6 +1,6 @@
 import FeaturePage from "@/components/FeaturePage";
 import StoriesClient from "@/components/StoriesClient";
-import StudioJobRunner from "@/components/StudioJobRunner";
+import RealStudioClient from "@/components/RealStudioClient";
 import Link from "next/link";
 
 export const metadata = { title: "Story Studio" };
@@ -15,8 +15,7 @@ export const metadata = { title: "Story Studio" };
  *
  * Story records are server-backed (GET/POST/PATCH /v1/stories via
  * the signed-in proxy) — see components/StoriesClient.tsx. The
- * generator below is still the demo studio job pipeline: simulated
- * renders, not real model calls. No paid provider is called.
+ * generator below is a real model call saved to Universe.
  */
 export default function Page() {
   return (
@@ -24,7 +23,7 @@ export default function Page() {
       icon="📝"
       title="Story Studio"
       sub="Stories, scripts & chapters — included on every plan"
-      status={{ kind: "demo", detail: "Story records save to the server when the /stories backend is live (the panel below says so if it is not). Generations below run through the demo studio job pipeline — simulated renders, not real model calls. No paid provider is called." }}
+      status={{ kind: "live", detail: "Story records save to the server; generation below is a real model call saved to your Universe." }}
       links={[{ href: "/worlds", label: "Build the world first" }, { href: "/tv", label: "Turn it into an episode" }]}
     >
       <StoriesClient />
@@ -32,7 +31,7 @@ export default function Page() {
         Episodes &amp; scenes: open any story above and use its <b className="text-slate-200">Episodes →</b> link
         to manage that story&apos;s episodes (15-minute pacing template) and each episode&apos;s scenes and script text.
       </p>
-      <StudioJobRunner jobType="text" title="Story Studio" placeholder="A logline, a theme, a wild idea…" />
+      <RealStudioClient mode="story" placeholder="A logline, a theme, a wild idea…" />
       <p className="text-sm text-slate-400">
         Put Yourself Into the Story: pick a story, pick an authorized avatar, confirm likeness +
         voice permissions (see the consent records on <Link href="/companions" className="text-fuchsia-300 underline">Companions</Link>),

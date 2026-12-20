@@ -2,7 +2,7 @@ import Link from "next/link";
 import Card from "@/components/Card";
 import { fetchOwnerJson } from "@/lib/ownerApi";
 import LiveDataPanel from "@/components/LiveDataPanel";
-import DemoBanner from "@/components/DemoBanner";
+import BackendUnavailable from "@/components/BackendUnavailable";
 import SvgChart from "@/components/SvgChart";
 import { finance, money } from "@/lib/mock";
 
@@ -83,7 +83,7 @@ function MockOverview() {
 
 /**
  * Wired to the real API: when the backend answers, live records
- * render; otherwise the demo UI renders with a DemoBanner.
+ * render; otherwise an honest unavailable state renders (no invented figures).
  */
 export default async function Page() {
   const data = await fetchOwnerJson("/owner/overview");
@@ -100,8 +100,7 @@ export default async function Page() {
   }
   return (
     <div className="space-y-6">
-      <DemoBanner />
-      <MockOverview />
+      <BackendUnavailable what="owner" />
     </div>
   );
 }

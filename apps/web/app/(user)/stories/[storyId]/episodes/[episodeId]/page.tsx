@@ -18,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ storyId: stri
       icon="🎞️"
       title="Scenes"
       sub="Scenes for one episode — script text & status, saved on the server"
-      status={{ kind: "demo", detail: "Scene records save to the server when the /scenes backend is live (the panel below says so if it is not). No scene rendering is wired here — no generation is claimed." }}
+      status={{ kind: "live", detail: "Records save to the server; generate storyboard frames and script text for real in the studios." }}
       links={[{ href: `/stories/${storyId}/episodes`, label: "Back to episodes" }, { href: "/stories", label: "Stories" }]}
     >
       <ScenesClient storyId={storyId} episodeId={episodeId} />

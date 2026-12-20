@@ -20,7 +20,7 @@ export default async function Page({ params }: { params: Promise<{ storyId: stri
       icon="🎬"
       title="Episodes"
       sub="Episodes & scenes for one story — saved on the server"
-      status={{ kind: "demo", detail: "Episode records save to the server when the /episodes backend is live (the panel below says so if it is not). The 15-minute pacing is a template, not a promise of a rendered clip. No generation is wired here." }}
+      status={{ kind: "live", detail: "Records save to the server; generate storyboard frames and script text for real in the studios." }}
       links={[{ href: "/stories", label: "Back to stories" }, { href: "/tv", label: "TV & Movie Studio" }]}
     >
       <EpisodesClient storyId={storyId} />

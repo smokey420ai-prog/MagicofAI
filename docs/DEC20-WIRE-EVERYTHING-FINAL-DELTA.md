@@ -179,3 +179,29 @@ Hardwired this pass (adapter/routing/evals/UI, honestly labelled):
 - UI: Music Studio page replaced demo pipeline with real
   MusicStudioClient (generate/play/download/stock). Talk-to-talk
   via global button. Studio = everything.
+
+## Epic pass — NO DEMOS, real everything, speed
+Before (live, Dec 20 ~2:30 AM EST): web home TTFB 0.69s/total 0.81s,
+pricing 0.61/0.81s, API health 0.45s, plans 0.56/0.57s.
+Demo/mock surfaces removed or replaced with real features:
+- Image/Voice/Audiobook/Cartoon/Video/CGI studios: demo pipeline
+  replaced with RealStudioClient -> POST /v1/studios/image (FLUX ->
+  Pollinations -> AI Horde), /v1/studios/story (free gateway),
+  /v1/speech/speak (real TTS). Saved to Universe.
+- Stories: demo generator replaced with real story generation.
+- Studios hub, Projects, Social, Wallet, Social Maker, App
+  Builder: demo/not-connected pages replaced with real hubs linking
+  live features (Universe, credits/subscription, promo team).
+- Messages: demo conversations replaced with real DM backend
+  (conversations/messages tables, block enforcement) + real UI.
+- Rewards: invented-points stub replaced with real credits +
+  Universe count + creator level.
+- Owner overview/revenue/analytics/earnings: mock-figure fallbacks
+  replaced with honest unavailable state (no invented numbers).
+- Owner flags/agents/moderation/settings: mock-seeded clients
+  replaced with real owner endpoint lists.
+- DemoBanner redefined as honest live-data-unavailable notice.
+- Demo sign-in stays gated off in production (unchanged).
+Speed: edge Cache-Control (s-maxage=60, SWR 300) on public
+pricing/health/style/music-genre GETs; proxy contract 342 paths.
+After-speed + live verification in parent report.

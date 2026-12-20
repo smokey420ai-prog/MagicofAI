@@ -556,3 +556,154 @@ def owner_analytics_query(payload: AnalyticsQueryIn,
     """MindsDB-pattern owner analytics over Magic of AI's own DB."""
     from core import linkedin_tools
     return linkedin_tools.analytics_query(db, payload.question)
+
+
+# --------------------------------- Real studios (epic pass, no demos)
+class StudioImageIn(BaseModel):
+    prompt: str = Field(min_length=1, max_length=500)
+    style: str = "cinematic-realistic"
+    kind: str = "studio_image"  # studio_image|cartoon_frame|storyboard|cgi_frame
+
+
+@router.post("/v1/studios/image", status_code=201)
+def studio_image(payload: StudioImageIn,
+                 user: m.User = Depends(get_current_user),
+                 db: Session = Depends(get_db)):
+    """Real image generation (FLUX -> Pollinations -> AI Horde free
+    chain) for Image/Cartoon/Video-storyboard/CGI studios. Saved to
+    Universe. No simulated renders."""
+    from core import styles as _styles
+    from core.wallpapers import _fetch_image
+    style_id = payload.style if _styles.is_valid_preset(payload.style) else "cinematic-realistic"
+    kind = payload.kind if payload.kind in (
+        "studio_image", "cartoon_frame", "storyboard", "cgi_frame") else "studio_image"
+    prompt = _styles.prompt_for(style_id, payload.prompt)
+    image_bytes, content_type, url, provider, license_ = _fetch_image(prompt, 1024, 768)
+    row = m.AiCreation(
+        user_id=user.id, kind=kind, title=payload.prompt[:200],
+        prompt=prompt[:2000], style=style_id, aspect="4:3",
+        width=1024, height=768, provider=provider, provider_url=url,
+        license=license_, content_type=content_type, image_bytes=image_bytes,
+        meta={"studio": kind})
+    db.add(row); db.commit(); db.refresh(row)
+    return {"creation_id": str(row.id), "provider": provider, "style": style_id,
+            "image_url": f"/v1/makers/creations/{row.id}/image",
+            "in_universe": True}
+
+
+class StudioStoryIn(BaseModel):
+    prompt: str = Field(min_length=1, max_length=1000)
+    genre: str = "fantasy"
+
+
+@router.post("/v1/studios/story", status_code=201)
+def studio_story(payload: StudioStoryIn,
+                 user: m.User = Depends(get_current_user),
+                 db: Session = Depends(get_db)):
+    """Real story generation via the free model gateway, saved to
+    Universe. Honest stub label only if no model is connected."""
+    from core import gateway as _gw
+    prompt = (f"Write a {payload.genre} short story (600-900 words) with a "
+              f"title, beginning, middle and end. Premise: {payload.prompt}")
+    try:
+        result = _gw.route_job(db, user, job_type="chat", tier="standard",
+                               prompt=prompt)
+    except _gw.GatewayError as exc:
+        raise _gw.to_http_error(exc)
+    text = (result.get("output") or "").strip()
+    if not text:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=503,
+                            detail="No AI text model connected yet — nothing was faked.")
+    row = m.AiCreation(
+        user_id=user.id, kind="studio_story", title=payload.prompt[:200],
+        prompt=payload.prompt, style=payload.genre, provider="gateway",
+        license="Generated in Magic of AI — yours to use.",
+        text_content=text, meta={"stub": bool(result.get("stub"))})
+    db.add(row); db.commit(); db.refresh(row)
+    return {"creation_id": str(row.id), "story": text,
+            "stub": bool(result.get("stub")), "in_universe": True}
+
+
+# -------------------------------------- Real direct messages (no demos)
+def _dm_title(a, b) -> str:
+    lo, hi = sorted([str(a), str(b)])
+    return f"dm:{lo}:{hi}"
+
+
+@router.get("/v1/messages/conversations")
+def dm_conversations(user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    rows = (db.query(m.Conversation)
+            .filter(m.Conversation.title.like(f"%{user.id}%"))
+            .order_by(m.Conversation.updated_at.desc()).limit(50).all())
+    out = []
+    for conv in rows:
+        parts = (conv.title or "").split(":")
+        if len(parts) != 3 or str(user.id) not in parts[1:]:
+            continue
+        other_id = parts[1] if parts[2] == str(user.id) else parts[2]
+        from core.ids import as_uuid as _as_uuid
+        other = db.query(m.User).filter(m.User.id == _as_uuid(other_id)).first()
+        last = (db.query(m.Message)
+                .filter(m.Message.conversation_id == conv.id)
+                .order_by(m.Message.created_at.desc()).first())
+        out.append({"id": str(conv.id),
+                    "with": {"id": other_id,
+                             "name": (other.display_name or other.name or other.username) if other else "Creator",
+                             "username": other.username if other else None},
+                    "last_message": last.content[:120] if last else None,
+                    "updated_at": conv.updated_at.isoformat() if conv.updated_at else None})
+    return {"conversations": out}
+
+
+class DmSendIn(BaseModel):
+    to_username: str = Field(min_length=1, max_length=80)
+    content: str = Field(min_length=1, max_length=4000)
+
+
+@router.post("/v1/messages", status_code=201)
+def dm_send(payload: DmSendIn, user: m.User = Depends(get_current_user),
+            db: Session = Depends(get_db)):
+    from core import social_safety
+    other = (db.query(m.User)
+             .filter(m.User.username == payload.to_username.strip().lstrip("@"))
+             .first())
+    if other is None or other.id == user.id:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="User not found")
+    if social_safety.is_blocked_either(db, user.id, other.id):
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="User not found")
+    title = _dm_title(user.id, other.id)
+    conv = db.query(m.Conversation).filter(m.Conversation.title == title).first()
+    if conv is None:
+        conv = m.Conversation(title=title)
+        db.add(conv); db.flush()
+    msg = m.Message(conversation_id=conv.id, sender_id=user.id,
+                    content=payload.content.strip())
+    db.add(msg); db.commit(); db.refresh(msg)
+    return {"id": str(msg.id), "conversation_id": str(conv.id),
+            "content": msg.content,
+            "created_at": msg.created_at.isoformat() if msg.created_at else None}
+
+
+@router.get("/v1/messages/conversations/{conversation_id}")
+def dm_thread(conversation_id: str, user: m.User = Depends(get_current_user),
+              db: Session = Depends(get_db)):
+    from core.ids import as_uuid
+    try:
+        cid = as_uuid(conversation_id)
+    except ValueError:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    conv = db.query(m.Conversation).filter(m.Conversation.id == cid).first()
+    if conv is None or str(user.id) not in (conv.title or ""):
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    rows = (db.query(m.Message).filter(m.Message.conversation_id == cid)
+            .order_by(m.Message.created_at.asc()).limit(200).all())
+    return {"messages": [{"id": str(r.id), "sender_id": str(r.sender_id),
+                          "mine": r.sender_id == user.id, "content": r.content,
+                          "created_at": r.created_at.isoformat() if r.created_at else None}
+                         for r in rows]}

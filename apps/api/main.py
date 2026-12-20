@@ -123,6 +123,22 @@ def create_app() -> FastAPI:
                 pass
         return response
 
+
+    # Speed (epic pass): public catalog/pricing GETs are cacheable at
+    # the edge for 60s (stale-while-revalidate 300s) — faster pages,
+    # fewer cold function hits. Authenticated/personal data never cached.
+    _CACHEABLE = ("/subscriptions/plans", "/health", "/characters/styles/presets",
+                  "/characters/effects", "/v1/music/genres")
+
+    @app.middleware("http")
+    async def _cache_public(request: Request, call_next):
+        response = await call_next(request)
+        if request.method == "GET" and request.url.path in _CACHEABLE \
+                and response.status_code == 200:
+            response.headers["Cache-Control"] = \
+                "public, s-maxage=60, stale-while-revalidate=300"
+        return response
+
     # REST routers
     app.include_router(auth.router)
     app.include_router(users.router)

@@ -1,13 +1,12 @@
-/** Amber banner shown whenever a page renders demo/mock figures
- *  because the backend API is not connected in this build. */
+/** Honest unavailable notice (epic pass: NO DEMOS). Shown only when
+ *  the backend didn't answer — no demo/mock figures are ever shown. */
 export default function DemoBanner({ what = "the figures on this page" }: { what?: string }) {
   return (
     <div className="rounded-xl border border-amber-400/30 bg-amber-400/[0.07] p-4">
-      <p className="text-sm font-semibold text-amber-200">⚠️ Demo data — not connected yet</p>
+      <p className="text-sm font-semibold text-amber-200">⚠️ Live data unavailable right now</p>
       <p className="mt-1 text-sm text-slate-300">
-        The backend API is not connected in this build, so {what} are placeholders from the
-        demo dataset — not real platform data. A displayed balance is not a withdrawable
-        balance, and a subscription record is not proof of payment.
+        The backend didn&apos;t answer, so {what} aren&apos;t shown — Magic of AI never
+        displays invented numbers. Refresh in a moment.
       </p>
     </div>
   );

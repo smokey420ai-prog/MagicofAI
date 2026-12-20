@@ -1,18 +1,15 @@
-import FeaturePage from "@/components/FeaturePage";
+import RealStudioClient from "@/components/RealStudioClient";
 
-export const metadata = { title: "CGI & 3D Studio" };
+export const metadata = { title: "🧊 CGI & 3D Studio — Magic of AI" };
 
 export default function Page() {
   return (
-    <FeaturePage
-      icon="🧊"
-      title="CGI & 3D Studio"
-      sub="3D scenes, rigs & renders — Creator plan"
-      status={{ kind: "planned", detail: "CGI & 3D Studio is a later phase per the launch plan. The Avatar Studio covers character building today." }}
-      tierFeature="cgi-3d-studio" tierFeatureName="CGI & 3D Studio"
-      links={[{ href: "/avatar", label: "Open Avatar Maker", primary: true }]}
-    >
-      
-    </FeaturePage>
+    <div className="space-y-6">
+      <div>
+        <h1 className="page-title">🧊 CGI & 3D Studio</h1>
+        <p className="page-sub">Real CGI-style frames + 3D companions</p>
+      </div>
+      <RealStudioClient mode="cgi_frame" placeholder="A CGI galaxy dragon with crystal scales…" />
+    </div>
   );
 }

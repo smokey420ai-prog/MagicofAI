@@ -181,10 +181,7 @@ export default function CreatePage() {
         </section>
       ))}
       <p className="text-xs text-slate-500">
-        Studios marked Creator run on the demo generation pipeline in this build — simulated
-        renders, not real model calls. Starter limits (caps, character/world/project counts) are
-        enforced once the entitlements endpoint is connected.
-      </p>
+        Every studio generates for real and saves to your Universe. </p>
     </div>
   );
 }

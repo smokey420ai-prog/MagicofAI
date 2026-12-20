@@ -224,3 +224,35 @@ def test_music_studio_real_generation():
     assert "not a neural music model" in body["honest_note"]
     r = client.get(body["audio_url"], headers=h)
     assert r.status_code == 200 and r.content[:4] == b"RIFF" and len(r.content) > 100_000
+
+
+def test_real_studios_and_messages():
+    from core import wallpapers
+    orig = wallpapers._fetch_image
+    wallpapers._fetch_image = lambda p, w, h: (b"\x89PNG-test", "image/png",
+                                               "https://example.test/x.png",
+                                               "pollinations", "test")
+    try:
+        h = fresh_user()
+        r = client.post("/v1/studios/image", headers=h,
+                        json={"prompt": "galaxy wizard", "style": "2d-anime",
+                              "kind": "cartoon_frame"})
+        assert r.status_code == 201 and r.json()["in_universe"] is True
+    finally:
+        wallpapers._fetch_image = orig
+    # Real DMs between two users.
+    import uuid as _uuid
+    name_b = f"dm{_uuid.uuid4().hex[:8]}"
+    r = client.post("/auth/register", json={
+        "email": f"{name_b}@example.com", "password": PW, "name": "DM B"})
+    assert r.status_code == 201
+    username_b = r.json()["user"]["username"]
+    h = fresh_user()
+    r = client.post("/v1/messages", headers=h,
+                    json={"to_username": username_b, "content": "hello real DM"})
+    assert r.status_code == 201, r.text
+    r = client.get("/v1/messages/conversations", headers=h)
+    assert r.status_code == 200 and len(r.json()["conversations"]) >= 1
+    # Public cache headers for speed.
+    r = client.get("/subscriptions/plans")
+    assert "s-maxage=60" in r.headers.get("cache-control", "")

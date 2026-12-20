@@ -83,6 +83,7 @@ from .models import (
     MediaAsset,
     Memory,
     MemoryEmbedding,
+    Conversation,
     Message,
     MfaEnrollment,
     Miner,
