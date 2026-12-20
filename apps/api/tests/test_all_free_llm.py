@@ -26,7 +26,7 @@ def test_catalog_exhaustive_enriched_no_paid():
     for newest in (("gemini", "gemini-helium"), ("gemini", "gemma-4-31b-it"),
                    ("cohere", "north-mini-code-1.0"),
                    ("requesty", "nvidia/nemotron-3-ultra-550b-a55b"),
-                   ("llm7", "gemma4:31b"), ("gonka", "zai-org-glm-5-3-flash")):
+                   ("llm7", "gemma4:31b"), ("gonka", "zai-org/GLM-5.3-Flash")):
         assert newest in names, newest
     # Owner-excluded / paid never cataloged as free routes
     assert not any(p in ("groq", "sambanova", "openai") for p, _ in names)

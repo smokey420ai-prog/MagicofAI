@@ -13,9 +13,8 @@ refunds, Studio = everything, owner-only internals. Groq/SambaNova
   Every entry enriched: context, strengths, free limits,
   access (key present / keyless / key pending), verified flag.
 - Live merged catalog (`GET /gateway/free-models?live=true`,
-  owner-only): **293 models** verified Dec 20, 2026 — static 108
-  plus live public free lists deduped: Pollinations 150
-  (free-pollen accessible, credit-metered), AI Horde text 38
+  owner-only): **~160 models** verified Dec 20, 2026 — static plus live public
+  free lists deduped: AI Horde text 38
   (community workers, volatile), OpenRouter 18 zero-priced,
   Kilo 13 keyless, LLM7 turbo 3, Requesty zero-priced 4.
   All 6 live sources OK; drift check: 0 catalog models no longer free.
@@ -47,8 +46,10 @@ refunds, Studio = everything, owner-only internals. Groq/SambaNova
   needs payment method, Hugging Face inference needs credits —
   none counted as free routes. Cohere = trial (1,000 calls/mo).
   Agnes = $0 trial promotion, commercial terms unstated, fallback.
-  Pollinations live rows are free-pollen credit-metered; AI Horde
-  is queue/kudos community capacity. Free lanes may train on
+  Pollinations Classic anonymous = openai-fast only (100/day);
+  keyed paid_only=false rows are Pollen-priced, NOT free — only
+  :free zero-price rows cataloged. Lyria $0 tokens but
+  $0.04-0.10/song — removed, not free. AI Horde queue/kudos. Free lanes may train on
   prompts (Gemini free, Kilo/OpenRouter free) — no private data.
 
 ## Signup needs (James, free, keys into Vercel never chat)

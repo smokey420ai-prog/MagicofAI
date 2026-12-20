@@ -17,7 +17,7 @@ def test_free_catalog_all_free_quality_ranked():
     assert cat["paid_models_included"] == 0
     assert all(0 < m["quality"] <= 1 for m in cat["models"])
     names = {m["model"] for m in cat["models"]}
-    for newest in ("gemini-3.8-flash", "google/lyria-4", "kilo-auto/free",
+    for newest in ("gemini-3.8-flash", "gemini-helium", "kilo-auto/free",
                    "glm-4.7-flash", "@cf/qwen/qwen3.8-27b",
                    "@cf/black-forest-labs/flux-2-klein-9b"):
         assert newest in names, newest

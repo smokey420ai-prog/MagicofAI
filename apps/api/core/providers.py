@@ -1345,7 +1345,7 @@ class GonkaAdapter(OpenAICompatibleAdapter):
     OpenAI-compatible. Only catalog free models defaulted."""
     name = "gonka"; display_name = "Gonka Broker (free tokens)"
     capabilities = frozenset({"text"})
-    default_models = {"text": "zai-org-glm-5-3-flash"}
+    default_models = {"text": "zai-org/GLM-5.3-Flash"}
     paid_only = False
     free_tier = "~1M tokens/month free (SMS verification), 6 RPM"
     not_configured_note = "Free: signup at app.gonkabroker.com, set GONKA_BROKER_API_KEY"

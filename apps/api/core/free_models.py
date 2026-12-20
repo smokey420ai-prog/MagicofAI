@@ -69,9 +69,6 @@ FREE_MODELS: list[dict] = [
     {"provider": "gemini", "model": "gemini-3-flash-preview", "capability": "text", "quality": 0.86, "note": "preview free"},
     {"provider": "gemini", "model": "gemini-embedding-001", "capability": "embedding", "quality": 0.80, "note": "free embeddings"},
     {"provider": "gemini", "model": "gemini-3.8-flash-tts", "capability": "speech", "quality": 0.85, "note": "free TTS"},
-    {"provider": "openrouter", "model": "google/lyria-4", "capability": "music", "quality": 0.85, "note": "free music gen"},
-    {"provider": "openrouter", "model": "google/lyria-3-pro-preview", "capability": "music", "quality": 0.80, "note": "free music"},
-    {"provider": "openrouter", "model": "google/lyria-3-clip-preview", "capability": "music", "quality": 0.72, "note": "free music clip"},
     {"provider": "cloudflare_workers_ai", "model": "@cf/google/gemma-4-26b-a4b-it", "capability": "text", "quality": 0.74, "note": "new"},
     {"provider": "cloudflare_workers_ai", "model": "@cf/qwen/qwen3.8-27b", "capability": "text", "quality": 0.78, "note": "new"},
     {"provider": "cloudflare_workers_ai", "model": "@cf/meta/llama-4-scout-17b-16e-instruct", "capability": "text", "quality": 0.76, "note": "new multimodal"},
@@ -122,9 +119,9 @@ FREE_MODELS: list[dict] = [
     {"provider": "kilo", "model": "nvidia/nemotron-3.5-lightning:free", "capability": "text", "quality": 0.82, "note": "keyless fast"},
     {"provider": "kilo", "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "capability": "text", "quality": 0.76, "note": "keyless omni"},
     {"provider": "kilo", "model": "openrouter/free", "capability": "text", "quality": 0.70, "note": "keyless router"},
-    {"provider": "gonka", "model": "zai-org-glm-5-3-flash", "capability": "text", "quality": 0.82, "note": "1M tok/mo free, key pending"},
-    {"provider": "gonka", "model": "deepseek-ai-deepseek-v4-flash-0731", "capability": "text", "quality": 0.80, "note": "1M tok/mo free, key pending"},
-    {"provider": "gonka", "model": "minimaxai-minimax-m2-7", "capability": "text", "quality": 0.78, "note": "1M tok/mo free, key pending"},
+    {"provider": "gonka", "model": "zai-org/GLM-5.3-Flash", "capability": "text", "quality": 0.82, "note": "1M tok/mo free, key pending"},
+    {"provider": "gonka", "model": "deepseek-ai/DeepSeek-V4-Flash-0731", "capability": "text", "quality": 0.80, "note": "1M tok/mo free, key pending"},
+    {"provider": "gonka", "model": "MiniMaxAI/MiniMax-M2.7", "capability": "text", "quality": 0.78, "note": "1M tok/mo free, key pending"},
     {"provider": "llm7", "model": "gemma4:31b", "capability": "text", "quality": 0.76, "note": "turbo free token, key pending"},
     {"provider": "llm7", "model": "gpt-oss:20b", "capability": "text", "quality": 0.72, "note": "turbo free token, key pending"},
     {"provider": "llm7", "model": "mistral-Nemo-Instruct-2407", "capability": "text", "quality": 0.62, "note": "turbo free token, key pending"},
@@ -135,6 +132,18 @@ FREE_MODELS: list[dict] = [
     {"provider": "agnes", "model": "agnes-image-2.5-flash", "capability": "image", "quality": 0.70, "note": "$0 trial image, caution"},
     {"provider": "agnes", "model": "agnes-video-2.5-flash", "capability": "video", "quality": 0.65, "note": "$0 trial video, caution"},
     {"provider": "siliconflow", "model": "XingChenAGI/Xing4.0-29B", "capability": "text", "quality": 0.66, "note": "CN free only, real-name; intl $1 credit"},
+    {"provider": "kilo", "model": "stealth/glyph-cluster", "capability": "text", "quality": 0.78, "note": "keyless reasoning, prompts retained"},
+    {"provider": "ovh", "model": "laguna-xs-2.1", "capability": "text", "quality": 0.72, "note": "keyless verified, code"},
+    {"provider": "ovh", "model": "Qwen3.8-27B", "capability": "text", "quality": 0.76, "note": "keyless 2rpm"},
+    {"provider": "ovh", "model": "DeepSeek-V4.1-Flash-1017", "capability": "text", "quality": 0.80, "note": "keyless 1M"},
+    {"provider": "ovh", "model": "gpt-oss-120b", "capability": "text", "quality": 0.82, "note": "keyless reasoning"},
+    {"provider": "ovh", "model": "gpt-oss-20b", "capability": "text", "quality": 0.72, "note": "keyless fast"},
+    {"provider": "ovh", "model": "gemma-4-26b-a4b", "capability": "text", "quality": 0.74, "note": "keyless vision"},
+    {"provider": "ovh", "model": "Mistral-Small-3.2-24B-Instruct-2506", "capability": "text", "quality": 0.70, "note": "keyless vision"},
+    {"provider": "ovh", "model": "Meta-Llama-3_3-70B-Instruct", "capability": "text", "quality": 0.74, "note": "keyless"},
+    {"provider": "ovh", "model": "Qwen3.5-397B-A17B", "capability": "text", "quality": 0.82, "note": "keyless big MoE"},
+    {"provider": "ovh", "model": "Qwen2.5-VL-72B-Instruct", "capability": "text", "quality": 0.74, "note": "keyless vision"},
+    {"provider": "pollinations", "model": "community/YoannDev90/vercel-nemotron-3.5-lightning:free", "capability": "text", "quality": 0.70, "note": "zero-price keyed, community"},
 ]
 
 
@@ -151,7 +160,7 @@ REASONING_MODELS = {
     "siliconflow": "Qwen/Qwen3-8B",
     "kilo": "kilo-auto/free",
     "zai": "glm-4.7-flash",
-    "gonka": "zai-org-glm-5-3-flash",
+    "gonka": "zai-org/GLM-5.3-Flash",
     "llm7": "gemma4:31b",
     "requesty": "nvidia/nemotron-3-ultra-550b-a55b",
     "agnes": "agnes-3.0-flash",
@@ -162,7 +171,7 @@ CODE_MODELS = {
     "openrouter": "recursive/flint-v1.1:free",
     "gemini": "gemini-helium",
     "cohere": "north-mini-code-1.0",
-    "gonka": "deepseek-ai-deepseek-v4-flash-0731",
+    "gonka": "deepseek-ai/DeepSeek-V4-Flash-0731",
 }
 
 
@@ -268,10 +277,10 @@ def _live_rows(timeout: float = 12.0) -> tuple[list[dict], dict]:
     d = grab("pollinations", "https://gen.pollinations.ai/text/models")
     if isinstance(d, list):
         for m in d:
-            if not m.get("paid_only"):
+            if str(m.get("name", "")).endswith(":free"):
                 rows.append({"provider": "pollinations", "model": m["name"],
                              "capability": "text", "quality": 0.60,
-                             "note": "free-pollen accessible (credit-metered)",
+                             "note": "zero-price keyed community model",
                              "context": m.get("context_length")})
     d = grab("ai_horde", "https://stablehorde.net/api/v2/status/models?type=text")
     if isinstance(d, list):
@@ -311,7 +320,7 @@ def catalog(live: bool = False) -> dict:
     return {"count": len(models), "by_provider": by_provider, "models": models,
             "paid_models_included": 0, "live": live, "live_status": live_status,
             "note": "All free-tier/keyless/free-credit; quality = routing estimate; "
-                    "Pollinations/Horde live rows are credit/queue-metered, never paid-routed."}
+                    "Horde live rows are queue-based community capacity, never paid-routed."}
 
 
 def free_model_drift(timeout: float = 12.0) -> dict:
