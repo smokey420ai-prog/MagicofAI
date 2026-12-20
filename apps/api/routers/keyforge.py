@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import keyforge as kf
+from core import key_health, keyforge as kf
 from core import mfa
 from core.deps import get_db
 from core.ids import as_uuid
@@ -277,3 +277,17 @@ def audit(owner: m.User = Depends(require_owner), db: Session = Depends(get_db),
     return [{"id": str(r.id), "action": r.action, "resource_type": r.resource_type,
              "resource_id": r.resource_id, "details": r.details, "status": r.status,
              "created_at": r.created_at.isoformat() if r.created_at else None} for r in rows]
+
+
+@router.get("/health")
+def key_health_report(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    """True per-key brain health (green/yellow/red/grey + reason +
+    last checked). Owner-only; never returns secret values."""
+    kf.seed_catalog(db, owner)
+    return key_health.health_report(db)
+
+
+@router.post("/health/run")
+def key_health_run(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    """Run every brain key's real tester now and record true health."""
+    return key_health.run_health_sweep(db, owner, respect_intervals=False)

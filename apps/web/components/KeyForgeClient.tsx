@@ -35,6 +35,8 @@ interface IntegrationRow {
   last_test_error?: string | null;
 }
 
+interface KeyHealth { provider: string; display_name: string; state: string; light: string; detail: string; checked_at: string | null; latency_ms: number | null; needs_rotation: boolean; cooldown_until: string | null; }
+const LIGHT: Record<string,string> = { green: "🟢", yellow: "🟡", red: "🔴", grey: "⚪" };
 const STATE_BADGE: Record<string, string> = {
   available: "badge-green",
   "connected-not-tested": "badge-amber",
@@ -55,6 +57,21 @@ export default function KeyForgeClient() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [testing, setTesting] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [health, setHealth] = useState<KeyHealth[]>([]);
+  const [healthSummary, setHealthSummary] = useState<Record<string, number> | null>(null);
+  const [checkingHealth, setCheckingHealth] = useState(false);
+  useEffect(() => {
+    godGet<{ keys: KeyHealth[]; summary: Record<string, number> }>("v1/keyforge/health", true).then((r) => {
+      if (r.live && r.data) { setHealth(r.data.keys); setHealthSummary(r.data.summary); }
+    });
+  }, []);
+  async function runHealth() {
+    setCheckingHealth(true);
+    const r = await godPost<{ keys: KeyHealth[]; summary: Record<string, number> }>("v1/keyforge/health/run", {}, true);
+    setCheckingHealth(false);
+    if (r.live && r.data) { setHealth(r.data.keys); setHealthSummary(r.data.summary); setNotice("Brain key health check complete — true state from real provider calls."); }
+    else setNotice("Health check could not run — backend not connected.");
+  }
 
   useEffect(() => {
     godGet<IntegrationRow[]>("v1/keyforge/integrations", true).then((r) => {
@@ -142,6 +159,27 @@ export default function KeyForgeClient() {
       </div>
 
       {notice && <p className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-2.5 text-sm text-emerald-200">{notice}</p>}
+
+      <section className="galaxy-panel p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-white">🧠 Brain key health</h2>
+          <button className="btn-primary btn-sm min-h-[48px]" disabled={checkingHealth} onClick={runHealth}>
+            {checkingHealth ? "Checking every key…" : "Run health check"}
+          </button>
+        </div>
+        <p className="mt-1 text-sm text-slate-400">
+          {healthSummary ? `🟢 ${healthSummary.healthy ?? 0} healthy · 🟡 ${healthSummary.degraded ?? 0} degraded · 🔴 ${healthSummary.dead ?? 0} dead · ⚪ ${healthSummary.not_configured ?? 0} not configured. The brain routes around degraded/dead keys automatically.` : "Loading true key health…"}
+        </p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {health.map((k) => (
+            <div key={k.provider} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+              <p className="text-sm font-semibold text-white">{LIGHT[k.light] ?? "⚪"} {k.display_name} <span className="font-normal text-slate-400">· {k.state.replace("_", " ")}</span></p>
+              <p className="mt-0.5 text-xs text-slate-400">{k.detail}</p>
+              <p className="text-xs text-slate-500">{k.checked_at ? `Checked ${new Date(k.checked_at).toLocaleString()}` : "Never checked"}{k.latency_ms != null ? ` · ${k.latency_ms}ms` : ""}{k.needs_rotation ? " · rotate via secure entry" : ""}{k.cooldown_until ? ` · routing around until ${new Date(k.cooldown_until).toLocaleTimeString()}` : ""}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className="galaxy-panel p-5">
         <h2 className="text-lg font-bold text-white">Internal app keys</h2>

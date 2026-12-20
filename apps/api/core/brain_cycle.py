@@ -87,6 +87,14 @@ def _execute_cycle(db: Session, user: m.User, cycle: m.BrainCycle, dry_run: bool
                                 applied.append({**entry, "applied": True})
                             else:
                                 queued.append({**entry, "reason": "; ".join(applied_result.get("reasons", []) or ["auto-apply declined"])})
+            # Brain key health re-check (Dec 19, 2026): real testers,
+            # per-key intervals respected so quota-sensitive keys
+            # (Alpha Vantage/Serper/Tavily) are never burned by checks.
+            try:
+                from core import key_health
+                key_health.run_health_sweep(db, user, respect_intervals=True)
+            except Exception:
+                pass
             # Research pass (streaming AI intelligence): the Research core
             # + R&D agents research new AI technology online and stream
             # findings into the motherboard. Best-effort — a failed pass

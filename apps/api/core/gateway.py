@@ -244,6 +244,11 @@ def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
         for name, adapter in configured.items():
             if capability not in adapter.capabilities:
                 continue
+            if getattr(adapter, "paid_only", False):
+                # No-spending rule (Dec 19, 2026): paid-only providers
+                # (Hugging Face inference, OpenAI, fal.ai) never join
+                # automatic routing — a configured key must not spend.
+                continue
             model = _real_model_for(name, job_type, tier)
             if not model:
                 continue
@@ -256,11 +261,17 @@ def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
                 "real": True, "adapter": name, "route": None, "max_retries": 2,
             })
             replaced_stub_providers.add(name)
+    # Brain key health (Dec 19, 2026): keys in cooldown (auth-dead or
+    # rate-limited) route last — the brain goes around them while any
+    # healthy key remains, and only falls back to them if nothing else.
+    from . import key_health as _kh
+    for c in real:
+        c["cooldown"] = bool(_kh.cooldown_until(db, _kh.ADAPTER_TO_KEY.get(c["provider"], c["provider"])))
     if quality_first:
-        real.sort(key=lambda c: (-c["quality"], c["est_cost_cents"]))
+        real.sort(key=lambda c: (c["cooldown"], -c["quality"], c["est_cost_cents"]))
     else:
         # Free routes first (local, then free hosted), then cheapest paid.
-        real.sort(key=lambda c: (0 if c["free"] else 1, c["est_cost_cents"], -c["quality"]))
+        real.sort(key=lambda c: (c["cooldown"], 0 if c["free"] else 1, c["est_cost_cents"], -c["quality"]))
 
     stubs: list[dict] = []
     for route in routes:
@@ -668,8 +679,8 @@ def route_job(
         # (stable — relative order inside each group is preserved). When
         # the provider is not configured it has no real candidates here,
         # so the order is unchanged by construction.
-        candidates = [c for c in candidates if c.get("real") and c["provider"] == preferred_provider] + \
-                     [c for c in candidates if not (c.get("real") and c["provider"] == preferred_provider)]
+        candidates = [c for c in candidates if c.get("real") and c["provider"] == preferred_provider and not c.get("cooldown")] + \
+                     [c for c in candidates if not (c.get("real") and c["provider"] == preferred_provider and not c.get("cooldown"))]
     plan_tier = plans.get_user_tier(db, user)
     check_budget_and_quota(db, user, plan_tier, candidates[0]["est_cost_cents"],
                            charge_credits=charge_credits)
@@ -698,8 +709,22 @@ def route_job(
                 break
             except (providers.ProviderError, StubProviderError) as exc:
                 last_error = exc
+                # Auth/rate-limit/quota failures never succeed on an
+                # immediate retry — stop burning quota/time, record
+                # true key health, and fall through to the next key.
+                from . import key_health as _kh2
+                _state, _reason = _kh2.classify(False, str(exc))
+                if candidate["real"]:
+                    _kh2.record_health(db, _kh2.ADAPTER_TO_KEY.get(candidate["provider"], candidate["provider"]),
+                                       _state, str(exc))
+                if _reason in ("auth_rejected", "rate_limit_or_quota", "missing_key"):
+                    break
                 time.sleep(0.05 * (2 ** attempt))  # exponential backoff
         if chosen is not None:
+            if candidate["real"]:
+                from . import key_health as _kh3
+                _kh3.record_health(db, _kh3.ADAPTER_TO_KEY.get(candidate["provider"], candidate["provider"]),
+                                   "healthy", f"real {job_type} job succeeded via {candidate['model']}")
             attempts.append({"provider": candidate["provider"], "model": candidate["model"],
                              "ok": True, "retries": attempt,
                              "real": candidate["real"]})
