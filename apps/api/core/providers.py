@@ -1415,8 +1415,10 @@ def _make_lane_adapter(lane):
         if name == "grexlabs" else
         f"Free signup at {url}, set {env_var} in Vercel env (never chat)")
 
-    def __init__(self, _base=base_url, _env=env_var):
+    def __init__(self, _base=base_url, _env=env_var, _name=name):
         key = getattr(settings, _env, "") or ""
+        if _name == "qwen_dashscope":  # QWEN_API_KEY alias slot
+            key = key or getattr(settings, "QWEN_API_KEY", "") or ""
         OpenAICompatibleAdapter.__init__(
             self, base_url=_base, api_key=key or "anonymous")
 
@@ -1428,6 +1430,8 @@ def _make_lane_adapter(lane):
                     or (getattr(settings, "GREXLABS_FREE_ENABLED", "") or "").strip().lower()
                     in ("1", "true", "yes")
                     or bool(getattr(settings, "GREXLABS_API_KEY", "")))
+        if _name == "qwen_dashscope":
+            return bool(getattr(settings, _env, "") or getattr(settings, "QWEN_API_KEY", ""))
         return bool(getattr(settings, _env, ""))
 
     _LaneAdapter.__init__ = __init__

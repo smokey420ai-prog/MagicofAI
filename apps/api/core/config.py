@@ -457,6 +457,7 @@ class Settings(BaseSettings):
     SCALEWAY_API_KEY: str = ""
     INCEPTION_API_KEY: str = ""
     DASHSCOPE_API_KEY: str = ""
+    QWEN_API_KEY: str = ""  # alias slot for DashScope/Qwen (Alibaba)
     FIREWORKS_API_KEY: str = ""
     BASETEN_API_KEY: str = ""
     FRIENDLI_API_KEY: str = ""

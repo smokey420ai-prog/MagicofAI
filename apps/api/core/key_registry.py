@@ -161,6 +161,9 @@ for _n, _d, _b, _e, _a, _lim, _q, _models, _url, _c in _REG_LANES:
 for _n, _d, _e, _terms, _url in _REG_SLOTS:
     REGISTRY[_n] = (_d, "model", [_e], "presence")
 
+if "qwen_dashscope" in REGISTRY:
+    _d, _c, _e, _t = REGISTRY["qwen_dashscope"]
+    REGISTRY["qwen_dashscope"] = ("Qwen (Alibaba DashScope Intl, trial)", _c, [*_e, "QWEN_API_KEY"], _t)
 # Cycle 4+5 free tools: presence only.
 from .free_tools import TOOLS as _REG_TOOLS  # noqa: E402
 for _tid, _name, _cat, _access, _env, _lim, _caution, _docs, _wired in _REG_TOOLS:
