@@ -81,7 +81,7 @@ function ResetForm() {
 export default function ResetPasswordPage() {
   return (
     <>
-      <PublicHeader />
+      <PublicHeader animatedLogo={false} />
       <main className="mx-auto max-w-md px-4 py-16 sm:px-6">
         <Suspense>
           <ResetForm />

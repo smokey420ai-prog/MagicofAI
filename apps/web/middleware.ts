@@ -23,6 +23,10 @@ const PUBLIC_PREFIXES = [
   "/robots.txt",
   "/sitemap.xml",
   "/icons",
+  "/brand",
+  "/favicon.ico",
+  "/og-image.png",
+  "/og-image.webp",
   "/favicon.svg",
   "/logo-wizard.webp",
   "/logo-wizard-mark.webp",
@@ -63,5 +67,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|brand/|icons/|.*\\.(?:png|jpe?g|webp|svg|ico|gif|avif|webmanifest)$).*)"],
 };

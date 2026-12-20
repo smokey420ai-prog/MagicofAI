@@ -9,12 +9,12 @@ const LINKS = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function PublicHeader() {
+export function PublicHeader({ animatedLogo = true }: { animatedLogo?: boolean } = {}) {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[var(--acol-bg)]/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
         <Link href="/" className="flex min-w-0 items-center gap-2">
-          <Logo size="sm" />
+          <Logo size="sm" animated={animatedLogo} />
         </Link>
         <nav className="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex">
           {LINKS.map((l) => (

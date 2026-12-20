@@ -90,7 +90,7 @@ function Spell() {
       <span className="logo-traveler">
         <span className="logo-orb-flare" />
         <span className="logo-trail" />
-        <img className="logo-traveler-img" src={MARK_SRC} alt="" width={1200} height={1200} />
+        <img className="logo-traveler-img" src={MARK_SRC} alt="" width={384} height={384} loading="lazy" decoding="async" />
       </span>
       {SPARKS.map((s, i) => (
         <span
@@ -144,7 +144,7 @@ export default function Logo({
   if (variant === "lockup") {
     return (
       <span className={`logo-lockup ${animated ? "logo-animated" : ""} ${LOCKUP_BOX[size]} ${className}`}>
-        <img src={LOCKUP_SRC} alt="Magic of AI — the wizard" width={1600} height={1600} />
+        <img src={LOCKUP_SRC} alt="Magic of AI — the wizard" width={800} height={800} loading="eager" fetchPriority="high" decoding="async" />
         <span className="logo-lockup-glow" aria-hidden="true" />
       </span>
     );
@@ -153,7 +153,7 @@ export default function Logo({
   return (
     <span className={`logo logo-${size} ${animated ? "logo-animated" : "logo-static"} ${className}`}>
       <span className={`logo-mark ${MARK_BOX[size]}`}>
-        <img src={MARK_SRC} alt={withWordmark ? "" : "Magic of AI"} width={1200} height={1200} />
+        <img src={MARK_SRC} alt={withWordmark ? "" : "Magic of AI"} width={384} height={384} decoding="async" />
       </span>
       {withWordmark && <Wordmark animated={animated} />}
     </span>

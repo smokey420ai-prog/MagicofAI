@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <>
-      <PublicHeader />
+      <PublicHeader animatedLogo={false} />
       <main className="mx-auto max-w-md px-4 py-16 sm:px-6">
         <div className="galaxy-panel glass-strong p-8">
           <div className="text-center">

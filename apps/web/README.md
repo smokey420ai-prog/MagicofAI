@@ -19,7 +19,6 @@ API routes and local mock implementations — the full demo works with no backen
 
 ## Demo accounts (mock Google OAuth)
 
-Sign in → **Continue with Google** (calls `GET /api/auth/google` → mock callback
 sets the `acol_role` cookie), or pick a demo account:
 
 | Account | Email | Role | Lands on |

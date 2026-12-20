@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
-import { TIERS, TRIAL, OWNER_EMAIL } from "@/lib/tiers";
+import { TIERS, TRIAL } from "@/lib/tiers";
 
 export const metadata = { title: "Pricing" };
 
@@ -94,8 +94,7 @@ export default function PricingPage() {
         <div className="galaxy-panel mx-auto mt-8 max-w-3xl p-5 text-center">
           <p className="text-sm font-semibold text-white">👑 Platform owner — free forever</p>
           <p className="mt-1 text-sm text-slate-400">
-            The designated owner account ({OWNER_EMAIL})
-            gets everything unlocked with no payment method required. Owner access is provisioned
+            The designated owner account gets everything unlocked with no payment method required. Owner access is provisioned
             through a trusted process — an email address alone never grants owner rights.
           </p>
         </div>
