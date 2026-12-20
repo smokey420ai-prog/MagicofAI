@@ -379,6 +379,20 @@ class Settings(BaseSettings):
     FREETOKEN_API_KEY: str = ""
     BITNET_API_KEY: str = ""  # slot only, not routed
 
+    # Cycle 4 free tools (core/free_tools.py): free signups by James,
+    # keys into Vercel env never chat. Empty = honest not-configured.
+    IMAGGA_API_KEY: str = ""
+    IMAGGA_API_SECRET: str = ""
+    REMOVEBG_API_KEY: str = ""
+    PHOTOROOM_API_KEY: str = ""
+    VOICERSS_API_KEY: str = ""
+    BRAVE_SEARCH_API_KEY: str = ""
+    LLAMAPARSE_API_KEY: str = ""
+    SEMANTIC_SCHOLAR_API_KEY: str = ""
+    OPEN_METEO_API_KEY: str = ""      # catalog only, non-commercial
+    MODELSCOPE_API_KEY: str = ""      # catalog only, non-commercial
+    CHUTES_API_KEY: str = ""          # rejected, no free tier
+
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive
     # from SECRET_KEY (still env-managed, server-side only). Labelled

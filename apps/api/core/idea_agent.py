@@ -124,6 +124,26 @@ _SEED_IDEAS = (
      "effort": "medium", "impact": "medium", "risk": "low",
      "evidence": "Seed idea (Dec 20 upgrade cycle 3); companion memory "
                  "already stored, this is presentation + sharing."},
+
+    {"title": "Gody Fact-Check Mode — claims checked live",
+     "pitch": "Gody checks factual claims against Wikipedia, Crossref "
+              "and Semantic Scholar (Cycle 4 keyless tools) and cites "
+              "sources inline before answering.",
+     "effort": "low", "impact": "high", "risk": "low",
+     "evidence": "Seed idea (Dec 20 upgrade cycle 4); keyless tools "
+                 "already wired into research chain."},
+    {"title": "Multilingual Companion Chat — translate in place",
+     "pitch": "Companions reply in the user's language via MyMemory "
+              "fallback + free LLM lanes, with grammar polish.",
+     "effort": "medium", "impact": "medium", "risk": "low",
+     "evidence": "Seed idea (Dec 20 upgrade cycle 4); MyMemory + "
+                 "LanguageTool adapters shipped."},
+    {"title": "Background-Remove Studio — cutouts for avatars",
+     "pitch": "One-tap background removal for avatar/character art "
+              "once remove.bg/Photoroom free keys are added.",
+     "effort": "low", "impact": "medium", "risk": "low",
+     "evidence": "Seed idea (Dec 20 upgrade cycle 4); adapters wired, "
+                 "free keys pending James signup."},
 )
 
 _RESEARCH_QUERIES = (

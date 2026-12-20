@@ -493,6 +493,18 @@ for _n, _d, _e, _terms, _url in _KF_SLOTS:
                     "pricing_terms": _terms + f" Slot only; set {_e} only if terms change.",
                     "region": "global", "status": "discovered"})
 
+# Cycle 4 free tools (core/free_tools.py): presence only, never values.
+from .free_tools import TOOLS as _KF_TOOLS  # noqa: E402
+for _tid, _name, _cat, _access, _env, _lim, _caution, _docs, _wired in _KF_TOOLS:
+    if not _env:
+        continue
+    CATALOG.append({"provider": _tid, "display_name": _name,
+                    "category": _cat, "auth_type": "api_key",
+                    "docs_url": _docs, "scopes": [_cat],
+                    "pricing_terms": _lim + (f" {_caution}" if _caution else "")
+                    + f" Set {_env} after free signup (Vercel env, never chat).",
+                    "region": "global", "status": "discovered"})
+
 MODEL_CATALOG_SEED: list[dict] = [
     {"provider": "openrouter", "model": "z-ai/glm-5.3:free", "capability": "chat", "tier": "free",
      "status": "verified", "cost_notes": "Free :free model, 20 RPM / 50 req/day; roster read live, generation verified Dec 19, 2026 (replaces dead muse-ember slug).", "context_window": 1048576},

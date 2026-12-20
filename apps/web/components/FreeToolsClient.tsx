@@ -1,0 +1,110 @@
+"use client";
+
+/** Free AI tools (Cycle 4, Dec 20, 2026): keyless tools live now,
+ * key-pending tools labelled honestly until James adds the free key.
+ * Calls /tools/free-tools/* through the signed-in proxy. */
+import { useEffect, useState } from "react";
+import { godGet, godPost } from "@/lib/god";
+
+interface Tool {
+  id: string; name: string; category: string; access: string;
+  free_limits: string; caution: string; configured: boolean;
+  routed: boolean; connected_to: string[];
+}
+
+const QUICK: { tool: string; label: string; placeholder: string;
+               params: (q: string) => Record<string, string> }[] = [
+  { tool: "mymemory_translate", label: "Translate EN→ES",
+    placeholder: "Text to translate…",
+    params: (q) => ({ text: q, source: "en", target: "es" }) },
+  { tool: "languagetool_check", label: "Grammar check",
+    placeholder: "Text to check…", params: (q) => ({ text: q }) },
+  { tool: "wikipedia", label: "Wikipedia",
+    placeholder: "Topic…", params: (q) => ({ query: q }) },
+  { tool: "dictionary", label: "Dictionary",
+    placeholder: "Word…", params: (q) => ({ word: q }) },
+  { tool: "openlibrary", label: "Book search",
+    placeholder: "Book or author…", params: (q) => ({ query: q }) },
+  { tool: "arxiv", label: "arXiv papers",
+    placeholder: "Research topic…", params: (q) => ({ query: q }) },
+  { tool: "frankfurter_fx", label: "FX rates (USD)",
+    placeholder: "Currencies e.g. EUR,GBP",
+    params: (q) => ({ base: "USD", symbols: q || "EUR,GBP,JPY" }) },
+];
+
+export default function FreeToolsClient() {
+  const [tools, setTools] = useState<Tool[]>([]);
+  const [quick, setQuick] = useState(QUICK[2]);
+  const [query, setQuery] = useState("");
+  const [result, setResult] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    void (async () => {
+      const r = await godGet<{ tools: Tool[] }>(
+        "tools/free-tools/catalog", true);
+      if (r.live && r.data) setTools(r.data.tools);
+    })();
+  }, []);
+
+  async function run() {
+    setBusy(true); setError(""); setResult("");
+    const r = await godPost<{ result?: unknown; detail?: string }>(
+      "tools/free-tools/invoke",
+      { tool: quick.tool, params: quick.params(query.trim()) }, true);
+    setBusy(false);
+    if (r.live && r.data?.result !== undefined) {
+      setResult(JSON.stringify(r.data.result, null, 2));
+    } else {
+      setError(r.data?.detail ||
+        "Tool not reachable — sign in and retry. Nothing was faked.");
+    }
+  }
+
+  const live = tools.filter((t) => t.access === "keyless");
+  const pending = tools.filter((t) => t.access === "key_pending");
+
+  return (
+    <section className="galaxy-panel p-5">
+      <h2 className="font-bold text-white">🆓 Free AI tools — connected</h2>
+      <p className="mt-0.5 text-xs text-slate-400">
+        {live.length} keyless tools live now (translate, grammar, Wikipedia,
+        dictionary, books, papers, FX and more), wired into Gody, the brain,
+        studios and the workforce. {pending.length} more unlock with free
+        signups — keys go in Vercel env, never chat.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <select className="input" value={quick.tool} aria-label="Free tool"
+          onChange={(e) => setQuick(
+            QUICK.find((q) => q.tool === e.target.value) ?? QUICK[0])}>
+          {QUICK.map((q) => (
+            <option key={q.tool} value={q.tool}>{q.label}</option>))}
+        </select>
+        <input className="input min-w-[220px] flex-1" value={query}
+          placeholder={quick.placeholder} aria-label="Tool input"
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") void run(); }} />
+        <button className="btn-primary btn-sm" disabled={busy}
+          onClick={() => void run()}>
+          {busy ? "Working…" : "Run free tool"}
+        </button>
+      </div>
+      {error && <p className="mt-2 text-sm text-red-300">{error}</p>}
+      {result && (
+        <pre className="mt-3 max-h-80 overflow-auto rounded-xl bg-black/40 p-3 text-xs text-slate-200">
+          {result}
+        </pre>)}
+      {tools.length > 0 && (
+        <ul className="mt-3 grid gap-1 text-xs text-slate-400 sm:grid-cols-2">
+          {tools.map((t) => (
+            <li key={t.id}>
+              {t.access === "keyless" ? "✅" : t.routed ? "🔑" : "🚫"}{" "}
+              <span className="text-slate-200">{t.name}</span> —{" "}
+              {t.free_limits}
+              {t.caution ? ` (${t.caution})` : ""}
+            </li>))}
+        </ul>)}
+    </section>
+  );
+}

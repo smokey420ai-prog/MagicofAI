@@ -155,6 +155,12 @@ for _n, _d, _b, _e, _a, _lim, _q, _models, _url, _c in _REG_LANES:
 for _n, _d, _e, _terms, _url in _REG_SLOTS:
     REGISTRY[_n] = (_d, "model", [_e], "presence")
 
+# Cycle 4 free tools: presence only.
+from .free_tools import TOOLS as _REG_TOOLS  # noqa: E402
+for _tid, _name, _cat, _access, _env, _lim, _caution, _docs, _wired in _REG_TOOLS:
+    if _env:
+        REGISTRY[_tid] = (_name, _cat, [_env], "presence")
+
 _ROTATE = ("Rotate: create new key at provider → secure entry (never chat) → "
            "paste into Vercel env → redeploy → verify health → delete old key.")
 _ROTATE_INFRA = ("Rotate: generate new value → set in Vercel env → redeploy → "

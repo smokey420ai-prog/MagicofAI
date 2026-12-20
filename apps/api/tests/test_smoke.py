@@ -2742,7 +2742,7 @@ def test_brain_research_e2e():
     cores = {c["core"]: c for c in detail["core_runs"]}
     assert "research" in cores, detail
     brief = cores["research"]["detail"]["research"]["brief"]
-    assert brief["mode"] == "queue_doc", brief
+    assert brief["mode"] in ("queue_doc", "wikipedia"), brief  # Cycle 4 keyless fallback
     assert brief["sources"], brief
     assert any(a["verification"] == "verified-green"
                for r in detail["engine_runs"] for a in r["artifacts"]), detail

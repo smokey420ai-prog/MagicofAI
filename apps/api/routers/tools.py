@@ -149,3 +149,44 @@ def music_chord(
 ):
     _guard(db, user)
     return _wrap(tools.music_chord, root=root, chord=chord)
+
+
+# --- Free AI tools (Cycle 4, Dec 20, 2026) ---------------------------
+# Catalog + invoke for core/free_tools.py: keyless tools live now,
+# key-pending tools honest-stub until James adds the free key in
+# Vercel env, catalog-only/rejected never routed. Same creator_tools
+# tier guard as the rest of this router; no credits charged (free).
+from pydantic import BaseModel as _BaseModel  # noqa: E402
+
+from core import free_tools as _free_tools  # noqa: E402
+
+
+class FreeToolInvoke(_BaseModel):
+    tool: str
+    params: dict = {}
+
+
+@router.get("/free-tools/catalog")
+def free_tools_catalog(user: m.User = Depends(get_current_user),
+                       db: Session = Depends(get_db)):
+    _guard(db, user)
+    rows = _free_tools.catalog()
+    return {"tools": rows, "count": len(rows),
+            "keyless_live": sum(1 for r in rows
+                                if r["access"] == "keyless"),
+            "key_pending": sum(1 for r in rows
+                               if r["access"] == "key_pending"),
+            "never_routed": sum(1 for r in rows if not r["routed"])}
+
+
+@router.post("/free-tools/invoke")
+def free_tools_invoke(body: FreeToolInvoke,
+                      user: m.User = Depends(get_current_user),
+                      db: Session = Depends(get_db)):
+    _guard(db, user)
+    try:
+        return _free_tools.invoke(body.tool, body.params)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))

@@ -127,6 +127,18 @@ APPROVAL_SEED_QUEUE = (
      "detail": "Queue creations offline in the PWA and sync later; "
                "conflict/credit-charge timing is a policy call (charge "
                "only on success stands) — approve semantics first."},
+
+    {"title": "Cycle 4 free-tool signups (Imagga/remove.bg/Photoroom/VoiceRSS/Brave/LlamaParse)",
+     "kind": "upgrade", "risk": "low",
+     "detail": "Adapters wired and honest-stubbed. James creates the "
+               "free accounts, keys into Vercel env (never chat), then "
+               "each verifies live. No spend; free-plan limits labelled "
+               "(attribution/watermark/preview-size)."},
+    {"title": "MyMemory commercial-terms decision (fallback translator)",
+     "kind": "upgrade", "risk": "medium",
+     "detail": "MyMemory free API commercial terms are not stated; it "
+               "runs labelled as fallback only. Approve keeping it, or "
+               "restrict to owner-only until terms are confirmed."},
 )
 
 

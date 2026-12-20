@@ -119,7 +119,8 @@ def research_mode() -> str:
 
     if jina_search.jina_configured():
         return "jina"
-    return "serper" if serper_search.serper_configured() else "queue_doc"
+    # Cycle 4: keyless Wikipedia/DuckDuckGo always available.
+    return "serper" if serper_search.serper_configured() else "wikipedia"
 
 
 def tavily_search(query: str, max_results: int = 5) -> list[dict]:
@@ -661,7 +662,7 @@ def run_research(
     sources: list[dict] = []
     error: str | None = None
     try:
-        if mode in ("tavily", "jina", "serper", "exa", "firecrawl") and text.strip():
+        if mode in ("tavily", "jina", "serper", "exa", "firecrawl", "wikipedia", "duckduckgo") and text.strip():
             from core import jina_search  # local import: avoids a cycle
             from core import serper_search
 
@@ -679,6 +680,11 @@ def run_research(
                 live.append(("exa", _fp.exa_search))
             if _fp.firecrawl_configured():
                 live.append(("firecrawl", _fp.firecrawl_search))
+            # Cycle 4: keyless free knowledge fallback, always last so
+            # finite/keyed quotas are preserved; real results only.
+            from core import free_tools as _ft
+            live.append(("wikipedia", _ft.wikipedia_search))
+            live.append(("duckduckgo", _ft.duckduckgo_search))
             errors = []
             for source_name, search_fn in live:
                 try:

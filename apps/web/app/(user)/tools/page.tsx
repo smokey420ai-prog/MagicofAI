@@ -21,6 +21,7 @@ import {
   toolVideoBitrate,
 } from "@/lib/nonai";
 import LinkedInToolsClient from "@/components/LinkedInToolsClient";
+import FreeToolsClient from "@/components/FreeToolsClient";
 
 function Section({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   return (
@@ -129,6 +130,7 @@ export default function ToolsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
+      <FreeToolsClient />
       <LinkedInToolsClient />
       <div>
         <h1 className="page-title">Creator tools</h1>

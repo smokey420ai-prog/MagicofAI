@@ -44,6 +44,25 @@ def research_brief(db: Session, user: m.User, topic: str) -> dict:
                 findings.append({"text": (r.get("content") or "")[:500], "source": r.get("url")})
         except Exception as exc:  # noqa: BLE001 - honest fallback to queue/doc mode
             sources.append({"kind": "note", "text": f"Tavily search failed: {exc} — queue/doc mode used instead."})
+    elif mode == "wikipedia":
+        # Cycle 4: keyless free knowledge (Wikipedia CC BY-SA +
+        # DuckDuckGo instant answers) when no keyed search is set.
+        try:
+            from core import free_tools
+            rows = free_tools.wikipedia_search(topic, max_results=5)
+            if not rows:
+                rows = free_tools.duckduckgo_search(topic, max_results=5)
+            for r in rows:
+                sources.append({"title": r.get("title"), "url": r.get("url"),
+                                "kind": "web", "source": r.get("source")})
+                findings.append({"text": (r.get("summary") or "")[:500],
+                                 "source": r.get("url")})
+            if not rows:
+                mode = "queue_doc"
+                sources.append({"kind": "note", "text": "Keyless Wikipedia/DuckDuckGo returned nothing — queue/doc mode."})
+        except Exception as exc:  # noqa: BLE001
+            mode = "queue_doc"
+            sources.append({"kind": "note", "text": f"Keyless research failed: {exc} — queue/doc mode."})
     else:
         sources.append({"kind": "note", "text": "Tavily is not configured — honest queue_doc mode: research from local docs and the knowledge base only. Add a free Tavily key in KeyForge for live web research."})
     # Codebase research (RAG over the app's own docs/code).
@@ -66,7 +85,7 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
     done = [f"Researched '{prompt[:80]}' via {brief['mode']} mode: {len(brief['sources'])} sources, {len(brief['findings'])} findings."]
     missing: list[str] = []
     if brief["mode"] != "tavily":
-        missing.append("Live web research needs a free Tavily key in KeyForge (1,000 free credits/mo).")
+        missing.append("Full live web research needs a free Tavily key in KeyForge (1,000 free credits/mo); keyless Wikipedia/DuckDuckGo already wired.")
     # Feed what was learned into the knowledge base with citations.
     ingested = None
     try:
