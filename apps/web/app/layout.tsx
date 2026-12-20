@@ -3,6 +3,7 @@ import "./globals.css";
 import Starfield from "@/components/Starfield";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import OfflineBanner from "@/components/OfflineBanner";
+import InitialSplash from "@/components/InitialSplash";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <InitialSplash />
         <ServiceWorkerRegister />
         <OfflineBanner />
         <Starfield />

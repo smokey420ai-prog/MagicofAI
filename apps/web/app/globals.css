@@ -866,3 +866,29 @@ main { animation: epic-page-in 0.45s ease both; }
   .btn-primary::after { display: none; }
   .epic-card:hover, .category-tile:hover, .navlink:hover { transform: none; }
 }
+
+/* ── Wizard-on-dragon loading screen (Dec 19, 2026) ── */
+.dragon-loading { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: radial-gradient(120% 90% at 50% 110%, #1e1b4b 0%, #0b0620 45%, #030712 100%); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.dragon-loading-nebula { position: absolute; inset: -20%; background: radial-gradient(ellipse 45% 35% at 30% 35%, rgba(168,85,247,.35), transparent 70%), radial-gradient(ellipse 40% 30% at 75% 25%, rgba(34,211,238,.28), transparent 70%), radial-gradient(ellipse 50% 40% at 60% 80%, rgba(236,72,153,.18), transparent 70%); filter: blur(30px); animation: dragon-nebula 9s ease-in-out infinite alternate; }
+@keyframes dragon-nebula { from { transform: translateX(-3%) scale(1); opacity:.8; } to { transform: translateX(3%) scale(1.08); opacity:1; } }
+.dragon-loading-stars { position: absolute; inset: 0; background-repeat: repeat; animation: dragon-stars linear infinite; }
+.dragon-loading-stars--far { background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 130px 90px, #c4b5fd, transparent), radial-gradient(1.5px 1.5px at 240px 50px, #fff, transparent), radial-gradient(1px 1px at 320px 140px, #a5f3fc, transparent); background-size: 380px 200px; opacity:.7; animation-duration: 26s; }
+.dragon-loading-stars--near { background-image: radial-gradient(2px 2px at 60px 60px, #fff, transparent), radial-gradient(1.5px 1.5px at 200px 160px, #fde68a, transparent), radial-gradient(2px 2px at 340px 40px, #fff, transparent); background-size: 460px 240px; animation-duration: 13s; }
+@keyframes dragon-stars { from { background-position: 0 0; } to { background-position: -760px 120px; } }
+.dragon-loading-flight { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation: dragon-flight 7s ease-in-out infinite alternate; will-change: transform; }
+@keyframes dragon-flight { from { transform: translate(-6vw, 2vh) rotate(-1.2deg); } to { transform: translate(6vw, -3vh) rotate(1.2deg); } }
+.dragon-loading-art { width: min(1100px, 150vw); max-height: 78vh; object-fit: contain; border-radius: 24px; -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 62%, transparent 98%); mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 62%, transparent 98%); filter: drop-shadow(0 0 42px rgba(168,85,247,.55)); animation: dragon-bob 3.2s ease-in-out infinite alternate; }
+@keyframes dragon-bob { from { transform: translateY(10px) scale(1); } to { transform: translateY(-14px) scale(1.025); } }
+.dragon-loading-caption { position: relative; z-index: 2; text-align: center; padding: 0 16px 9vh; }
+.dragon-loading-title { font-size: clamp(1.9rem, 6vw, 3rem); font-weight: 800; letter-spacing: .02em; background: linear-gradient(90deg,#e9d5ff,#a78bfa,#22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 34px rgba(168,85,247,.35); }
+.dragon-loading-message { margin-top: .35rem; color: #cbd5e1; font-size: .95rem; }
+.dragon-loading-dots span { animation: dragon-dot 1.2s infinite; }
+.dragon-loading-dots span:nth-child(2) { animation-delay: .2s; }
+.dragon-loading-dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes dragon-dot { 0%,60%,100% { opacity:.25; } 30% { opacity:1; } }
+.dragon-loading-bar { margin: 14px auto 0; width: min(280px, 70vw); height: 6px; border-radius: 999px; background: rgba(148,163,184,.25); overflow: hidden; }
+.dragon-loading-bar-fill { height: 100%; width: 45%; border-radius: 999px; background: linear-gradient(90deg,#7c3aed,#22d3ee); animation: dragon-bar 1.6s ease-in-out infinite; }
+@keyframes dragon-bar { 0% { transform: translateX(-110%);} 100% { transform: translateX(240%);} }
+@media (prefers-reduced-motion: reduce) {
+  .dragon-loading-nebula, .dragon-loading-stars, .dragon-loading-flight, .dragon-loading-art, .dragon-loading-dots span, .dragon-loading-bar-fill { animation: none !important; }
+}
