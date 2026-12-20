@@ -243,6 +243,17 @@ def _email_delivery_configured() -> bool:
 
 
 def _send_reset_email(email: str, token: str) -> bool:
+    # Resend free fallback (Dec 19, 2026) when SMTP is not configured.
+    if not _email_delivery_configured():
+        from core import free_providers as _fp
+        if _fp.resend_configured():
+            link = f"{settings.WEB_BASE_URL.rstrip('/')}/reset-password?token={token}"
+            return _fp.resend_send(
+                email, "Reset your Magic of AI password",
+                "Someone asked to reset the password for this Magic of AI "
+                f"account.\n\nReset it here (link expires in 1 hour): {link}"
+                "\n\nIf this wasn't you, ignore this email — your password "
+                "is unchanged.")
     link = f"{settings.WEB_BASE_URL.rstrip('/')}/reset-password?token={token}"
     msg = EmailMessage()
     msg["Subject"] = "Reset your Magic of AI password"

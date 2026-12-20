@@ -244,6 +244,25 @@ class Settings(BaseSettings):
     # build — exhaustion falls back to TF-IDF honestly.
     VOYAGE_API_KEY: str = ""
 
+    # --- More free providers (Dec 19, 2026; no paid services) ------------
+    # SiliconFlow free models (Qwen3-8B etc., no card): OpenAI-compatible
+    # text route in the gateway (core/providers.py SiliconFlowAdapter).
+    SILICONFLOW_API_KEY: str = ""
+    # Exa neural search ($10 credit/mo resets, no card) + Firecrawl
+    # search/scrape (1,000 credits/mo, no card): research fallbacks
+    # (core/free_providers.py, core/rd_agents.py).
+    EXA_API_KEY: str = ""
+    FIRECRAWL_API_KEY: str = ""
+    # Deepgram STT/TTS ($200 signup credit, no card, finite) + Cartesia
+    # TTS (20k credits/mo free, no commercial license on free plan):
+    # voice fallbacks behind AssemblyAI/ElevenLabs (core/voice.py).
+    DEEPGRAM_API_KEY: str = ""
+    CARTESIA_API_KEY: str = ""
+    CARTESIA_VOICE_ID: str = ""
+    # Resend email (3,000/mo free): password-reset fallback behind Brevo.
+    RESEND_API_KEY: str = ""
+    RESEND_FROM: str = ""
+
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive
     # from SECRET_KEY (still env-managed, server-side only). Labelled

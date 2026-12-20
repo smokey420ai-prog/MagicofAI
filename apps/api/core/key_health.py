@@ -58,6 +58,12 @@ BRAIN_KEYS: dict[str, dict] = {
     "voyage": {"display": "Voyage AI", "env": ["VOYAGE_API_KEY"], "category": "model", "recheck_h": 12},
     "brevo": {"display": "Brevo email (SMTP)", "env": ["SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD"], "category": "email", "recheck_h": 12},
     "neon": {"display": "Neon database", "env": ["DATABASE_URL"], "category": "database", "recheck_h": 6},
+    "siliconflow": {"display": "SiliconFlow (free models)", "env": ["SILICONFLOW_API_KEY"], "category": "model", "recheck_h": 12},
+    "exa": {"display": "Exa", "env": ["EXA_API_KEY"], "category": "research", "recheck_h": 24},
+    "firecrawl": {"display": "Firecrawl", "env": ["FIRECRAWL_API_KEY"], "category": "research", "recheck_h": 24},
+    "deepgram": {"display": "Deepgram", "env": ["DEEPGRAM_API_KEY"], "category": "audio", "recheck_h": 24},
+    "cartesia": {"display": "Cartesia", "env": ["CARTESIA_API_KEY"], "category": "voice", "recheck_h": 24},
+    "resend": {"display": "Resend email", "env": ["RESEND_API_KEY"], "category": "email", "recheck_h": 24},
     "stripe": {"display": "Stripe", "env": ["STRIPE_SECRET_KEY"], "category": "commerce", "recheck_h": 6},
 }
 
@@ -65,7 +71,7 @@ BRAIN_KEYS: dict[str, dict] = {
 ADAPTER_TO_KEY = {"gemini": "google_ai", "cloudflare_workers_ai": "cloudflare_workers_ai",
                   "openrouter": "openrouter", "cohere": "cohere",
                   "pollinations": "pollinations", "huggingface": "huggingface",
-                  "elevenlabs": "elevenlabs", "custom": "custom"}
+                  "elevenlabs": "elevenlabs", "custom": "custom", "siliconflow": "siliconflow"}
 
 _DEGRADED = ("429", "rate limit", "rate-limit", "quota", "too many",
              "temporarily", "overloaded", "402", "credits", "exhausted",

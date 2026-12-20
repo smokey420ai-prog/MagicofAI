@@ -1185,6 +1185,25 @@ class OllamaAdapter(BaseProvider):
 
 
 
+class SiliconFlowAdapter(OpenAICompatibleAdapter):
+    """SiliconFlow free models (Dec 19, 2026) — permanently free small
+    models (Qwen3-8B, GLM-4-9B), no card, OpenAI-compatible. Joins the
+    gateway as a free text route behind Gemini/OpenRouter/Cloudflare.
+    Only free models are defaulted so a key can never spend."""
+
+    name = "siliconflow"
+    display_name = "SiliconFlow (free models)"
+    capabilities = frozenset({"text"})
+    default_models = {"text": "Qwen/Qwen3-8B"}
+    paid_only = False
+    free_tier = "Free models (Qwen3-8B etc.), no card; paid models never defaulted"
+    not_configured_note = "Free: create key at cloud.siliconflow.com, set SILICONFLOW_API_KEY"
+
+    def __init__(self):
+        super().__init__(base_url="https://api.siliconflow.com/v1",
+                         api_key=settings.SILICONFLOW_API_KEY)
+
+
 class PollinationsTextAdapter(BaseProvider):
     """Pollinations text generation — free, keyless (text.pollinations.ai).
 
@@ -1258,6 +1277,7 @@ ADAPTERS: dict[str, type[BaseProvider]] = {
     "ollama": OllamaAdapter,
     "pollinations": PollinationsTextAdapter,
     "cohere": CohereAdapter,
+    "siliconflow": SiliconFlowAdapter,
     "custom": CustomOpenAIAdapter,
 }
 

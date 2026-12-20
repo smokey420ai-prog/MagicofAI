@@ -13,9 +13,11 @@ def test_registry_covers_brain_keys():
                      "tavily", "jina", "serper", "elevenlabs", "assemblyai",
                      "ai_horde", "pollinations", "huggingface", "unsplash",
                      "jamendo", "openweather", "coingecko", "alphavantage",
-                     "newsapi", "voyage", "brevo", "neon", "stripe"):
+                     "newsapi", "voyage", "brevo", "neon", "stripe",
+                         "siliconflow", "exa", "firecrawl", "deepgram",
+                         "cartesia", "resend"):
         assert provider in BRAIN_KEYS, provider
-    assert len(BRAIN_KEYS) == 22
+    assert len(BRAIN_KEYS) == 28
 
 
 def test_classify():

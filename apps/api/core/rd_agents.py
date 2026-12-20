@@ -661,7 +661,7 @@ def run_research(
     sources: list[dict] = []
     error: str | None = None
     try:
-        if mode in ("tavily", "jina", "serper") and text.strip():
+        if mode in ("tavily", "jina", "serper", "exa", "firecrawl") and text.strip():
             from core import jina_search  # local import: avoids a cycle
             from core import serper_search
 
@@ -674,6 +674,11 @@ def run_research(
                 live.append(("jina", jina_search.jina_search))
             if serper_search.serper_configured():
                 live.append(("serper", serper_search.serper_search))
+            from core import free_providers as _fp
+            if _fp.exa_configured():
+                live.append(("exa", _fp.exa_search))
+            if _fp.firecrawl_configured():
+                live.append(("firecrawl", _fp.firecrawl_search))
             errors = []
             for source_name, search_fn in live:
                 try:

@@ -194,6 +194,14 @@ def synthesize(
     if audio:
         audio_b64 = base64.b64encode(audio).decode("ascii")
         provider = "elevenlabs"
+    if audio_b64 is None:  # free fallbacks (Dec 19, 2026): Deepgram, Cartesia
+        from core import free_providers as _fp
+        for _name, _fn in (("deepgram", _fp.deepgram_tts), ("cartesia", _fp.cartesia_tts)):
+            _audio = _fn(text)
+            if _audio:
+                audio_b64 = base64.b64encode(_audio).decode("ascii")
+                provider = _name
+                break
     return {
         "stub": audio_b64 is None,
         "provider": provider,
@@ -277,6 +285,12 @@ def transcribe(audio_bytes: bytes, filename: str = "audio.webm") -> dict:
                     "status": result.get("status"),
                     "detail": result.get("detail")
                     or "AssemblyAI produced no text."}
+    # 1b) Deepgram Nova (cloud, $200 free signup credit, Dec 19, 2026).
+    if _env("DEEPGRAM_API_KEY"):
+        from core import free_providers as _fp
+        _dg = _fp.deepgram_transcribe(audio_bytes, filename)
+        if _dg.get("transcribed"):
+            return _dg
     # 2) OpenAI Whisper (cloud) (paid, key-gated). (Dec 10, 2026: the Groq Whisper
     # path was removed — Groq dropped entirely per owner direction.)
     key = _env("OPENAI_API_KEY")

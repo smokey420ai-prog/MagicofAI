@@ -220,12 +220,38 @@ CATALOG: list[dict] = [
     {"provider": "exa", "display_name": "Exa", "category": "research",
      "auth_type": "api_key", "docs_url": "https://docs.exa.ai",
      "scopes": ["search"],
-     "pricing_terms": "Free: $10 credit/mo.",
+     "pricing_terms": "Free: $10 credit/mo resets monthly, no card (~2,500 lite searches). Wired Dec 19, 2026 as research fallback (EXA_API_KEY).",
      "region": "global", "status": "discovered"},
     {"provider": "supabase", "display_name": "Supabase", "category": "dev",
      "auth_type": "api_key", "docs_url": "https://supabase.com/docs",
      "scopes": ["database", "auth", "storage"],
      "pricing_terms": "Free tier exists; candidate only — not the current architecture.",
+     "region": "global", "status": "discovered"},
+    # --- more free providers (Dec 19, 2026; no paid services) ---
+    {"provider": "siliconflow", "display_name": "SiliconFlow (free models)", "category": "model",
+     "auth_type": "api_key", "docs_url": "https://docs.siliconflow.com",
+     "scopes": ["chat"],
+     "pricing_terms": "Free: permanently free small models (Qwen3-8B, GLM-4-9B), no card. Gateway text route; only free models defaulted so it can never spend. Set SILICONFLOW_API_KEY.",
+     "region": "global", "status": "discovered"},
+    {"provider": "firecrawl", "display_name": "Firecrawl", "category": "research",
+     "auth_type": "api_key", "docs_url": "https://docs.firecrawl.dev",
+     "scopes": ["search", "scrape"],
+     "pricing_terms": "Free: 1,000 credits/mo, no card (~500 searches/1,000 pages). Research fallback; set FIRECRAWL_API_KEY.",
+     "region": "global", "status": "discovered"},
+    {"provider": "deepgram", "display_name": "Deepgram", "category": "audio",
+     "auth_type": "api_key", "docs_url": "https://developers.deepgram.com",
+     "scopes": ["transcribe", "tts"],
+     "pricing_terms": "Free: $200 signup credit, no card, no expiry (finite). STT/TTS fallback behind AssemblyAI/ElevenLabs; set DEEPGRAM_API_KEY.",
+     "region": "global", "status": "discovered"},
+    {"provider": "cartesia", "display_name": "Cartesia", "category": "voice",
+     "auth_type": "api_key", "docs_url": "https://docs.cartesia.ai",
+     "scopes": ["tts", "transcribe"],
+     "pricing_terms": "Free plan: 20,000 credits/mo TTS/STT, no card; NO commercial-use license on free plan (Pro adds it) — fallback voice only. Set CARTESIA_API_KEY.",
+     "region": "global", "status": "discovered"},
+    {"provider": "resend", "display_name": "Resend email", "category": "email",
+     "auth_type": "api_key", "docs_url": "https://resend.com/docs",
+     "scopes": ["send_email"],
+     "pricing_terms": "Free: 3,000 emails/mo, 100/day. Password-reset fallback behind Brevo; set RESEND_API_KEY (+RESEND_FROM after domain verify).",
      "region": "global", "status": "discovered"},
     # --- social posting (owner-linked only, Dec 19, 2026) ---
     # Promo agent team posts ONLY to accounts James links himself via
@@ -765,6 +791,49 @@ def _test_custom(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"Custom provider request failed: {exc}"
 
 
+def _simple_test(name, method, url, headers, json_body=None):
+    started = time.monotonic()
+    try:
+        r = httpx.request(method, url, headers=headers, json=json_body, timeout=20)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            return True, ms, f"{name} responded 200 (authenticated)"
+        return False, ms, f"{name} responded HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"{name} request failed: {exc}"
+
+
+def _test_siliconflow(secret):
+    return _simple_test("SiliconFlow", "GET", "https://api.siliconflow.com/v1/models",
+                        {"Authorization": f"Bearer {secret}"})
+
+
+def _test_exa(secret):
+    return _simple_test("Exa", "POST", "https://api.exa.ai/search",
+                        {"x-api-key": secret, "Content-Type": "application/json"},
+                        {"query": "test", "numResults": 1, "type": "lite"})
+
+
+def _test_firecrawl(secret):
+    return _simple_test("Firecrawl", "GET", "https://api.firecrawl.dev/v2/team/credit-usage",
+                        {"Authorization": f"Bearer {secret}"})
+
+
+def _test_deepgram(secret):
+    return _simple_test("Deepgram", "GET", "https://api.deepgram.com/v1/projects",
+                        {"Authorization": f"Token {secret}"})
+
+
+def _test_cartesia(secret):
+    return _simple_test("Cartesia", "GET", "https://api.cartesia.ai/voices",
+                        {"X-API-Key": secret, "Cartesia-Version": "2024-11-13"})
+
+
+def _test_resend(secret):
+    return _simple_test("Resend", "GET", "https://api.resend.com/domains",
+                        {"Authorization": f"Bearer {secret}"})
+
+
 # provider -> (env var that may hold the key, tester)
 # NOTE (Dec 10, 2026): no "groq" entry — Groq dropped per owner direction.
 _TESTERS = {
@@ -786,6 +855,12 @@ _TESTERS = {
     "newsapi": ("NEWS_API_KEY", _test_newsapi),
     "voyage": ("VOYAGE_API_KEY", _test_voyage),
     "custom": ("CUSTOM_PROVIDER_API_KEY", _test_custom),
+    "siliconflow": ("SILICONFLOW_API_KEY", _test_siliconflow),
+    "exa": ("EXA_API_KEY", _test_exa),
+    "firecrawl": ("FIRECRAWL_API_KEY", _test_firecrawl),
+    "deepgram": ("DEEPGRAM_API_KEY", _test_deepgram),
+    "cartesia": ("CARTESIA_API_KEY", _test_cartesia),
+    "resend": ("RESEND_API_KEY", _test_resend),
 }
 
 
