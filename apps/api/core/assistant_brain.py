@@ -42,7 +42,7 @@ WIZARD_NAME = "Gody"
 #: NVIDIA NIM is prototyping-only; local Ollama is last.
 FAST_PROVIDERS: tuple[str, ...] = ("gemini", "openrouter", "cloudflare_workers_ai", "cohere", "pollinations")  # cloud network only
 FAST_MODELS: dict[str, str] = {
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.5-flash-lite",
     "openrouter": "z-ai/glm-5.3:free",
     "cloudflare_workers_ai": "@cf/qwen/qwen2.5-coder-32b-instruct",
     "nvidia-nim": "nvidia/nemotron-3.5-lightning-30b-a3b",

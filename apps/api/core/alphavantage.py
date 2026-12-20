@@ -129,6 +129,24 @@ def global_quote(symbol: str) -> dict:
     return quote
 
 
+# Built-in common-symbol fallback (Dec 19 2026): when the Alpha Vantage
+# free tier (~25 req/day) is rate-limited, symbol search still answers for
+# well-known tickers instead of erroring. Clearly labeled source.
+_FALLBACK_SYMBOLS = [
+    ("AAPL","Apple Inc"),("MSFT","Microsoft"),("NVDA","NVIDIA"),("AMZN","Amazon"),
+    ("GOOGL","Alphabet (Google)"),("META","Meta Platforms"),("TSLA","Tesla"),
+    ("AMD","Advanced Micro Devices"),("NFLX","Netflix"),("IBM","IBM"),
+    ("SPY","SPDR S&P 500 ETF"),("QQQ","Invesco QQQ Trust"),("DIS","Walt Disney"),
+    ("JPM","JPMorgan Chase"),("V","Visa"),("WMT","Walmart"),("COIN","Coinbase"),
+    ("PLTR","Palantir"),("INTC","Intel"),("BA","Boeing"),
+]
+
+def _fallback_search(kw: str) -> list[dict]:
+    return [{"symbol": sym, "name": name, "type": "Equity", "region": "United States",
+             "currency": "USD", "source": "builtin_fallback_rate_limited"}
+            for sym, name in _FALLBACK_SYMBOLS
+            if kw in sym.lower() or kw in name.lower()]
+
 def symbol_search(keywords: str) -> list[dict]:
     """SYMBOL_SEARCH for stock/ETF symbols, cached 24 hours."""
     kw = (keywords or "").strip().lower()
@@ -138,7 +156,13 @@ def symbol_search(keywords: str) -> list[dict]:
     hit = _search_cache.get(kw)
     if hit and now - hit[0] < SEARCH_CACHE_TTL_S:
         return hit[1]
-    data = _get({"function": "SYMBOL_SEARCH", "keywords": kw})
+    try:
+        data = _get({"function": "SYMBOL_SEARCH", "keywords": kw})
+    except AlphaVantageError:
+        fb = _fallback_search(kw)
+        if fb:
+            return fb
+        raise
     results = []
     for row in data.get("bestMatches") or []:
         results.append({

@@ -29,7 +29,7 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
     if not key_present:
         return {
             "long_context": {"status": "needs_setup", "key_present": False,
-                             "context_tokens": context_tokens, "model": "gemini-2.5-flash",
+                             "context_tokens": context_tokens, "model": "gemini-3.5-flash-lite",
                              "published_limit": PUBLISHED_LIMIT, "catch": CATCH,
                              "next_step": "Add a free Gemini API key in KeyForge (ai.google.dev — free tier, no card) to enable long-context work."},
             "summary": "Long-context path needs setup: no Gemini key is configured.",
@@ -37,11 +37,11 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
             "verification": "needs_setup",
         }
     try:
-        result = motherboard.generate_text("gemini", prompt, model="gemini-2.5-flash")
+        result = motherboard.generate_text("gemini", prompt, model="gemini-3.5-flash-lite")
     except Exception as exc:  # noqa: BLE001
         return {
             "long_context": {"status": "degraded", "key_present": True, "context_tokens": context_tokens,
-                             "model": "gemini-2.5-flash", "published_limit": PUBLISHED_LIMIT, "catch": CATCH,
+                             "model": "gemini-3.5-flash-lite", "published_limit": PUBLISHED_LIMIT, "catch": CATCH,
                              "error": str(exc)},
             "summary": f"Gemini call failed: {exc}",
             "done": [], "missing": [f"Gemini request failed: {exc}"],

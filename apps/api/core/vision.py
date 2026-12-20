@@ -69,7 +69,7 @@ def vision_status() -> dict:
     return {
         "vision_connected": gemini or openai,
         "providers": [
-            {"provider": "gemini", "model": "gemini-2.5-flash",
+            {"provider": "gemini", "model": "gemini-3.5-flash-lite",
              "configured": gemini, "free_tier": True,
              "note": "Free tier: Gemini 2.5 Flash (per-model quotas)" if gemini
                      else "Set GEMINI_API_KEY to enable (free tier)"},
@@ -193,7 +193,7 @@ def _gemini_analyze(image_b64: str, mime_type: str, prompt: str) -> tuple[str, d
     parts = (body.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
     text = "".join(p.get("text", "") for p in parts)
     usage = body.get("usageMetadata", {}) or {}
-    return text, {"provider": "gemini", "model": "gemini-2.5-flash",
+    return text, {"provider": "gemini", "model": "gemini-3.5-flash-lite",
                   "latency_ms": int((time.monotonic() - started) * 1000),
                   "prompt_tokens": usage.get("promptTokenCount"),
                   "completion_tokens": usage.get("candidatesTokenCount")}
