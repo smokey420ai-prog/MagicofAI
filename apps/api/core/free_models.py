@@ -19,7 +19,7 @@ FREE_MODELS: list[dict] = [
     {"provider": "gemini", "model": "gemini-3.5-flash-lite", "capability": "text", "quality": 0.80, "note": "fast default"},
     {"provider": "gemini", "model": "gemini-2.5-flash-image", "capability": "image", "quality": 0.85, "note": "image"},
     # OpenRouter :free (existing key, verified Dec 19 2026 public list)
-    {"provider": "openrouter", "model": "nvidia/nemotron-3-ultra-550b-a55b:free", "capability": "text", "quality": 0.90, "note": "reasoning"},
+    {"provider": "openrouter", "model": "nvidia/nemotron-3-ultra-550b-a55b:free", "capability": "text", "quality": 0.60, "note": "reasoning; upstream DEGRADED Dec 20 2026 health check (400), demoted until healthy again"},
     {"provider": "openrouter", "model": "z-ai/glm-5.3:free", "capability": "text", "quality": 0.85, "note": "default"},
     {"provider": "openrouter", "model": "~z-ai/glm-latest:free", "capability": "text", "quality": 0.85, "note": "latest alias"},
     {"provider": "openrouter", "model": "prime-intellect/intellect-4:free", "capability": "text", "quality": 0.84, "note": "1M context"},
@@ -163,7 +163,7 @@ QUALITY_MAP: dict[tuple[str, str], float] = {
 # Best free model per provider for a job flavour.
 REASONING_MODELS = {
     "gemini": "gemini-3.8-flash",
-    "openrouter": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "openrouter": "z-ai/glm-5.3:free",  # nemotron upstream degraded Dec 20, 2026; glm verified via openrouter/free fallback
     "cloudflare_workers_ai": "@cf/openai/gpt-oss-120b",
     "cohere": "command-a-03-2025",
     "siliconflow": "Qwen/Qwen3-8B",
