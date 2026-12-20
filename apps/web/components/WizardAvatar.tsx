@@ -5,8 +5,8 @@
  * everywhere in the app (confirmed Dec 7, 2026). Use this component for
  * the assistant's avatar in chat views, agent run views, pipeline status
  * and voice UI — never a generic avatar or a different character.
- * The animated 3D wizard component itself is owned by a parallel worker;
- * this is the same artwork as a still image.
+ * Dec 20, 2026 (James): Gody is REALISTIC, not 3D — this uses the
+ * text-free realistic portrait crop everywhere (chat, talk, nav).
  */
 
 const SIZES = {
@@ -17,18 +17,18 @@ const SIZES = {
 
 export default function WizardAvatar({
   size = "md",
-  label = "Magic of AI wizard assistant",
+  label = "Gody, the realistic Magic of AI wizard",
 }: {
   size?: keyof typeof SIZES;
   label?: string;
 }) {
   return (
     <img
-      src="/logo-wizard.webp"
+      src="/brand/gody-realistic-portrait.webp"
       alt={label}
       width={80}
       height={80}
-      className={`${SIZES[size]} shrink-0 rounded-full border border-violet-400/40 object-cover`}
+      className={`${SIZES[size]} shrink-0 rounded-full border border-violet-400/40 object-cover object-[50%_20%]`}
       style={{ boxShadow: "var(--acol-glow-violet)" }}
     />
   );

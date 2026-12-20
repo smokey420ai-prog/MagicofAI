@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { chatAssistant, getAssistantStatus, transcribeVoice, type AssistantBrain, type ChatMsg } from "@/lib/api";
 import WizardAvatar from "./WizardAvatar";
-import type { AssistantState } from "./Assistant3D";
+import type { AssistantState } from "./GodyRealistic";
 
 interface UiMsg extends ChatMsg {
   id: string;
@@ -140,7 +140,7 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-/** Gody chat UI — the wizard (logo-wizard.webp) above, the brain route
+/** Gody chat UI — the realistic wizard portrait, the brain route
  * below. Sends via POST /api/assistant/chat, which proxies to the real
  * backend brain when configured and falls back to the local mock brain
  * otherwise. Every assistant reply can carry its plan steps, citations

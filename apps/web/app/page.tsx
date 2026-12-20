@@ -12,7 +12,7 @@ export const metadata = {
 };
 
 const FEATURES = [
-  { icon: "✨", title: "Gody, your avatar assistant", text: "A companion that remembers your projects and helps across every studio by text or voice." },
+  { icon: "✨", title: "Gody, your realistic wizard assistant", text: "A realistic cinematic wizard who remembers your projects and helps across every studio by text or voice — talk to him anywhere." },
   { icon: "🎨", title: "153 AI Makers + creator studios", text: "Logos, stickers, memes, wallpapers, poems, recipes, resumes and 140+ more makers — plus text, image, music, voice and avatar studios from a single prompt." },
   { icon: "🧑‍🚀", title: "AI 3D Companions + talk-to-talk", text: "Interactive 3D companions with memory, chat and voice — and speech-to-speech talk with Gody everywhere." },
   { icon: "🎬", title: "TV Show & Movie Makers", text: "Seasons, episodes, acts and scenes with scripts, storyboards, voiceover and trailers." },
@@ -54,7 +54,7 @@ export default function LandingPage() {
           </p>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-400">
             Magic of AI unifies 153 AI makers, 3D companions, TV &amp; movie makers,
-            crypto agents, a social feed, the Gody avatar assistant and a marketplace
+            crypto agents, a social feed, Gody the realistic wizard assistant and a marketplace
             in one galaxy-themed platform.
           </p>
           <div className="epic-rise epic-rise-2 mt-8 flex flex-wrap justify-center gap-3">

@@ -1,23 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import Logo from "@/components/Logo";
-import WizardAvatar from "@/components/WizardAvatar";
+import GodyRealistic from "@/components/GodyRealistic";
 import { chatAssistant, getMyProjects, type ProjectItem } from "@/lib/api";
 import { getRecommendations, type Recommendation } from "@/lib/nonai";
 
-/* Lightweight mount: Three.js loads only when the wizard renders. */
-const Assistant3D = dynamic(() => import("@/components/Assistant3D"), {
-  ssr: false,
-  loading: () => (
-    <div className="glass flex items-center gap-3 overflow-hidden p-4">
-      <WizardAvatar size="md" label="Gody, the Magic of AI wizard" />
-      <p className="text-sm text-slate-300">Gody, the Magic of AI wizard, is waking up…</p>
-    </div>
-  ),
-});
+/* Gody is realistic (Dec 20) — no Three.js on home, faster first paint. */
 
 /* ============================================================
    Home — Cinely layout reskinned in the Galaxy AI theme:
@@ -186,13 +176,13 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* The on-screen wizard assistant — reacts to the prompt bar:
+      {/* Gody, realistic wizard — reacts to the prompt bar:
           thinking while Gody answers, speaking + spell-burst on a reply. */}
       <section aria-label="Gody, your AI assistant">
-        <Assistant3D
+        <GodyRealistic
           state={sending ? "thinking" : reply ? "speaking" : "idle"}
           burstKey={burstKey}
-          height={280}
+          height={300}
         />
       </section>
 

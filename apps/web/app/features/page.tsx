@@ -7,7 +7,7 @@ export const metadata = { title: "Features", description: "Gody the AI wizard, c
 const GROUPS = [
   {
     icon: "✨",
-    title: "Gody — avatar assistant",
+    title: "Gody — realistic wizard assistant",
     points: ["Remembers your projects across sessions", "Text + voice chat", "Routes tasks to the right studio for you"],
   },
   {

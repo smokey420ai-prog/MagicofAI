@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Companion3D from "@/components/Companion3D";
+import GodyRealistic from "@/components/GodyRealistic";
 import { godGet, godPost } from "@/lib/god";
 
 interface Preset { id: string; name: string; form: string; personality: string; voice: string; effect: string; role: string; tagline: string; colors: { primary: string; accent: string } }
@@ -76,7 +77,7 @@ export default function Companions3DClient() {
           your conversations and lives in your <Link className="text-fuchsia-300 underline" href="/universe">Universe Library</Link>.
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          {catalog ? catalog.tier_note : "Loading…"} Honest: stylized real-time 3D, not rigged photoreal.
+          {catalog ? catalog.tier_note : "Loading…"} Gody is his realistic cinematic self; other companions are stylized real-time 3D, not rigged photoreal.
           {catalog && !catalog.unlocked && <> You can preview below — creating needs Creator/trial. <Link className="text-fuchsia-300 underline" href="/pricing">See plans</Link></>}
         </p>
       </div>
@@ -84,8 +85,10 @@ export default function Companions3DClient() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-4">
-          {selected && <Companion3D name={selected.name} form={selected.form} effect={selected.effect}
-            colors={selected.colors} state={state} />}
+          {selected && (selected.name === "Gody"
+            ? <GodyRealistic state={state} height={340} variant="portrait" />
+            : <Companion3D name={selected.name} form={selected.form} effect={selected.effect}
+                colors={selected.colors} state={state} />)}
           <div className="galaxy-panel p-4">
             <h2 className="font-bold text-white">{selected?.name ?? "Companion"}</h2>
             <p className="text-sm text-slate-400">
@@ -124,7 +127,12 @@ export default function Companions3DClient() {
               {(catalog?.companions ?? []).map((p) => (
                 <button key={p.id} onClick={() => { setSelected(p); setChat([]); }}
                   className={`galaxy-panel p-4 text-left ${selected?.id === p.id ? "ring-2 ring-fuchsia-400" : ""}`}>
-                  <p className="font-bold text-white">{p.name} <span className="badge badge-violet ml-1">{p.role}</span></p>
+                  {p.name === "Gody" && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src="/brand/gody-realistic-portrait.webp" alt="Gody — realistic cinematic wizard"
+                      className="mb-2 h-28 w-full rounded-xl object-cover object-[50%_20%]" loading="lazy" />
+                  )}
+                  <p className="font-bold text-white">{p.name} <span className="badge badge-violet ml-1">{p.name === "Gody" ? "realistic" : p.role}</span></p>
                   <p className="mt-1 text-sm text-slate-300">{p.tagline}</p>
                   <p className="mt-1 text-xs text-slate-500">{p.form} · {p.personality} · {p.effect}</p>
                 </button>

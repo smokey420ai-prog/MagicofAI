@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { godPost } from "@/lib/god";
+import WizardAvatar from "@/components/WizardAvatar";
 
 interface TalkReply { heard: string | null; reply: string | null; audio_b64: string | null; detail?: string; tts_detail?: string }
 type Phase = "idle" | "listening" | "thinking" | "speaking" | "error";
@@ -133,14 +134,19 @@ export default function TalkToTalk() {
 
   if (!open) return (
     <button onClick={() => setOpen(true)} aria-label="Talk to Gody — voice chat"
-      className="fixed bottom-24 right-4 z-50 flex min-h-[56px] items-center gap-2 rounded-full bg-violet-600 px-4 py-3 font-semibold text-white shadow-glow lg:bottom-6">
-      🎙️ Talk
+      className="fixed bottom-24 right-4 z-50 flex min-h-[56px] items-center gap-2 rounded-full bg-violet-600 py-2 pl-2 pr-4 font-semibold text-white shadow-glow lg:bottom-6">
+      <WizardAvatar size="sm" label="Gody, the realistic wizard" /> Talk to Gody
     </button>
   );
   return (
     <div className="fixed bottom-24 right-4 z-50 w-[min(92vw,380px)] rounded-2xl border border-white/15 bg-[#120826]/95 p-4 shadow-glow backdrop-blur lg:bottom-6" role="dialog" aria-label={`Talk to ${agent.name}`}>
       <div className="flex items-center justify-between">
-        <p className="font-bold text-white">🎙️ Talk to {agent.name}</p>
+        <p className="flex items-center gap-2 font-bold text-white">
+          {agent.name === "Gody"
+            ? <WizardAvatar size="sm" label="Gody, the realistic wizard" />
+            : <span aria-hidden="true">🎙️</span>}
+          Talk to {agent.name}{agent.name === "Gody" ? " · realistic wizard" : ""}
+        </p>
         <button className="btn-ghost btn-sm min-h-[40px]" onClick={() => { stopAll(); setOpen(false); }} aria-label="Close voice chat">✕</button>
       </div>
       <p className="mt-1 text-xs text-slate-400">

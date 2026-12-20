@@ -32,8 +32,12 @@ VOICES = ("warm-narrator", "bright-hero", "deep-commander", "playful-scout", "so
 PERSONALITIES = ("warm", "playful", "wise", "bold", "calm", "witty", "curious", "loyal")
 
 CATALOG = [
+    # Gody is REALISTIC (James, Dec 20, 2026) — cinematic portrait,
+    # never the 3D model. Every other companion keeps its 3D form.
     {"id": "gody", "name": "Gody", "form": "wizard", "personality": "wise", "voice": "warm-narrator",
-     "effect": "arcane", "role": "Galaxy Wizard", "tagline": "Your wizard guide to the whole galaxy.",
+     "effect": "arcane", "role": "Galaxy Wizard", "look": "realistic",
+     "portrait": "/brand/gody-realistic-portrait.webp",
+     "tagline": "Your realistic wizard guide to the whole galaxy.",
      "colors": {"primary": "#4c1d95", "accent": "#22d3ee"}},
     {"id": "nova", "name": "Nova", "form": "explorer", "personality": "curious", "voice": "bright-hero",
      "effect": "cosmic", "role": "Galaxy Guide", "tagline": "Star-chart navigator, always asking what's next.",

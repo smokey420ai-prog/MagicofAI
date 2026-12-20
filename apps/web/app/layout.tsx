@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s · Magic of AI",
   },
   description:
-    "One platform for AI-powered creation — social feed, avatar assistant Gody, creator studios, marketplace, and an owner control center.",
+    "One platform for AI-powered creation — social feed, Gody the realistic wizard assistant, creator studios, marketplace, and an owner control center.",
   openGraph: {
     title: "Magic of AI",
     description:
