@@ -107,3 +107,50 @@ ref:"main"}}}`. Status/results in the parent report; Vercel free
   Brevo/AI Horde/Gemini eventually; delete old provider keys.
 - First real subscription charge remains the only end-to-end proof
   of live charging (checkout verified unpaid only). No charge made.
+
+## LinkedIn free-AI tools — hardwired (James: "hardwire the tools
+## into the AI brain and in the AI app and website")
+
+Already in, verified: Gemini, Kilo (keyless lane, flag flipped),
+OpenRouter :free, Cloudflare Workers AI, Fireworks starter-credit
+lane, Vercel AI Gateway lane ($5/mo free-tier credit, key-pending,
+only free-tier models defaulted, never top up).
+
+Hardwired this pass (adapter/routing/evals/UI, honestly labelled):
+- **OpenCode Zen**: real lane adapter (`opencode.ai/zen/v1`), only
+  $0 free models defaulted (deepseek-v4.1-flash-free, hy4-flash-free,
+  big-pickle, mimo-v2.6-flash-free, nemotron-3.5-lightning-free).
+  Key-pending: free models also answer inside the OpenCode client
+  with no account; API use needs James's free Zen key in Vercel env.
+- **Cerebras**: real lane adapter, free-tier models only,
+  key-pending — signup requires a payment card, James's decision.
+- **Talkd YAML pattern**: `GET /v1/owner/workforce/agents.yaml`
+  export + `POST .../agents.yaml/import` validation (definitions
+  only, nothing executes), Workforce page download button.
+- **Marimo**: `GET /v1/learning/lessons/{id}/marimo.py` reactive
+  notebook export + Learning page button (saves lesson, downloads).
+- **Unsloth/Axolotl**: `POST /v1/tools/finetune-recipe` generates a
+  real LoRA config YAML + run command; Tools page UI. Training
+  needs a cloud GPU (free Colab/Kaggle) — labelled, never faked.
+- **Open WebUI**: `GET /v1/tools/openwebui-config` connection-config
+  export + Tools page button (self-host UI; Galaxy UI stays product).
+- **MindsDB pattern**: `POST /v1/owner/tools/analytics-query`
+  question → query plan + live counts over Magic of AI's own DB,
+  read-only, money_moved:false.
+- **Giskard-style evals**: adversarial fail-closed checks in the
+  brain eval suite (refund/credential/secret-path blocked, unknown
+  kinds approval-gated, local-legacy/Groq never routed,
+  OpenCode/Cerebras adapters present key-pending). Evals now 21/21.
+- **HackingBuddy defensive**: own-app-only eval checks (owner
+  surface present + gated; live 401 anon / 403 user verified).
+- **FastRAG pattern**: already in RAG (hybrid BM25 + vector
+  rank-fusion); eval-guarded.
+- **Groq**: owner-dropped, not added, eval-guarded never routed.
+- **Local-hardware legacy** (Ollama catalog, LM Studio, vLLM,
+  llama.cpp, GPT4All, FreeToken, BitNet): catalog-only slots,
+  cloud-only rule, never routed, eval-guarded.
+- Proxy contract now 331 frontend paths, 0 failures; YAML/.py
+  downloads pass through the proxy with correct content types.
+- Also fixed: dozens of Settings fields in `core/config.py` were
+  unindented (module-level, so env keys never loaded into settings);
+  all are now real Settings fields.

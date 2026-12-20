@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import builder_team, plans, speech, v11, workforce_talk
+from core import agent_yaml, builder_team, plans, speech, v11, workforce_talk
 from core.deps import get_db
 from core.security import get_current_user, require_owner
 
@@ -411,6 +411,27 @@ def workforce_run_now(owner: m.User = Depends(require_owner),
     return builder_team.run_cycle(db, owner)
 
 
+@router.get("/v1/owner/workforce/agents.yaml")
+def workforce_agents_yaml(_owner: m.User = Depends(require_owner),
+                          db: Session = Depends(get_db)):
+    """Talkd-style YAML export of workforce agent definitions."""
+    from fastapi.responses import PlainTextResponse
+    return PlainTextResponse(agent_yaml.export_yaml(db),
+                             media_type="application/yaml")
+
+
+class AgentYamlIn(BaseModel):
+    yaml_text: str = Field(min_length=1, max_length=100_000)
+
+
+@router.post("/v1/owner/workforce/agents.yaml/import")
+def workforce_agents_yaml_import(payload: AgentYamlIn,
+                                 _owner: m.User = Depends(require_owner),
+                                 db: Session = Depends(get_db)):
+    """Validate agent-definition YAML (definitions only, nothing runs)."""
+    return agent_yaml.import_yaml(db, payload.yaml_text)
+
+
 @router.post("/v1/owner/workforce/tasks", status_code=201)
 def workforce_assign(payload: BuilderTaskIn,
                      _owner: m.User = Depends(require_owner),
@@ -494,3 +515,44 @@ def speech_assign(payload: VoiceAssignIn,
                   db: Session = Depends(get_db)):
     return speech.assign_voice(db, payload.speaker, payload.elevenlabs_voice_id,
                                payload.browser_voice, payload.rate, payload.pitch)
+
+
+# ------------------------------------- LinkedIn free-AI tools (hardwired)
+class FinetuneRecipeIn(BaseModel):
+    tool: str = "unsloth"
+    base_model: str = "unsloth/Llama-3.2-3B-Instruct"
+    dataset: str = "magic-of-ai-export.jsonl"
+    epochs: int = 3
+
+
+@router.post("/v1/tools/finetune-recipe")
+def finetune_recipe(payload: FinetuneRecipeIn,
+                    _user: m.User = Depends(get_current_user)):
+    """Unsloth/Axolotl fine-tune recipe generator (exportable config;
+    training needs a cloud GPU — labelled, never faked)."""
+    from core import linkedin_tools
+    try:
+        return linkedin_tools.finetune_recipe(
+            payload.tool, payload.base_model, payload.dataset, payload.epochs)
+    except ValueError as exc:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.get("/v1/tools/openwebui-config")
+def openwebui_config(_user: m.User = Depends(get_current_user)):
+    from core import linkedin_tools
+    return linkedin_tools.openwebui_config()
+
+
+class AnalyticsQueryIn(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+
+
+@router.post("/v1/owner/tools/analytics-query")
+def owner_analytics_query(payload: AnalyticsQueryIn,
+                          _owner: m.User = Depends(require_owner),
+                          db: Session = Depends(get_db)):
+    """MindsDB-pattern owner analytics over Magic of AI's own DB."""
+    from core import linkedin_tools
+    return linkedin_tools.analytics_query(db, payload.question)

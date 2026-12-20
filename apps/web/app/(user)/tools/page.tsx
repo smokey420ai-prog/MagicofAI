@@ -20,6 +20,7 @@ import {
   toolTimecode,
   toolVideoBitrate,
 } from "@/lib/nonai";
+import LinkedInToolsClient from "@/components/LinkedInToolsClient";
 
 function Section({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   return (
@@ -128,6 +129,7 @@ export default function ToolsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
+      <LinkedInToolsClient />
       <div>
         <h1 className="page-title">Creator tools</h1>
         <p className="page-sub">Calculators, converters and reference data — pure math, free on every plan, no AI involved.</p>

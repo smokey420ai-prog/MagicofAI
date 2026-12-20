@@ -594,6 +594,9 @@ export default function WorkforceClient() {
         <button className="btn-ghost px-5 py-3" disabled={busy !== null || loading} onClick={() => void load()}>
           {loading ? "Refreshing…" : "↻ Refresh"}
         </button>
+        <a className="btn-ghost px-5 py-3" href="/api/backend/v1/owner/workforce/agents.yaml" download="workforce-agents.yaml">
+          ⬇ Agents YAML (Talkd-style)
+        </a>
         {source === "builder-team" && (
           <span className="badge badge-amber">
             Workforce endpoint not live yet — showing the builder team

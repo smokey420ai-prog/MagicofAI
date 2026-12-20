@@ -132,3 +132,38 @@ def test_pricing_tiers_and_credits():
             ("starter", "creator", "pro", "studio")] == [500, 1500, 4000, 10000]
     assert plans["starter"]["credits"]["trial"] == 10000
     assert plans["starter"]["trial_days"] == 7
+
+
+def test_linkedin_tools_hardwired():
+    h = fresh_user()
+    r = client.post("/v1/tools/finetune-recipe", headers=h,
+                    json={"tool": "unsloth", "base_model": "m", "dataset": "d.jsonl"})
+    assert r.status_code == 200 and "lora" in r.json()["config_yaml"]
+    r = client.post("/v1/tools/finetune-recipe", headers=h, json={"tool": "axolotl"})
+    assert r.status_code == 200 and "adapter: lora" in r.json()["config_yaml"]
+    assert client.get("/v1/tools/openwebui-config", headers=h).status_code == 200
+    # MindsDB-pattern analytics is owner-only.
+    assert client.post("/v1/owner/tools/analytics-query", headers=h,
+                       json={"question": "users"}).status_code in (401, 403)
+    r = client.post("/v1/owner/tools/analytics-query", headers=owner(),
+                    json={"question": "how many users and approvals"})
+    assert r.status_code == 200 and r.json()["money_moved"] is False
+    # Talkd-style YAML export/import, owner-only.
+    assert client.get("/v1/owner/workforce/agents.yaml",
+                      headers=h).status_code in (401, 403)
+    r = client.get("/v1/owner/workforce/agents.yaml", headers=owner())
+    assert r.status_code == 200 and "workforce-idea" in r.text
+    r = client.post("/v1/owner/workforce/agents.yaml/import", headers=owner(),
+                    json={"yaml_text": r.text})
+    assert r.status_code == 200 and len(r.json()["confirmed"]) == 11
+    # Marimo export of a saved lesson.
+    r = client.post("/v1/learning/lessons", headers=h,
+                    json={"title": "T", "level": "beginner",
+                          "content": {"goals": ["g"]}, "quiz": []})
+    assert r.status_code in (200, 201), r.text
+    lid = r.json()["id"]
+    r = client.get(f"/v1/learning/lessons/{lid}/marimo.py", headers=h)
+    assert r.status_code == 200 and "marimo.App" in r.text
+    # OpenCode/Cerebras adapters exist, key-pending (not configured).
+    from core import providers
+    assert "opencode" in providers.ADAPTERS and "cerebras" in providers.ADAPTERS

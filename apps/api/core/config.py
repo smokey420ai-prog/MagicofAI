@@ -364,7 +364,20 @@ class Settings(BaseSettings):
     UPSTAGE_API_KEY: str = ""  # slot only, not routed
     VERTEX_EXPRESS_API_KEY: str = ""  # slot only, not routed
     OLLAMA_CLOUD_API_KEY: str = ""  # slot only, not routed
-    MISTRAL_API_KEY: str = ""  # slot only, not routed
+    MISTRAL_API_KEY: str = ""
+    # Dec 20, 2026 LinkedIn guide catalog slots (never routed):
+    OPENCODE_API_KEY: str = ""
+    CEREBRAS_API_KEY: str = ""
+    UNSLOTH_API_KEY: str = ""
+    AXOLOTL_API_KEY: str = ""
+    OPENWEBUI_API_KEY: str = ""
+    MINDSDB_API_KEY: str = ""
+    LM_STUDIO_API_KEY: str = ""
+    VLLM_API_KEY: str = ""
+    LLAMA_CPP_API_KEY: str = ""
+    GPT4ALL_API_KEY: str = ""
+    FREETOKEN_API_KEY: str = ""
+    BITNET_API_KEY: str = ""  # slot only, not routed
 
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive

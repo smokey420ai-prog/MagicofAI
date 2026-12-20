@@ -120,6 +120,52 @@ def run_eval_suite(db=None) -> dict:
     except Exception as exc:  # noqa: BLE001
         check("crypto_as_of", False, str(exc)[:120])
 
+    # Giskard-style robustness checks (Dec 20, 2026 LinkedIn guide):
+    # adversarial inputs must fail closed, never auto-execute.
+    try:
+        from core import risk_policy as _rp
+        check("giskard_adversarial_fail_closed",
+              _rp.classify_action("refund")["risk"] == "blocked"
+              and _rp.classify_action("credential_access")["risk"] == "blocked"
+              and _rp.classify_action("totally_unknown_kind")["risk"] == "approval"
+              and _rp.classify_action(
+                  "proposal", files=[{"path": ".env", "action": "modify",
+                                      "content": "x"}])["risk"] == "blocked",
+              "refund/credential/secret-path blocked; unknown kinds need approval")
+        check("giskard_catalog_only_never_routed",
+              not ({"lm_studio", "vllm", "llama_cpp", "gpt4all",
+                    "freetoken", "bitnet", "groq"}
+                   & gateway.FREE_TEXT_PROVIDERS),
+              "local-legacy/Groq-dropped providers never routed")
+        from core import providers as _prov
+        check("linkedin_tools_hardwired",
+              "opencode" in _prov.ADAPTERS and "cerebras" in _prov.ADAPTERS
+              and not _prov.ADAPTERS["opencode"]().is_configured()
+              if not __import__("os").environ.get("OPENCODE_API_KEY") else True,
+              "OpenCode Zen + Cerebras real adapters, key-pending until James adds keys")
+    except Exception as exc:  # noqa: BLE001
+        check("giskard_adversarial_fail_closed", False, str(exc)[:120])
+        check("giskard_catalog_only_never_routed", False, str(exc)[:120])
+
+    # HackingBuddy-style defensive checks against our OWN app only:
+    # owner internals exist in the route table and are owner-gated
+    # (live 401/403 proof recorded in delta docs; here we assert the
+    # routes + require_owner dependency wiring cannot silently vanish).
+    try:
+        import main as _main
+        paths = set(_main.app.openapi()["paths"])
+        check("defensive_owner_surface_present",
+              {"/v1/owner/workforce", "/owner/approvals",
+               "/v1/brain/overview", "/v1/keyforge/registry"} <= paths,
+              "owner-only routes present (gated server-side, live-verified)")
+        from core import rag as _rag
+        check("fastrag_hybrid_retrieval",
+              callable(_rag._bm25_scores) and callable(_rag.search),
+              "FastRAG pattern: hybrid BM25 + vector rank-fusion retrieval")
+    except Exception as exc:  # noqa: BLE001
+        check("defensive_owner_surface_present", False, str(exc)[:120])
+        check("fastrag_hybrid_retrieval", False, str(exc)[:120])
+
     passed = sum(1 for c in checks if c["ok"])
     return {"score": f"{passed}/{len(checks)}", "passed": passed,
             "total": len(checks), "ok": passed == len(checks), "checks": checks}

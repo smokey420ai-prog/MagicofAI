@@ -40,7 +40,7 @@ const USER_PREFIXES = [
   "v1/speech/", "v1/universe",
   "search", "recommendations", "graph/", "planning/", "analytics/",
   "tools/", "rag/", "pipeline/", "studios/", "vision/",
-  "v1/share/", "v1/music/", "v1/weather/", "v1/news/", "v1/services/",
+  "v1/share/", "v1/tools/", "v1/music/", "v1/weather/", "v1/news/", "v1/services/",
   "v1/trading/", "v1/learning/", "billing/", "gateway/jobs",
   "gateway/text", "gateway/acceptance/", "cost/", "evals/runs",
   "evals/prompts", "evals/results",
@@ -116,7 +116,7 @@ async function forward(req: NextRequest, path: string[]) {
   // with the backend's content type + disposition untouched. JSON
   // keeps the text path below exactly as before.
   const contentType = res.headers.get("content-type") ?? "";
-  if (contentType.startsWith("image/") || contentType.startsWith("audio/") || contentType.startsWith("application/octet-stream") || contentType.startsWith("text/csv")) {
+  if (contentType.startsWith("image/") || contentType.startsWith("audio/") || contentType.startsWith("application/octet-stream") || contentType.startsWith("text/csv") || contentType.startsWith("application/yaml") || contentType.startsWith("text/x-python") || contentType.startsWith("text/plain")) {
     const bytes = await res.arrayBuffer();
     const outHeaders: Record<string, string> = { "Content-Type": contentType };
     const disposition = res.headers.get("content-disposition");

@@ -163,3 +163,37 @@ def lesson_progress(lesson_id: str, payload: ProgressIn,
         row.status = "completed"
     db.commit()
     return {"id": str(row.id), "status": row.status, "progress": row.progress}
+
+
+@router.get("/lessons/{lesson_id}/marimo.py")
+def lesson_marimo_export(lesson_id: str,
+                         user: m.User = Depends(get_current_user),
+                         db: Session = Depends(get_db)):
+    """Marimo reactive-notebook export of a lesson (Dec 20, 2026):
+    a runnable .py notebook the member can open in marimo (free,
+    open-source) — export only, nothing executes server-side."""
+    from fastapi.responses import PlainTextResponse
+    try:
+        lid = as_uuid(lesson_id)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Lesson not found")
+    row = (db.query(m.Lesson)
+           .filter(m.Lesson.id == lid, m.Lesson.user_id == user.id).first())
+    if row is None:
+        raise HTTPException(status_code=404, detail="Lesson not found")
+    import json as _json
+    content = _json.dumps(row.content or {}, indent=2)[:8000]
+    quiz = _json.dumps(row.quiz or [], indent=2)[:4000]
+    src = (
+        'import marimo\n\n__generated_with = "magic-of-ai"\n'
+        'app = marimo.App(width="medium")\n\n\n'
+        '@app.cell\ndef _():\n    import marimo as mo\n    return (mo,)\n\n\n'
+        '@app.cell\ndef _(mo):\n'
+        f'    mo.md("# {row.title} ({row.level})\\n\\n'
+        'Exported from Magic of AI Learning Studio.")\n    return\n\n\n'
+        '@app.cell\ndef _():\n'
+        f'    lesson_content = {content!r}\n'
+        f'    quiz = {quiz!r}\n'
+        '    return lesson_content, quiz\n\n\n'
+        'if __name__ == "__main__":\n    app.run()\n')
+    return PlainTextResponse(src, media_type="text/x-python")

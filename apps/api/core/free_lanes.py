@@ -39,6 +39,8 @@ LANES = [
     ('fireworks', 'Fireworks AI (starter credit)', 'https://api.fireworks.ai/inference/v1', 'FIREWORKS_API_KEY', 'key_pending', 'TRIAL: starter credit, 10 RPM no payment method; fallback only', 0.7, [('accounts/fireworks/models/gpt-oss-120b', 'trial reasoning'), ('accounts/fireworks/models/glm-5p3-flash', 'trial flash'), ('accounts/fireworks/models/minimax-m3', 'trial')], 'https://api.fireworks.ai', 'Finite starter credit; no payment method.'),
     ('baseten', 'Baseten (trial)', 'https://inference.baseten.co/v1', 'BASETEN_API_KEY', 'key_pending', 'TRIAL credits, 15-120 RPM; fallback only', 0.7, [('zai-org/GLM-5.3-Flash', 'trial flash'), ('deepseek-ai/DeepSeek-V4.1-Flash', 'trial fast'), ('zai-org/GLM-5.3', 'trial reasoning')], 'https://inference.baseten.co', 'Finite trial credit.'),
     ('friendli', 'Friendli AI (trial)', 'https://inference.friendli.ai/v1', 'FRIENDLI_API_KEY', 'key_pending', 'TRIAL credits at onboarding; fallback only', 0.68, [('zai-org/GLM-5.3-Flash', 'trial flash'), ('google/gemma-4-31B-it', 'trial vision'), ('zai-org/GLM-5.1', 'trial')], 'https://inference.friendli.ai', 'Finite trial credit.'),
+    ('opencode', 'OpenCode Zen (free models, key-pending)', 'https://opencode.ai/zen/v1', 'OPENCODE_API_KEY', 'key_pending', 'Free models (big-pickle, *-free) $0 via Zen API key; free tier also answers inside OpenCode client with no account; daily limits unpublished', 0.74, [('deepseek-v4.1-flash-free', 'free, zero retention'), ('hy4-flash-free', 'free 1M, zero retention'), ('big-pickle', 'free stealth, may train'), ('mimo-v2.6-flash-free', 'free'), ('nemotron-3.5-lightning-free', 'free, NVIDIA trial terms')], 'https://opencode.ai/docs/zen', 'Only $0 free models defaulted — never a paid Zen model; verify free list at signup (changes often).'),
+    ('cerebras', 'Cerebras (free tier, card required)', 'https://api.cerebras.ai/v1', 'CEREBRAS_API_KEY', 'key_pending', 'Free tier requires payment card on file (James decision); fast inference, daily token caps', 0.78, [('gpt-oss-120b', 'free-tier reasoning'), ('llama-3.3-70b', 'free-tier'), ('qwen-3-32b', 'free-tier')], 'https://cloud.cerebras.ai', 'Card-required signup is James-only; only free-tier models defaulted, verify model ids at signup.'),
 ]
 
 # provider, display, env_var, terms, docs_url — KeyForge slots only
@@ -47,6 +49,19 @@ SLOTS = [
     ('vertex_express', 'Vertex AI express mode (90d)', 'VERTEX_EXPRESS_API_KEY', 'TRIAL: express-mode free quota up to 90 days, not OpenAI-compatible; slot only — not routed', 'https://aiplatform.googleapis.com'),
     ('ollama_cloud', 'Ollama Cloud (free ended)', 'OLLAMA_CLOUD_API_KEY', 'Free starter usage ENDED Dec 2026 (402 on old free key; pay-per-token now) — slot only, NEVER routed', 'https://ollama.com/v1'),
     ('mistral', 'Mistral Studio (no free API)', 'MISTRAL_API_KEY', 'REJECTED Dec 20, 2026: Free mode has no API access (keys return 402 without prepaid credits) — slot only, never routed', 'https://console.mistral.ai'),
+    # Dec 20, 2026 LinkedIn free-AI guide fold-in (catalog-only slots):
+    ('unsloth', 'Unsloth (fine-tune toolkit)', 'UNSLOTH_API_KEY', 'Catalog only: open-source fine-tuning toolkit; needs a cloud GPU to run (no hardware rule) — recipe catalog entry, not routed', 'https://unsloth.ai'),
+    ('axolotl', 'Axolotl (fine-tune toolkit)', 'AXOLOTL_API_KEY', 'Catalog only: open-source fine-tuning framework; needs a cloud GPU to run (no hardware rule) — recipe catalog entry, not routed', 'https://axolotl.ai'),
+    ('openwebui', 'Open WebUI (self-host UI)', 'OPENWEBUI_API_KEY', 'Catalog/integration note only: self-hosted chat UI; Magic of AI already ships its own Galaxy UI + Gody — not deployed, not routed', 'https://openwebui.com'),
+    ('mindsdb', 'MindsDB (analytics pattern)', 'MINDSDB_API_KEY', 'Catalog/pattern only: SQL-over-ML analytics pattern noted for owner analytics; not deployed, not routed', 'https://mindsdb.com'),
+    # Local-hardware legacy catalog (cloud-only rule: never routed,
+    # no device needs to be connected to Magic of AI):
+    ('lm_studio', 'LM Studio (local legacy)', 'LM_STUDIO_API_KEY', 'Local-hardware catalog legacy only — cloud-only rule, never routed', 'https://lmstudio.ai'),
+    ('vllm', 'vLLM (local legacy)', 'VLLM_API_KEY', 'Local-hardware catalog legacy only — cloud-only rule, never routed', 'https://docs.vllm.ai'),
+    ('llama_cpp', 'llama.cpp (local legacy)', 'LLAMA_CPP_API_KEY', 'Local-hardware catalog legacy only — cloud-only rule, never routed', 'https://github.com/ggml-org/llama.cpp'),
+    ('gpt4all', 'GPT4All (local legacy)', 'GPT4ALL_API_KEY', 'Local-hardware catalog legacy only — cloud-only rule, never routed', 'https://gpt4all.io'),
+    ('freetoken', 'FreeToken (local legacy)', 'FREETOKEN_API_KEY', 'Local-hardware catalog legacy only — cloud-only rule, never routed', 'https://github.com'),
+    ('bitnet', 'BitNet (local legacy)', 'BITNET_API_KEY', 'Local-hardware catalog legacy only — cloud-only rule, never routed', 'https://github.com/microsoft/BitNet'),
 ]
 
 LANE_NAMES = [l[0] for l in LANES]

@@ -11,7 +11,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LESSONS, loadLocal, saveLocal } from "@/lib/god";
+import { LESSONS, godPost, loadLocal, saveLocal } from "@/lib/god";
 
 export default function LearningClient() {
   const [selected, setSelected] = useState(LESSONS[0].id);
@@ -31,6 +31,18 @@ export default function LearningClient() {
       const next = [...done, lesson.id];
       setDone(next);
       saveLocal("learning.done", next);
+    }
+  }
+
+
+  async function exportMarimo() {
+    // Save the lesson server-side, then download its Marimo notebook.
+    const r = await godPost<{ id: string }>("v1/learning/lessons", {
+      title: lesson.title, level: lesson.level,
+      content: { goals: lesson.goals, steps: lesson.steps }, quiz: lesson.quiz,
+    }, true);
+    if (r.live && r.data?.id) {
+      window.location.href = `/api/backend/v1/learning/lessons/${r.data.id}/marimo.py`;
     }
   }
 
@@ -88,6 +100,9 @@ export default function LearningClient() {
           <div className="mt-4 flex flex-wrap gap-2">
             <button className="btn-primary min-h-[48px]" onClick={() => setChecked(true)}>Check answers</button>
             <button className="btn-ghost min-h-[48px]" onClick={markDone}>Mark lesson complete</button>
+            <button className="btn-ghost min-h-[48px]" onClick={() => void exportMarimo()}>
+              ⬇ Marimo notebook (.py)
+            </button>
           </div>
           {checked && <p className="mt-2 text-sm text-slate-300">You got {correct} of {lesson.quiz.length} right. Spaced review: come back tomorrow and retake the quiz — repeated recall is what makes it stick.</p>}
         </article>
