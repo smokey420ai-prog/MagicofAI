@@ -154,3 +154,28 @@ Hardwired this pass (adapter/routing/evals/UI, honestly labelled):
 - Also fixed: dozens of Settings fields in `core/config.py` were
   unindented (module-level, so env keys never loaded into settings);
   all are now real Settings fields.
+
+## 2D character + companion making (any realism)
+- Styles: 2d-realistic, 2d-cartoon, 2d-anime, 2d-chibi, 2d-comic,
+  2d-painterly, 2d-pixel (`core/styles.py`, character style_preset
+  accepts them; sheet works in style).
+- Companions gain mode 2d: style picker + appearance/personality/
+  voice/effect customization, `POST /v1/companions/{id}/art`
+  generates art via FLUX -> Pollinations -> AI Horde free chain,
+  saved as AiCreation in Universe; chat + talk-to-talk with memory.
+- Characters: `POST /characters/{id}/art` same chain/styles.
+- UI: `/companions-2d` page + Sidebar nav + AI Makers card.
+  Creator/Pro/Studio (everything)/trial/owner gating server-side.
+
+## Music Studio — real generation live
+- `POST /v1/music/generate`: prompt/genre (8)/mood (8)/lyrics ->
+  real WAV track composed in-app (chords+melody+bass+drums,
+  procedural composition engine `core/music_gen.py`, free/cloud,
+  no keys/spending), saved to Universe, play/download via
+  creations audio endpoints. Honest labels: not a neural model,
+  no singing; lyrics stored as text (spoken TTS labelled spoken).
+- Jamendo stock search kept, CC attribution, commercial licensing
+  pending label. OpenRouter Lyria not free — never routed.
+- UI: Music Studio page replaced demo pipeline with real
+  MusicStudioClient (generate/play/download/stock). Talk-to-talk
+  via global button. Studio = everything.

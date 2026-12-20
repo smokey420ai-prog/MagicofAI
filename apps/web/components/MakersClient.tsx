@@ -2328,6 +2328,10 @@ export default function MakersClient() {
         <span className="font-bold text-white">🧙 AI 3D Companion Maker</span>
         <span className="block text-sm text-slate-300">Create an interactive 3D companion — chat &amp; talk voice-to-voice, with memory. Creator/trial.</span>
       </a>
+      <a href="/companions-2d" className="galaxy-panel block p-4">
+        <span className="font-bold text-white">🎨 AI 2D Character &amp; Companion Maker</span>
+        <span className="block text-sm text-slate-300">Realistic, cartoon, anime, chibi, comic, painterly or pixel — generate art in style, chat &amp; talk, saved to Universe. Creator/trial/Studio.</span>
+      </a>
       {/* Maker tabs */}
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="AI makers">
         {(catalog?.makers ?? []).map((mk) => (

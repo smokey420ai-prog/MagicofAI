@@ -86,10 +86,35 @@ STYLE_PRESETS: dict[str, dict[str, Any]] = {
     },
 }
 
+# --- 2D character/companion styles (Dec 20, 2026 owner direction) ---
+# Any realism: realistic / cartoon / anime + chibi / comic / painterly
+# / pixel. Same preset shape; generated via the FLUX -> Pollinations
+# -> AI Horde chain (core/wallpapers._fetch_image).
+TWO_D_STYLES: dict[str, dict[str, Any]] = {
+    "2d-realistic": ("2D Realistic", "semi-realistic 2D digital painting, detailed shading, lifelike proportions, character concept art, clean background"),
+    "2d-cartoon": ("2D Cartoon", "bold-outline 2D cartoon, flat cel shading, expressive, vibrant colors, clean background"),
+    "2d-anime": ("2D Anime", "anime illustration, detailed eyes, clean line art, cel shading, vibrant hair, clean background"),
+    "2d-chibi": ("2D Chibi", "chibi character, tiny body, huge head, kawaii, soft pastel, clean background"),
+    "2d-comic": ("2D Comic", "comic book ink outlines, halftone dots, bold colors, dynamic pose, clean background"),
+    "2d-painterly": ("2D Painterly", "painterly digital art, visible brushstrokes, rich color, storybook illustration, clean background"),
+    "2d-pixel": ("2D Pixel", "detailed pixel art character sprite, retro game style, crisp pixels, clean background"),
+}
+for _sid, (_name, _suffix) in TWO_D_STYLES.items():
+    STYLE_PRESETS[_sid] = {
+        "id": _sid, "name": _name,
+        "description": f"{_name} character/companion art.",
+        "use_for": ["character_2d", "companion_2d", "character_sheet"],
+        "prompt_suffix": _suffix + ", full body, centered, Galaxy violet nebula accents",
+        "negative_prompt": "3d render, photorealistic photo, blurry, deformed hands, extra fingers, watermark, text, logo",
+        "recommended_aspect": "3:4 portrait",
+        "recommended_model_notes": "Cloudflare FLUX -> Pollinations -> AI Horde free chain.",
+        "palette_hint": ["#7c3aed", "#22d3ee", "#e879f9", "#05060f"],
+    }
+
 
 def list_presets() -> list[dict[str, Any]]:
     """All presets, in canonical order."""
-    return [dict(STYLE_PRESETS[key]) for key in (CINEMATIC_REALISTIC, STYLIZED_CARTOON)]
+    return [dict(p) for p in STYLE_PRESETS.values()]
 
 
 def get_preset(preset_id: str) -> dict[str, Any] | None:

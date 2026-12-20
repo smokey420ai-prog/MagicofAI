@@ -167,3 +167,60 @@ def test_linkedin_tools_hardwired():
     # OpenCode/Cerebras adapters exist, key-pending (not configured).
     from core import providers
     assert "opencode" in providers.ADAPTERS and "cerebras" in providers.ADAPTERS
+
+
+def test_2d_character_companion_makers(monkeypatch=None):
+    from core import styles, wallpapers
+    assert set(styles.TWO_D_STYLES) == {
+        "2d-realistic", "2d-cartoon", "2d-anime", "2d-chibi",
+        "2d-comic", "2d-painterly", "2d-pixel"}
+    orig = wallpapers._fetch_image
+    wallpapers._fetch_image = lambda p, w, h: (b"\x89PNG-test", "image/png",
+                                               "https://example.test/x.png",
+                                               "pollinations", "test")
+    try:
+        h = fresh_user()  # trial = full access incl. Studio-everything trial
+        r = client.get("/v1/companions/catalog", headers=h)
+        assert r.status_code == 200 and len(r.json()["styles_2d"]) == 7
+        r = client.post("/v1/companions", headers=h, json={
+            "name": "Pixel Pal", "mode": "2d", "style": "2d-pixel",
+            "appearance": "violet hair, galaxy hoodie",
+            "personality": "playful", "voice": "playful-scout", "effect": "cosmic"})
+        assert r.status_code == 201, r.text
+        comp = r.json()
+        assert comp["mode"] == "2d" and comp["style"] == "2d-pixel"
+        r = client.post(f"/v1/companions/{comp['id']}/art", headers=h,
+                        json={"style": "2d-anime"})
+        assert r.status_code == 200, r.text
+        assert r.json()["in_universe"] is True and r.json()["provider"] == "pollinations"
+        r = client.post(f"/v1/companions/{comp['id']}/chat", headers=h,
+                        json={"message": "hello"})
+        assert r.status_code == 200 and r.json()["reply"]
+        # Bad style rejected.
+        assert client.post("/v1/companions", headers=h, json={
+            "name": "X", "mode": "2d", "style": "2d-nope"}).status_code == 422
+        # Character 2D art + sheet.
+        r = client.post("/characters", headers=h, json={
+            "name": "Anime Hero", "style_preset": "2d-anime"})
+        assert r.status_code in (200, 201), r.text
+        cid = r.json()["id"]
+        r = client.post(f"/characters/{cid}/art", headers=h, json={"style": "2d-chibi"})
+        assert r.status_code == 200 and r.json()["in_universe"] is True
+        assert client.get(f"/characters/{cid}/sheet", headers=h).status_code == 200
+    finally:
+        wallpapers._fetch_image = orig
+
+
+def test_music_studio_real_generation():
+    h = fresh_user()
+    r = client.get("/v1/music/genres", headers=h)
+    assert r.status_code == 200 and "lofi" in r.json()["genres"]
+    r = client.post("/v1/music/generate", headers=h, json={
+        "prompt": "galaxy lofi rainy night", "genre": "lofi",
+        "mood": "dreamy", "lyrics": "stars over the city", "duration_s": 12})
+    assert r.status_code == 201, r.text
+    body = r.json()
+    assert body["in_universe"] is True and body["bpm"] == 82
+    assert "not a neural music model" in body["honest_note"]
+    r = client.get(body["audio_url"], headers=h)
+    assert r.status_code == 200 and r.content[:4] == b"RIFF" and len(r.content) > 100_000

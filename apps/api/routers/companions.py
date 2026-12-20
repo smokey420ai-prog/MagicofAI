@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import credits, effects, gateway, plans
+from core import credits, effects, gateway, plans, styles
 from core.deps import get_db
 from core.gateway import GatewayError, to_http_error
 from core.ids import as_uuid
@@ -61,7 +61,9 @@ CATALOG = [
 
 def _companion_of(char: m.Character) -> dict[str, Any] | None:
     app = char.appearance or {}
-    comp = app.get("companion3d") if isinstance(app, dict) else None
+    if not isinstance(app, dict):
+        return None
+    comp = app.get("companion3d") or app.get("companion2d")
     return comp if isinstance(comp, dict) else None
 
 
@@ -77,11 +79,17 @@ def _out(char: m.Character) -> dict[str, Any]:
         "voice": comp.get("voice", "warm-narrator"),
         "effect": comp.get("effect", "arcane"),
         "colors": comp.get("colors", {"primary": "#4c1d95", "accent": "#22d3ee"}),
+        "mode": comp.get("mode", "3d"),
+        "style": comp.get("style"),
+        "appearance": comp.get("appearance"),
+        "art": comp.get("art"),
         "memory_count": len(memory),
         "memory": memory[-20:],
         "created_at": char.created_at.isoformat() if char.created_at else None,
         "in_universe": True,
-        "note": "Stylized real-time 3D companion (three.js primitives, idle animation, orbit/zoom, effect aura) — not rigged photoreal.",
+        "note": ("2D companion art generated in your chosen style; chat + talk-to-talk with memory."
+                 if comp.get("mode") == "2d" else
+                 "Stylized real-time 3D companion (three.js primitives, idle animation, orbit/zoom, effect aura) — not rigged photoreal."),
     }
 
 
@@ -103,8 +111,10 @@ def catalog(user: m.User = Depends(get_current_user), db: Session = Depends(get_
         "companions": CATALOG, "forms": list(FORMS), "voices": list(VOICES),
         "personalities": list(PERSONALITIES),
         "effects": [{"id": e["id"], "name": e["name"], "tier": e["tier"]} for e in effects.list_effects()],
+        "modes": ["3d", "2d"],
+        "styles_2d": [{"id": k, "name": v[0]} for k, v in styles.TWO_D_STYLES.items()],
         "unlocked": plans.has_feature(db, user, "ai_3d_companions"),
-        "tier_note": "AI 3D Companions are full on Creator ($10/mo), Pro, Studio, the 7-day free trial, and owner (unlimited).",
+        "tier_note": "AI 3D + 2D Companions are full on Creator ($10/mo), Pro, Studio (everything), the 7-day free trial, and owner (unlimited).",
     }
 
 
@@ -125,6 +135,9 @@ class CompanionCreate(BaseModel):
     role: str | None = Field(default=None, max_length=120)
     backstory: str | None = Field(default=None, max_length=2000)
     colors: dict[str, str] | None = None
+    mode: str = "3d"  # "3d" | "2d" (Dec 20, 2026)
+    style: str | None = None  # 2D style preset id
+    appearance: str | None = Field(default=None, max_length=500)
 
 
 @router.post("", status_code=201)
@@ -139,6 +152,12 @@ def create_companion(payload: CompanionCreate,
         raise HTTPException(status_code=422, detail=f"voice must be one of {list(VOICES)}")
     if not effects.is_valid_effect(payload.effect):
         raise HTTPException(status_code=422, detail="Unknown effect")
+    if payload.mode not in ("3d", "2d"):
+        raise HTTPException(status_code=422, detail="mode must be '3d' or '2d'")
+    style_2d = payload.style or "2d-anime"
+    if payload.mode == "2d" and style_2d not in styles.TWO_D_STYLES:
+        raise HTTPException(status_code=422,
+                            detail=f"style must be one of {list(styles.TWO_D_STYLES)}")
     # Character cap still applies (Creator 21, owner unlimited).
     if not plans.is_owner(user):
         limit = plans.LIMITS.get(plans.get_user_tier(db, user), {}).get("characters")
@@ -154,12 +173,15 @@ def create_companion(payload: CompanionCreate,
                 colors[k] = v
     char = m.Character(
         user_id=user.id, name=payload.name.strip(),
-        role=payload.role or "AI 3D Companion",
-        backstory=payload.backstory or f"{payload.name} — a {payload.personality} AI 3D companion in Magic of AI.",
-        style_preset="cinematic-realistic",
+        role=payload.role or ("AI 2D Companion" if payload.mode == "2d" else "AI 3D Companion"),
+        backstory=payload.backstory or f"{payload.name} — a {payload.personality} AI {payload.mode.upper()} companion in Magic of AI.",
+        style_preset=style_2d if payload.mode == "2d" else "cinematic-realistic",
         appearance={
-            "companion3d": {"form": payload.form, "personality": payload.personality,
-                            "voice": payload.voice, "effect": payload.effect, "colors": colors},
+            ("companion2d" if payload.mode == "2d" else "companion3d"): {
+                "mode": payload.mode, "style": style_2d if payload.mode == "2d" else None,
+                "appearance": payload.appearance,
+                "form": payload.form, "personality": payload.personality,
+                "voice": payload.voice, "effect": payload.effect, "colors": colors},
             "voice": {"preset": payload.voice, "pitch": "medium", "speed": "normal",
                       "clone_voice_id": None, "clone_requested": False},
             "effect": {"id": payload.effect, "intensity": 0.8},
@@ -290,3 +312,51 @@ def delete_companion(companion_id: str,
     db.delete(char)
     db.commit()
     return None
+
+
+class CompanionArtIn(BaseModel):
+    style: str | None = None
+    appearance: str | None = Field(default=None, max_length=500)
+
+
+@router.post("/{companion_id}/art")
+def generate_companion_art(companion_id: str, payload: CompanionArtIn,
+                           user: m.User = Depends(get_current_user),
+                           db: Session = Depends(get_db)):
+    """Generate 2D companion art in the chosen style (any realism)
+    via the free FLUX -> Pollinations -> AI Horde chain. Saved as an
+    AiCreation (Universe) + on the companion; charge only on success."""
+    plans.require_feature(db, user, "ai_3d_companions")
+    char = _get(db, user, companion_id)
+    comp = dict(_companion_of(char) or {})
+    style_id = payload.style or comp.get("style") or "2d-anime"
+    if style_id not in styles.TWO_D_STYLES:
+        raise HTTPException(status_code=422,
+                            detail=f"style must be one of {list(styles.TWO_D_STYLES)}")
+    appearance = payload.appearance or comp.get("appearance") or char.backstory or char.name
+    prompt = styles.prompt_for(
+        style_id,
+        f"{char.name}, {comp.get('personality', 'warm')} companion, {appearance}, "
+        f"{comp.get('effect', 'arcane')} aura effect")
+    from core.wallpapers import _fetch_image
+    image_bytes, content_type, url, provider, license_ = _fetch_image(prompt, 768, 1024)
+    row = m.AiCreation(
+        user_id=user.id, kind="companion_2d", title=f"{char.name} ({style_id})"[:200],
+        prompt=prompt[:2000], style=style_id, aspect="3:4", width=768, height=1024,
+        provider=provider, provider_url=url, license=license_,
+        content_type=content_type, image_bytes=image_bytes,
+        meta={"companion_id": str(char.id), "mode": "2d"})
+    db.add(row)
+    appearance_cfg = dict(char.appearance or {})
+    comp.update({"mode": "2d", "style": style_id, "appearance": appearance,
+                 "art": {"creation_id": str(row.id), "provider": provider,
+                         "style": style_id}})
+    appearance_cfg["companion2d"] = comp
+    char.appearance = appearance_cfg
+    char.style_preset = style_id
+    db.commit()
+    db.refresh(row)
+    return {"companion": _out(char), "creation_id": str(row.id),
+            "provider": provider, "style": style_id,
+            "image_url": f"/v1/makers/creations/{row.id}/image",
+            "in_universe": True}

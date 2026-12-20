@@ -218,6 +218,7 @@ MAKER_TEXT_KINDS = (
 MAKER_DAILY_KINDS = ("daily_idea",)
 MAKER_AUDIO_KINDS = (
     "ringtone",
+    "music_track",  # Dec 20, 2026: Music Studio generated tracks
     # Continue-build 15 (Dec 15, 2026): AI-written character lines
     # spoken by the real voice into an MP3.
     "voice_lines",

@@ -1,20 +1,15 @@
-import FeaturePage from "@/components/FeaturePage";
-import StudioJobRunner from "@/components/StudioJobRunner";
+import MusicStudioClient from "@/components/MusicStudioClient";
 
-export const metadata = { title: "Music Studio" };
+export const metadata = { title: "Music Studio — Magic of AI" };
 
 export default function Page() {
   return (
-    <FeaturePage
-      icon="🎵"
-      title="Music Studio"
-      sub="Songs & soundtracks — Starter: capped generations"
-      status={{ kind: "demo", detail: "Generations run through the demo studio job pipeline (POST /api/studios/jobs) — simulated renders, not real model calls. No paid provider is called." }}
-      
-      
-    >
-      <StudioJobRunner jobType="music" title="Music Studio" placeholder="Lo-fi beat, 92 BPM, rainy mood…"  />
-      
-    </FeaturePage>
+    <div className="space-y-6">
+      <div>
+        <h1 className="page-title">🎵 Music Studio</h1>
+        <p className="page-sub">Generate real tracks from a prompt — genre, mood, lyrics — play, download, saved to your Universe</p>
+      </div>
+      <MusicStudioClient />
+    </div>
   );
 }

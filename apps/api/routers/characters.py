@@ -404,3 +404,40 @@ def render_character_sheet(character_id: str, user: m.User = Depends(get_current
             "gateway": result,
             "note": "Stub render — connect an image provider for real renders. "
                     "The sheet page shows labelled placeholder art until then."}
+
+
+class CharacterArtIn(BaseModel):
+    style: str | None = None  # any preset incl. 2d-* styles
+    appearance: str | None = Field(default=None, max_length=500)
+
+
+@router.post("/{character_id}/art")
+def generate_character_art(character_id: str, payload: CharacterArtIn,
+                           user: m.User = Depends(get_current_user),
+                           db: Session = Depends(get_db)):
+    """Generate character art in any style incl. 2D realistic/cartoon/
+    anime/chibi/comic/painterly/pixel via the free FLUX ->
+    Pollinations -> AI Horde chain. Saved to Universe (AiCreation)."""
+    char = _get_or_404(db, user, character_id)
+    style_id = payload.style or char.style_preset or "2d-anime"
+    if not styles.is_valid_preset(style_id):
+        raise HTTPException(status_code=422, detail=f"Unknown style '{style_id}'")
+    appearance = payload.appearance or char.backstory or char.role or char.name
+    prompt = styles.prompt_for(style_id, f"{char.name}, {appearance}")
+    from core.wallpapers import _fetch_image
+    image_bytes, content_type, url, provider, license_ = _fetch_image(prompt, 768, 1024)
+    row = m.AiCreation(
+        user_id=user.id, kind="character_2d" if style_id.startswith("2d-") else "character_art",
+        title=f"{char.name} ({style_id})"[:200], prompt=prompt[:2000],
+        style=style_id, aspect="3:4", width=768, height=1024,
+        provider=provider, provider_url=url, license=license_,
+        content_type=content_type, image_bytes=image_bytes,
+        meta={"character_id": str(char.id)})
+    db.add(row)
+    char.style_preset = style_id
+    db.commit()
+    db.refresh(row)
+    return {"character_id": str(char.id), "creation_id": str(row.id),
+            "provider": provider, "style": style_id,
+            "image_url": f"/v1/makers/creations/{row.id}/image",
+            "sheet_url": f"/characters/{char.id}/sheet", "in_universe": True}

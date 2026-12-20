@@ -10,6 +10,7 @@ out with ``commercial_only=true``. Tier gate: ``music_studio``
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 import db_models as m
@@ -59,3 +60,51 @@ def stock_music(
         "tracks": tracks,
         "provider_note": jamendo.PROVIDER_NOTE,
     }
+
+
+class MusicGenerateIn(BaseModel):
+    prompt: str = Field(min_length=1, max_length=500)
+    genre: str = "lofi"
+    mood: str = "dreamy"
+    lyrics: str | None = Field(default=None, max_length=4000)
+    duration_s: int = 30
+
+
+@router.post("/music/generate", status_code=201)
+def generate_music(payload: MusicGenerateIn,
+                   user: m.User = Depends(get_current_user),
+                   db: Session = Depends(get_db)):
+    """Real generated track (procedural composition, free/cloud):
+    prompt/genre/mood/lyrics -> WAV saved to Universe, playable and
+    downloadable. Studio = everything; Starter+ capped by plan."""
+    plans.require_feature(db, user, "music_studio")
+    from core import music_gen
+    wav_bytes, meta = music_gen.compose(
+        payload.prompt, payload.genre, payload.mood, payload.duration_s)
+    row = m.AiCreation(
+        user_id=user.id, kind="music_track",
+        title=f"{payload.genre.title()} — {payload.prompt[:80]}"[:200],
+        prompt=payload.prompt, style=payload.genre,
+        provider="procedural-composition",
+        license="Generated in Magic of AI — yours to use; no third-party samples.",
+        content_type="audio/wav", image_bytes=wav_bytes,
+        text_content=payload.lyrics,
+        meta={**meta, "lyrics_note": ("Lyrics stored as text; no singing is "
+                                      "claimed. Spoken-lyrics TTS is labelled spoken.")
+              if payload.lyrics else None})
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {"creation_id": str(row.id), "title": row.title, **meta,
+            "audio_url": f"/v1/makers/creations/{row.id}/audio",
+            "download_url": f"/v1/makers/creations/{row.id}/download",
+            "in_universe": True, "lyrics": payload.lyrics}
+
+
+@router.get("/music/genres")
+def music_genres(user: m.User = Depends(get_current_user)):
+    from core import music_gen
+    return {"genres": sorted(music_gen.GENRES), "moods": sorted(music_gen.MOODS),
+            "engine": "procedural composition (real generated WAV, free/cloud)",
+            "stock_note": "Jamendo stock search is separate; CC licensing, "
+                          "commercial licensing pending."}
