@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import key_health, keyforge as kf
+from core import key_health, key_registry, keyforge as kf
 from core import mfa
 from core.deps import get_db
 from core.ids import as_uuid
@@ -277,6 +277,15 @@ def audit(owner: m.User = Depends(require_owner), db: Session = Depends(get_db),
     return [{"id": str(r.id), "action": r.action, "resource_type": r.resource_type,
              "resource_id": r.resource_id, "details": r.details, "status": r.status,
              "created_at": r.created_at.isoformat() if r.created_at else None} for r in rows]
+
+
+@router.get("/registry")
+def all_keys_registry(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    """ALL keys in KeyForge (Dec 19, 2026): every credential env var
+    mapped to an entry with configured presence + health + tester +
+    rotate guidance. Owner-only; never returns secret values."""
+    kf.seed_catalog(db, owner)
+    return key_registry.registry_report(db)
 
 
 @router.get("/health")

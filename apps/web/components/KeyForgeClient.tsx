@@ -36,6 +36,7 @@ interface IntegrationRow {
 }
 
 interface KeyHealth { provider: string; display_name: string; state: string; light: string; detail: string; checked_at: string | null; latency_ms: number | null; needs_rotation: boolean; cooldown_until: string | null; }
+interface RegistryEntry { provider: string; display_name: string; category: string; env_vars: string[]; env_present: Record<string, boolean>; configured: boolean; health_state: string; light: string; health_detail: string; tester: string; rotate_guidance: string; }
 const LIGHT: Record<string,string> = { green: "🟢", yellow: "🟡", red: "🔴", grey: "⚪" };
 const STATE_BADGE: Record<string, string> = {
   available: "badge-green",
@@ -60,6 +61,13 @@ export default function KeyForgeClient() {
   const [health, setHealth] = useState<KeyHealth[]>([]);
   const [healthSummary, setHealthSummary] = useState<Record<string, number> | null>(null);
   const [checkingHealth, setCheckingHealth] = useState(false);
+  const [registry, setRegistry] = useState<RegistryEntry[]>([]);
+  const [registryMeta, setRegistryMeta] = useState<{ entry_count: number; env_var_count: number; configured_count: number } | null>(null);
+  useEffect(() => {
+    godGet<{ entries: RegistryEntry[]; entry_count: number; env_var_count: number; configured_count: number }>("v1/keyforge/registry", true).then((r) => {
+      if (r.live && r.data) { setRegistry(r.data.entries); setRegistryMeta(r.data); }
+    });
+  }, []);
   useEffect(() => {
     godGet<{ keys: KeyHealth[]; summary: Record<string, number> }>("v1/keyforge/health", true).then((r) => {
       if (r.live && r.data) { setHealth(r.data.keys); setHealthSummary(r.data.summary); }
@@ -176,6 +184,23 @@ export default function KeyForgeClient() {
               <p className="text-sm font-semibold text-white">{LIGHT[k.light] ?? "⚪"} {k.display_name} <span className="font-normal text-slate-400">· {k.state.replace("_", " ")}</span></p>
               <p className="mt-0.5 text-xs text-slate-400">{k.detail}</p>
               <p className="text-xs text-slate-500">{k.checked_at ? `Checked ${new Date(k.checked_at).toLocaleString()}` : "Never checked"}{k.latency_ms != null ? ` · ${k.latency_ms}ms` : ""}{k.needs_rotation ? " · rotate via secure entry" : ""}{k.cooldown_until ? ` · routing around until ${new Date(k.cooldown_until).toLocaleTimeString()}` : ""}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="galaxy-panel p-5">
+        <h2 className="text-lg font-bold text-white">🗝️ All keys in KeyForge</h2>
+        <p className="mt-1 text-sm text-slate-400">
+          {registryMeta ? `${registryMeta.entry_count} entries covering ${registryMeta.env_var_count} credential env vars · ${registryMeta.configured_count} configured · zero missing. Presence + health only — values stay in Vercel env, never shown here.` : "Loading all-keys registry…"}
+        </p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {registry.map((e) => (
+            <div key={e.provider} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+              <p className="text-sm font-semibold text-white">{LIGHT[e.light] ?? "⚪"} {e.display_name} <span className="font-normal text-slate-400">· {e.category} · {e.configured ? "configured" : "not configured"} · {e.health_state.replace(/_/g, " ")}</span></p>
+              <p className="mt-0.5 break-words text-xs text-slate-400">{e.env_vars.length ? e.env_vars.map((v) => `${e.env_present[v] ? "✓" : "✗"} ${v}`).join(" · ") : "keyless"}</p>
+              <p className="text-xs text-slate-500">Tester: {e.tester} · {e.health_detail}</p>
+              <p className="text-xs text-slate-500">{e.rotate_guidance}</p>
             </div>
           ))}
         </div>

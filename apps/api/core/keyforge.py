@@ -321,6 +321,28 @@ CATALOG: list[dict] = [
      "scopes": ["tts"],
      "pricing_terms": "Open-source TTS, 82M params, CPU, offline, commercial-safe (Apache 2.0). Local install required.",
      "region": "global", "status": "discovered"},
+    # --- app infra secrets (Dec 19, 2026: all keys in KeyForge) ---
+    # Presence + health only; values stay in Vercel env, never shown.
+    {"provider": "app_secret", "display_name": "App secret key (SECRET_KEY)", "category": "infra",
+     "auth_type": "api_key", "docs_url": "https://vercel.com/docs/environment-variables",
+     "scopes": ["sessions", "signing"], "pricing_terms": "App-owned secret in Vercel env. Presence only in KeyForge.",
+     "region": "global", "status": "discovered"},
+    {"provider": "keyforge_vault", "display_name": "KeyForge vault key (KEYFORGE_VAULT_KEY)", "category": "infra",
+     "auth_type": "api_key", "docs_url": "https://vercel.com/docs/environment-variables",
+     "scopes": ["vault_encryption"], "pricing_terms": "Env-managed Fernet key (not KMS). Presence only; rotating makes old vault ciphertexts unreadable.",
+     "region": "global", "status": "discovered"},
+    {"provider": "cron_secret", "display_name": "Cron secret (CRON_SECRET)", "category": "infra",
+     "auth_type": "api_key", "docs_url": "https://vercel.com/docs/cron-jobs",
+     "scopes": ["cron_auth"], "pricing_terms": "Guards brain/promo cron endpoints. Presence only in KeyForge.",
+     "region": "global", "status": "discovered"},
+    {"provider": "withdrawal_passkey", "display_name": "Withdrawal passkey hash", "category": "infra",
+     "auth_type": "api_key", "docs_url": "https://vercel.com/docs/environment-variables",
+     "scopes": ["withdrawal_approval"], "pricing_terms": "Salted scrypt HASH only (WITHDRAWAL_PASSKEY_HASH) — the passkey itself is never stored or shown.",
+     "region": "global", "status": "discovered"},
+    {"provider": "redis", "display_name": "Redis (optional cache)", "category": "database",
+     "auth_type": "api_key", "docs_url": "https://redis.io/docs/",
+     "scopes": ["cache"], "pricing_terms": "Optional; app runs without it. REDIS_URL presence only in KeyForge.",
+     "region": "global", "status": "discovered"},
 ]
 
 MODEL_CATALOG_SEED: list[dict] = [

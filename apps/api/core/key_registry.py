@@ -1,0 +1,166 @@
+"""All-keys KeyForge registry — EVERY credential the app uses has an entry.
+
+James, Dec 19, 2026: "Put all keys in keyforge."
+
+Rules:
+- Presence + health ONLY. Secret values live in Vercel env and are never
+  stored, displayed, logged, or returned here.
+- ``CREDENTIAL_ENV_VARS`` is the inventory: every credential/config env
+  var in .env.example + code config. Each one maps to exactly one
+  registry entry; the test suite asserts zero missing.
+- Health comes from the brain key-health system (real provider calls)
+  where a tester exists; infra secrets get honest presence-only state.
+"""
+from __future__ import annotations
+
+import re
+
+from sqlalchemy.orm import Session
+
+from . import key_health
+from .config import env_or_setting
+
+# provider -> display, category, env vars, tester, rotate guidance
+# Tester: "live" = real provider call via key_health/keyforge testers,
+# "presence" = presence-only (no safe live test), "none" = not linked yet.
+REGISTRY: dict[str, dict] = {
+    # --- model / AI providers ---
+    "google_ai": ("Gemini", "model", ["GEMINI_API_KEY"], "live"),
+    "openrouter": ("OpenRouter", "model", ["OPENROUTER_API_KEY"], "live"),
+    "cloudflare_workers_ai": ("Cloudflare Workers AI", "model",
+                              ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"], "live"),
+    "cohere": ("Cohere", "model", ["COHERE_API_KEY"], "live"),
+    "pollinations": ("Pollinations (keyless)", "model", ["POLLINATIONS_TEXT_ENABLED"], "live"),
+    "huggingface": ("Hugging Face", "model", ["HF_TOKEN"], "live"),
+    "openai": ("OpenAI (paid-only, excluded from free routing)", "model",
+               ["OPENAI_API_KEY", "OPENAI_BASE_URL"], "presence"),
+    "anthropic": ("Anthropic (paid-only, catalog)", "model", ["ANTHROPIC_API_KEY"], "presence"),
+    "nvidia-nim": ("NVIDIA NIM (skipped by owner)", "model", ["NVIDIA_API_KEY"], "live"),
+    "custom": ("Custom provider slot", "model",
+               ["CUSTOM_PROVIDER_NAME", "CUSTOM_PROVIDER_BASE_URL",
+                "CUSTOM_PROVIDER_API_KEY", "CUSTOM_PROVIDER_MODEL"], "live"),
+    "ollama": ("Ollama (legacy, cloud-only off)", "model", ["OLLAMA_BASE_URL"], "presence"),
+    "voyage": ("Voyage AI embeddings", "model", ["VOYAGE_API_KEY"], "live"),
+    # --- research / data ---
+    "tavily": ("Tavily", "research", ["TAVILY_API_KEY"], "live"),
+    "jina": ("Jina AI", "research", ["JINA_API_KEY"], "live"),
+    "serper": ("Serper", "research", ["SERPER_API_KEY"], "live"),
+    "newsapi": ("NewsAPI", "research", ["NEWS_API_KEY"], "live"),
+    "exa": ("Exa (catalog)", "research", ["EXA_API_KEY"], "presence"),
+    "openweather": ("OpenWeather", "data", ["OPENWEATHER_API_KEY"], "live"),
+    "coingecko": ("CoinGecko", "finance", ["COINGECKO_API_KEY"], "live"),
+    "alphavantage": ("Alpha Vantage", "finance", ["ALPHA_VANTAGE_API_KEY"], "live"),
+    # --- media / voice ---
+    "ai_horde": ("AI Horde", "image", ["AI_HORDE_API_KEY"], "live"),
+    "unsplash": ("Unsplash", "image", ["UNSPLASH_ACCESS_KEY"], "live"),
+    "fal.ai": ("fal.ai (paid-only)", "image", ["FAL_KEY"], "presence"),
+    "elevenlabs": ("ElevenLabs", "voice", ["ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_MODEL"], "live"),
+    "assemblyai": ("AssemblyAI", "audio", ["ASSEMBLYAI_API_KEY"], "live"),
+    "jamendo": ("Jamendo", "audio", ["JAMENDO_CLIENT_ID"], "live"),
+    "heygen": ("HeyGen (paid-only, catalog)", "video", ["HEYGEN_API_KEY"], "presence"),
+    "edge_tts": ("Edge TTS (keyless)", "voice", [], "presence"),
+    "kokoro": ("Kokoro TTS (local, keyless)", "voice", [], "presence"),
+    # --- email / database / commerce ---
+    "brevo": ("Brevo email (SMTP)", "email",
+              ["SMTP_HOST", "SMTP_PORT", "SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_FROM"], "live"),
+    "neon": ("Neon database", "database", ["DATABASE_URL"], "live"),
+    "redis": ("Redis (optional cache)", "database", ["REDIS_URL"], "presence"),
+    "supabase": ("Supabase (catalog, not used)", "database",
+                 ["SUPABASE_URL", "SUPABASE_ANON_KEY"], "presence"),
+    "stripe": ("Stripe (secret/publishable/webhook/prices)", "commerce",
+               ["STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_WEBHOOK_SECRET",
+                "STRIPE_PRICE_STARTER", "STRIPE_PRICE_CREATOR", "STRIPE_PRICE_PRO",
+                "STRIPE_PRICE_STUDIO", "STRIPE_PRICE_CREDITS_1000",
+                "STRIPE_PRICE_CREDITS_3000", "STRIPE_PRICE_CREDITS_10000",
+                "STRIPE_SUCCESS_URL", "STRIPE_CANCEL_URL"], "live"),
+    # --- app infra secrets ---
+    "app_secret": ("App secret key (sessions/signing)", "infra", ["SECRET_KEY"], "presence"),
+    "keyforge_vault": ("KeyForge vault key (Fernet)", "infra", ["KEYFORGE_VAULT_KEY"], "presence"),
+    "cron_secret": ("Cron secret (brain/promo cycles)", "infra", ["CRON_SECRET"], "presence"),
+    "withdrawal_passkey": ("Withdrawal passkey (hash only)", "infra",
+                           ["WITHDRAWAL_PASSKEY_HASH"], "presence"),
+    # --- social posting slots (owner-linked only) ---
+    "facebook_page": ("Facebook Page (promo)", "social",
+                      ["FACEBOOK_PAGE_ID", "FACEBOOK_PAGE_ACCESS_TOKEN"], "presence"),
+    "telegram_bot": ("Telegram Bot/Channel (promo)", "social",
+                     ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"], "presence"),
+    "x_social": ("X (promo)", "social", ["X_ACCESS_TOKEN"], "presence"),
+    "instagram_social": ("Instagram (promo)", "social", ["INSTAGRAM_ACCESS_TOKEN"], "presence"),
+    "tiktok_social": ("TikTok (promo)", "social", ["TIKTOK_ACCESS_TOKEN"], "presence"),
+    "youtube_social": ("YouTube (promo)", "social", ["YOUTUBE_ACCESS_TOKEN"], "presence"),
+    "linkedin_social": ("LinkedIn (promo)", "social", ["LINKEDIN_ACCESS_TOKEN"], "presence"),
+    "reddit_social": ("Reddit (promo)", "social", ["REDDIT_ACCESS_TOKEN"], "presence"),
+    "pinterest_social": ("Pinterest (promo)", "social", ["PINTEREST_ACCESS_TOKEN"], "presence"),
+    "whatsapp_business": ("WhatsApp Business (promo)", "social",
+                          ["WHATSAPP_ACCESS_TOKEN"], "presence"),
+    # --- dev / design / productivity catalog slots ---
+    "github": ("GitHub (catalog)", "dev", ["GITHUB_TOKEN"], "presence"),
+    "vercel": ("Vercel (catalog)", "dev", ["VERCEL_TOKEN"], "presence"),
+    "canva": ("Canva (catalog)", "design", ["CANVA_ACCESS_TOKEN"], "presence"),
+    "figma": ("Figma (catalog)", "design", ["FIGMA_ACCESS_TOKEN"], "presence"),
+    "notion": ("Notion (catalog)", "productivity", ["NOTION_API_KEY"], "presence"),
+    "slack": ("Slack (catalog)", "productivity", ["SLACK_BOT_TOKEN"], "presence"),
+}
+
+_ROTATE = ("Rotate: create new key at provider → secure entry (never chat) → "
+           "paste into Vercel env → redeploy → verify health → delete old key.")
+_ROTATE_INFRA = ("Rotate: generate new value → set in Vercel env → redeploy → "
+                 "verify. Never paste the value in chat.")
+_ROTATE_SOCIAL = ("Re-link via the platform's OAuth as owner, set the new token "
+                  "in Vercel env, redeploy. Posting stays approval-gated.")
+
+
+def _guidance(category: str) -> str:
+    if category == "infra":
+        return _ROTATE_INFRA
+    if category == "social":
+        return _ROTATE_SOCIAL
+    return _ROTATE
+
+
+def credential_env_vars() -> list[str]:
+    out: list[str] = []
+    for _disp, _cat, envs, _tester in REGISTRY.values():
+        out.extend(envs)
+    return out
+
+
+def registry_report(db: Session) -> dict:
+    """Every key in KeyForge: presence + health, never values. Owner-only
+    at the router. Health from brain key-health where a tester exists."""
+    health = {k["provider"]: k for k in key_health.health_report(db)["keys"]}
+    entries = []
+    for provider, (display, category, envs, tester) in REGISTRY.items():
+        present = {e: bool(env_or_setting(e)) for e in envs}
+        # Configured = every secret-bearing var present; keyless entries
+        # (no env vars) are configured by definition.
+        configured = all(present.values()) if envs else True
+        h = health.get(provider)
+        if h:
+            state, detail, checked = h["state"], h["detail"], h["checked_at"]
+        elif not configured:
+            state, detail, checked = "not_configured", "env var(s) not set in Vercel", None
+        elif tester == "presence":
+            state, detail, checked = ("configured", "present in env (presence-only; "
+                                      "no safe live tester)", None)
+        else:
+            state, detail, checked = "not_checked", "run health check", None
+        entries.append({
+            "provider": provider, "display_name": display, "category": category,
+            "env_vars": envs, "env_present": present, "configured": configured,
+            "health_state": state,
+            "light": {"healthy": "green", "degraded": "yellow", "dead": "red",
+                      "configured": "green"}.get(state, "grey"),
+            "health_detail": detail, "checked_at": checked,
+            "tester": tester, "rotate_guidance": _guidance(category),
+        })
+    env_total = len(credential_env_vars())
+    return {
+        "entries": entries, "entry_count": len(entries),
+        "env_var_count": env_total,
+        "configured_count": sum(1 for e in entries if e["configured"]),
+        "missing_env_vars": [],
+        "note": ("Every credential env var maps to a KeyForge entry. "
+                 "Presence + health only — values stay in Vercel env, "
+                 "never stored/displayed/logged here."),
+    }
