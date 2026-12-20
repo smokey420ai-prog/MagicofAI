@@ -50,6 +50,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
       "Image Studio — capped generations",
       "Music Studio — capped generations",
       "Voice Studio — basic text-to-speech (no voice cloning)",
+      "Talk-to-talk voice everywhere — speech-to-speech with Gody",
       "Comic Studio",
       "Learning Companions",
       "Project Library — up to 10 projects",
@@ -98,7 +99,10 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
       "Recommendations — full (up to 10)",
       "Planning — unlimited plans, all templates",
       "Analytics — full, 90 days + earnings projections",
-      "TV & Movie Studio",
+      "AI 3D Companions — interactive 3D companions with memory, chat & voice",
+      "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
+      "TV Show Maker — seasons, episodes, script, storyboard, voiceover & trailer",
+      "Movie Maker — acts, scenes, script, storyboard, voiceover & trailer",
       "Cartoon & Anime Maker",
       "Video Studio",
       "Audiobook Studio",
@@ -147,6 +151,10 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     features: [
       "10,000 free credits every month (text makers 1 credit, image makers 5)",
       "Everything in Pro, with studio-scale caps",
+      "AI 3D Companions — interactive 3D companions with memory, chat & voice",
+      "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
+      "TV Show Maker — seasons, episodes, script, storyboard, voiceover & trailer",
+      "Movie Maker — acts, scenes, script, storyboard, voiceover & trailer — highest caps",
       "AI Makers — 500 image + 1,000 text generations/day",
       "200 personal AI agents · 2,000 agent runs/day",
       "Highest priority cloud queue",
@@ -189,6 +197,9 @@ export const TRIAL: TierDef = {
 /** Feature keys that require the Creator ($10) tier. Starter users see an upgrade prompt. */
 export const CREATOR_ONLY_FEATURES = [
   "tv-movie-studio",
+  "ai-3d-companions",
+  "tv-show-maker",
+  "movie-maker",
   "cartoon-anime-maker",
   "video-studio",
   "audiobook-studio",
@@ -284,3 +295,12 @@ export function tierLabel(tier: string | null | undefined): string {
       return tier ?? "No plan";
   }
 }
+
+/** Feature-gating matrix (Dec 19, 2026): Studio $50 gets everything,
+ * highest caps; trial = full Creator; owner unlimited. */
+export const FEATURE_GATING_MATRIX = {
+  "ai-3d-companions": ["trial", "creator", "pro", "studio", "owner"],
+  "talk-to-talk": ["starter", "trial", "creator", "pro", "studio", "owner"],
+  "tv-show-maker": ["trial", "creator", "pro", "studio", "owner"],
+  "movie-maker": ["trial", "creator", "pro", "studio", "owner"],
+} as const;

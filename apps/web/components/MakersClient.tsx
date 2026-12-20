@@ -2319,6 +2319,14 @@ export default function MakersClient() {
 
   return (
     <div className="space-y-6">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <a href="/tv" className="galaxy-panel block p-4"><span className="font-bold text-white">📺 TV Show Maker</span><span className="block text-sm text-slate-300">Seasons, episodes, script, storyboard, voiceover &amp; trailer.</span></a>
+        <a href="/movies" className="galaxy-panel block p-4"><span className="font-bold text-white">🎬 Movie Maker</span><span className="block text-sm text-slate-300">Acts, scenes, script, storyboard, voiceover &amp; trailer.</span></a>
+      </div>
+      <a href="/companions-3d" className="galaxy-panel block p-4">
+        <span className="font-bold text-white">🧙 AI 3D Companion Maker</span>
+        <span className="block text-sm text-slate-300">Create an interactive 3D companion — chat &amp; talk voice-to-voice, with memory. Creator/trial.</span>
+      </a>
       {/* Maker tabs */}
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="AI makers">
         {(catalog?.makers ?? []).map((mk) => (

@@ -14,6 +14,7 @@ export default function CompanionsPage() {
         <h1 className="page-title">🤝 Companions</h1>
         <p className="page-sub">21 original companions — pick one, customize it, and it remembers your projects</p>
       </div>
+      <p className="text-sm"><a className="text-fuchsia-300 underline" href="/companions-3d">🧙 Open AI 3D Companions — interactive 3D, chat &amp; talk voice-to-voice →</a></p>
       <AvatarRosterClient />
     </div>
   );

@@ -36,6 +36,7 @@ const USER_SECTIONS: NavSection[] = [
   {
     heading: "Characters & worlds",
     items: [
+      { href: "/companions-3d", label: "AI 3D Companions", icon: "🧙", creatorOnly: true },
       { href: "/companions", label: "Companion Maker", icon: "🤝" },
       { href: "/characters", label: "Character Forge", icon: "🧑‍🎤" },
       { href: "/avatar", label: "Avatar Maker", icon: "🧑‍🚀" },
@@ -47,7 +48,8 @@ const USER_SECTIONS: NavSection[] = [
     items: [
       { href: "/studios", label: "All Studios", icon: "🎨" },
       { href: "/stories", label: "Story Studio", icon: "📝" },
-      { href: "/tv", label: "TV & Movie Studio", icon: "📺", creatorOnly: true },
+      { href: "/tv", label: "TV Show Maker", icon: "📺", creatorOnly: true },
+      { href: "/movies", label: "Movie Maker", icon: "🎬", creatorOnly: true },
       { href: "/cartoons", label: "Cartoon & Anime", icon: "🎭", creatorOnly: true },
       { href: "/images", label: "Image Studio", icon: "🖼️" },
       { href: "/videos", label: "Video Studio", icon: "🎬", creatorOnly: true },

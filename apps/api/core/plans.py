@@ -60,6 +60,7 @@ PLANS: dict[str, dict] = {
             "Image Studio (capped generations)",
             "Music Studio (capped)",
             "Voice Studio (basic TTS, no cloning)",
+            "Talk-to-talk voice everywhere — speech-to-speech with Gody",
             "Comic Studio",
             "Learning Companions",
             "Project Library (up to 10 projects)",
@@ -102,7 +103,10 @@ PLANS: dict[str, dict] = {
         "trial_days": TRIAL_DAYS,
         "features": [
             "Everything in Starter, uncapped (fair use)",
-            "TV & Movie Studio",
+            "AI 3D Companions — interactive 3D companions with memory, chat & voice",
+            "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
+            "TV Show Maker — seasons, episodes, script, storyboard, voiceover & trailer",
+            "Movie Maker — acts, scenes, script, storyboard, voiceover & trailer",
             "Cartoon & Anime Maker",
             "Video Studio",
             "Audiobook Studio",
@@ -155,6 +159,10 @@ PLANS: dict[str, dict] = {
         "currency": "usd", "interval": "month", "trial_days": TRIAL_DAYS,
         "features": [
             "Everything in Pro, with studio-scale caps",
+            "AI 3D Companions — interactive 3D companions with memory, chat & voice",
+            "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
+            "TV Show Maker — seasons, episodes, script, storyboard, voiceover & trailer",
+            "Movie Maker — acts, scenes, script, storyboard, voiceover & trailer — highest caps",
             "500 AI image + 1,000 AI text maker generations/day",
             "200 personal AI agents · 2,000 agent runs/day",
             "Highest priority cloud queue",
@@ -178,6 +186,7 @@ STARTER_FEATURES: frozenset[str] = frozenset({
     "image_studio",  # capped generations
     "music_studio",  # capped generations
     "voice_studio_basic",  # basic TTS only — no cloning
+    "speech_to_speech",  # talk-to-talk voice loop everywhere (Dec 19, 2026)
     "comic_studio",
     "learning_companions",
     "project_library",  # <= 10 projects
@@ -407,6 +416,7 @@ CREATOR_ONLY_FEATURES: frozenset[str] = frozenset({
     "agent_workforce",
     "priority_queue",
     "voice_cloning",
+    "ai_3d_companions",  # AI 3D Companions full (Dec 19, 2026)
     # --- intelligence (Dec 7 build): full versions ---
     "rag_full",  # RAG search, up to 10 results
     "proof_pipeline_full",  # proof pipeline, uncapped (fair use)

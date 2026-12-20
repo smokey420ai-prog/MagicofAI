@@ -259,3 +259,74 @@ def clone_voice(
                "and saved to your cloned voices. Use this voice_id for TTS. "
                "Cloned voices are a paid ElevenLabs feature.",
     )
+
+
+class TalkIn(BaseModel):
+    """Talk-to-talk (speech-to-speech) everywhere — Dec 19, 2026."""
+    text: str | None = Field(default=None, max_length=4000)
+    audio_b64: str | None = None
+    filename: str = "audio.webm"
+    context: str = Field(default="app", max_length=200)
+    agent_name: str = Field(default="Gody", max_length=80)
+    companion_id: str | None = None
+    speak: bool = True
+
+
+@router.post("/talk")
+def talk(payload: TalkIn, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """One talk-to-talk turn: (audio -> AssemblyAI STT) -> reply via
+    gateway/companion memory -> ElevenLabs TTS audio. Browser speech
+    recognition/TTS are client fallbacks when cloud returns no text/audio.
+    Credits: the gateway chat job charges 1 credit; TTS here does not
+    double-charge. Honest errors, never faked transcription/audio."""
+    plans.require_feature(db, user, "speech_to_speech")
+    heard = (payload.text or "").strip()
+    stt = None
+    if not heard and payload.audio_b64:
+        try:
+            data = base64.b64decode(payload.audio_b64, validate=True)
+        except Exception:
+            raise HTTPException(status_code=422, detail="audio_b64 is not valid base64")
+        if len(data) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="Audio upload is limited to 10 MB")
+        stt = voice.transcribe(data, filename=payload.filename or "audio.webm")
+        heard = (stt.get("text") or "").strip()
+        if not heard:
+            return {"heard": None, "reply": None, "audio_b64": None, "stt": stt,
+                    "detail": stt.get("detail") or "I couldn't hear that — try again closer to the mic."}
+    if not heard:
+        raise HTTPException(status_code=422, detail="Say something or send text.")
+
+    if payload.companion_id:
+        from routers.companions import _get as _get_companion, companion_reply
+        plans.require_feature(db, user, "ai_3d_companions")
+        char = _get_companion(db, user, payload.companion_id)
+        out = companion_reply(db, user, char, heard)
+        reply = out["reply"]
+    else:
+        from core import gateway as _gw
+        from core.gateway import GatewayError as _GE, to_http_error as _to_http
+        prompt = (
+            f"You are {payload.agent_name}, the voice assistant inside Magic of AI "
+            f"(current screen/context: {payload.context}). You are an AI, never claim "
+            "to be human. Answer helpfully in 1-4 spoken sentences, conversational, "
+            f"no markdown lists. User said: {heard}")
+        try:
+            result = _gw.route_job(db, user, job_type="chat", tier="standard", prompt=prompt)
+        except _GE as exc:
+            raise _to_http(exc)
+        reply = (result.get("output") or "").strip() or "I'm here — say that again and I'll help."
+
+    audio_b64 = None
+    tts_detail = "Speech output off for this turn."
+    if payload.speak:
+        try:
+            tts = voice.synthesize(db, user, reply[:1000], charge_credits=False)
+            audio_b64 = tts.get("audio_b64")
+            tts_detail = tts.get("detail")
+        except Exception as exc:  # honest degrade to browser TTS
+            tts_detail = f"Cloud voice unavailable ({exc}); browser voice fallback."
+    return {"heard": heard, "reply": reply, "audio_b64": audio_b64,
+            "audio_format": "mp3" if audio_b64 else None,
+            "stt": stt, "tts_detail": tts_detail,
+            "agent_name": payload.agent_name, "context": payload.context}

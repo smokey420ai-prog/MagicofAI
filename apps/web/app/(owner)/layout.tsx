@@ -4,6 +4,7 @@ import { accounts } from "@/lib/mock";
 import Sidebar, { MobileNav } from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
 import AppBackground from "@/components/AppBackground";
+import TalkToTalk from "@/components/TalkToTalk";
 
 /** Owner Control Center shell — role=owner is enforced by middleware too. */
 export default function OwnerLayout({ children }: { children: React.ReactNode }) {
@@ -33,6 +34,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
         <main className="min-w-0 flex-1">{children}</main>
       </div>
       <MobileNav section="owner" />
+      <TalkToTalk />
     </div>
   );
 }

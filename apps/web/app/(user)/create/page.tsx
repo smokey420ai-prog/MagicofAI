@@ -41,6 +41,7 @@ const GROUPS: { heading: string; items: { href: string; icon: string; name: stri
     items: [
       { href: "/characters", icon: "🧑‍🎤", name: "Character Forge", blurb: "Design characters with backstory, voice & look (Starter: up to 5)" },
       { href: "/avatar", icon: "🧑‍🚀", name: "Avatar Maker", blurb: "Basic avatars on Starter; rigging & animation on Creator" },
+      { href: "/companions-3d", icon: "🧙", name: "AI 3D Companions", blurb: "Create a 3D companion, chat & talk voice-to-voice", creatorOnly: true },
       { href: "/companions", icon: "🤝", name: "Companion Maker", blurb: "Learning & life companions that remember you" },
       { href: "/worlds", icon: "🌍", name: "World Maker", blurb: "Build a world to set your stories in (Starter: 1 world)" },
     ],
@@ -58,7 +59,8 @@ const GROUPS: { heading: string; items: { href: string; icon: string; name: stri
       { href: "/rag", icon: "🧠", name: "Memory Search", blurb: "Search your projects and canon with citations" },
       { href: "/audiobooks", icon: "📚", name: "Audiobook Studio", blurb: "Narrated books", creatorOnly: true },
       { href: "/videos", icon: "🎬", name: "Video Studio", blurb: "Short-form & long-form video", creatorOnly: true },
-      { href: "/tv", icon: "📺", name: "TV & Movie Studio", blurb: "Episodes & films", creatorOnly: true },
+      { href: "/tv", icon: "📺", name: "TV Show Maker", blurb: "Seasons, episodes, script & storyboard", creatorOnly: true },
+      { href: "/movies", icon: "🎬", name: "Movie Maker", blurb: "Acts, scenes, script, storyboard & trailer", creatorOnly: true },
       { href: "/cartoons", icon: "🎭", name: "Cartoon & Anime Maker", blurb: "Animated series & shorts", creatorOnly: true },
       { href: "/cgi", icon: "🧊", name: "CGI & 3D Studio", blurb: "3D scenes, rigs & renders", creatorOnly: true },
     ],
