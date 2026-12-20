@@ -9,12 +9,15 @@ REAL payments (Dec 10, 2026, credential-gated):
 - Stripe: ``POST /subscriptions/checkout`` creates a REAL Checkout
   Session (mode=subscription, 7-day trial) when STRIPE_SECRET_KEY and
   the plan's Stripe Price ID (STRIPE_PRICE_STARTER / STRIPE_PRICE_CREATOR)
-  are set. Until then it stays the honest mock stub (``cs_mock_…``).
-  ``POST /subscriptions/webhook`` verifies the Stripe-Signature with
-  HMAC-SHA256 when STRIPE_WEBHOOK_SECRET is set, is idempotent by Stripe
-  event id, and writes real charges to the ledger once. Webhook URL to
-  register in Stripe: ``{API_BASE_URL}/subscriptions/webhook`` — it needs
-  a public URL, so full webhook verification waits until the site is live.
+  are set. Mock checkout / unsigned webhook / mock portal exist ONLY
+  under the explicit local/test flag STRIPE_MOCK_ENABLED=true in
+  explicit local dev — impossible on Vercel/serverless/prod. In prod,
+  missing Stripe config is an honest 503 (no mock session, no fake
+  activation). ``POST /subscriptions/webhook`` verifies the
+  Stripe-Signature with HMAC-SHA256 when STRIPE_WEBHOOK_SECRET is set,
+  is idempotent by Stripe event id, and writes real charges to the
+  ledger once. Webhook URL to register in Stripe:
+  ``{API_BASE_URL}/subscriptions/webhook``.
   ``GET /subscriptions/portal`` creates a real Billing Portal session
   when a real Stripe subscription exists.
 - Stripe only (owner direction Dec 16, 2026): the former second
@@ -47,7 +50,7 @@ from core import plans
 from core import stripe_client
 from core.brain_payment import stripe_configured
 from core.config import settings
-from core.deps import get_db
+from core.deps import get_db, stripe_mock_enabled
 from core.security import get_current_user
 from schemas.subscriptions import (
     CheckoutIn,
@@ -72,6 +75,20 @@ def _plan_out(plan_id: str) -> PlanOut:
     return PlanOut(**plans.plan_out(plan_id))
 
 
+def _stripe_not_configured_503(what: str) -> HTTPException:
+    """Honest fail-closed response when Stripe config is missing
+    outside explicit local/test mock mode. Nothing is charged,
+    granted, or faked."""
+    return HTTPException(
+        status_code=503,
+        detail=(
+            f"Stripe {what} is not configured on this deployment — "
+            "no charge was made and nothing was granted. "
+            "(Mock Stripe exists only in explicit local/test mode.)"
+        ),
+    )
+
+
 @router.get("/plans", response_model=list[PlanOut])
 def list_plans():
     return [_plan_out(p) for p in plans.PURCHASABLE_PLAN_IDS]
@@ -91,9 +108,12 @@ def checkout(payload: CheckoutIn, user: m.User = Depends(get_current_user), db: 
             status_code=400,
             detail="Stripe is the only payment provider — checkout is Stripe-only.")
 
-    # --- Stripe (real when configured, honest mock stub otherwise) -----
+    # --- Stripe (real when configured; mock ONLY under the explicit
+    # local/test flag, otherwise honest 503 — never a fake session) --
     if not stripe_configured():
-        return _checkout_stub(payload, plan, user, db)
+        if stripe_mock_enabled():
+            return _checkout_stub(payload, plan, user, db)
+        raise _stripe_not_configured_503("checkout")
     try:
         session = stripe_client.create_checkout_session(
             plan=plan["id"], user_id=str(user.id), email=user.email,
@@ -101,9 +121,9 @@ def checkout(payload: CheckoutIn, user: m.User = Depends(get_current_user), db: 
             trial_days=plan["trial_days"],
         )
     except stripe_client.StripeNotConfigured as exc:
-        # Key present but the plan's Price ID is missing — honest setup
-        # error, never a fake session.
-        raise HTTPException(status_code=400, detail=str(exc))
+        # Key present but the plan's Price ID is missing — honest 503
+        # setup error, never a fake session.
+        raise HTTPException(status_code=503, detail=str(exc))
     except stripe_client.StripeError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
     sub = m.Subscription(
@@ -139,7 +159,8 @@ def checkout(payload: CheckoutIn, user: m.User = Depends(get_current_user), db: 
 
 
 def _checkout_stub(payload: CheckoutIn, plan: dict, user: m.User, db: Session) -> CheckoutOut:
-    """Honest mock stub — used ONLY while Stripe is not configured. Never
+    """Honest mock stub — used ONLY under STRIPE_MOCK_ENABLED=true in
+    explicit local dev (impossible on Vercel/serverless/prod). Never
     fakes a charge or a receipt."""
     session_id = f"cs_mock_{secrets.token_hex(12)}"
     sub = m.Subscription(
@@ -218,11 +239,11 @@ async def webhook(request: Request, db: Session = Depends(get_db)):
     """Stripe webhook. When STRIPE_WEBHOOK_SECRET is configured, the
     Stripe-Signature header is REQUIRED and verified with HMAC-SHA256;
     events are idempotent by Stripe event id and real charges are written
-    to the ledger once. When no secret is set, stub events are accepted
-    and labelled as such (existing behaviour, kept for dev/tests).
+    to the ledger once. Unsigned stub events are accepted ONLY under
+    STRIPE_MOCK_ENABLED=true in explicit local dev; anywhere else a
+    missing webhook secret is an honest 503 and nothing is activated.
 
     Webhook URL to register in Stripe: ``{API_BASE_URL}/subscriptions/webhook``.
-    It needs a public URL — full verification waits until the site is live.
     """
     raw = await request.body()
     if stripe_client.webhook_secret_configured():
@@ -234,7 +255,9 @@ async def webhook(request: Request, db: Session = Depends(get_db)):
         except ValueError:
             raise HTTPException(status_code=400, detail="Invalid JSON body")
         return _handle_real_stripe_event(db, event)
-    # --- stub path (no webhook secret): parse the JSON event body ------
+    if not stripe_mock_enabled():
+        raise _stripe_not_configured_503("webhook")
+    # --- stub path (explicit local/test mock only) ----------------------
     try:
         payload = WebhookIn.model_validate_json(raw)
     except ValueError:
@@ -457,8 +480,8 @@ def _handle_real_stripe_event(db: Session, event: dict) -> WebhookOut:
 
 
 def _handle_stub_event(db: Session, payload: WebhookIn) -> WebhookOut:
-    """Stub webhook handling (unchanged from before real Stripe was wired).
-    Used only while STRIPE_WEBHOOK_SECRET is empty."""
+    """Stub webhook handling. Used only under the explicit local/test
+    mock flag when no webhook secret is set — never in prod."""
     data = payload.data or {}
     handled = False
     detail = ""
@@ -585,9 +608,16 @@ def cancel(user: m.User = Depends(get_current_user), db: Session = Depends(get_d
         if sid and stripe_configured():
             try:
                 stripe_client.update_subscription(sid, cancel_at_period_end=True)
-            except (stripe_client.StripeError, stripe_client.StripeNotConfigured) as exc:
+            except stripe_client.StripeNotConfigured as exc:
+                raise HTTPException(status_code=503, detail=str(exc))
+            except stripe_client.StripeError as exc:
                 raise HTTPException(status_code=502, detail=str(exc))
             sub.auto_renew = False  # cancels at period end; still active
+        elif sid and not stripe_mock_enabled():
+            # A real Stripe subscription exists but Stripe is not
+            # configured here: canceling only the local row would
+            # leave real billing running. Fail closed, honestly.
+            raise _stripe_not_configured_503("cancellation")
         else:
             sub.status = "canceled"
             sub.auto_renew = False
@@ -612,7 +642,9 @@ def reactivate(user: m.User = Depends(get_current_user), db: Session = Depends(g
     if sid and stripe_configured():
         try:
             updated = stripe_client.update_subscription(sid, cancel_at_period_end=False)
-        except (stripe_client.StripeError, stripe_client.StripeNotConfigured) as exc:
+        except stripe_client.StripeNotConfigured as exc:
+            raise HTTPException(status_code=503, detail=str(exc))
+        except stripe_client.StripeError as exc:
             raise HTTPException(status_code=502, detail=str(exc))
         if updated.get("status") in ("canceled", "incomplete_expired"):
             raise HTTPException(
@@ -620,6 +652,14 @@ def reactivate(user: m.User = Depends(get_current_user), db: Session = Depends(g
                 detail="This Stripe subscription already ended — start a new checkout to resubscribe.")
         sub.status = "active"
         sub.auto_renew = True
+    elif not stripe_mock_enabled():
+        # No real Stripe subscription to reactivate: reactivating a
+        # local/mock row outside explicit local/test mock mode would
+        # grant a paid plan with no payment. Fail closed.
+        raise HTTPException(
+            status_code=503,
+            detail="No real Stripe subscription to reactivate — "
+                   "start a Stripe checkout to subscribe.")
     elif sub.status == "canceled" or not sub.auto_renew:
         sub.status = "active"
         sub.auto_renew = True
@@ -651,8 +691,17 @@ def change_plan(payload: ChangePlanIn, user: m.User = Depends(get_current_user),
     if sid and stripe_configured():
         try:
             stripe_client.update_subscription(sid, new_plan=plan["id"])
-        except (stripe_client.StripeError, stripe_client.StripeNotConfigured) as exc:
+        except stripe_client.StripeNotConfigured as exc:
+            raise HTTPException(status_code=503, detail=str(exc))
+        except stripe_client.StripeError as exc:
             raise HTTPException(status_code=502, detail=str(exc))
+    elif not stripe_mock_enabled():
+        # Changing a local/mock row outside explicit local/test mock
+        # mode would grant the new plan with no Stripe payment.
+        raise HTTPException(
+            status_code=503,
+            detail="No real Stripe subscription to change — "
+                   "start a Stripe checkout to subscribe.")
     sub.plan = plan["id"]
     sub.price_paid = Decimal(plan["price_cents"]) / 100
     db.commit()
@@ -664,8 +713,8 @@ def change_plan(payload: ChangePlanIn, user: m.User = Depends(get_current_user),
 def portal(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     if stripe_configured():
         sub = plans.latest_subscription(db, user)
-        stripe_sub_id = (sub.stripe_subscription_id if sub else None)
-        if sub and stripe_sub_id and stripe_sub_id.startswith("sub_"):
+        stripe_sub_id = _real_stripe_sub_id(sub)
+        if stripe_sub_id:
             try:
                 stripe_sub = stripe_client.get_subscription(stripe_sub_id)
                 customer_id = stripe_sub.get("customer")
@@ -676,12 +725,16 @@ def portal(user: m.User = Depends(get_current_user), db: Session = Depends(get_d
                     )
                     return PortalOut(portal_url=session["url"], stub=False,
                                      note="Real Stripe Billing Portal.")
-            except (stripe_client.StripeError, stripe_client.StripeNotConfigured):
-                pass  # fall through to the honest stub below
+            except stripe_client.StripeNotConfigured as exc:
+                raise HTTPException(status_code=503, detail=str(exc))
+            except stripe_client.StripeError as exc:
+                raise HTTPException(status_code=502, detail=str(exc))
         raise HTTPException(
             status_code=400,
             detail="No real Stripe subscription to manage yet — complete a real checkout first.",
         )
+    if not stripe_mock_enabled():
+        raise _stripe_not_configured_503("billing portal")
     token = secrets.token_hex(8)
     return PortalOut(portal_url=f"https://billing.stripe.com/mock/{user.id}/{token}")
 

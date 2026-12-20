@@ -26,7 +26,10 @@ def market(user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
 def run(user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
     gate(db,user); credits.spend(db,user,"crypto_agent_run")
     try: return ca.run_agents(db,user)
-    except Exception as e: raise HTTPException(502,f"Agent run failed: {e}")
+    except Exception as e:
+        credits.refund_pending(db,user,"crypto_agent_run",
+                               "agent run failed")
+        raise HTTPException(502,f"Agent run failed: {e}")
 @router.get("/portfolio")
 def portfolio(user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
     gate(db,user)
@@ -54,3 +57,9 @@ def add_alert(p:AlertIn,user:m.User=Depends(get_current_user),db:Session=Depends
     if p.symbol.upper() not in ca.SYM or p.direction not in ("above","below"):
         raise HTTPException(422,"Invalid alert")
     return ca.alerts(db,user,{"symbol":p.symbol.upper(),"direction":p.direction,"target_usd":p.target_usd})
+
+@router.delete("/alerts/{alert_ref}")
+def delete_alert(alert_ref:str,user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
+    gate(db,user)
+    try: return ca.delete_alert(db,user,alert_ref)
+    except ValueError as e: raise HTTPException(404,str(e))

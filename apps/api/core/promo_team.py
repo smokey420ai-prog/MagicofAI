@@ -287,10 +287,25 @@ def _utcnow() -> dt.datetime:
 
 
 # -------------------------------------------------------------------- queue
+def publish_state(meta: dict) -> str:
+    """Honest publish state: only a real external post counts as
+    posted. A share-link / ready-to-post draft is NOT published
+    (legacy rows with published=True but no external post read as
+    ready_to_post, never posted)."""
+    if meta.get("posted_externally"):
+        return "posted_externally"
+    if meta.get("publish_state") == "ready_to_post" or meta.get("published"):
+        return "ready_to_post"
+    return "not_published"
+
+
 def _queue_status(asset: m.PromotionalAsset, approval: m.ApprovalItem | None) -> str:
     meta = asset.meta or {}
-    if meta.get("published"):
-        return "posted" if meta.get("posted_externally") else "ready_to_post"
+    state = publish_state(meta)
+    if state == "posted_externally":
+        return "posted"
+    if state == "ready_to_post":
+        return "ready_to_post"
     if approval and approval.status == "rejected":
         return "rejected"
     if approval and approval.status == "approved":
@@ -326,6 +341,8 @@ def queue_out(db: Session, asset: m.PromotionalAsset) -> dict:
         "ad_spend_cents": 0,
         "upload_package": _upload_package(meta) if channel in ("tiktok", "youtube") else None,
         "posted_externally": bool(meta.get("posted_externally", False)),
+        "publish_state": publish_state(meta),
+        "published": bool(meta.get("posted_externally", False)),
         "external_ref": meta.get("external_ref"),
     }
 
@@ -420,6 +437,19 @@ def publish(db: Session, owner: m.User, asset_id) -> dict:
     meta = dict(asset.meta or {})
     channel = meta.get("channel") or "blog"
     text = (meta.get("text") or "").strip()
+    # Idempotent: never post twice, never re-mark a ready-to-post
+    # draft. A ready draft may still post later if its channel
+    # becomes linked with a real poster.
+    state = publish_state(meta)
+    if state == "posted_externally":
+        return {**queue_out(db, asset),
+                "note": "Already posted externally — not posted again."}
+    if state == "ready_to_post" and not (
+            channel in _POSTERS and platform_linked(channel)):
+        return {**queue_out(db, asset),
+                "note": "Already ready to post with its share link — "
+                        "not marked published until it is actually "
+                        "posted externally."}
     posted_externally = False
     external_ref = None
     note = None
@@ -450,12 +480,23 @@ def publish(db: Session, owner: m.User, asset_id) -> dict:
         published_at=_utcnow() if posted_externally else None,
     )
     db.add(publication)
-    meta["published"] = True
+    # Share-link drafts are ready_to_post, NOT published: published /
+    # published_at are set only on a real external post.
+    meta["publish_state"] = ("posted_externally" if posted_externally
+                             else "ready_to_post")
+    meta["published"] = posted_externally
     meta["posted_externally"] = posted_externally
     meta["external_ref"] = external_ref
-    meta["published_at"] = _utcnow().isoformat()
+    if posted_externally:
+        meta["published_at"] = _utcnow().isoformat()
+    else:
+        meta.pop("published_at", None)
+        meta["ready_to_post_at"] = _utcnow().isoformat()
     asset.meta = meta
-    db.add(m.AuditLog(user_id=owner.id, action="promo.published",
+    db.add(m.AuditLog(
+        user_id=owner.id,
+        action=("promo.posted_externally" if posted_externally
+                else "promo.ready_to_post"),
                       resource_type="promotional_asset", resource_id=str(asset.id),
                       status="success",
                       details={"channel": channel, "posted_externally": posted_externally,

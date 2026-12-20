@@ -30,7 +30,9 @@ class WatchlistIn(BaseModel):
 class PaperOrderIn(BaseModel):
     symbol: str = Field(min_length=1)
     side: str = Field(min_length=1)
-    quantity: float = Field(gt=0)
+    quantity: Decimal = Field(gt=0)
+    # Accepted for backward compatibility but IGNORED: fills use the
+    # server-side market snapshot price only, never a client price.
     price_cents: int | None = None
 
 
@@ -105,8 +107,7 @@ def place_paper_order(payload: PaperOrderIn, user: m.User = Depends(get_current_
                       db: Session = Depends(get_db)):
     try:
         return tr.place_paper_order(db, user, symbol=payload.symbol, side=payload.side,
-                                    quantity=Decimal(str(payload.quantity)),
-                                    price_cents=payload.price_cents)
+                                    quantity=payload.quantity)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 

@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import gateway, plans, voice
+from core import credits, gateway, plans, voice
 from core.deps import get_db
 from core.gateway import GatewayError, to_http_error
 from core.ids import as_uuid
@@ -67,25 +67,33 @@ def _fallback_package(kind: str, idea: str, genre: str, tone: str, episodes: int
                         "tagline": "Wish upon a galaxy star.", "duration_s": 30}}
 
 
-def _parse_package(text: str, kind: str, idea: str, genre: str, tone: str, episodes: int) -> dict[str, Any]:
+def _parse_package(text: str, kind: str, idea: str, genre: str, tone: str,
+                   episodes: int) -> tuple[dict[str, Any], bool]:
+    """Returns (package, template_fallback). Template fallback is
+    always labeled as such — never passed off as AI-generated."""
     mjson = re.search(r"\{.*\}", text or "", re.S)
     if mjson:
         try:
             data = json.loads(mjson.group(0))
             if isinstance(data, dict) and data.get("title") and data.get("scenes"):
-                return data
+                return data, False
         except Exception:
             pass
     pkg = _fallback_package(kind, idea, genre, tone, episodes)
     if text and len(text) > 200:
         pkg["script"] = text[:12000]
-    return pkg
+    return pkg, True
 
 
 def _out(row: m.Project) -> dict[str, Any]:
     meta = row.meta or {}
+    pkg = meta.get("package") or {}
+    template = bool(pkg.get("template_fallback")
+                    or row.status == "template_fallback_package")
     return {"id": str(row.id), "kind": row.kind, "title": row.title, "status": row.status,
             "brief": row.brief, "package": meta.get("package"), "limit_note": LIMIT_NOTE,
+            "generation_source": ("template_fallback" if template else "ai_model"),
+            "template_fallback": template, "stub": template,
             "created_at": row.created_at.isoformat() if row.created_at else None,
             "in_universe": True}
 
@@ -110,12 +118,24 @@ def generate(payload: GenerateIn, user: m.User = Depends(get_current_user), db: 
         "script (formatted script text), trailer ({teaser_script, tagline, duration_s}). "
         f"Idea: {payload.idea}. Genre: {payload.genre}. Tone: {payload.tone}. "
         f"Episodes: {payload.episodes}. Original characters only, no copyrighted franchises.")
+    mark = credits.pending_mark(db)
     try:
         result = gateway.route_job(db, user, job_type="draft", tier="standard", prompt=prompt)
     except GatewayError as exc:
+        credits.refund_since(db, user, mark, "gateway_job",
+                             "gateway failure")
         raise to_http_error(exc)
-    pkg = _parse_package(result.get("output") or "", payload.kind, payload.idea,
-                         payload.genre, payload.tone, payload.episodes)
+    pkg, template = _parse_package(
+        result.get("output") or "", payload.kind, payload.idea,
+        payload.genre, payload.tone, payload.episodes)
+    if result.get("stub"):
+        template = True
+    if template:
+        # No real model output: the template package is free.
+        credits.refund_since(db, user, mark, "gateway_job",
+                             "template fallback — no model output")
+    pkg["template_fallback"] = template
+    pkg["generation_source"] = "template_fallback" if template else "ai_model"
     scenes = pkg.get("scenes") or []
     pkg["storyboard"] = [
         {"scene": s.get("scene", i + 1),
@@ -130,12 +150,13 @@ def generate(payload: GenerateIn, user: m.User = Depends(get_current_user), db: 
     pkg["limit_note"] = LIMIT_NOTE
     row = m.Project(user_id=user.id, title=str(pkg.get("title") or "Untitled")[:255],
                     kind=f"{payload.kind}_show" if payload.kind == "tv" else "movie",
-                    status="storyboard_package", brief=payload.idea,
+                    status=("template_fallback_package" if template
+                            else "storyboard_package"),
+                    brief=payload.idea,
                     story_text=str(pkg.get("script") or "")[:20000],
                     meta={"package": pkg, "genre": payload.genre, "tone": payload.tone})
     db.add(row); db.commit(); db.refresh(row)
-    out = _out(row); out["stub"] = bool(result.get("stub"))
-    return out
+    return _out(row)
 
 
 @router.get("/projects")
@@ -169,7 +190,13 @@ def export_project(project_id: str, user: m.User = Depends(get_current_user), db
     row = _get(db, user, project_id)
     pkg = (row.meta or {}).get("package") or {}
     return {"export_format": "magic-of-ai-tv-movie-package-v1", "title": row.title,
-            "kind": row.kind, "script": pkg.get("script"), "storyboard": pkg.get("storyboard"),
+            "kind": row.kind, "status": row.status,
+            "generation_source": pkg.get("generation_source")
+            or ("template_fallback" if row.status == "template_fallback_package"
+                else "ai_model"),
+            "template_fallback": bool(pkg.get("template_fallback")
+                                      or row.status == "template_fallback_package"),
+            "script": pkg.get("script"), "storyboard": pkg.get("storyboard"),
             "cast": pkg.get("cast"), "structure": pkg.get("structure"),
             "trailer": pkg.get("trailer"), "limit_note": LIMIT_NOTE,
             "audio_note": "Generate voiceover via POST /v1/tv-movie/projects/{id}/voiceover (ElevenLabs MP3)."}

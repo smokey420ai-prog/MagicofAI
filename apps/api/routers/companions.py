@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import effects, gateway, plans
+from core import credits, effects, gateway, plans
 from core.deps import get_db
 from core.gateway import GatewayError, to_http_error
 from core.ids import as_uuid
@@ -191,10 +191,16 @@ def companion_reply(db: Session, user: m.User, char: m.Character, message: str) 
         "concisely (2-5 sentences unless asked for more). Remember the conversation below.\n"
         f"Conversation so far:\n{recent or '(new conversation)'}\nUser: {message}\n{char.name}:"
     )
+    mark = credits.pending_mark(db)
     try:
         result = gateway.route_job(db, user, job_type="chat", tier="standard", prompt=prompt)
     except GatewayError as exc:
+        credits.refund_since(db, user, mark, "gateway_job",
+                             "gateway failure")
         raise to_http_error(exc)
+    if result.get("stub"):
+        credits.refund_since(db, user, mark, "gateway_job",
+                             "model stub — no real reply")
     reply = (result.get("output") or "").strip()
     if not reply:
         reply = f"I'm {char.name} — my voice is warming up. Try asking me again in a moment."
@@ -205,6 +211,7 @@ def companion_reply(db: Session, user: m.User, char: m.Character, message: str) 
     char.sheet = sheet
     db.commit()
     return {"reply": reply, "companion": _out(char), "stub": bool(result.get("stub")),
+            "voice_preset": comp.get("voice", "warm-narrator"),
             "provider": None if not plans.is_owner(user) else result.get("provider")}
 
 
@@ -220,3 +227,71 @@ def chat_companion(companion_id: str, payload: CompanionChat,
 def get_companion(companion_id: str,
                   user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     return _out(_get(db, user, companion_id))
+
+
+class CompanionUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+    form: str | None = None
+    personality: str | None = None
+    voice: str | None = None
+    effect: str | None = None
+    role: str | None = Field(default=None, max_length=120)
+    backstory: str | None = Field(default=None, max_length=2000)
+    colors: dict[str, str] | None = None
+
+
+@router.patch("/{companion_id}")
+def update_companion(companion_id: str, payload: CompanionUpdate,
+                     user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "ai_3d_companions")
+    char = _get(db, user, companion_id)
+    if payload.form is not None and payload.form not in FORMS:
+        raise HTTPException(status_code=422, detail=f"form must be one of {list(FORMS)}")
+    if payload.personality is not None and payload.personality not in PERSONALITIES:
+        raise HTTPException(status_code=422, detail=f"personality must be one of {list(PERSONALITIES)}")
+    if payload.voice is not None and payload.voice not in VOICES:
+        raise HTTPException(status_code=422, detail=f"voice must be one of {list(VOICES)}")
+    if payload.effect is not None and not effects.is_valid_effect(payload.effect):
+        raise HTTPException(status_code=422, detail="Unknown effect")
+    if payload.name is not None:
+        char.name = payload.name.strip()
+    if payload.role is not None:
+        char.role = payload.role
+    if payload.backstory is not None:
+        char.backstory = payload.backstory
+    appearance = dict(char.appearance or {})
+    comp = dict(appearance.get("companion3d") or {})
+    for field in ("form", "personality", "voice", "effect"):
+        value = getattr(payload, field)
+        if value is not None:
+            comp[field] = value
+    if payload.colors:
+        colors = dict(comp.get("colors") or {})
+        for k in ("primary", "accent"):
+            v = payload.colors.get(k)
+            if isinstance(v, str) and v.startswith("#") and len(v) == 7:
+                colors[k] = v
+        comp["colors"] = colors
+        appearance["colors"] = colors
+    appearance["companion3d"] = comp
+    if payload.voice is not None:
+        voice_cfg = dict(appearance.get("voice") or {})
+        voice_cfg["preset"] = payload.voice
+        appearance["voice"] = voice_cfg
+    if payload.effect is not None:
+        appearance["effect"] = {"id": payload.effect, "intensity": 0.8}
+    char.appearance = appearance
+    db.commit()
+    db.refresh(char)
+    return _out(char)
+
+
+@router.delete("/{companion_id}", status_code=204)
+def delete_companion(companion_id: str,
+                     user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    char = _get(db, user, companion_id)
+    db.delete(char)
+    db.commit()
+    return None

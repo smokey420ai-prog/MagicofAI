@@ -243,13 +243,21 @@ def universe_export(
 def list_notifications(
     unread_only: bool = Query(default=False),
     limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     user: m.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    # Materialize follow / payment-failed / trial-ending /
+    # marketplace-delivered notifications from real event rows
+    # (deduped; see core.notifications.sync_member_events).
+    from core import notifications as _notifications
+    _notifications.sync_member_events(db, user)
     query = db.query(m.Notification).filter(m.Notification.user_id == user.id)
     if unread_only:
         query = query.filter(m.Notification.is_read.is_(False))
-    rows = query.order_by(m.Notification.created_at.desc()).limit(limit).all()
+    total = query.count()
+    rows = (query.order_by(m.Notification.created_at.desc())
+            .offset(offset).limit(limit).all())
     unread = db.query(func.count(m.Notification.id)).filter(
         m.Notification.user_id == user.id,
         m.Notification.is_read.is_(False)).scalar() or 0
@@ -260,6 +268,9 @@ def list_notifications(
             "created_at": _iso(r.created_at),
         } for r in rows],
         "unread": unread,
+        "total": total,
+        "limit": limit,
+        "offset": offset,
     }
 
 
@@ -325,6 +336,75 @@ def social_report(
             "note": "Report filed for owner moderation review."}
 
 
+@router.get("/social/reports/mine")
+def my_reports(user: m.User = Depends(get_current_user),
+               db: Session = Depends(get_db),
+               limit: int = Query(default=50, ge=1, le=100),
+               offset: int = Query(default=0, ge=0)):
+    query = (db.query(m.ModerationReport)
+             .filter(m.ModerationReport.reporter == str(user.id)))
+    total = query.count()
+    rows = (query.order_by(m.ModerationReport.created_at.desc())
+            .offset(offset).limit(limit).all())
+    return {"reports": [{
+        "id": str(r.id), "target_type": r.target_type,
+        "target_id": r.target_id, "reason": r.reason,
+        "severity": r.severity, "status": r.status,
+        "created_at": _iso(r.created_at),
+    } for r in rows], "total": total}
+
+
+class AppealIn(BaseModel):
+    reason: str = Field(min_length=1, max_length=2000)
+
+
+@router.post("/social/reports/{report_id}/appeal", status_code=201)
+def appeal_report(report_id: str, payload: AppealIn,
+                  user: m.User = Depends(get_current_user),
+                  db: Session = Depends(get_db)):
+    """Appeal a moderation report: the reporter, or the author of
+    the reported post/comment, may appeal once while it is open.
+    The appeal lands in the same owner moderation queue."""
+    report = db.get(m.ModerationReport, _uuid_or_404(report_id))
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+    allowed = report.reporter == str(user.id)
+    if not allowed and report.target_type in ("post", "comment"):
+        try:
+            target_id = uuid.UUID(str(report.target_id))
+        except ValueError:
+            target_id = None
+        if target_id is not None:
+            model = m.Post if report.target_type == "post" else m.Comment
+            target = db.get(model, target_id)
+            allowed = target is not None and target.author_id == user.id
+    if not allowed:
+        raise HTTPException(status_code=403,
+                            detail="Only the reporter or the content "
+                                   "author may appeal this report")
+    existing = (db.query(m.ModerationReport)
+                .filter(m.ModerationReport.target_type == "appeal",
+                        m.ModerationReport.target_id == str(report.id),
+                        m.ModerationReport.reporter == str(user.id),
+                        m.ModerationReport.status.in_(
+                            ("open", "pending", "appeal_open")))
+                .first())
+    if existing is not None:
+        raise HTTPException(status_code=409,
+                            detail="An open appeal already exists for "
+                                   "this report")
+    appeal = m.ModerationReport(
+        target_type="appeal", target_id=str(report.id),
+        reason=payload.reason, reporter=str(user.id),
+        severity=report.severity or "medium", status="appeal_open")
+    db.add(appeal)
+    db.commit()
+    db.refresh(appeal)
+    return {"id": str(appeal.id), "appeal_of": str(report.id),
+            "status": appeal.status,
+            "note": "Appeal filed for owner moderation review."}
+
+
 def _prefs(db: Session, user: m.User) -> m.UserPreference:
     row = db.query(m.UserPreference).filter(
         m.UserPreference.user_id == user.id).first()
@@ -368,7 +448,18 @@ def block_user(payload: BlockIn,
         blocked.append(payload.user_id)
     prefs["blocked_user_ids"] = blocked
     _save_prefs(db, row, prefs)
-    return {"blocked_user_ids": blocked}
+    # Blocking severs the follow graph in both directions.
+    from core import social_safety
+    try:
+        target_id = uuid.UUID(payload.user_id)
+    except ValueError:
+        target_id = None
+    removed = 0
+    if target_id is not None:
+        removed = social_safety.remove_follows_both_ways(
+            db, user.id, target_id)
+        db.commit()
+    return {"blocked_user_ids": blocked, "follows_removed": removed}
 
 
 @router.delete("/social/blocks/{blocked_user_id}")
@@ -403,7 +494,9 @@ def save_post(payload: SaveIn,
               db: Session = Depends(get_db)):
     post = db.query(m.Post).filter(
         m.Post.id == _uuid_or_404(payload.post_id)).first()
-    if not post or (not post.is_public and post.author_id != user.id):
+    from core import social_safety
+    if not post or (not post.is_public and post.author_id != user.id) \
+            or social_safety.is_blocked_either(db, user.id, post.author_id):
         raise HTTPException(status_code=404, detail="Post not found")
     row = _prefs(db, user)
     prefs = dict(row.preferences or {})

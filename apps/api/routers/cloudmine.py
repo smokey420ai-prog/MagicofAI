@@ -1,7 +1,10 @@
 """CloudMine router — honest scaffolding, read-only first (V4 §§21, 47).
 
-User endpoints are read-only and show only their own allocations.
-Owner admin: miners, pools, cycles, rewards, payouts.
+User endpoints are read-only and show only their own allocations;
+status/ledger for regular users are minimal safe summaries (no
+global miner/pool/telemetry counts, no global reward totals).
+Telemetry, pools, and rewards reads are OWNER-ONLY, as are miner
+registration, telemetry ingest, cycles, and reconcile.
 No hardware control: the 12-hour cycle is a durable NEXUS job
 (countdown/schedule/history only). No payout is marked complete
 without provider confirmation. BTC and USDT are separate assets.
@@ -75,7 +78,17 @@ class PayoutRequestIn(BaseModel):
 
 @router.get("/status")
 def status(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return cm.cloudmine_status(db, user)
+    full = cm.cloudmine_status(db, user)
+    if user.role == "owner":
+        return full
+    # Minimal safe summary: no global miner/pool/telemetry counts.
+    return {
+        "banner_text": full["banner_text"],
+        "banner_kind": full["banner_kind"],
+        "wallets": full["wallets"],
+        "real_mining": full["real_mining"],
+        "real_mining_note": full["real_mining_note"],
+    }
 
 
 @router.post("/miners", status_code=201)
@@ -151,7 +164,7 @@ def ingest_telemetry(payload: TelemetryIn, owner: m.User = Depends(require_owner
 
 
 @router.get("/telemetry")
-def list_telemetry(user: m.User = Depends(get_current_user), db: Session = Depends(get_db),
+def list_telemetry(user: m.User = Depends(require_owner), db: Session = Depends(get_db),
                    miner_id: str | None = Query(None), limit: int = Query(50, ge=1, le=200)):
     q = db.query(m.MinerTelemetry).order_by(m.MinerTelemetry.recorded_at.desc())
     if miner_id:
@@ -181,14 +194,14 @@ def create_pool(payload: PoolIn, owner: m.User = Depends(require_owner),
 
 
 @router.get("/pools")
-def list_pools(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_pools(user: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     rows = db.query(m.PoolConnection).order_by(m.PoolConnection.created_at.desc()).all()
     return [{"id": str(r.id), "name": r.name, "url": r.url, "status": r.status,
              "last_tested_at": r.last_tested_at.isoformat() if r.last_tested_at else None} for r in rows]
 
 
 @router.get("/rewards")
-def list_rewards(user: m.User = Depends(get_current_user), db: Session = Depends(get_db),
+def list_rewards(user: m.User = Depends(require_owner), db: Session = Depends(get_db),
                  limit: int = Query(50, ge=1, le=200)):
     rows = db.query(m.PoolReward).order_by(m.PoolReward.recorded_at.desc()).limit(limit).all()
     return [{"id": str(r.id), "block_height": r.block_height,
@@ -266,7 +279,13 @@ def rig_builder(payload: RigBuilderIn, user: m.User = Depends(get_current_user))
 
 @router.get("/ledger")
 def ledger(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return cm.ledger_summary(db, user)
+    summary = cm.ledger_summary(db, user)
+    if user.role != "owner":
+        # Own wallets only; global confirmed/unconfirmed reward totals
+        # are owner financials.
+        summary = {**summary, "confirmed_rewards_btc": None,
+                   "unconfirmed_rewards_btc": None}
+    return summary
 
 
 @router.post("/payout-requests", status_code=201)

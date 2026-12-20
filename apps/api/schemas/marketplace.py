@@ -20,6 +20,9 @@ class ProductOut(BaseModel):
     currency: str
     status: str
     created_at: dt.datetime
+    product_name: str | None = None
+    entitled: bool = False
+    delivery_status: str | None = None
 
 
 class CheckoutIn(BaseModel):
@@ -43,3 +46,6 @@ class OrderOut(BaseModel):
     currency: str
     status: str
     created_at: dt.datetime
+    product_name: str | None = None
+    entitled: bool = False
+    delivery_status: str | None = None

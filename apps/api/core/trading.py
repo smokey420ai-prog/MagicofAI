@@ -14,7 +14,7 @@
 from __future__ import annotations
 
 import datetime as dt
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 
 from sqlalchemy.orm import Session
 
@@ -159,26 +159,62 @@ def get_or_create_paper_account(db: Session, user: m.User) -> m.PaperAccount:
     return acct
 
 
+def holdings(db: Session, user: m.User, symbol: str) -> Decimal:
+    """Net paper quantity held for a symbol (buys - sells, filled)."""
+    rows = (db.query(m.PaperOrder)
+            .filter(m.PaperOrder.user_id == user.id,
+                    m.PaperOrder.symbol == symbol.upper(),
+                    m.PaperOrder.status == "filled").all())
+    qty = Decimal(0)
+    for r in rows:
+        q = Decimal(str(r.quantity))
+        qty += q if r.side == "buy" else -q
+    return qty
+
+
 def place_paper_order(db: Session, user: m.User, *, symbol: str, side: str,
-                      quantity: Decimal, price_cents: int | None = None) -> dict:
+                      quantity: Decimal, price_cents: int | None = None,
+                      price_usd: Decimal | None = None) -> dict:
     """Place + immediately fill a PAPER order against the simulated
     balance. The fill is labeled simulated; nothing here is real money.
-    Refuses when the kill switch is on or the risk policy is breached."""
+    Refuses when the kill switch is on or the risk policy is breached.
+
+    Price is SERVER-side only: callers pass a server-fetched
+    ``price_usd`` (Decimal, sub-cent safe) or nothing, in which case
+    the last stored market snapshot is used. A client-supplied price
+    is never accepted (the router drops it). ``price_cents`` remains
+    for internal legacy callers and is converted to Decimal USD.
+    Notional/balance math is Decimal; only the stored
+    ``limit_price_cents`` column is rounded (min 1c), while the exact
+    price is returned as ``price_usd``."""
     if side not in ("buy", "sell"):
         raise ValueError("side must be buy | sell")
+    quantity = Decimal(str(quantity))
+    if quantity <= 0:
+        raise ValueError("quantity must be > 0")
     if kill_switch_on(db, user):
-        raise ValueError("kill switch is ON — paper trading halted")
+        raise ValueError("kill switch is ON — paper trading halted. "
+                         "Turn it off explicitly to paper trade.")
     acct = get_or_create_paper_account(db, user)
     policy = (db.query(m.RiskPolicy).filter(m.RiskPolicy.user_id == user.id)
               .order_by(m.RiskPolicy.created_at.desc()).first())
-    if price_cents is None:
+    if price_usd is None and price_cents is not None:
+        price_usd = Decimal(price_cents) / Decimal(100)
+    if price_usd is None:
         # Last stored snapshot price, else refuse — never invent a price.
         snap = (db.query(m.MarketDataSnapshot).filter(m.MarketDataSnapshot.symbol == symbol.upper())
                 .order_by(m.MarketDataSnapshot.fetched_at.desc()).first())
         if snap is None or snap.price_usd is None:
             raise ValueError(f"no market price available for {symbol} — fetch market data first; prices are never fabricated")
-        price_cents = int(snap.price_usd * 100)
-    notional = int(price_cents * quantity)
+        price_usd = Decimal(str(snap.price_usd))
+    price_usd = Decimal(str(price_usd))
+    if price_usd <= 0:
+        raise ValueError("no valid server price available — never fabricated")
+    # Exact Decimal notional in cents (sub-cent prices stay exact).
+    notional = int((price_usd * quantity * 100).quantize(
+        Decimal("1"), rounding=ROUND_HALF_UP))
+    stored_price_cents = max(1, int((price_usd * 100).quantize(
+        Decimal("1"), rounding=ROUND_HALF_UP)))
     if policy is not None:
         if policy.symbol_allowlist and symbol.upper() not in [s.upper() for s in policy.symbol_allowlist]:
             raise ValueError(f"{symbol} is not on the symbol allowlist")
@@ -186,13 +222,19 @@ def place_paper_order(db: Session, user: m.User, *, symbol: str, side: str,
             raise ValueError(f"order notional {notional}c exceeds max position {policy.max_position_cents}c")
     if side == "buy" and notional > acct.balance_cents:
         raise ValueError("insufficient SIMULATED balance")
+    if side == "sell":
+        held = holdings(db, user, symbol)
+        if quantity > held:
+            raise ValueError(
+                f"insufficient paper holdings: you hold {held} "
+                f"{symbol.upper()} (paper), cannot sell {quantity}")
     order = m.PaperOrder(paper_account_id=acct.id, user_id=user.id,
                          symbol=symbol.upper(), side=side, quantity=quantity,
-                         order_type="market", limit_price_cents=price_cents,
+                         order_type="market", limit_price_cents=stored_price_cents,
                          status="filled", simulated=True)
     db.add(order)
     db.flush()
-    fill = m.PaperFill(paper_order_id=order.id, price_cents=price_cents,
+    fill = m.PaperFill(paper_order_id=order.id, price_cents=stored_price_cents,
                        quantity=quantity, simulated=True)
     db.add(fill)
     if side == "buy":
@@ -202,12 +244,15 @@ def place_paper_order(db: Session, user: m.User, *, symbol: str, side: str,
     db.commit()
     db.refresh(order)
     _audit(db, user, "paper_order", {"symbol": symbol, "side": side,
-                                     "quantity": str(quantity), "price_cents": price_cents,
+                                     "quantity": str(quantity),
+                                     "price_usd": format(price_usd.normalize(), "f"),
+                                     "price_cents": stored_price_cents,
                                      "simulated": True})
     return {
         "order_id": str(order.id),
         "symbol": symbol.upper(), "side": side, "quantity": str(quantity),
-        "price_cents": price_cents, "notional_cents": notional,
+        "price_usd": format(price_usd.normalize(), "f"),
+        "price_cents": stored_price_cents, "notional_cents": notional,
         "status": "filled", "simulated": True,
         "simulated_balance_cents": acct.balance_cents,
         "note": "SIMULATED fill against a SIMULATED balance — not real money, not a real trade.",

@@ -3,9 +3,11 @@
 POST /gateway/jobs routes one job through the gateway (tier gate,
 budget/quota guardrails, smart routing across real providers then the
 stub fallback chain, per-job cost ledger, §72 acceptance checks).
-POST /gateway/text is the text-generation job path. GET
-/gateway/providers/status reports which providers are configured (never
-key values); POST /gateway/providers/{provider}/health runs a live probe.
+POST /gateway/text is the text-generation job path. Provider/routing/
+health surfaces (GET /gateway/providers/status, GET /gateway/providers,
+GET /gateway/routes, POST /gateway/providers/{provider}/health) are
+OWNER-ONLY: which providers are configured, how jobs route, and live
+probes are internal operations detail, invisible to regular users.
 With no provider credentials configured every job returns an
 honestly-labelled stub result.
 """
@@ -19,7 +21,7 @@ import db_models as m
 
 from core import acceptance, gateway, providers
 from core.deps import get_db
-from core.security import get_current_user
+from core.security import get_current_user, require_owner
 from schemas.gateway import (
     AcceptanceCheckIn,
     AcceptanceCheckOut,
@@ -76,14 +78,14 @@ def submit_text_job(payload: TextJobIn, user: m.User = Depends(get_current_user)
 
 
 @router.get("/providers/status", response_model=list[ProviderStatusOut])
-def provider_status(user: m.User = Depends(get_current_user)):
+def provider_status(user: m.User = Depends(require_owner)):
     """Which providers are configured — booleans + model names only.
     API key values are never returned."""
     return [ProviderStatusOut(**s) for s in providers.provider_status()]
 
 
 @router.post("/providers/{provider}/health", response_model=ProviderHealthOut)
-def provider_health(provider: str, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def provider_health(provider: str, user: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     """Live health probe for one provider; records a health-check row."""
     if provider not in providers.ADAPTERS:
         raise HTTPException(status_code=404, detail=f"Unknown provider '{provider}'; "
@@ -104,7 +106,7 @@ def provider_health(provider: str, user: m.User = Depends(get_current_user), db:
 def list_routes(
     job_type: str | None = None,
     tier: str | None = None,
-    user: m.User = Depends(get_current_user),
+    user: m.User = Depends(require_owner),
     db: Session = Depends(get_db),
 ):
     gateway.ensure_default_routes(db)
@@ -119,7 +121,7 @@ def list_routes(
 
 
 @router.get("/providers", response_model=list[ProviderOut])
-def list_providers(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def list_providers(user: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     gateway.ensure_default_providers(db)
     conns = db.query(m.ProviderConnection).order_by(m.ProviderConnection.provider).all()
     out: list[ProviderOut] = []

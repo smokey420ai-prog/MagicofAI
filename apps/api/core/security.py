@@ -10,10 +10,12 @@ writes a ``sessions`` row (token hash only) so sign-out can revoke it.
 
 Dev convenience: when no bearer token is present, the ``X-User-Role``
 (and optional ``X-User-Id`` / ``X-User-Email``) headers are honored so
-the frontend can prototype without a login flow. NEVER enable this
-header path in production — gate it behind ENV != "prod" via
-``settings``. The demo picker is separately gated server-side by
-``DEMO_SIGNIN_ENABLED`` (see routers/auth.py).
+the frontend can prototype without a login flow. This header path is
+honoured ONLY in explicit local dev (ENV=dev|local|test and no
+Vercel/serverless indicators — see core/deps.py); it is off by
+default and impossible in prod/serverless. The demo picker is
+separately gated server-side by ``DEMO_SIGNIN_ENABLED`` under the
+same explicit-local-dev rule (see routers/auth.py).
 """
 
 from __future__ import annotations
@@ -30,13 +32,20 @@ from sqlalchemy.orm import Session
 import db_models as m
 
 from .config import settings
-from .deps import get_db
+from .deps import get_db, insecure_default_secret, is_explicit_local_dev
 from .ids import as_uuid
 
 _serializer = URLSafeTimedSerializer(settings.SECRET_KEY, salt="aicol-session")
 
 
 def create_session_token(user: m.User) -> str:
+    if insecure_default_secret():
+        # Fail closed: never sign a real session with the public
+        # placeholder key. The deployment must set SECRET_KEY.
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Server auth is not configured (SECRET_KEY must be set).",
+        )
     # A random jti makes every login's token unique: itsdangerous signing is
     # deterministic, so re-logins used to collide on sessions.token_hash.
     return _serializer.dumps(
@@ -45,6 +54,10 @@ def create_session_token(user: m.User) -> str:
 
 
 def decode_session_token(token: str) -> dict | None:
+    if insecure_default_secret():
+        # Tokens signed with the placeholder key are forgeable by
+        # anyone; accept none of them in prod/serverless.
+        return None
     try:
         data = _serializer.loads(token, max_age=settings.SESSION_EXPIRE_MINUTES * 60)
     except (BadSignature, SignatureExpired):
@@ -53,8 +66,9 @@ def decode_session_token(token: str) -> dict | None:
 
 
 def _get_user_from_headers(request: Request, db: Session) -> m.User | None:
-    """DEV-ONLY mock identity via headers. Disabled in prod."""
-    if settings.ENV == "prod":
+    """DEV-ONLY mock identity via headers. Explicit local dev only —
+    off by default and impossible in prod/serverless (Vercel included)."""
+    if not is_explicit_local_dev():
         return None
     role = request.headers.get("X-User-Role")
     if not role or role not in ("owner", "user"):

@@ -46,6 +46,17 @@ DEFAULT_ELEVENLABS_VOICE_ID = "EXAVITQu4vr4xnSDxMaL"  # ElevenLabs "Sarah" — a
 # 402 is ever returned for the default again.
 MAX_TTS_CHARS = 1000
 
+#: Companion voice presets -> ElevenLabs voice_settings. Presets tune
+#: the premade voice (stability/similarity/style); they do not claim
+#: a distinct cloned/library voice. Unknown presets use defaults.
+VOICE_PRESETS: dict[str, dict] = {
+    "warm-narrator": {"stability": 0.6, "similarity_boost": 0.75, "style": 0.2},
+    "bright-hero": {"stability": 0.4, "similarity_boost": 0.8, "style": 0.5},
+    "deep-commander": {"stability": 0.75, "similarity_boost": 0.7, "style": 0.3},
+    "playful-scout": {"stability": 0.3, "similarity_boost": 0.75, "style": 0.7},
+    "soft-storyteller": {"stability": 0.7, "similarity_boost": 0.8, "style": 0.1},
+}
+
 
 def _env(name: str) -> str:
     """Process env first, then the pydantic settings (.env file) — see
@@ -122,7 +133,8 @@ def _first_premade_voice_id(key: str) -> str | None:
     return None
 
 
-def _elevenlabs_tts(text: str, voice_id: str) -> bytes | None:
+def _elevenlabs_tts(text: str, voice_id: str,
+                    voice_preset: str | None = None) -> bytes | None:
     """Real ElevenLabs TTS call. Returns MP3 bytes or None on any failure.
 
     If the voice is a library voice on a free account, ElevenLabs returns
@@ -140,7 +152,9 @@ def _elevenlabs_tts(text: str, voice_id: str) -> bytes | None:
                 headers={"xi-api-key": key, "Content-Type": "application/json",
                          "Accept": "audio/mpeg"},
                 json={"text": text, "model_id": "eleven_multilingual_v2",
-                      "voice_settings": {"stability": 0.5, "similarity_boost": 0.75}},
+                      "voice_settings": VOICE_PRESETS.get(
+                          voice_preset or "",
+                          {"stability": 0.5, "similarity_boost": 0.75})},
             )
             if resp.status_code == 402:
                 fallback = _first_premade_voice_id(key)
@@ -150,7 +164,9 @@ def _elevenlabs_tts(text: str, voice_id: str) -> bytes | None:
                         headers={"xi-api-key": key, "Content-Type": "application/json",
                                  "Accept": "audio/mpeg"},
                         json={"text": text, "model_id": "eleven_multilingual_v2",
-                              "voice_settings": {"stability": 0.5, "similarity_boost": 0.75}},
+                              "voice_settings": VOICE_PRESETS.get(
+                                  voice_preset or "",
+                                  {"stability": 0.5, "similarity_boost": 0.75})},
                     )
         if resp.status_code != 200:
             return None
@@ -166,6 +182,7 @@ def synthesize(
     voice_clone: bool = False,
     voice_id: str | None = None,
     charge_credits: bool = True,
+    voice_preset: str | None = None,
 ) -> dict:
     """Text -> speech. Gateway-routed (tier + cost ledger); real audio only
     when ElevenLabs is configured, labelled stub otherwise."""
@@ -184,13 +201,21 @@ def synthesize(
 
     # Gateway call: enforces the voice tier gate + daily budget/quota and
     # records the would-be cost, even while the provider is a stub.
-    result = gateway.route_job(
-        db, user, job_type="voice", tier="standard", prompt=text, voice_clone=voice_clone,
-        charge_credits=charge_credits,
-    )
+    from core import credits as _credits
+    _mark = _credits.pending_mark(db)
+    try:
+        result = gateway.route_job(
+            db, user, job_type="voice", tier="standard", prompt=text, voice_clone=voice_clone,
+            charge_credits=charge_credits,
+        )
+    except Exception:
+        _credits.refund_since(db, user, _mark, "gateway_job",
+                              "gateway failure")
+        raise
     audio_b64: str | None = None
     provider = result["provider"]
-    audio = _elevenlabs_tts(text, voice_id or DEFAULT_ELEVENLABS_VOICE_ID) if _env("ELEVENLABS_API_KEY") else None
+    audio = _elevenlabs_tts(text, voice_id or DEFAULT_ELEVENLABS_VOICE_ID,
+                            voice_preset=voice_preset) if _env("ELEVENLABS_API_KEY") else None
     if audio:
         audio_b64 = base64.b64encode(audio).decode("ascii")
         provider = "elevenlabs"
@@ -202,7 +227,12 @@ def synthesize(
                 audio_b64 = base64.b64encode(_audio).decode("ascii")
                 provider = _name
                 break
+    if audio_b64 is None and charge_credits:
+        # Stub TTS (no audio produced) must not cost credits.
+        _credits.refund_since(db, user, _mark, "gateway_job",
+                              "voice stub — no audio generated")
     return {
+        "voice_preset": voice_preset if voice_preset in VOICE_PRESETS else None,
         "stub": audio_b64 is None,
         "provider": provider,
         "model": result["model"],

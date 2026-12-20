@@ -297,10 +297,12 @@ def talk(payload: TalkIn, user: m.User = Depends(get_current_user), db: Session 
     if not heard:
         raise HTTPException(status_code=422, detail="Say something or send text.")
 
+    voice_preset = None
     if payload.companion_id:
-        from routers.companions import _get as _get_companion, companion_reply
+        from routers.companions import _companion_of, _get as _get_companion, companion_reply
         plans.require_feature(db, user, "ai_3d_companions")
         char = _get_companion(db, user, payload.companion_id)
+        voice_preset = (_companion_of(char) or {}).get("voice")
         out = companion_reply(db, user, char, heard)
         reply = out["reply"]
     else:
@@ -311,17 +313,25 @@ def talk(payload: TalkIn, user: m.User = Depends(get_current_user), db: Session 
             f"(current screen/context: {payload.context}). You are an AI, never claim "
             "to be human. Answer helpfully in 1-4 spoken sentences, conversational, "
             f"no markdown lists. User said: {heard}")
+        from core import credits as _credits
+        _mark = _credits.pending_mark(db)
         try:
             result = _gw.route_job(db, user, job_type="chat", tier="standard", prompt=prompt)
         except _GE as exc:
+            _credits.refund_since(db, user, _mark, "gateway_job",
+                                  "gateway failure")
             raise _to_http(exc)
+        if result.get("stub"):
+            _credits.refund_since(db, user, _mark, "gateway_job",
+                                  "model stub — no real reply")
         reply = (result.get("output") or "").strip() or "I'm here — say that again and I'll help."
 
     audio_b64 = None
     tts_detail = "Speech output off for this turn."
     if payload.speak:
         try:
-            tts = voice.synthesize(db, user, reply[:1000], charge_credits=False)
+            tts = voice.synthesize(db, user, reply[:1000], charge_credits=False,
+                                   voice_preset=voice_preset)
             audio_b64 = tts.get("audio_b64")
             tts_detail = tts.get("detail")
         except Exception as exc:  # honest degrade to browser TTS
@@ -329,4 +339,5 @@ def talk(payload: TalkIn, user: m.User = Depends(get_current_user), db: Session 
     return {"heard": heard, "reply": reply, "audio_b64": audio_b64,
             "audio_format": "mp3" if audio_b64 else None,
             "stt": stt, "tts_detail": tts_detail,
-            "agent_name": payload.agent_name, "context": payload.context}
+            "agent_name": payload.agent_name, "context": payload.context,
+            "voice_preset": voice_preset}

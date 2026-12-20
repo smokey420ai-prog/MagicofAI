@@ -21,7 +21,8 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core.deps import get_db
+from core import marketplace_delivery
+from core.deps import get_db, stripe_mock_enabled
 from core.ids import as_uuid
 from core.security import get_current_user
 from schemas.marketplace import CheckoutIn, CheckoutOut, OrderOut, ProductOut
@@ -39,11 +40,23 @@ def _product_out(p: m.Product) -> ProductOut:
     return out
 
 
-def _order_out(o: m.Order) -> OrderOut:
+def _order_out(db: Session, o: m.Order) -> OrderOut:
+    # Lazily grant entitlement for webhook-completed orders.
+    entitlement = marketplace_delivery.grant_entitlement(db, o)
     out = OrderOut.model_validate(o)
     total = o.total or Decimal("0")
     out.amount_cents = int(total * 100)
+    out.product_name = o.product.name if o.product else None
+    out.entitled = entitlement is not None
+    out.delivery_status = (entitlement or {}).get("delivery_status")
     return out
+
+
+def _mock_allowed() -> bool:
+    """Mock checkout is fail-closed: same gate as subscriptions —
+    explicit STRIPE_MOCK_ENABLED=true AND explicit local dev
+    (core.deps.stripe_mock_enabled); impossible in prod/serverless."""
+    return stripe_mock_enabled()
 
 
 def _get_product_or_404(db: Session, product_id: str) -> m.Product:
@@ -59,13 +72,16 @@ def _get_product_or_404(db: Session, product_id: str) -> m.Product:
 @router.get("/products", response_model=list[ProductOut])
 def list_products(
     category: str | None = None,
-    limit: int = Query(default=50, le=200),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
 ):
     query = db.query(m.Product).filter(m.Product.status == "active")
     if category:
         query = query.filter(m.Product.category == category)
-    return [_product_out(p) for p in query.order_by(m.Product.created_at.asc()).limit(limit).all()]
+    return [_product_out(p) for p in
+            query.order_by(m.Product.created_at.asc())
+            .offset(offset).limit(limit).all()]
 
 
 @router.get("/products/{product_id}", response_model=ProductOut)
@@ -76,6 +92,14 @@ def get_product(product_id: str, db: Session = Depends(get_db)):
 @router.post("/marketplace/checkout", response_model=CheckoutOut)
 def checkout(payload: CheckoutIn, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     product = _get_product_or_404(db, payload.product_id)
+    # Digital goods: never sell the same product to the same member
+    # twice (no-refund policy makes a duplicate charge unfixable).
+    if marketplace_delivery.completed_order_for(db, user.id, product.id) \
+            or marketplace_delivery.has_entitlement(db, user.id, product.id):
+        raise HTTPException(
+            status_code=409,
+            detail="You already own this product — it is in your "
+                   "marketplace library. Duplicate purchase prevented.")
 
     order = m.Order(
         user_id=user.id,
@@ -105,7 +129,14 @@ def checkout(payload: CheckoutIn, user: m.User = Depends(get_current_user), db: 
         return CheckoutOut(session_id=session["id"],
                            checkout_url=session["url"],
                            product=_product_out(product))
-    # Stripe not configured (dev only): labeled mock, never in prod.
+    # Stripe not configured: labeled mock in explicit dev/test only.
+    # Fail closed elsewhere — never fake a checkout in prod/staging.
+    if not _mock_allowed():
+        order.status = "failed"
+        db.commit()
+        raise HTTPException(
+            status_code=503,
+            detail="Payments are not configured; checkout is unavailable.")
     session_id = f"cs_mock_{secrets.token_hex(12)}"
     MOCK_SESSIONS[session_id] = order.id
     return CheckoutOut(
@@ -117,12 +148,31 @@ def checkout(payload: CheckoutIn, user: m.User = Depends(get_current_user), db: 
 
 @router.post("/marketplace/checkout/{session_id}/mock-confirm", response_model=OrderOut)
 def mock_confirm_checkout(session_id: str, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Simulate the Stripe webhook confirming payment (dev/mock only)."""
+    """Simulate the Stripe webhook confirming payment.
+
+    Fail-closed: explicit dev/test env only, and only for sessions
+    this process issued as mock. In prod/staging this always 403s —
+    real orders complete ONLY on the verified Stripe webhook."""
+    if not _mock_allowed():
+        raise HTTPException(
+            status_code=403,
+            detail="Mock checkout confirmation is disabled outside "
+                   "explicit dev/test environments.")
     order_id = MOCK_SESSIONS.get(session_id)
     order = db.get(m.Order, order_id) if order_id else None
     if not order or order.user_id != user.id:
         raise HTTPException(status_code=404, detail="Checkout session not found")
     if order.status != "completed":
+        # Duplicate digital purchase guard at completion too.
+        other = marketplace_delivery.completed_order_for(
+            db, user.id, order.product_id)
+        if other is not None and other.id != order.id:
+            order.status = "duplicate_blocked"
+            db.commit()
+            raise HTTPException(
+                status_code=409,
+                detail="You already own this product; duplicate "
+                       "purchase prevented and not charged again.")
         order.status = "completed"
         db.add(
             m.LedgerEntry(
@@ -135,15 +185,72 @@ def mock_confirm_checkout(session_id: str, user: m.User = Depends(get_current_us
         )
         db.commit()
         db.refresh(order)
-    return _order_out(order)
+    marketplace_delivery.grant_entitlement(db, order)
+    return _order_out(db, order)
 
 
 @router.get("/marketplace/orders", response_model=list[OrderOut])
-def my_orders(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def my_orders(user: m.User = Depends(get_current_user),
+              db: Session = Depends(get_db),
+              limit: int = Query(default=50, ge=1, le=200),
+              offset: int = Query(default=0, ge=0)):
     rows = (
         db.query(m.Order)
         .filter(m.Order.user_id == user.id)
         .order_by(m.Order.created_at.desc())
+        .offset(offset).limit(limit)
         .all()
     )
-    return [_order_out(o) for o in rows]
+    return [_order_out(db, o) for o in rows]
+
+
+@router.get("/marketplace/library")
+def my_library(user: m.User = Depends(get_current_user),
+               db: Session = Depends(get_db),
+               limit: int = Query(default=50, ge=1, le=200),
+               offset: int = Query(default=0, ge=0)):
+    """Delivered purchases: entitlement records for completed orders."""
+    orders = (db.query(m.Order)
+              .filter(m.Order.user_id == user.id,
+                      m.Order.status == "completed")
+              .order_by(m.Order.created_at.desc()).all())
+    for order in orders:
+        marketplace_delivery.grant_entitlement(db, order)
+    items = marketplace_delivery.entitlements(db, user.id)
+    return {"items": items[offset:offset + limit], "total": len(items)}
+
+
+@router.get("/marketplace/products/{product_id}/asset")
+def purchased_asset(product_id: str,
+                    user: m.User = Depends(get_current_user),
+                    db: Session = Depends(get_db)):
+    """Access a purchased asset. Entitled buyers only (403 else)."""
+    product = _get_product_or_404(db, product_id)
+    asset = marketplace_delivery.asset_for(db, user.id, product)
+    if asset is None:
+        raise HTTPException(
+            status_code=403,
+            detail="You have not purchased this product.")
+    return asset
+
+
+@router.get("/marketplace/orders/{order_id}/asset")
+def order_asset(order_id: str,
+                user: m.User = Depends(get_current_user),
+                db: Session = Depends(get_db)):
+    """Access the asset delivered by one of your completed orders."""
+    try:
+        order = db.get(m.Order, as_uuid(order_id))
+    except ValueError:
+        order = None
+    if order is None or order.user_id != user.id:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if order.status != "completed" or order.product is None:
+        raise HTTPException(
+            status_code=409,
+            detail="This order is not completed; nothing delivered yet.")
+    asset = marketplace_delivery.asset_for(db, user.id, order.product)
+    if asset is None:
+        raise HTTPException(status_code=403,
+                            detail="No entitlement for this order.")
+    return {**asset, "order_id": str(order.id)}

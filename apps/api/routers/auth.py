@@ -16,8 +16,12 @@ tokens + ``sessions`` rows, so protected routes are unchanged.
 - ``POST /auth/login``: generic 401 for unknown email / wrong
   password / passwordless account (no account enumeration).
 - ``POST /auth/demo-login``: demo picker (nova / owner), gated
-  server-side by ``DEMO_SIGNIN_ENABLED`` (unset = on outside prod,
-  OFF in prod). 404 when disabled.
+  server-side by ``DEMO_SIGNIN_ENABLED`` and explicit local dev only
+  (off by default; impossible in prod/serverless, Vercel included,
+  even if the flag is set). 404 when disabled.
+- Register / login / demo-login / password-reset are rate limited
+  per IP and per email (core/rate_limit.py, free in-memory buckets);
+  excess attempts get an honest 429 with ``Retry-After``.
 - ``POST /auth/password-reset/request`` + ``/confirm``: signed,
   expiring (1h), single-use-in-effect reset tokens (bound to the
   current password hash, so a used token dies when the password
@@ -44,8 +48,14 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
+from core import rate_limit
 from core.config import settings
-from core.deps import get_db
+from core.deps import (
+    get_db,
+    insecure_default_secret,
+    is_explicit_local_dev,
+    is_prod_or_serverless,
+)
 from core.security import (
     create_session_token,
     get_current_user,
@@ -74,14 +84,49 @@ def _utcnow() -> dt.datetime:
 
 
 def demo_signin_enabled() -> bool:
-    """Server-side demo gate, same semantics as the web gate:
-    DEMO_SIGNIN_ENABLED true/false wins; unset = on outside prod."""
-    raw = (settings.DEMO_SIGNIN_ENABLED or "").strip().lower()
-    if raw in ("true", "1", "yes"):
-        return True
-    if raw in ("false", "0", "no"):
+    """Server-side demo gate, fail-closed: explicit local dev is
+    required no matter what DEMO_SIGNIN_ENABLED says (so demo sign-in
+    is impossible in prod/serverless, Vercel included). Within
+    explicit local dev, DEMO_SIGNIN_ENABLED=false turns it off;
+    unset/true leaves the local demo picker on."""
+    if not is_explicit_local_dev():
         return False
-    return settings.ENV != "prod"
+    raw = (settings.DEMO_SIGNIN_ENABLED or "").strip().lower()
+    return raw not in ("false", "0", "no")
+
+
+# --- auth rate limits (free in-memory buckets, core/rate_limit.py) ---
+# Tight per-account caps stop guessing against one email; generous
+# per-IP caps are a backstop against mass attempts from one source
+# without locking out shared/NAT addresses. Login counts FAILURES
+# only, and a success clears the per-account buckets.
+_LOGIN_WINDOW_S = 15 * 60
+_LOGIN_IP_EMAIL_FAIL_LIMIT = 10
+_LOGIN_EMAIL_FAIL_LIMIT = 20
+_LOGIN_IP_FAIL_LIMIT = 1000
+_REGISTER_WINDOW_S = 60 * 60
+_REGISTER_IP_EMAIL_LIMIT = 5
+_REGISTER_EMAIL_LIMIT = 5
+_REGISTER_IP_LIMIT = 1000
+_RESET_WINDOW_S = 60 * 60
+_RESET_IP_EMAIL_LIMIT = 5
+_RESET_EMAIL_LIMIT = 5
+_RESET_IP_LIMIT = 200
+_DEMO_WINDOW_S = 15 * 60
+_DEMO_IP_LIMIT = 60
+
+
+def _rate_limit_auth_attempt(request: Request, action: str, email: str,
+                             *, ip_email_limit: int, email_limit: int,
+                             ip_limit: int, window_s: float) -> str:
+    """Record-and-check one register/reset-style attempt. Returns the
+    client IP. Raises honest 429 (Retry-After) past any cap."""
+    ip = rate_limit.client_ip(request)
+    rate_limit.enforce(action, "ip", ip, limit=ip_limit, window_s=window_s)
+    rate_limit.enforce(action, "email", email, limit=email_limit, window_s=window_s)
+    rate_limit.enforce(action, "ip_email", f"{ip}|{email}",
+                       limit=ip_email_limit, window_s=window_s)
+    return ip
 
 
 def _normalize_email(email: str) -> str:
@@ -116,14 +161,21 @@ def _issue_session(db: Session, user: m.User, response: Response) -> s.TokenOut:
     response.set_cookie(
         key=settings.SESSION_COOKIE_NAME, value=token, httponly=True,
         samesite="lax", max_age=settings.SESSION_EXPIRE_MINUTES * 60,
-        secure=settings.ENV == "prod",
+        # Secure whenever prod/serverless indicators are present
+        # (Vercel included), even if ENV was left as dev there.
+        secure=is_prod_or_serverless(),
     )
     return s.TokenOut(access_token=token, role=user.role, user=UserOut.model_validate(user))
 
 
 @router.post("/register", response_model=s.TokenOut, status_code=status.HTTP_201_CREATED)
-def register(payload: s.RegisterIn, response: Response, db: Session = Depends(get_db)):
+def register(payload: s.RegisterIn, request: Request, response: Response, db: Session = Depends(get_db)):
     email = _normalize_email(payload.email)
+    _rate_limit_auth_attempt(
+        request, "register", email,
+        ip_email_limit=_REGISTER_IP_EMAIL_LIMIT,
+        email_limit=_REGISTER_EMAIL_LIMIT,
+        ip_limit=_REGISTER_IP_LIMIT, window_s=_REGISTER_WINDOW_S)
     existing = _find_user(db, email)
     if existing is not None:
         # Seeded demo/owner accounts start passwordless. Setting the
@@ -195,25 +247,42 @@ def register(payload: s.RegisterIn, response: Response, db: Session = Depends(ge
 
 
 @router.post("/login", response_model=s.TokenOut)
-def login(payload: s.LoginIn, response: Response, db: Session = Depends(get_db)):
+def login(payload: s.LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     email = (payload.email or "").strip().lower()
+    ip = rate_limit.client_ip(request)
+    # Failures-only buckets: check caps before spending scrypt time.
+    rate_limit.check("login", "ip", ip, limit=_LOGIN_IP_FAIL_LIMIT,
+                     window_s=_LOGIN_WINDOW_S)
+    rate_limit.check("login", "email", email, limit=_LOGIN_EMAIL_FAIL_LIMIT,
+                     window_s=_LOGIN_WINDOW_S)
+    rate_limit.check("login", "ip_email", f"{ip}|{email}",
+                     limit=_LOGIN_IP_EMAIL_FAIL_LIMIT, window_s=_LOGIN_WINDOW_S)
     user = _find_user(db, email) if _EMAIL_RE.match(email) else None
     # One generic error for unknown email, wrong password, and
     # passwordless (demo/seeded) accounts — no enumeration.
     if user is None or not verify_password(payload.password, user.password_hash):
+        rate_limit.record("login", "ip", ip, window_s=_LOGIN_WINDOW_S)
+        rate_limit.record("login", "email", email, window_s=_LOGIN_WINDOW_S)
+        rate_limit.record("login", "ip_email", f"{ip}|{email}",
+                          window_s=_LOGIN_WINDOW_S)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
         )
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Account disabled")
+    # Proven credential: clear the per-account failure buckets.
+    rate_limit.clear("login", "email", email)
+    rate_limit.clear("login", "ip_email", f"{ip}|{email}")
     return _issue_session(db, user, response)
 
 
 @router.post("/demo-login", response_model=s.TokenOut)
-def demo_login(payload: s.DemoLoginIn, response: Response, db: Session = Depends(get_db)):
+def demo_login(payload: s.DemoLoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     if not demo_signin_enabled():
         raise HTTPException(status_code=404, detail="Not found")
+    rate_limit.enforce("demo_login", "ip", rate_limit.client_ip(request),
+                       limit=_DEMO_IP_LIMIT, window_s=_DEMO_WINDOW_S)
     account = DEMO_ACCOUNTS.get(payload.account)
     if account is None:
         raise HTTPException(status_code=404, detail="Unknown demo account")
@@ -294,9 +363,17 @@ def _send_reset_email(email: str, token: str) -> bool:
 
 
 @router.post("/password-reset/request")
-def password_reset_request(payload: s.PasswordResetRequestIn, db: Session = Depends(get_db)):
+def password_reset_request(payload: s.PasswordResetRequestIn, request: Request, db: Session = Depends(get_db)):
     email = (payload.email or "").strip().lower()
-    configured = _email_delivery_configured()
+    _rate_limit_auth_attempt(
+        request, "password_reset", email,
+        ip_email_limit=_RESET_IP_EMAIL_LIMIT,
+        email_limit=_RESET_EMAIL_LIMIT,
+        ip_limit=_RESET_IP_LIMIT, window_s=_RESET_WINDOW_S)
+    # A reset token signed with the placeholder key would be forgeable
+    # in prod/serverless; fail closed and say delivery is unavailable
+    # rather than minting one. (Generic response either way.)
+    configured = _email_delivery_configured() and not insecure_default_secret()
     sent = False
     if configured and _EMAIL_RE.match(email):
         user = _find_user(db, email)
@@ -322,7 +399,17 @@ def password_reset_request(payload: s.PasswordResetRequestIn, db: Session = Depe
 
 
 @router.post("/password-reset/confirm")
-def password_reset_confirm(payload: s.PasswordResetConfirmIn, db: Session = Depends(get_db)):
+def password_reset_confirm(payload: s.PasswordResetConfirmIn, request: Request, db: Session = Depends(get_db)):
+    # Cap token guessing per IP and per presented token.
+    ip = rate_limit.client_ip(request)
+    rate_limit.enforce("password_reset_confirm", "ip", ip,
+                       limit=_RESET_IP_LIMIT, window_s=_RESET_WINDOW_S)
+    rate_limit.enforce("password_reset_confirm", "token", payload.token or "",
+                       limit=_RESET_IP_EMAIL_LIMIT, window_s=_RESET_WINDOW_S)
+    if insecure_default_secret():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Password reset is not configured on this deployment.")
     try:
         data = _reset_serializer.loads(payload.token, max_age=_RESET_MAX_AGE_S)
     except (BadSignature, SignatureExpired):
@@ -376,5 +463,7 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)):
         if row is not None and row.revoked_at is None:
             row.revoked_at = _utcnow()
             db.commit()
-    response.delete_cookie(settings.SESSION_COOKIE_NAME)
+    response.delete_cookie(
+        settings.SESSION_COOKIE_NAME, httponly=True, samesite="lax",
+        secure=is_prod_or_serverless())
     return {"ok": True}

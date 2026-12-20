@@ -311,7 +311,16 @@ def draft_out(db: Session, asset: m.PromotionalAsset, approval_id: str | None = 
         "model": meta.get("model"),
         "cost_cents": meta.get("cost_cents", 0),
         "campaign_id": str(asset.campaign_id) if asset.campaign_id else None,
-        "published": bool(meta.get("published", False)),
+        # Only a real external post is "published"; share-link
+        # drafts are ready_to_post (see promo_team.publish_state).
+        "published": bool(meta.get("posted_externally", False)),
+        "posted_externally": bool(meta.get("posted_externally", False)),
+        "publish_state": ("posted_externally"
+                          if meta.get("posted_externally")
+                          else "ready_to_post"
+                          if meta.get("publish_state") == "ready_to_post"
+                          or meta.get("published")
+                          else "not_published"),
         "approval_item_id": approval_id,
         "approval_status": approval_obj.status if approval_obj else None,
         "publish_blocked": not (approval_obj and approval_obj.status == "approved"),

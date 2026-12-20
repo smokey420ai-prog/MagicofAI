@@ -106,3 +106,13 @@ def promo_team_tick(request: Request, db: Session = Depends(get_db)):
         return {"ok": True, "ran": False, "skipped": "owner_not_registered",
                 "note": "Owner account not registered yet; nothing ran."}
     return promo_team.autopilot_tick(db, owner)
+
+
+@router.get("/scheduled-posts")
+def scheduled_posts_tick(request: Request, db: Session = Depends(get_db)):
+    """Publish due member-scheduled social posts (each explicitly
+    scheduled/approved by its author). Same cron-secret auth."""
+    if not _authorized(request):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    from routers import feed as _feed
+    return _feed.publish_due_for_all(db)
