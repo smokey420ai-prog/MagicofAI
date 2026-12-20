@@ -1,0 +1,21 @@
+"use client";
+import { useEffect, useState } from "react";
+import { backendGet } from "@/lib/backend";
+type E={id:string;name:string;category:string;free_kind:string;free_terms:string;slot:string;caution:string;configured:boolean};
+type C={entries:E[];count:number;honest:string;excluded_paid:string[]};
+export default function FreeAiPage(){
+  const [c,setC]=useState<C|null>(null);
+  useEffect(()=>{backendGet<C>("/free-ai/catalog").then(r=>setC(r.data));},[]);
+  return <div className="space-y-6"><div><h1 className="page-title">🆓 Free AI — Everything Free</h1>
+  <p className="page-sub">Models, tools, automation, SAP/n8n free paths. Trial credits labeled fallback-only; paid excluded.</p></div>
+  {c && <><section className="galaxy-panel p-5"><h2 className="font-bold text-white">{c.count} free entries in this sweep</h2>
+  <p className="text-sm text-amber-300">{c.honest}</p>
+  <p className="text-sm text-slate-400">Excluded paid: {c.excluded_paid.join(" · ")}</p></section>
+  <section className="galaxy-panel p-5"><div className="space-y-2">
+  {c.entries.map(e=><div key={e.id} className="text-sm border-b border-slate-800 pb-2">
+    <span className="badge">{e.free_kind}</span> <b className="text-white">{e.name}</b>
+    <span className="text-slate-400"> {e.category} · {e.free_terms}{e.configured?" · ✅ configured":""}</span>
+    <div className="text-xs text-slate-500">{e.slot?`Slot: ${e.slot} · `:""}{e.caution}</div></div>)}
+  </div></section></>}
+  {!c && <p className="text-slate-400">Loads from live API after Dec 21 API deploy batch.</p>}</div>;
+}

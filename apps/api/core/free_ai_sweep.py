@@ -1,0 +1,113 @@
+"""Free-AI sweep — Dec 20, 2026. Every remaining free/trial AI model,
+tool, automation and intelligence platform not already cataloged
+(234 models/45 providers + 56 free tools already live elsewhere).
+HONEST labels: permanent_free / trial_credits / free_tier_limited /
+self_host_free / sandbox_free. Paid-only excluded. Trial credits are
+fallback-only, never promised permanent. Commercial-use cautions
+labeled; verify terms at signup. Adapters: OpenAI-compatible chat for
+LLM APIs once James installs key in Vercel (never chat); others
+catalog/slot. Groq/SambaNova/NVIDIA/Pexels/Freesound/DeepL excluded
+by owner direction. Nothing signed up or bought."""
+from __future__ import annotations
+import httpx
+from core.config import env_or_setting as env
+
+# id, name, category, free_kind, free_terms, slot(or ""), base_url(openai-compat or ""), caution
+_ROWS = [
+ # LLM / model APIs (OpenAI-compatible adapter wired, key-pending)
+ ("deepinfra","DeepInfra","llm_api","trial_credits","signup credits, then pay-per-token","DEEPINFRA_API_KEY","https://api.deepinfra.com/v1/openai","trial fallback only"),
+ ("novita","Novita AI","llm_api","trial_credits","signup credits for LLM/image/video APIs","NOVITA_API_KEY","https://api.novita.ai/v3/openai","trial fallback only"),
+ ("hyperbolic","Hyperbolic","llm_api","trial_credits","free credits on signup","HYPERBOLIC_API_KEY","https://api.hyperbolic.xyz/v1","trial fallback only"),
+ ("nebius","Nebius AI Studio","llm_api","trial_credits","trial credits for open models","NEBIUS_API_KEY","https://api.studio.nebius.com/v1","trial fallback only"),
+ ("together","Together AI","llm_api","trial_credits","signup credits (card may be required)","TOGETHER_API_KEY","https://api.together.xyz/v1","James decides on card gate"),
+ ("ai21","AI21 Studio (Jamba)","llm_api","trial_credits","trial credits","AI21_API_KEY","https://api.ai21.com/studio/v1","trial fallback only"),
+ ("featherless","Featherless AI","llm_api","trial_credits","trial access to open models","FEATHERLESS_API_KEY","https://api.featherless.ai/v1","trial fallback only"),
+ ("stepfun","StepFun (Step models)","llm_api","free_tier_limited","free quota tiers on StepFun platform","STEPFUN_API_KEY","https://api.stepfun.com/v1","verify region/terms"),
+ ("minimax","MiniMax","llm_api","trial_credits","trial credits; text/voice/video models","MINIMAX_API_KEY","https://api.minimax.io/v1","trial fallback only"),
+ ("moonshot","Moonshot AI (Kimi)","llm_api","trial_credits","trial quota for Kimi models","MOONSHOT_API_KEY","https://api.moonshot.ai/v1","trial fallback only"),
+ ("atlascloud","Atlas Cloud","llm_api","trial_credits","signup credits, many models","ATLASCLOUD_API_KEY","https://api.atlascloud.ai/v1","trial fallback only"),
+ ("gmicloud","GMI Cloud","llm_api","trial_credits","signup credits","GMI_CLOUD_API_KEY","https://api.gmi-serving.com/v1","trial fallback only"),
+ ("parasail","Parasail","llm_api","trial_credits","trial inference credits","PARASAIL_API_KEY","https://api.parasail.io/v1","trial fallback only"),
+ ("ionet","io.net IO Intelligence","llm_api","free_tier_limited","free tier models/API","IONET_API_KEY","https://api.intelligence.io.solutions/api/v1","verify limits"),
+ ("akashml","AkashML","llm_api","trial_credits","trial credits, decentralized inference","AKASHML_API_KEY","https://api.akashml.com/v1","trial fallback only"),
+ ("spheron","Spheron AI","llm_api","trial_credits","trial credits","SPHERON_API_KEY","","trial fallback only"),
+ ("mistral","Mistral La Plateforme","llm_api","free_tier_limited","free Experiment tier (data training opt-out check)","MISTRAL_API_KEY","https://api.mistral.ai/v1","check training/commercial terms"),
+ ("upstage","Upstage Solar","llm_api","trial_credits","trial credits","UPSTAGE_API_KEY","https://api.upstage.ai/v1","trial fallback only"),
+ # Automation / agent builders (n8n already wired separately)
+ ("n8n_ai_nodes","n8n AI nodes + templates","automation","self_host_free","Community Edition self-host free; AI Agent/LLM nodes + community templates","N8N_BASE_URL","","already wired: /owner/n8n"),
+ ("activepieces","Activepieces","automation","self_host_free","open-source self-host free; cloud free tier","ACTIVEPIECES_API_KEY","","self-host needs host James controls"),
+ ("langflow","Langflow","automation","self_host_free","open-source agent/flow builder, self-host free","LANGFLOW_API_KEY","","self-host needs host"),
+ ("flowise","Flowise","automation","self_host_free","open-source LLM flow builder, self-host free","FLOWISE_API_KEY","","self-host needs host"),
+ ("dify","Dify","automation","self_host_free","open-source LLMOps, self-host free; cloud sandbox free","DIFY_API_KEY","","check license for multi-tenant SaaS"),
+ ("botpress","Botpress","automation","free_tier_limited","free tier chatbot/agent builder","BOTPRESS_API_KEY","","free tier limits"),
+ ("make","Make","automation","free_tier_limited","free plan: 1,000 ops/mo","MAKE_API_KEY","","free plan limits"),
+ ("zapier","Zapier","automation","free_tier_limited","free plan: 100 tasks/mo, Zaps + AI features","ZAPIER_WEBHOOK_URL","","free plan limits"),
+ ("pipedream","Pipedream","automation","free_tier_limited","free tier workflows + 2,500+ APIs","PIPEDREAM_API_KEY","","free tier limits"),
+ ("windmill","Windmill","automation","self_host_free","open-source scripts/flows self-host free","WINDMILL_API_KEY","","self-host needs host"),
+ ("ifttt","IFTTT","automation","free_tier_limited","free applets limited","IFTTT_WEBHOOK_KEY","","free limits"),
+ # SAP free paths (enterprise paid excluded from production)
+ ("sap_sandbox","SAP Business Accelerator Hub sandbox","sap_free","sandbox_free","free sandbox APIs with SAP account (sandbox data only)","SAP_ACCELERATOR_HUB_API_KEY","","not production data"),
+ ("sap_btp_trial","SAP BTP trial","sap_free","sandbox_free","time-limited trial incl. AI Core/GenAI Hub trial credits","SAP_AI_CORE_CLIENT_ID","","trial expires; James signup"),
+ ("sap_discovery","SAP Discovery Center missions","sap_free","sandbox_free","free guided missions/trial systems","","","learning only"),
+ ("sap_joule_demo","SAP Joule demos","sap_free","sandbox_free","demo/trial landscapes only; production is enterprise paid","","","never production-free"),
+ # Image / video / audio free tiers (catalog; terms check at signup)
+ ("leonardo","Leonardo AI","image","free_tier_limited","daily free tokens","LEONARDO_API_KEY","","check commercial terms"),
+ ("ideogram","Ideogram","image","free_tier_limited","free generations/day","IDEOGRAM_API_KEY","","check commercial terms"),
+ ("recraft","Recraft","image","free_tier_limited","free credits","RECRAFT_API_KEY","","check commercial terms"),
+ ("krea","Krea AI","image","free_tier_limited","free generations","KREA_API_KEY","","check commercial terms"),
+ ("runway","Runway","video","trial_credits","trial credits","RUNWAY_API_KEY","","trial only"),
+ ("pika","Pika","video","free_tier_limited","free credits","PIKA_API_KEY","","watermark/terms check"),
+ ("luma","Luma Dream Machine","video","free_tier_limited","free generations","LUMA_API_KEY","","terms check"),
+ ("kling","Kling AI","video","free_tier_limited","daily free credits","KLING_API_KEY","","terms check"),
+ ("hailuo","Hailuo (MiniMax video)","video","free_tier_limited","free generations","HAILUO_API_KEY","","terms check"),
+ ("suno","Suno","music","free_tier_limited","free songs/day, non-commercial on free","","","free = non-commercial, catalog only"),
+ ("udio","Udio","music","free_tier_limited","free credits, terms check","","","catalog only until terms verified"),
+ ("playht","PlayHT","voice","free_tier_limited","free characters tier","PLAYHT_API_KEY","","check commercial terms"),
+ ("murf","Murf AI","voice","trial_credits","trial voice minutes","MURF_API_KEY","","trial only"),
+ ("speechify","Speechify API","voice","free_tier_limited","free tier TTS (commercial path in license audit)","SPEECHIFY_API_KEY","","preferred ElevenLabs-free alternative"),
+ ("rime","Rime","voice","trial_credits","trial TTS credits","RIME_API_KEY","","trial only"),
+ # Search / data / dev free
+ ("brave_search","Brave Search API","search","free_tier_limited","free monthly queries tier","BRAVE_SEARCH_API_KEY","","already slot in free tools"),
+ ("exa","Exa","search","free_tier_limited","free monthly searches","EXA_API_KEY","","signup pending"),
+ ("tavily_free","Tavily","search","free_tier_limited","1,000 free credits/mo (connected)","","","already connected"),
+ ("firecrawl","Firecrawl","search","free_tier_limited","free credits (license caution in audit)","FIRECRAWL_API_KEY","","production caution"),
+ ("github_models","GitHub Models","dev_ai","free_tier_limited","free model playground/API with GitHub account limits","GITHUB_MODELS_TOKEN","","rate limits, prototyping terms"),
+ ("huggingface_inference","HF Inference Providers","dev_ai","free_tier_limited","free monthly credits (connected)","","","already connected"),
+ ("replicate_trial","Replicate","dev_ai","trial_credits","trial credits for image/video/audio models","REPLICATE_API_TOKEN","","trial only"),
+ ("fal_trial","fal.ai","dev_ai","trial_credits","trial credits media models","FAL_API_KEY","","trial only"),
+ ("modal_trial","Modal","dev_ai","trial_credits","monthly free compute credits","MODAL_TOKEN_ID","","serverless GPU trial"),
+ ("beam_trial","Beam","dev_ai","trial_credits","free compute credits","BEAM_API_KEY","","trial only"),
+]
+CATALOG=[{"id":r[0],"name":r[1],"category":r[2],"free_kind":r[3],"free_terms":r[4],
+          "slot":r[5],"base_url":r[6],"caution":r[7],
+          "adapter":"openai_compat_chat" if r[6] else "catalog_slot",
+          "configured":bool(r[5] and env(r[5]))} for r in _ROWS]
+SLOTS=sorted({r[5] for r in _ROWS if r[5]})
+
+def catalog():
+    from collections import Counter
+    return {"entries":CATALOG,"count":len(CATALOG),
+      "by_category":dict(Counter(c["category"] for c in CATALOG)),
+      "by_free_kind":dict(Counter(c["free_kind"] for c in CATALOG)),
+      "configured":[c["id"] for c in CATALOG if c["configured"]],
+      "excluded_paid":["SAP Joule/Business AI production (enterprise paid)","n8n Cloud paid plans (trial only)","Groq/SambaNova/NVIDIA/Pexels/Freesound/DeepL (owner direction)"],
+      "honest":"Free means free tier/trial credits/self-host/sandbox as labeled — trial credits run out and are fallback-only. Nothing signed up or bought; keys go in Vercel env by James, never chat. Verify commercial terms at signup."}
+
+def chat(provider_id, model, prompt, max_tokens=512):
+    """OpenAI-compatible adapter; honest not_configured without key."""
+    e=next((c for c in CATALOG if c["id"]==provider_id),None)
+    if not e: return {"ok":False,"state":"unknown_provider"}
+    if not e["base_url"]: return {"ok":False,"state":"catalog_only","detail":"No chat adapter; catalog/slot only."}
+    key=env(e["slot"]) if e["slot"] else ""
+    if not key: return {"ok":False,"state":"not_configured","missing_slot":e["slot"],
+                        "detail":"James free signup, key in Vercel env (never chat) to activate."}
+    try:
+        with httpx.Client(timeout=60) as c:
+            r=c.post(f"{e['base_url']}/chat/completions",
+                     headers={"Authorization":f"Bearer {key}"},
+                     json={"model":model,"messages":[{"role":"user","content":prompt[:8000]}],
+                           "max_tokens":max_tokens})
+        if r.status_code!=200: return {"ok":False,"state":"provider_error","status":r.status_code,"detail":r.text[:300]}
+        j=r.json(); return {"ok":True,"provider":provider_id,"model":model,
+                            "text":j["choices"][0]["message"]["content"]}
+    except Exception as ex: return {"ok":False,"state":"error","detail":str(ex)[:300]}

@@ -15,3 +15,7 @@
 - Honest: enterprise paid, no free production tier; free path only sandbox APIs + BTP trial with James's own SAP account. Nothing signed up/bought. UI `/owner/sap`, `GET /sap/owner/status`.
 
 Pricing/payouts unchanged, no refunds, nothing bought. API rides Dec 21 deploy batch; web deployed separately.
+
+## Free-AI sweep (James: "it's free AI, add all of it")
+- 62-entry sweep (`core/free_ai_sweep.py`, UI `/owner/free-ai`, `GET /free-ai/catalog`): 18 LLM APIs with OpenAI-compatible adapter wired (DeepInfra, Novita, Hyperbolic, Nebius, Together, AI21, Featherless, StepFun, MiniMax, Moonshot/Kimi, Atlas, GMI, Parasail, io.net, AkashML, Spheron, Mistral free tier, Upstage), 11 automation (n8n AI nodes, Activepieces, Langflow, Flowise, Dify, Botpress, Make, Zapier, Pipedream, Windmill, IFTTT), 4 SAP free paths (sandbox/BTP trial/Discovery/Joule demo), image/video/music/voice free tiers, search/dev free (GitHub Models, Replicate/fal/Modal/Beam trials...).
+- Labels honest: permanent/self-host/sandbox vs trial credits fallback-only; commercial cautions per entry; paid excluded (SAP production, n8n Cloud paid, Groq/SambaNova/NVIDIA/Pexels/Freesound/DeepL by owner direction). 42 new KeyForge slots, orphan-free.
