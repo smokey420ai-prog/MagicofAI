@@ -1389,6 +1389,59 @@ class RequestyAdapter(OpenAICompatibleAdapter):
         return bool(settings.REQUESTY_API_KEY)
 
 
+# --- More free LLM lanes (Dec 20, 2026 addendum) ---------------------
+# One generic OpenAI-compatible adapter per lane in core/free_lanes.py.
+# Spend-safe: default + alternate models come only from the catalog
+# free/trial list; a key with no free allowance simply fails honestly
+# and the gateway falls through. GrexLabs is keyless opt-in
+# (GREXLABS_FREE_ENABLED=true, same rule as Kilo/Pollinations).
+from .free_lanes import LANES as _FREE_LANES  # noqa: E402
+
+
+def _make_lane_adapter(lane):
+    name, display, base_url, env_var, access, limits, _q, models, url, caution = lane
+
+    class _LaneAdapter(OpenAICompatibleAdapter):
+        pass
+
+    _LaneAdapter.name = name
+    _LaneAdapter.display_name = display
+    _LaneAdapter.capabilities = frozenset({"text"})
+    _LaneAdapter.default_models = {"text": models[0][0]}
+    _LaneAdapter.paid_only = False
+    _LaneAdapter.free_tier = limits + (f" {caution}" if caution else "")
+    _LaneAdapter.not_configured_note = (
+        "Keyless free lane; set GREXLABS_FREE_ENABLED=true"
+        if name == "grexlabs" else
+        f"Free signup at {url}, set {env_var} in Vercel env (never chat)")
+
+    def __init__(self, _base=base_url, _env=env_var):
+        key = getattr(settings, _env, "") or ""
+        OpenAICompatibleAdapter.__init__(
+            self, base_url=_base, api_key=key or "anonymous")
+
+    def is_configured(self, _env=env_var, _name=name):
+        import os
+        if _name == "grexlabs":
+            return (os.environ.get("GREXLABS_FREE_ENABLED", "").strip().lower()
+                    in ("1", "true", "yes")
+                    or (getattr(settings, "GREXLABS_FREE_ENABLED", "") or "").strip().lower()
+                    in ("1", "true", "yes")
+                    or bool(getattr(settings, "GREXLABS_API_KEY", "")))
+        return bool(getattr(settings, _env, ""))
+
+    _LaneAdapter.__init__ = __init__
+    _LaneAdapter.is_configured = is_configured
+    _LaneAdapter.__name__ = f"{name.title().replace('_', '')}Adapter"
+    return _LaneAdapter
+
+
+LANE_ADAPTERS = {lane[0]: _make_lane_adapter(lane) for lane in _FREE_LANES}
+# $0 cost estimates for every free/trial lane (never a paid default).
+for _lane_name in LANE_ADAPTERS:
+    PRICING_USD[(_lane_name, "*")] = {"input_per_mtok": 0.0, "output_per_mtok": 0.0}
+
+
 class PollinationsTextAdapter(BaseProvider):
     """Pollinations text generation — free, keyless (text.pollinations.ai).
 
@@ -1470,6 +1523,7 @@ ADAPTERS: dict[str, type[BaseProvider]] = {
     "gonka": GonkaAdapter,
     "llm7": Llm7Adapter,
     "requesty": RequestyAdapter,
+    **LANE_ADAPTERS,
     "custom": CustomOpenAIAdapter,
 }
 

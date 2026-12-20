@@ -129,6 +129,15 @@ REGISTRY: dict[str, dict] = {
     "slack": ("Slack (catalog)", "productivity", ["SLACK_BOT_TOKEN"], "presence"),
 }
 
+# More free LLM lanes (Dec 20, 2026 addendum): presence + health only.
+from .free_lanes import LANES as _REG_LANES, SLOTS as _REG_SLOTS  # noqa: E402
+for _n, _d, _b, _e, _a, _lim, _q, _models, _url, _c in _REG_LANES:
+    REGISTRY[_n] = (_d, "model",
+                    ["GREXLABS_API_KEY", "GREXLABS_FREE_ENABLED"] if _n == "grexlabs" else [_e],
+                    "live")
+for _n, _d, _e, _terms, _url in _REG_SLOTS:
+    REGISTRY[_n] = (_d, "model", [_e], "presence")
+
 _ROTATE = ("Rotate: create new key at provider → secure entry (never chat) → "
            "paste into Vercel env → redeploy → verify health → delete old key.")
 _ROTATE_INFRA = ("Rotate: generate new value → set in Vercel env → redeploy → "

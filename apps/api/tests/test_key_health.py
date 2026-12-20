@@ -17,7 +17,7 @@ def test_registry_covers_brain_keys():
                          "siliconflow", "exa", "firecrawl", "deepgram",
                          "cartesia", "resend"):
         assert provider in BRAIN_KEYS, provider
-    assert len(BRAIN_KEYS) == 36  # +8 Round 2 slots (OVH keyless opt-in, no brain key)
+    assert len(BRAIN_KEYS) == 68  # 36 + llm7/requesty + 30 Dec 20 more-free lanes
 
 
 def test_classify():

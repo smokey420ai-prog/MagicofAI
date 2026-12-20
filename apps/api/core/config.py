@@ -327,6 +327,45 @@ class Settings(BaseSettings):
     LLM7_API_KEY: str = ""
     REQUESTY_API_KEY: str = ""
 
+    # Dec 20, 2026 more-free-LLM addendum (core/free_lanes.py):
+    # permanent/renewable free lanes + finite trial lanes (fallback
+    # only). Keys by James signup into Vercel env, never chat.
+    VAAYA_API_KEY: str = ""
+    SEA_LION_API_KEY: str = ""
+    OPENTYPHOON_API_KEY: str = ""
+    ORCAROUTER_API_KEY: str = ""
+    AIHUBMIX_API_KEY: str = ""
+    ROUTEWAY_API_KEY: str = ""
+    MIXLAYER_API_KEY: str = ""
+    AI_GATEWAY_API_KEY: str = ""
+    NLP_CLOUD_API_KEY: str = ""
+    PLUGSKY_API_KEY: str = ""
+    LLM_KIWI_API_KEY: str = ""
+    FREEINFERENCE_API_KEY: str = ""
+    KADO_API_KEY: str = ""
+    HANZO_API_KEY: str = ""
+    INFERBASE_API_KEY: str = ""
+    MEGANOVA_API_KEY: str = ""
+    LLMTR_API_KEY: str = ""
+    BAZAARLINK_API_KEY: str = ""
+    TOKEN_HARBOR_API_KEY: str = ""
+    SIMPLELLM_API_KEY: str = ""
+    INPHERIO_API_KEY: str = ""
+    AETHERCOMPUTEE_API_KEY: str = ""
+    KIOSAPI_API_KEY: str = ""
+    SCALEWAY_API_KEY: str = ""
+    INCEPTION_API_KEY: str = ""
+    DASHSCOPE_API_KEY: str = ""
+    FIREWORKS_API_KEY: str = ""
+    BASETEN_API_KEY: str = ""
+    FRIENDLI_API_KEY: str = ""
+    GREXLABS_API_KEY: str = ""  # optional; keyless lane
+    GREXLABS_FREE_ENABLED: str = ""  # set true in prod (keyless opt-in)
+    UPSTAGE_API_KEY: str = ""  # slot only, not routed
+    VERTEX_EXPRESS_API_KEY: str = ""  # slot only, not routed
+    OLLAMA_CLOUD_API_KEY: str = ""  # slot only, not routed
+    MISTRAL_API_KEY: str = ""  # slot only, not routed
+
     # --- KeyForge vault (env-managed Fernet; NOT KMS) ----------------------
     # Optional Fernet key for the KeyForge secret vault. Empty = derive
     # from SECRET_KEY (still env-managed, server-side only). Labelled

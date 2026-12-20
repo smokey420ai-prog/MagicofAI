@@ -147,6 +147,15 @@ FREE_MODELS: list[dict] = [
 ]
 
 
+# --- More free LLM lanes (Dec 20, 2026 addendum, core/free_lanes.py) ---
+from .free_lanes import LANES as _LANES  # noqa: E402
+for _name, _disp, _base, _env, _access, _limits, _q, _models, _url, _caution in _LANES:
+    for _i, (_mid, _note) in enumerate(_models):
+        FREE_MODELS.append({"provider": _name, "model": _mid,
+                            "capability": "text",
+                            "quality": round(max(0.40, _q - 0.01 * _i), 2),
+                            "note": _note + (f"; {_caution}" if _caution and _i == 0 else "")})
+
 QUALITY_MAP: dict[tuple[str, str], float] = {
     (m["provider"], m["model"]): m["quality"] for m in FREE_MODELS
 }
@@ -165,6 +174,9 @@ REASONING_MODELS = {
     "requesty": "nvidia/nemotron-3-ultra-550b-a55b",
     "agnes": "agnes-3.0-flash",
     "pollinations": "openai",
+    "grexlabs": "zhipu/glm-5.3:free", "vaaya": "openai/gpt-oss-120b:free",
+    "orcarouter": "z-ai/glm-5.3-flash-free", "aihubmix": "coding-glm-5.3-free",
+    "nlp_cloud": "gpt-oss-120b", "llmtr": "nvidia/nemotron-3-ultra-550b-a55b",
 }
 CODE_MODELS = {
     "cloudflare_workers_ai": "@cf/qwen/qwen2.5-coder-32b-instruct",
@@ -172,6 +184,8 @@ CODE_MODELS = {
     "gemini": "gemini-helium",
     "cohere": "north-mini-code-1.0",
     "gonka": "deepseek-ai/DeepSeek-V4-Flash-0731",
+    "aihubmix": "coding-glm-5.3-free", "grexlabs": "recursive/flint-v1.0:free",
+    "hanzo": "zen-coder",
 }
 
 
@@ -214,6 +228,8 @@ PROVIDER_META: dict[str, dict] = {
     "voyage": {"access": "key_present", "free_limits": "free token grant, 3 RPM no payment method"},
     "elevenlabs": {"access": "key_present", "free_limits": "free plan credits/month"},
 }
+for _name, _disp, _base, _env, _access, _limits, _q, _models, _url, _caution in _LANES:
+    PROVIDER_META[_name] = {"access": _access, "free_limits": _limits}
 _CONTEXT = {"gemini-helium": 1048576, "gemini-4-hydrogen": 1048576,
             "gemini-3.8-flash": 1048576, "gemini-3.6-flash": 1048576,
             "gemini-3.5-flash-lite": 1048576, "gemini-3.1-flash-lite": 1048576,
@@ -221,7 +237,7 @@ _CONTEXT = {"gemini-helium": 1048576, "gemini-4-hydrogen": 1048576,
             "glm-4.7-flash": 200000, "glm-4.5-flash": 128000,
             "agnes-3.0-flash": 512000, "command-a-03-2025": 256000,
             "north-mini-code-1.0": 256000}
-_VERIFIED = {"openrouter", "kilo", "pollinations", "gemini", "cloudflare_workers_ai", "cohere"}
+_VERIFIED = {"openrouter", "kilo", "pollinations", "gemini", "cloudflare_workers_ai", "cohere", "grexlabs"}
 
 
 def _enrich(m: dict) -> dict:
@@ -253,9 +269,9 @@ def _live_rows(timeout: float = 12.0) -> tuple[list[dict], dict]:
     import httpx
     rows: list[dict] = []
     status: dict[str, str] = {}
-    def grab(name, url):
+    def grab(name, url, tmo=None):
         try:
-            r = httpx.get(url, timeout=timeout, headers={"User-Agent": "MagicOfAI/1.0"})
+            r = httpx.get(url, timeout=tmo or timeout, headers={"User-Agent": "MagicOfAI/1.0"})
             r.raise_for_status(); status[name] = "ok"; return r.json()
         except Exception as exc:  # noqa: BLE001
             status[name] = f"error: {str(exc)[:100]}"; return None
@@ -301,6 +317,15 @@ def _live_rows(timeout: float = 12.0) -> tuple[list[dict], dict]:
                 rows.append({"provider": "requesty", "model": m["id"], "capability": "text",
                              "quality": 0.75, "note": "live zero-priced list",
                              "context": m.get("context_window")})
+    d = grab("grexlabs", "https://api.grexlabs.in/v1/models", tmo=max(timeout, 30.0))
+    if d:
+        for m in d.get("data", []):
+            pr = m.get("pricing", {})
+            if m.get("free") is True and str(pr.get("prompt")) == "0" and str(pr.get("completion")) == "0":
+                rows.append({"provider": "grexlabs", "model": m["id"],
+                             "capability": "text", "quality": 0.70,
+                             "note": "live keyless zero-price list",
+                             "context": m.get("context_length")})
     return rows, status
 
 
@@ -327,8 +352,10 @@ def free_model_drift(timeout: float = 12.0) -> dict:
     """Brain-cycle drift: live free lists vs static catalog, all sources."""
     rows, status = _live_rows(timeout)
     live_set = {(r["provider"], r["model"]) for r in rows}
+    ok_sources = {k for k, v in status.items() if v == "ok"}
     ours = {(m["provider"], m["model"]) for m in FREE_MODELS
-            if m["provider"] in {"openrouter", "kilo", "llm7", "requesty"}}
+            if m["provider"] in {"openrouter", "kilo", "llm7", "requesty", "grexlabs"}
+            and m["provider"] in ok_sources}
     return {"checked": any(v == "ok" for v in status.values()), "sources": status,
             "live_free_count": len(live_set),
             "catalog_no_longer_free": sorted(f"{p}:{m}" for p, m in ours - live_set),

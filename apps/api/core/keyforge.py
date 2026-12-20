@@ -453,6 +453,22 @@ CATALOG: list[dict] = [
      "region": "global", "status": "discovered"},
 ]
 
+# More free LLM lanes (Dec 20, 2026 addendum): presence + health only.
+from .free_lanes import LANES as _KF_LANES, SLOTS as _KF_SLOTS  # noqa: E402
+for _n, _d, _b, _e, _a, _lim, _q, _models, _url, _c in _KF_LANES:
+    CATALOG.append({"provider": _n, "display_name": _d, "category": "model",
+                    "auth_type": "none" if _n == "grexlabs" else "api_key",
+                    "docs_url": _url, "scopes": ["chat"],
+                    "pricing_terms": _lim + (f" {_c}" if _c else "") +
+                    (" Set GREXLABS_FREE_ENABLED=true; optional GREXLABS_API_KEY."
+                     if _n == "grexlabs" else f" Set {_e} after free signup."),
+                    "region": "global", "status": "discovered"})
+for _n, _d, _e, _terms, _url in _KF_SLOTS:
+    CATALOG.append({"provider": _n, "display_name": _d, "category": "model",
+                    "auth_type": "api_key", "docs_url": _url, "scopes": ["chat"],
+                    "pricing_terms": _terms + f" Slot only; set {_e} only if terms change.",
+                    "region": "global", "status": "discovered"})
+
 MODEL_CATALOG_SEED: list[dict] = [
     {"provider": "openrouter", "model": "z-ai/glm-5.3:free", "capability": "chat", "tier": "free",
      "status": "verified", "cost_notes": "Free :free model, 20 RPM / 50 req/day; roster read live, generation verified Dec 19, 2026 (replaces dead muse-ember slug).", "context_window": 1048576},
@@ -950,6 +966,18 @@ _TESTERS = {
     "resend": ("RESEND_API_KEY", _test_resend),
     "agnes": ("AGNES_API_KEY", _test_agnes),
 }
+
+
+def _make_lane_tester(display, base_url):
+    def _tester(secret):
+        return _simple_test(display, "GET", f"{base_url}/models",
+                            {"Authorization": f"Bearer {secret}"})
+    return _tester
+
+
+for _n, _d, _b, _e, _a, _lim, _q, _models, _url, _c in _KF_LANES:
+    if _n != "grexlabs":  # keyless: health via adapter probe / key_health
+        _TESTERS[_n] = (_e, _make_lane_tester(_d, _b))
 
 
 def test_integration(db: Session, owner: m.User, integration: m.Integration) -> dict:

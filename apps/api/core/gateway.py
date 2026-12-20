@@ -212,7 +212,8 @@ def _estimate_real_cost_cents(provider: str, model: str, capability: str, prompt
 #: ("Don't use Groq no more") — it is no longer a free route here.
 #: Cloudflare Workers AI joined the free routes Dec 10, 2026 (live: token
 #: verifies 200, 52 models listed, real inference reply).
-FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations", "cohere", "siliconflow", "kilo", "zai", "agnes", "ovh", "gonka", "llm7", "requesty"})  # cloud only; agnes=trial fallback (commercial terms unstated), ovh=keyless opt-in
+from .free_lanes import LANE_NAMES as _LANE_NAMES  # Dec 20 addendum lanes
+FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations", "cohere", "siliconflow", "kilo", "zai", "agnes", "ovh", "gonka", "llm7", "requesty", *_LANE_NAMES})  # cloud only; agnes/kado/freeinference=caution fallback, trial lanes finite-credit fallback, grexlabs/ovh=keyless opt-in
 
 # Interactive deadline budget (Round 2, Dec 19, 2026): one gateway job
 # gets ~45s total (inside the 60s serverless cap). Per-attempt timeout

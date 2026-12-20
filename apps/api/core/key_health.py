@@ -77,12 +77,22 @@ BRAIN_KEYS: dict[str, dict] = {
     "gladia": {"display": "Gladia STT", "env": ["GLADIA_API_KEY"], "category": "audio", "recheck_h": 24},
 }
 
+# More free LLM lanes (Dec 20, 2026 addendum).
+from .free_lanes import LANES as _KH_LANES  # noqa: E402
+BRAIN_KEYS.setdefault("llm7", {"display": "LLM7.io (free turbo models)", "env": ["LLM7_API_KEY"], "category": "model", "recheck_h": 24})
+BRAIN_KEYS.setdefault("requesty", {"display": "Requesty (free plan)", "env": ["REQUESTY_API_KEY"], "category": "model", "recheck_h": 24})
+for _n, _d, _b, _e, _a, _lim, _q, _models, _url, _c in _KH_LANES:
+    BRAIN_KEYS[_n] = {"display": _d, "category": "model", "recheck_h": 24,
+                      "env": ["GREXLABS_FREE_ENABLED"] if _n == "grexlabs" else [_e]}
+
 # Gateway adapter name -> brain-key provider id.
 ADAPTER_TO_KEY = {"gemini": "google_ai", "cloudflare_workers_ai": "cloudflare_workers_ai",
                   "openrouter": "openrouter", "cohere": "cohere",
                   "pollinations": "pollinations", "huggingface": "huggingface",
                   "elevenlabs": "elevenlabs", "custom": "custom", "siliconflow": "siliconflow",
-                  "agnes": "agnes", "ovh": "ovh", "kilo": "kilo", "zai": "zai"}
+                  "agnes": "agnes", "ovh": "ovh", "kilo": "kilo", "zai": "zai",
+                  "llm7": "llm7", "requesty": "requesty", "gonka": "gonka",
+                  **{lane[0]: lane[0] for lane in _KH_LANES}}
 
 _DEGRADED = ("429", "rate limit", "rate-limit", "quota", "too many",
              "temporarily", "overloaded", "402", "credits", "exhausted",
@@ -209,9 +219,24 @@ _PRESENCE_ONLY = {
     "linkup": "LINKUP_API_KEY", "gonka": "GONKA_BROKER_API_KEY",
     "you": "YDC_API_KEY", "speechmatics": "SPEECHMATICS_API_KEY",
     "gladia": "GLADIA_API_KEY",
+    "llm7": "LLM7_API_KEY", "requesty": "REQUESTY_API_KEY",
 }
 
+def _test_grexlabs(_secret):
+    started = time.monotonic()
+    try:
+        r = httpx.get("https://api.grexlabs.in/v1/models", timeout=15)
+        ms = int((time.monotonic() - started) * 1000)
+        if r.status_code == 200:
+            free = [m for m in r.json().get("data", []) if m.get("free") is True]
+            return True, ms, f"GrexLabs keyless reachable ({len(free)} zero-price models)"
+        return False, ms, f"GrexLabs responded HTTP {r.status_code}"
+    except Exception as exc:  # noqa: BLE001
+        return False, None, f"GrexLabs request failed: {type(exc).__name__}"
+
+
 _EXTRA_TESTERS = {
+    "grexlabs": ("GREXLABS_FREE_ENABLED", _test_grexlabs),
     "huggingface": ("HF_TOKEN", _test_huggingface),
     "ai_horde": ("AI_HORDE_API_KEY", _test_ai_horde),
     "pollinations": ("POLLINATIONS_TEXT_ENABLED", _test_pollinations),
@@ -279,7 +304,7 @@ def check_one(db: Session, owner: m.User, provider: str) -> dict:
     elif provider in _EXTRA_TESTERS:
         env_var, tester = _EXTRA_TESTERS[provider]
         secret = env_or_setting(env_var)
-        if provider == "pollinations":
+        if provider in ("pollinations", "grexlabs"):
             passed, latency, detail = tester("")
         elif not secret:
             passed, latency, detail = False, None, f"No credential stored for {provider} ({env_var} not set)"
@@ -318,7 +343,7 @@ def check_one(db: Session, owner: m.User, provider: str) -> dict:
     return {"provider": provider, "display_name": meta["display"],
             "category": meta["category"], "env_vars": meta["env"],
             "configured": all(bool(env_or_setting(e)) for e in meta["env"])
-            if provider != "pollinations" else True,
+            if provider not in ("pollinations", "grexlabs") else True,
             "state": state, "reason": reason,
             "light": {"healthy": "green", "degraded": "yellow",
                       "dead": "red", "not_configured": "grey"}[state],
@@ -368,7 +393,7 @@ def health_report(db: Session) -> dict:
             "provider": provider, "display_name": meta["display"],
             "category": meta["category"], "env_vars": meta["env"],
             "configured": all(bool(env_or_setting(e)) for e in meta["env"])
-            if provider != "pollinations" else True,
+            if provider not in ("pollinations", "grexlabs") else True,
             "state": state,
             "light": {"healthy": "green", "degraded": "yellow",
                       "dead": "red", "not_configured": "grey"}[state],
