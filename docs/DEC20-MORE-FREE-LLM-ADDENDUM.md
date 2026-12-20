@@ -105,5 +105,15 @@ Upstage $10 (no verified model yet), Vertex express 90d
 
 Tests: `test_more_free_llm.py` (new) + all-free/eval/registry/
 key-health/round2 — 24 passed. GrexLabs adapter health + real
-`auto:free` reply OK locally. Push/deploy/live-verify recorded
-below after deploy.
+`auto:free` reply OK locally. Live catalog merge locally:
+274 models, 7/7 sources OK.
+
+Pushed to GitHub main `b444b77`. **Deploy BLOCKED Dec 20, 2026:**
+Vercel free limit hit — `402 payment_required ... more than 100,
+code: api-deployments-free-per-day`, retry in 24 hours. No
+auto-deployment was created for this commit; live API remains on
+the previous commit (`6fde728`, health 200 prod,
+`/gateway/free-models` unauthenticated 401 owner gate intact).
+Redeploy `magic-of-ai-api` from main once the daily limit resets,
+then set `GREXLABS_FREE_ENABLED=true` in Vercel env and verify
+owner catalog count 234 static / ~274 live.
