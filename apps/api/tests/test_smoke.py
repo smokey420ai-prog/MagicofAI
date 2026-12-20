@@ -23,6 +23,9 @@ from datetime import date, timedelta
 os.environ["DATABASE_URL"] = "sqlite:///" + os.path.join(tempfile.mkdtemp(), "smoke.db")
 os.environ["SEED_DEMO"] = "false"
 os.environ["ENV"] = "dev"
+# Explicit local/test flag: Stripe mock checkout/webhook/portal are
+# impossible without it (and impossible on Vercel/prod regardless).
+os.environ["STRIPE_MOCK_ENABLED"] = "true"
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -127,7 +130,8 @@ def test_member_notifications_and_single_maker_charge():
     assert client.get("/v1/notifications", headers=h).json()["unread"] == 0
     # single charge: trial balance 10,000 -> one joke maker -> 9,999.
     # (No provider keys in tests, so generation may 503 on the stub;
-    # the credit spend still happens exactly once either way.)
+    # Dec 19 wire-everything: a failed generation refunds its credit,
+    # so 503 leaves the balance whole, 201 charges exactly 1.)
     before = client.get("/v1/credits", headers=h).json()["balance"]
     assert before == 10000, before
     r = client.post("/v1/makers/joke/generate",
@@ -135,7 +139,8 @@ def test_member_notifications_and_single_maker_charge():
                     headers=h)
     assert r.status_code in (201, 503), r.text
     after = client.get("/v1/credits", headers=h).json()
-    assert after["balance"] == before - 1, after
+    assert after["balance"] == (before - 1 if r.status_code == 201
+                                else before), after
     spends = [x for x in after["history"] if x["amount"] < 0]
     assert len(spends) == 1 and spends[0]["note"] == "maker_text", after
 
@@ -361,7 +366,12 @@ def test_gateway_job_chat_and_image():
 
 
 def test_gateway_routes_and_providers():
-    h = login("routes@example.com")
+    # Provider/routing surfaces are owner-only; regular users get 403.
+    reg = login("routes@example.com")
+    assert client.get("/gateway/routes", headers=reg).status_code == 403
+    assert client.get("/gateway/providers", headers=reg).status_code == 403
+    assert client.get("/gateway/providers/status", headers=reg).status_code == 403
+    h = login(OWNER_EMAIL, "James Fannin")
     r = client.get("/gateway/routes", params={"job_type": "image", "tier": "standard"}, headers=h)
     assert r.status_code == 200, r.text
     assert len(r.json()) == 2  # primary + fallback
@@ -499,9 +509,15 @@ def test_assistant_chat_and_billing_subscribe():
     r = client.post("/assistant/chat", json={"message": "What are the plans?", "stream": False}, headers=h)
     assert r.status_code == 200, r.text
     assert "$10" in r.json()["message"]["content"] and "$5" in r.json()["message"]["content"]
+    # Legacy billing mutation is disabled (410) pointing at canonical
+    # Stripe checkout; GETs stay as read-only compatibility views.
     r = client.post("/billing/subscribe", json={"plan": "creator"}, headers=h)
-    assert r.status_code == 200, r.text
-    assert r.json()["status"] == "trialing" and r.json()["plan"]["price_cents"] == 1000
+    assert r.status_code == 410, r.text
+    assert "/subscriptions/checkout" in r.json()["detail"], r.text
+    r = client.post("/billing/cancel", headers=h)
+    assert r.status_code == 410, r.text
+    assert "/subscriptions/cancel" in r.json()["detail"], r.text
+    assert client.get("/billing/subscription", headers=h).status_code == 200
     r = client.get("/billing/plans", headers=h)
     assert {p["id"] for p in r.json()} == {"starter", "creator", "pro", "studio"}
 

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Card from "@/components/Card";
 import EmptyState from "@/components/EmptyState";
+import DemoBanner from "@/components/DemoBanner";
 import { studios } from "@/lib/mock";
 import { createStudioJob, getStudioJob, type StudioJob } from "@/lib/api";
 
@@ -55,6 +56,7 @@ export default function StudiosPage() {
   const [tab, setTab] = useState("text");
   const [prompt, setPrompt] = useState("");
   const [jobs, setJobs] = useState<StudioJob[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const timers = useRef<Record<string, ReturnType<typeof setInterval>>>({});
 
   useEffect(() => () => Object.values(timers.current).forEach(clearInterval), []);
@@ -70,22 +72,24 @@ export default function StudiosPage() {
           clearInterval(timers.current[id]);
           delete timers.current[id];
         }
-      } catch {
+      } catch (e) {
         clearInterval(timers.current[id]);
         delete timers.current[id];
+        setError(`Lost track of a generation job (${e instanceof Error ? e.message : "poll failed"}) — it may not have finished.`);
       }
     }, 1000);
   };
 
   const generate = async () => {
     if (!prompt.trim()) return;
+    setError(null);
     try {
       const job = await createStudioJob(tab, prompt.trim());
       setJobs((js) => [job, ...js]);
       setPrompt("");
       poll(job.id);
-    } catch {
-      /* graceful: mock fallback already handled in api client */
+    } catch (e) {
+      setError(`Generation failed to start (${e instanceof Error ? e.message : "unknown error"}). Nothing was charged.`);
     }
   };
 
@@ -95,8 +99,17 @@ export default function StudiosPage() {
     <div className="space-y-6">
       <div>
         <h1 className="page-title">Creator Studios</h1>
-        <p className="page-sub">Six live studios — describe it, generate it</p>
+        <p className="page-sub">Six studios — describe it, generate it (demo generations)</p>
       </div>
+      <DemoBanner what="the generations in this hub" />
+      <p className="text-sm text-slate-400">
+        Jobs here are simulated demo renders, not real model calls, and results are not
+        saved to your library. Real generation lives in the AI Makers and dedicated
+        studio pages where a provider is connected.
+      </p>
+      {error && (
+        <p className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300">{error}</p>
+      )}
 
       <div className="glass flex gap-1 overflow-x-auto p-1.5">
         {studios.map((s) => (
@@ -164,10 +177,12 @@ export default function StudiosPage() {
                       job.status === "completed" ? "badge-green" : "badge-violet"
                     }`}
                   >
-                    {job.status}
+                    {job.status}{job.demo ? " · demo" : ""}
                   </span>
                 </div>
-                {job.status !== "completed" ? (
+                {job.status === "failed" ? (
+                  <p className="text-sm text-red-300">Generation failed{job.error ? `: ${job.error}` : "."}</p>
+                ) : job.status !== "completed" ? (
                   <div className="h-2.5 overflow-hidden rounded-full bg-white/10">
                     <div
                       className="shimmer h-full rounded-full transition-[width] duration-500"

@@ -2,33 +2,25 @@
 
 import { useState } from "react";
 import Card from "@/components/Card";
+import DemoBanner from "@/components/DemoBanner";
 import { conversations as seed, initialsBg, type Conversation } from "@/lib/mock";
 
 export default function MessagesPage() {
-  const [convos, setConvos] = useState<Conversation[]>(seed);
+  const [convos] = useState<Conversation[]>(seed);
   const [activeId, setActiveId] = useState(seed[0].id);
-  const [draft, setDraft] = useState("");
+  const [draft] = useState("");
 
   const active = convos.find((c) => c.id === activeId)!;
 
-  const send = () => {
-    const text = draft.trim();
-    if (!text) return;
-    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    setConvos((cs) =>
-      cs.map((c) =>
-        c.id === activeId ? { ...c, msgs: [...c.msgs, { me: true, text, time }], preview: text, time: "now", unread: 0 } : c
-      )
-    );
-    setDraft("");
-  };
 
   return (
     <div className="space-y-5">
       <div>
         <h1 className="page-title">Messages</h1>
-        <p className="page-sub">Voice / video calling arrives with the comms rollout</p>
+        <p className="page-sub">Direct messages are not connected yet — preview only</p>
       </div>
+      <DemoBanner what="these conversations" />
+      <p className="text-sm text-slate-400">There is no direct-messages API on the backend yet, so sending is disabled and nobody below is really online. These are demo conversations.</p>
 
       <div className="grid gap-5 lg:grid-cols-3">
         <Card className="!p-2">
@@ -75,7 +67,7 @@ export default function MessagesPage() {
             </span>
             <div>
               <p className="font-semibold text-white">{active.name}</p>
-              <p className="text-xs text-emerald-300">● online</p>
+              <p className="text-xs text-slate-500">Demo conversation — not a real person online</p>
             </div>
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto">
@@ -97,14 +89,12 @@ export default function MessagesPage() {
           <div className="mt-4 flex gap-2 border-t divider pt-4">
             <input
               className="input"
-              placeholder={`Message ${active.name}…`}
+              placeholder="Messaging not connected yet" disabled aria-disabled="true"
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && send()}
+              readOnly
+              
             />
-            <button onClick={send} disabled={!draft.trim()} className="btn-primary shrink-0 disabled:opacity-50">
-              Send
-            </button>
+            <button disabled aria-disabled="true" title="No direct-messages API yet" className="btn-primary shrink-0 cursor-not-allowed opacity-50">Send (not connected)</button>
           </div>
         </Card>
       </div>

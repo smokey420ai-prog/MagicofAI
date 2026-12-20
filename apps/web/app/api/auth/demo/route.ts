@@ -6,6 +6,7 @@ import {
 } from "@/lib/auth";
 import { serverBackendBase } from "@/lib/backend";
 import { demoSigninEnabled } from "@/lib/demoSignin";
+import { safeNext } from "@/lib/safeNext";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,8 @@ export async function GET(request: NextRequest) {
   }
   const session = accountFromTokenOut(data);
   setRealSessionCookies(session, data.access_token);
+  const next = safeNext(request.nextUrl.searchParams.get("next"));
   return NextResponse.redirect(
-    new URL(session.role === "owner" ? "/owner" : "/home", request.url)
+    new URL(next ?? (session.role === "owner" ? "/owner" : "/home"), request.url)
   );
 }

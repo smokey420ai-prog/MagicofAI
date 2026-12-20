@@ -10,8 +10,10 @@
 - ``/ws/notifications``: pushes unread notifications on connect, then
   heartbeat + simple ping/pong.
 
-Auth: bearer token as ``?token=`` query param, session cookie, or (dev only)
-``X-User-Role`` header semantics via query ``?role=user``.
+Auth: bearer token as ``?token=`` query param, session cookie, or
+(explicit local dev only — off by default, impossible in
+prod/serverless) ``X-User-Role`` header semantics via query
+``?role=user``.
 """
 
 from __future__ import annotations
@@ -26,9 +28,9 @@ from sqlalchemy.orm import Session
 import db_models as m
 
 from core.config import settings
-from core.deps import SessionLocal
+from core.deps import SessionLocal, is_explicit_local_dev
 from core.ids import as_uuid
-from core.security import decode_session_token
+from core.security import decode_session_token, hash_token
 from core import voice as voice_core
 
 router = APIRouter()
@@ -44,8 +46,14 @@ def _user_from_ws(websocket: WebSocket, db: Session) -> m.User | None:
             except ValueError:
                 user = None
             if user and user.is_active:
+                # Mirror HTTP auth: a signed-out (revoked) session is
+                # dead on the websocket too.
+                row = (db.query(m.Session)
+                       .filter(m.Session.token_hash == hash_token(token)).first())
+                if row is not None and row.revoked_at is not None:
+                    return None
                 return user
-    if settings.ENV != "prod":
+    if is_explicit_local_dev():
         role = websocket.query_params.get("role")
         email = websocket.query_params.get("email", f"dev-{role}@example.com" if role else None)
         if role in ("owner", "user") and email:

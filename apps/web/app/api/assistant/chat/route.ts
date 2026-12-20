@@ -65,7 +65,16 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // Simulate a touch of latency like the prototype.
+  // Simulate a touch of latency like the prototype. The stub label
+  // MUST propagate so the UI never presents this as a real model.
   await new Promise((r) => setTimeout(r, 350));
-  return NextResponse.json({ reply: lyraReply(message), brain: null });
+  return NextResponse.json({
+    reply: lyraReply(message),
+    brain: {
+      stub: true, provider: null, model: null, plan_steps: [], citations: [],
+      explanation: ["Backend not connected or unreachable — local demo reply, no model connected."],
+      intent: "demo",
+    },
+    conversation_id: null,
+  });
 }

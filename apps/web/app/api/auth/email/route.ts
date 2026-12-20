@@ -5,6 +5,7 @@ import {
   type BackendTokenOut,
 } from "@/lib/auth";
 import { serverBackendBase } from "@/lib/backend";
+import { safeNext } from "@/lib/safeNext";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic";
  * acol_token cookie; it is never exposed to browser JS.
  */
 export async function POST(request: NextRequest) {
-  let body: { mode?: string; name?: string; email?: string; password?: string };
+  let body: { mode?: string; name?: string; email?: string; password?: string; next?: string };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -70,7 +71,7 @@ export async function POST(request: NextRequest) {
   setRealSessionCookies(account, data.access_token);
   return NextResponse.json({
     ok: true,
-    redirect: account.role === "owner" ? "/owner" : "/home",
+    redirect: safeNext(body.next) ?? (account.role === "owner" ? "/owner" : "/home"),
     role: account.role,
   });
 }

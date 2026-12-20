@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Card from "@/components/Card";
+import Link from "next/link";
 import { platformSettings } from "@/lib/mock";
 
 function ToggleRow({ label, sub, on, onClick }: { label: string; sub: string; on: boolean; onClick: () => void }) {
@@ -21,7 +22,6 @@ function ToggleRow({ label, sub, on, onClick }: { label: string; sub: string; on
 export default function OwnerSettingsPage() {
   const [maintenance, setMaintenance] = useState(platformSettings.maintenance);
   const [signupOpen, setSignupOpen] = useState(platformSettings.signupOpen);
-  const [saved, setSaved] = useState(false);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -84,22 +84,21 @@ export default function OwnerSettingsPage() {
 
       <Card title="Danger zone" className="!border-red-400/20">
         <div className="flex flex-wrap gap-3">
-          <button className="btn-ghost btn-sm !border-red-400/30 !text-red-300">Purge render cache</button>
-          <button className="btn-ghost btn-sm !border-red-400/30 !text-red-300">Rotate API keys</button>
+          <button disabled aria-disabled="true" title="No render-cache purge endpoint exists yet"
+            className="btn-ghost btn-sm cursor-not-allowed !border-red-400/30 !text-red-300 opacity-50">
+            Purge render cache (not available yet)
+          </button>
+          <Link href="/owner/keyforge" className="btn-ghost btn-sm !border-red-400/30 !text-red-300">
+            Rotate API keys in KeyForge →
+          </Link>
         </div>
       </Card>
 
       <div className="flex items-center gap-3">
-        <button
-          onClick={() => {
-            setSaved(true);
-            setTimeout(() => setSaved(false), 2000);
-          }}
-          className="btn-primary"
-        >
-          Save settings
+        <button disabled aria-disabled="true" title="Demo UI — settings are not saved from this screen"
+          className="btn-primary cursor-not-allowed opacity-50">
+          Save settings (demo — not saved)
         </button>
-        {saved && <span className="text-sm text-emerald-300">✓ Saved</span>}
       </div>
     </div>
   );

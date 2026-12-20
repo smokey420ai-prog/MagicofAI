@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
 import { godGet } from "@/lib/god";
 
@@ -45,15 +44,13 @@ export default function SupportPage() {
   }, []);
 
   return (
-    <>
-      <PublicHeader />
-      <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <h1 className="page-title text-center">Support</h1>
-        <p className="mt-2 text-center text-slate-400">
+    <div className="mx-auto max-w-3xl">
+        <h1 className="page-title">Support</h1>
+        <p className="page-sub">
           Help, tickets &amp; contact — included on every plan.
         </p>
 
-        <div className="mt-10 flex flex-wrap justify-center gap-3">
+        <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/contact" className="btn-primary px-6 py-2.5">Contact us</Link>
           <Link href="/faq" className="btn-ghost px-6 py-2.5">FAQ</Link>
         </div>
@@ -98,8 +95,6 @@ export default function SupportPage() {
             </ul>
           )}
         </Card>
-      </main>
-      <PublicFooter />
-    </>
+    </div>
   );
 }
