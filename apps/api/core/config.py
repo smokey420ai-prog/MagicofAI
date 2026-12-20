@@ -17,8 +17,13 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     APP_NAME: str = "Magic of AI API"
-    ENV: str = "dev"  # dev|staging|prod
-    DEBUG: bool = True
+    # Fail-closed default: an unset ENV is production, never dev.
+    # Local development must opt in explicitly (ENV=dev|local|test in
+    # the environment or .env). Demo/header auth and Stripe mocks are
+    # additionally impossible on Vercel/serverless regardless of ENV
+    # (see core/deps.py is_prod_or_serverless / is_explicit_local_dev).
+    ENV: str = "prod"  # dev|local|test|staging|prod
+    DEBUG: bool = False
 
     # --- Database -----------------------------------------------------------
     DATABASE_URL: str = "sqlite:///./aicol.db"
@@ -26,6 +31,11 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # --- Auth ----------------------------------------------------------------
+    # Known placeholder for explicit local dev only. In prod/serverless
+    # a missing/placeholder SECRET_KEY fails closed: session and
+    # password-reset tokens are neither issued nor accepted, because a
+    # public default signing key would let anyone forge an owner
+    # session. Set a long random SECRET_KEY in the deployment env.
     SECRET_KEY: str = "dev-secret-key-change-me"
     SESSION_COOKIE_NAME: str = "aicol_session"
     SESSION_EXPIRE_MINUTES: int = 60 * 24 * 7
@@ -33,9 +43,16 @@ class Settings(BaseSettings):
     # Own email+password auth (owner direction Dec 16, 2026): Google
     # sign-in was removed entirely. Passwords are hashed with stdlib
     # scrypt (core/security.py) into users.password_hash.
-    # Demo sign-in gate (server-side only): "true"/"false", unset = on
-    # outside production, OFF in production (safe public default).
+    # Demo sign-in gate (server-side only): "true"/"false". Even
+    # "true" is honoured ONLY in explicit local dev (ENV=dev|local|test
+    # and no Vercel/serverless indicators); unset = on in explicit
+    # local dev only, OFF everywhere else (fail-closed).
     DEMO_SIGNIN_ENABLED: str = ""
+    # Stripe mock gate (server-side only): mock checkout / unsigned
+    # webhook / mock portal require STRIPE_MOCK_ENABLED=true AND
+    # explicit local dev; impossible on Vercel/serverless/prod. In
+    # prod, missing Stripe config is an honest 503, never a mock.
+    STRIPE_MOCK_ENABLED: str = ""
     # Transactional email for password reset. Empty = honest
     # "email delivery needs setup" state; reset mail is never faked.
     SMTP_HOST: str = ""

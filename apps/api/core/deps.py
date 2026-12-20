@@ -55,11 +55,88 @@ def normalize_database_url(url: str) -> str:
     return url
 
 
+_PROD_ENV_NAMES = {"prod", "production", "staging", "stage", "preview"}
+_LOCAL_ENV_NAMES = {"dev", "development", "local", "test", "testing"}
+# Platform indicators that mean "this process is publicly hosted",
+# whatever ENV claims. Vercel sets VERCEL/VERCEL_ENV/VERCEL_URL in
+# build and function environments (preview deployments included —
+# they are public URLs, so they fail closed too).
+_SERVERLESS_ENV_VARS = (
+    "VERCEL", "VERCEL_ENV", "VERCEL_URL", "VERCEL_REGION",
+    "AWS_LAMBDA_FUNCTION_NAME", "AWS_EXECUTION_ENV",
+    "FUNCTION_TARGET", "K_SERVICE", "NETLIFY", "RENDER",
+    "FLY_APP_NAME", "RAILWAY_ENVIRONMENT", "DYNO",
+)
+
+# Placeholder signing keys that must never sign real sessions.
+_INSECURE_SECRET_KEYS = {
+    "", "dev-secret-key-change-me", "change-me-to-a-long-random-string",
+    "change-me", "secret", "dev-secret",
+}
+
+
+def _env_names() -> set[str]:
+    """ENV values from every source (process env + settings/.env).
+
+    Either source saying prod wins (fail-closed): a stray ENV=dev in
+    one place cannot override a prod value in the other."""
+    names = set()
+    for raw in (os.environ.get("ENV"), os.environ.get("APP_ENV"), settings.ENV):
+        if raw and raw.strip():
+            names.add(raw.strip().lower())
+    return names
+
+
 def is_prod_or_serverless() -> bool:
-    """True in production or on Vercel (VERCEL=1 is set in build and
-    function environments). Gates the in-process scheduler and
-    create_all-on-startup, neither of which belongs on serverless."""
-    return settings.ENV == "prod" or bool(os.environ.get("VERCEL"))
+    """True in production/staging or on any hosted/serverless platform
+    (Vercel included), regardless of a stray ENV=dev. Gates demo and
+    header auth, Stripe mocks, secure cookies, the in-process
+    scheduler, and create_all-on-startup."""
+    if _env_names() & _PROD_ENV_NAMES:
+        return True
+    return any((os.environ.get(name) or "").strip() for name in _SERVERLESS_ENV_VARS)
+
+
+def is_explicit_local_dev() -> bool:
+    """True ONLY when local dev was explicitly opted into
+    (ENV=dev|local|test via env or .env) and no prod/serverless
+    indicator is present. Unset ENV defaults to prod in config, so
+    this is False by default — demo/header identity and Stripe mocks
+    stay off unless a developer deliberately turns them on locally."""
+    if is_prod_or_serverless():
+        return False
+    return bool(_env_names() & _LOCAL_ENV_NAMES)
+
+
+def effective_env() -> str:
+    """Honest environment label for /health: prod whenever any
+    prod/serverless indicator is present, even if ENV says dev."""
+    if is_prod_or_serverless():
+        return "prod"
+    names = _env_names() & _LOCAL_ENV_NAMES
+    return sorted(names)[0] if names else "prod"
+
+
+def _explicit_flag(name: str) -> bool:
+    """True only for an explicit true/1/yes in process env or settings."""
+    raw = (os.environ.get(name) or getattr(settings, name, "") or "").strip().lower()
+    return raw in ("true", "1", "yes")
+
+
+def stripe_mock_enabled() -> bool:
+    """Stripe mock checkout/unsigned webhook/mock portal: explicit
+    STRIPE_MOCK_ENABLED=true AND explicit local dev. Impossible on
+    Vercel/serverless/prod even if the flag is set there."""
+    return _explicit_flag("STRIPE_MOCK_ENABLED") and is_explicit_local_dev()
+
+
+def insecure_default_secret() -> bool:
+    """True when prod/serverless would sign tokens with a known
+    placeholder SECRET_KEY. Callers fail closed (no token issue or
+    acceptance) instead of letting anyone forge a session."""
+    if not is_prod_or_serverless():
+        return False
+    return (settings.SECRET_KEY or "").strip() in _INSECURE_SECRET_KEYS
 
 
 def should_init_db() -> bool:
@@ -117,6 +194,10 @@ def maybe_seed() -> dict:
     """
     if not settings.SEED_DEMO:
         return {"seeded": False, "reason": "SEED_DEMO not set"}
+    if is_prod_or_serverless():
+        # Demo users must never be seeded into a public deployment,
+        # even if SEED_DEMO is left on in the platform env.
+        return {"seeded": False, "reason": "SEED_DEMO ignored in prod/serverless"}
     db = SessionLocal()
     try:
         result = m.seed_demo(db, owner_email=settings.OWNER_EMAIL)

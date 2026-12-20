@@ -61,22 +61,26 @@ def _signal(c: dict) -> dict:
       "why":f"7d move {mom:+.1f}%, short-term avg {'above' if fast>slow else 'below'} 7d avg. Research signal only."}
 
 def positions(db,user,prices:dict) -> list[dict]:
+    # Decimal throughout (sub-cent prices / fractional qty stay exact);
+    # floats only at the JSON edge, rounded for display.
     rows=db.query(m.PaperOrder).filter(m.PaperOrder.user_id==user.id,m.PaperOrder.symbol.in_(list(SYM))).order_by(m.PaperOrder.created_at).all()
     pos:dict={}
     for r in rows:
-        p=pos.setdefault(r.symbol,{"symbol":r.symbol,"qty":Decimal(0),"cost_cents":0,"realized_cents":0})
-        q=Decimal(str(r.quantity)); notional=int((r.limit_price_cents or 0)*q)
+        p=pos.setdefault(r.symbol,{"symbol":r.symbol,"qty":Decimal(0),"cost_cents":Decimal(0),"realized_cents":Decimal(0)})
+        q=Decimal(str(r.quantity)); notional=Decimal(r.limit_price_cents or 0)*q
         if r.side=="buy": p["qty"]+=q; p["cost_cents"]+=notional
         else:
-            avg=p["cost_cents"]/float(p["qty"]) if p["qty"] else 0
-            p["realized_cents"]+=notional-int(avg*float(q)); p["cost_cents"]-=int(avg*float(q)); p["qty"]-=q
+            avg=p["cost_cents"]/p["qty"] if p["qty"] else Decimal(0)
+            p["realized_cents"]+=notional-avg*q; p["cost_cents"]-=avg*q; p["qty"]-=q
     out=[]
     for p in pos.values():
         if p["qty"]<=0 and not p["realized_cents"]: continue
-        price=prices.get(p["symbol"],0); value=int(price*100*float(p["qty"]))
-        out.append({"symbol":p["symbol"],"quantity":str(p["qty"]),"avg_cost_usd":round(p["cost_cents"]/100/float(p["qty"]),4) if p["qty"] else None,
-          "price_usd":price,"value_usd":round(value/100,2),"unrealized_pnl_usd":round((value-p["cost_cents"])/100,2),
-          "realized_pnl_usd":round(p["realized_cents"]/100,2)})
+        price=Decimal(str(prices.get(p["symbol"]) or 0)); value=price*100*p["qty"]
+        out.append({"symbol":p["symbol"],"quantity":str(p["qty"]),
+          "avg_cost_usd":round(float(p["cost_cents"]/100/p["qty"]),8) if p["qty"] else None,
+          "price_usd":float(price),"value_usd":round(float(value/100),2),
+          "unrealized_pnl_usd":round(float((value-p["cost_cents"])/100),2),
+          "realized_pnl_usd":round(float(p["realized_cents"]/100),2)})
     return out
 
 def portfolio(db,user) -> dict:
@@ -97,15 +101,22 @@ def paper_trade(db,user,symbol,side,usd_amount) -> dict:
     symbol=symbol.upper()
     if symbol not in SYM: raise ValueError(f"Unsupported coin {symbol}")
     if usd_amount<=0 or usd_amount>100000: raise ValueError("Paper amount must be $0–$100,000")
-    price=next((c["price_usd"] for c in market() if c["symbol"]==symbol),None)
-    if not price: raise ValueError("No live price available — never fabricated")
-    qty=Decimal(str(usd_amount/price))
+    # Kill switch is a hard stop: it is NEVER auto-disabled by a
+    # trade attempt. The user must turn it off explicitly.
+    if tr.kill_switch_on(db,user):
+        raise ValueError("Kill switch is ON — paper trading halted. "
+                         "Turn it off explicitly in trading settings "
+                         "to paper trade.")
+    price_raw=next((c["price_usd"] for c in market() if c["symbol"]==symbol),None)
+    if not price_raw: raise ValueError("No live price available — never fabricated")
+    price=Decimal(str(price_raw))
+    qty=(Decimal(str(usd_amount))/price).quantize(Decimal("0.00000001"))
+    if qty<=0: raise ValueError("Paper amount too small at this price")
     if side=="sell":
-        held=next((Decimal(p["quantity"]) for p in positions(db,user,{symbol:price}) if p["symbol"]==symbol),Decimal(0))
+        held=tr.holdings(db,user,symbol)
         if qty>held: raise ValueError(f"You only hold {held} {symbol} (paper)")
-    if tr.kill_switch_on(db,user): tr.set_kill_switch(db,user,False)  # paper-only feature: user action enables
-    result=tr.place_paper_order(db,user,symbol=symbol,side=side,quantity=qty,price_cents=int(price*100))
-    result.update({"price_usd":price,"usd_amount":usd_amount,"note":DISCLAIMER})
+    result=tr.place_paper_order(db,user,symbol=symbol,side=side,quantity=qty,price_usd=price)
+    result.update({"price_usd":float(price),"usd_amount":usd_amount,"note":DISCLAIMER})
     return result
 
 def _list_row(db,user,name):
@@ -118,20 +129,44 @@ def watchlist(db,user,symbols=None):
         else: row.symbols=symbols
         db.commit()
     return {"symbols":(row.symbols if row else ["BTC","ETH","SOL"])}
-def alerts(db,user,add=None):
+def _alert_items(db,user):
     row=_list_row(db,user,"__crypto_alerts__")
     items=[]
     if row:
         for s in row.symbols or []:
             try: items.append(json.loads(s))
             except Exception: pass
+    return row,items
+def _save_alerts(db,user,row,items):
+    enc=[json.dumps(x) for x in items]
+    if row is None: db.add(m.Watchlist(user_id=user.id,name="__crypto_alerts__",symbols=enc))
+    else: row.symbols=enc
+    db.commit()
+def delete_alert(db,user,alert_ref):
+    """Delete one alert by its id, or by numeric index (legacy rows
+    without ids). Returns remaining alerts; ValueError if not found."""
+    row,items=_alert_items(db,user)
+    idx=None
+    for i,a in enumerate(items):
+        if str(a.get("id"))==str(alert_ref): idx=i; break
+    if idx is None:
+        try:
+            n=int(alert_ref)
+            if 0<=n<len(items): idx=n
+        except (TypeError,ValueError): pass
+    if idx is None: raise ValueError("Alert not found")
+    del items[idx]
+    _save_alerts(db,user,row,items)
+    return alerts(db,user)
+def alerts(db,user,add=None):
+    row,items=_alert_items(db,user)
     if add:
+        import uuid as _uuid
+        add={**add,"id":_uuid.uuid4().hex}
         items.append(add)
-        enc=[json.dumps(x) for x in items]
-        if row is None: db.add(m.Watchlist(user_id=user.id,name="__crypto_alerts__",symbols=enc))
-        else: row.symbols=enc
-        db.commit()
-    prices={c["symbol"]:c["price_usd"] for c in market()}
+        _save_alerts(db,user,row,items)
+    try: prices={c["symbol"]:c["price_usd"] for c in market()}
+    except Exception: prices={}  # alerts still list/delete offline
     for a in items:
         p=prices.get(a["symbol"]); a["price_usd"]=p
         a["triggered"]=bool(p and ((a["direction"]=="above" and p>=a["target_usd"]) or (a["direction"]=="below" and p<=a["target_usd"])))

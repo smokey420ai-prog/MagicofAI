@@ -106,11 +106,16 @@ def grant_purchased(db: Session, user_id, credits: int, session_id: str) -> bool
                        f"Purchased credit pack ({credits:,} credits)")
 
 
-def spend(db: Session, user: m.User, action: str) -> None:
+def spend(db: Session, user: m.User, action: str) -> int:
     """Spend credits for an action. Owner unlimited. Honest 402 when
-    the balance cannot cover it — nothing is generated on credit."""
+    the balance cannot cover it — nothing is generated on credit.
+
+    Returns the credits charged (0 for owner). The spend is recorded
+    on the session's pending stack so a later failure in the same
+    request (cap rejection, stub, provider failure) can refund
+    exactly this spend via :func:`refund_pending`."""
     if plans.is_owner(user):
-        return
+        return 0
     cost = CREDIT_COSTS.get(action, 1)
     ensure_grants(db, user)
     bal = balance(db, user)
@@ -121,9 +126,76 @@ def spend(db: Session, user: m.User, action: str) -> None:
                     f"balance is {bal}. Buy more credits from the Buy Credits "
                     f"menu, or wait for your next monthly grant. "
                     f"All sales are final (no-refunds policy)."))
-    db.add(m.CreditLedgerEntry(user_id=user.id, amount=-cost, kind="spend",
-                               grant_key=None, note=action))
+    entry = m.CreditLedgerEntry(user_id=user.id, amount=-cost, kind="spend",
+                                grant_key=None, note=action)
+    db.add(entry)
+    db.flush()
+    entry_id = entry.id
     db.commit()
+    db.info.setdefault("credit_pending_spends", []).append(
+        {"entry_id": entry_id, "user_id": user.id, "action": action,
+         "cost": cost})
+    return cost
+
+
+def pending_mark(db: Session) -> int:
+    """Snapshot the pending-spend stack depth before a charged call."""
+    return len(db.info.get("credit_pending_spends", []))
+
+
+def refund(db: Session, user: m.User, action: str, reason: str,
+           spend_entry_id=None) -> bool:
+    """Write a refund ledger entry reversing one spend of ``action``.
+
+    Idempotent per spend entry (grant_key ``refund:<entry_id>``), so
+    the same spend can never be refunded twice. Owner spends nothing,
+    so there is nothing to refund."""
+    if plans.is_owner(user):
+        return False
+    cost = CREDIT_COSTS.get(action, 1)
+    grant_key = f"refund:{spend_entry_id}" if spend_entry_id else None
+    if grant_key:
+        exists = (db.query(m.CreditLedgerEntry)
+                  .filter(m.CreditLedgerEntry.user_id == user.id,
+                          m.CreditLedgerEntry.grant_key == grant_key).first())
+        if exists:
+            return False
+    db.add(m.CreditLedgerEntry(
+        user_id=user.id, amount=cost, kind="refund",
+        grant_key=grant_key, note=f"{action}: {reason}"[:200]))
+    db.commit()
+    return True
+
+
+def refund_pending(db: Session, user: m.User, action: str,
+                   reason: str) -> bool:
+    """Refund the most recent not-yet-refunded spend of ``action``
+    made in this session/request. No pending spend -> no refund
+    (a failure before charging must not refund an older success)."""
+    stack = db.info.get("credit_pending_spends", [])
+    for i in range(len(stack) - 1, -1, -1):
+        item = stack[i]
+        if item["user_id"] == user.id and item["action"] == action:
+            del stack[i]
+            return refund(db, user, action, reason,
+                          spend_entry_id=item["entry_id"])
+    return False
+
+
+def refund_since(db: Session, user: m.User, mark: int, action: str,
+                 reason: str) -> bool:
+    """Refund a spend of ``action`` only if one was charged after
+    ``mark`` (see :func:`pending_mark`). Used around gateway calls,
+    where the charge happens inside the callee before cap/provider
+    checks: a failure before charging refunds nothing."""
+    stack = db.info.get("credit_pending_spends", [])
+    for i in range(len(stack) - 1, max(mark - 1, -1), -1):
+        item = stack[i]
+        if item["user_id"] == user.id and item["action"] == action:
+            del stack[i]
+            return refund(db, user, action, reason,
+                          spend_entry_id=item["entry_id"])
+    return False
 
 
 def status_for(db: Session, user: m.User) -> dict:

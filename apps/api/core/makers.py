@@ -2152,15 +2152,13 @@ def generation_cap(db: Session, user: m.User, media: str) -> int | None:
 
 
 def require_budget(db: Session, user: m.User, media: str) -> None:
+    # Daily cap is checked BEFORE charging: a cap rejection must
+    # never cost credits. (Previously spend ran first, so hitting
+    # the cap still charged.) Credits: image 5, text 1; owner
+    # unlimited (spend is a no-op for the owner).
     cap = generation_cap(db, user, media)
-    if cap is None:
-        return
-    # Credits (Dec 19, 2026): image generation 5 credits, text 1.
-    # Owner unlimited. Honest 402 when balance cannot cover it.
-    from core import credits as _credits
-    _credits.spend(db, user, "maker_image" if media == "image" else "maker_text")
-    used = generations_today(db, user, media)
-    if used >= cap:
+    used = generations_today(db, user, media) if cap is not None else 0
+    if cap is not None and used >= cap:
         tier = plans.get_user_tier(db, user)
         upgrade = " Creator ($10/mo) raises the daily limit." if tier == "starter" else ""
         raise HTTPException(
@@ -2170,6 +2168,8 @@ def require_budget(db: Session, user: m.User, media: str) -> None:
                 f"It resets at midnight UTC.{upgrade}"
             ),
         )
+    from core import credits as _credits
+    _credits.spend(db, user, "maker_image" if media == "image" else "maker_text")
 
 
 def maker_or_422(kind: str) -> dict:
@@ -2847,7 +2847,13 @@ def generate_image(
     width, height = maker.get("size") or IMAGE_SIZE
     aspect = maker.get("aspect") or IMAGE_ASPECT
     full_prompt = f"{clean}, {maker['styles'][style_key]['suffix']}, {maker['prompt_tail']}"
-    image_bytes, content_type, url, provider, license_ = _fetch_image(full_prompt, width, height)
+    try:
+        image_bytes, content_type, url, provider, license_ = _fetch_image(full_prompt, width, height)
+    except Exception:
+        from core import credits as _credits
+        _credits.refund_pending(db, user, "maker_image",
+                                "image provider failure")
+        raise
     row = m.AiCreation(
         user_id=user.id,
         kind=kind,
@@ -3556,9 +3562,18 @@ def _synthesize_voice(db: Session, user: m.User, text: str,
     from . import voice
 
     # Maker already charged its advertised price; no second gateway credit.
-    result = voice.synthesize(db, user, text, charge_credits=False)
+    try:
+        result = voice.synthesize(db, user, text, charge_credits=False)
+    except Exception:
+        from core import credits as _credits
+        _credits.refund_pending(db, user, "maker_text",
+                                "voice provider failure")
+        raise
     audio_b64 = result.get("audio_b64")
     if result.get("stub") or not audio_b64:
+        from core import credits as _credits
+        _credits.refund_pending(db, user, "maker_text",
+                                "voice stub — nothing generated")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=(
@@ -3620,11 +3635,17 @@ def _generate_text(db: Session, user: m.User, prompt: str) -> tuple[str, str, st
         result = gateway.route_job(db, user, job_type="draft", tier="standard", prompt=prompt,
                                    charge_credits=False)
     except gateway.GatewayError as exc:
+        from core import credits as _credits
+        _credits.refund_pending(db, user, "maker_text",
+                                "model provider failure")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=f"The AI model could not run this right now: {exc} Nothing was faked.",
         ) from exc
     if result.get("stub") or not (result.get("output") or "").strip():
+        from core import credits as _credits
+        _credits.refund_pending(db, user, "maker_text",
+                                "model stub — nothing generated")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=(
