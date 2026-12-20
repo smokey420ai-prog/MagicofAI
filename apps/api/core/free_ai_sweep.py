@@ -24,7 +24,7 @@ _ROWS = [
  ("featherless","Featherless AI","llm_api","trial_credits","trial access to open models","FEATHERLESS_API_KEY","https://api.featherless.ai/v1","trial fallback only"),
  ("stepfun","StepFun (Step models)","llm_api","free_tier_limited","free quota tiers on StepFun platform","STEPFUN_API_KEY","https://api.stepfun.com/v1","verify region/terms"),
  ("minimax","MiniMax","llm_api","trial_credits","trial credits; text/voice/video models","MINIMAX_API_KEY","https://api.minimax.io/v1","trial fallback only"),
- ("moonshot","Moonshot AI (Kimi)","llm_api","trial_credits","trial quota for Kimi models","MOONSHOT_API_KEY","https://api.moonshot.ai/v1","trial fallback only"),
+ ("moonshot","Moonshot AI (Kimi K2)","llm_api","paid_no_free","NO free tier Dec 20 2026: $1 min recharge; K2 retiring late Dec 2026","MOONSHOT_API_KEY","https://api.moonshot.ai/v1","spend-guarded slot, never routed without James approving spending; free Kimi via grexlabs kimi-k4:free + aihubmix coding-kimi-k3-free"),
  ("atlascloud","Atlas Cloud","llm_api","trial_credits","signup credits, many models","ATLASCLOUD_API_KEY","https://api.atlascloud.ai/v1","trial fallback only"),
  ("gmicloud","GMI Cloud","llm_api","trial_credits","signup credits","GMI_CLOUD_API_KEY","https://api.gmi-serving.com/v1","trial fallback only"),
  ("parasail","Parasail","llm_api","trial_credits","trial inference credits","PARASAIL_API_KEY","https://api.parasail.io/v1","trial fallback only"),
