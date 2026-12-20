@@ -161,6 +161,8 @@ class ApprovalOut(BaseModel):
     decided_by: str | None = None
     decided_at: dt.datetime | None = None
     created_at: dt.datetime
+    # Set on PATCH decide responses: what actually executed (additive).
+    execution: dict[str, Any] | None = None
 
 
 class FlagUpdate(BaseModel):

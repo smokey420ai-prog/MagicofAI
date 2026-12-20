@@ -1,17 +1,21 @@
-"""Builder agent team (Dec 13, 2026 owner direction).
+"""Owner Agent Workforce (builder team expanded Dec 20, 2026).
 
-A small owner-only team of AI agents that helps build and work on the
-Magic of AI app and website itself, with assigned tasks AND tests, and
-ongoing duties that continue after the app/website is done/live.
+Owner-only workforce that helps build, run, and grow Magic of AI —
+with ongoing duties that continue after launch, proactive bug/error
+fixing, and the encoded low-risk policy in ``core.risk_policy``:
+low-risk work executes immediately on run; approval-required work
+creates an ``ApprovalItem`` instead of executing; blocked work never
+runs. Approving an item executes it via ``core.approvals``.
 
-Reuses the existing Agent + AgentTask tables (role_key ``builder-*``).
-Tasks execute through safe existing mechanisms only: real health/launch
-checks against the live system, the golden-prompt eval, filesystem
-design audits, and real gateway model calls that produce proposals.
-Nothing is faked; code changes still go through Code Factory staging +
-the approval/pre-approval bounds — this team proposes and verifies, it
-never spends, deploys, publishes, touches credentials, or changes
-auth/billing/security/financial code.
+Roster: the original 5 builder roles (role_keys unchanged) plus
+Learning, Ops/Health, Promo, Finance-watch (read-only), Support-
+drafts, and Nova the Idea Agent. Reuses Agent + AgentTask tables and
+real mechanisms only (health/eval/design audit/launch checklist,
+gateway proposals, brain memory banks, key health, promo draft
+queue, finance summary, support internal drafts, idea research
+chain, bug sweep). Nothing is faked; the workforce never spends,
+publishes, moves money, touches credentials, or changes
+auth/billing/security/financial code without explicit owner approval.
 """
 
 from __future__ import annotations
@@ -25,7 +29,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from . import providers, v11
+from . import providers, risk_policy, v11
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 
@@ -36,9 +40,10 @@ TEAM = [
      "ongoing": "Pick the next queued build task; draft the implementation plan; "
                 "stage code only through Code Factory."},
     {"role_key": "builder-tester", "name": "Tester / QA Agent", "speaker": "tester",
-     "description": "Runs smoke/depth/evals and regression checks; reports "
-                    "failures honestly with evidence.",
-     "ongoing": "Re-run the golden-prompt eval and health checks; flag regressions."},
+     "description": "Runs smoke/depth/evals, regression checks and bug/error "
+                    "sweeps; reports failures honestly and queues fix tasks.",
+     "ongoing": "Re-run evals + bug/error sweep; queue fix tasks for every "
+                "failure found."},
     {"role_key": "builder-researcher", "name": "Researcher Agent", "speaker": "researcher",
      "description": "Researches AI/non-AI improvements and files upgrade proposals.",
      "ongoing": "Research one improvement area per cycle; file a proposal with sources."},
@@ -48,71 +53,176 @@ TEAM = [
     {"role_key": "builder-release", "name": "Release Agent", "speaker": "release",
      "description": "Deploy readiness checklist, staging freshness, launch blockers.",
      "ongoing": "Keep the launch/ops checklist current; verify staging freshness."},
+    {"role_key": "workforce-learning", "name": "Learning Agent", "speaker": "learning",
+     "description": "Distills lessons from evals, providers and owner choices "
+                    "into the brain memory banks so knowledge survives providers.",
+     "ongoing": "Record one eval/choice lesson per cycle into the experience "
+                "bank; report memory-bank growth."},
+    {"role_key": "workforce-ops", "name": "Ops / Health Agent", "speaker": "ops",
+     "description": "Key health, eval suite, provider health and bug/error "
+                    "sweeps; queues fix tasks, higher-risk fixes to approvals.",
+     "ongoing": "Scan key health + evals + error signals each cycle; create "
+                "fix tasks for whatever needs done."},
+    {"role_key": "workforce-promo", "name": "Promo Agent", "speaker": "promo",
+     "description": "Drafts promotion copy into the approval queue only — "
+                    "never posts publicly, never buys ads.",
+     "ongoing": "Draft one fresh promo item per cycle into the approval queue."},
+    {"role_key": "workforce-finance", "name": "Finance-watch Agent", "speaker": "finance",
+     "description": "Read-only money watch: revenue, subscriptions, costs, "
+                    "flags. Never moves money; withdrawals stay owner+passkey.",
+     "ongoing": "Summarize revenue/subscriptions/costs and flag problems "
+                "(read-only, no money movement)."},
+    {"role_key": "workforce-support", "name": "Support Agent", "speaker": "support",
+     "description": "Drafts support replies as internal notes for owner "
+                    "review — never sends anything to members.",
+     "ongoing": "Draft a reply for the oldest open support ticket (internal only)."},
+    {"role_key": "workforce-idea", "name": "Nova — Idea Agent", "speaker": "nova",
+     "description": "Researches trends/competitors/free tech and generates "
+                    "ranked app ideas for owner approval; learns from choices.",
+     "ongoing": "Research one trend area per cycle; queue ranked ideas as "
+                "ApprovalItems (approve = Builder build task)."},
 ]
 
-#: Seeded real current tasks (title, kind, detail). Kinds execute below.
+ROLE_KEYS = [spec["role_key"] for spec in TEAM]
+
+#: Seeded real current tasks (title, kind, detail[, priority]).
 SEED_TASKS = {
     "builder-builder": [
-        ("Plan marketplace real-backend rewire (mock products/receipts)", "proposal",
-         "Draft the implementation plan to replace marketplace mock products and "
-         "fake receipts with the real backend. Plan only — code via Code Factory."),
-        ("Plan demo sign-in picker disable for public launch", "proposal",
-         "Draft exactly what must change to disable the demo picker before launch, "
-         "without breaking local owner sign-in."),
+        ("Audit Studio = everything feature gates", "proposal",
+         "Check that Studio ($50/mo) unlocks every feature and the owner "
+         "account stays free/unlimited; draft fixes for any gate that "
+         "wrongly blocks Studio. Plan only — code via Code Factory.", 1),
+        ("Plan next additive maker feature (non-breaking)", "proposal",
+         "Draft the highest-value additive maker/feature that fits free/cloud "
+         "only, with test steps. Proposal only until approved/staged.", 1),
     ],
     "builder-tester": [
+        ("Bug/error sweep: evals, keys, routes, error signals", "bug_sweep",
+         "First-run proactive sweep: eval suite, key health, route/contract "
+         "sanity, failure signals. Queue fix tasks; higher-risk fixes to "
+         "the approval board.", 2),
         ("Run golden-prompt intelligence eval", "eval",
-         "Run the owner eval and record the score."),
+         "Run the owner eval and record the score.", 1),
         ("Health check: database, providers, kill switch", "health",
-         "Verify DB tables, configured providers and AI Network state."),
+         "Verify DB tables, configured providers and AI Network state.", 1),
     ],
     "builder-researcher": [
         ("Research next free intelligence upgrade", "research",
          "Research one current AI technique that could strengthen the brain or "
-         "AI Network for free; file it as a proposal with sources."),
+         "AI Network for free; file it as a proposal with sources.", 1),
+        ("Free-model catalog update check", "catalog_update",
+         "Verify the free-model catalog is current and paid models stay excluded.", 1),
     ],
     "builder-designer": [
         ("Galaxy theme consistency audit", "design_audit",
-         "Scan web pages/components for Galaxy theme usage and report gaps."),
+         "Scan web pages/components for Galaxy theme usage and report gaps.", 1),
     ],
     "builder-release": [
-        ("Launch readiness checklist", "launch_checklist",
-         "Evaluate real launch blockers: own email/password auth, Stripe webhook, demo picker, staging."),
+        ("Launch/ops readiness checklist", "launch_checklist",
+         "Evaluate real blockers: own email/password auth, Stripe webhook, "
+         "kill switch, pending approvals, staging freshness.", 1),
+    ],
+    "workforce-learning": [
+        ("Record eval lesson into the experience bank", "learning",
+         "golden-prompt eval results and workforce bug-sweep findings", 1),
+    ],
+    "workforce-ops": [
+        ("Bug/error sweep + key-health scan", "bug_sweep",
+         "Scan key health, eval suite and error signals; create fix tasks "
+         "for whatever needs done, approvals for higher-risk fixes.", 2),
+        ("Ops health: key health + eval suite", "ops_health",
+         "Report per-key health and eval-suite score; flag dead/degraded keys.", 1),
+    ],
+    "workforce-promo": [
+        ("Draft launch promo post (approval queue only)", "promo_draft",
+         "Magic of AI is live: AI movies, stories, music, comics and games "
+         "in a Galaxy-themed creator app; 7-day free trial.", 1),
+    ],
+    "workforce-finance": [
+        ("Finance watch: revenue, subscriptions, costs, flags", "finance_watch",
+         "Read-only summary. No money movement, no refunds.", 1),
+    ],
+    "workforce-support": [
+        ("Draft reply for oldest open support ticket", "support_draft",
+         "Internal draft only — owner reviews before anything is sent.", 1),
+    ],
+    "workforce-idea": [
+        ("Research trends and queue ranked app ideas", "idea_generation",
+         "trending AI creator apps features 2026", 1),
     ],
 }
 
 ONGOING_TASKS = {
     "builder-builder": ("Ongoing: next build improvement proposal", "proposal",
                         "Propose the highest-value next feature/fix for the app and website."),
-    "builder-tester": ("Ongoing: eval + health regression check", "eval",
-                       "Re-run the golden eval; compare with the last recorded score."),
+    "builder-tester": ("Ongoing: bug/error sweep + eval regression check", "bug_sweep",
+                       "Sweep evals/keys/routes/errors; queue fix tasks for failures."),
     "builder-researcher": ("Ongoing: research improvement proposal", "research",
                            "Research one improvement; file a sourced proposal."),
     "builder-designer": ("Ongoing: Galaxy theme audit", "design_audit",
                          "Re-audit theme consistency across pages."),
     "builder-release": ("Ongoing: launch/ops checklist refresh", "launch_checklist",
                         "Refresh blockers and staging freshness."),
+    "workforce-learning": ("Ongoing: record learning lesson", "learning",
+                           "workforce cycle results, eval scores and owner approval choices"),
+    "workforce-ops": ("Ongoing: bug/error sweep + key health", "bug_sweep",
+                      "Scan health/evals/keys/errors; create fix tasks."),
+    "workforce-promo": ("Ongoing: draft promo into approval queue", "promo_draft",
+                        "One fresh Magic of AI feature worth promoting this cycle."),
+    "workforce-finance": ("Ongoing: finance watch summary", "finance_watch",
+                          "Read-only revenue/subscription/cost/flag summary."),
+    "workforce-support": ("Ongoing: draft support reply", "support_draft",
+                          "Draft an internal reply for the oldest open ticket."),
+    "workforce-idea": ("Ongoing: research trends, queue ranked ideas", "idea_generation",
+                       "new free AI models tools creators 2026"),
 }
+
+#: Stale first-run seeds from the pre-launch builder team; queued copies
+#: are retired (cancelled) when the workforce is ensured.
+_STALE_SEED_TITLES = (
+    "Plan marketplace real-backend rewire (mock products/receipts)",
+    "Plan demo sign-in picker disable for public launch",
+)
 
 
 def ensure_team(db: Session) -> list[m.Agent]:
     agents = []
     for spec in TEAM:
         agent = db.query(m.Agent).filter(m.Agent.role_key == spec["role_key"]).first()
+        capabilities = {"speaker": spec["speaker"],
+                        "ongoing_duty": spec["ongoing"],
+                        "owner_only": True, "workforce": True}
         if agent is None:
             agent = m.Agent(name=spec["name"], role_key=spec["role_key"],
                             description=spec["description"], status="running",
-                            is_active=True,
-                            capabilities={"speaker": spec["speaker"],
-                                          "ongoing_duty": spec["ongoing"],
-                                          "owner_only": True})
+                            is_active=True, capabilities=capabilities)
             db.add(agent)
             db.flush()
-            for title, kind, detail in SEED_TASKS.get(spec["role_key"], []):
-                db.add(m.AgentTask(agent_id=agent.id, title=title, task_type=kind,
-                                   status="queued", priority=1,
-                                   payload={"detail": detail, "seeded": True}))
+            for seed in SEED_TASKS.get(spec["role_key"], []):
+                title, kind, detail = seed[0], seed[1], seed[2]
+                priority = seed[3] if len(seed) > 3 else 1
+                db.add(m.AgentTask(
+                    agent_id=agent.id, title=title, task_type=kind,
+                    status="queued", priority=priority,
+                    payload={"detail": detail, "seeded": True,
+                             "risk": risk_policy.classify_action(kind, {"detail": detail})}))
+        else:
+            # Keep roster copy/capabilities current; never touch the
+            # owner's pause/running choice.
+            agent.name = spec["name"]
+            agent.description = spec["description"]
+            agent.capabilities = {**(agent.capabilities or {}), **capabilities}
         agents.append(agent)
+    # Retire stale pre-launch seeded tasks still sitting queued.
+    stale = (db.query(m.AgentTask)
+             .filter(m.AgentTask.title.in_(_STALE_SEED_TITLES),
+                     m.AgentTask.status == "queued").all())
+    for task in stale:
+        if (task.payload or {}).get("seeded"):
+            task.status = "cancelled"
+            task.result = {"discarded": "Stale pre-launch seed retired by "
+                                        "the Dec 20, 2026 workforce update."}
+            task.completed_at = dt.datetime.now(dt.timezone.utc)
     db.commit()
     return agents
 
@@ -121,42 +231,85 @@ def _task_out(t: m.AgentTask) -> dict:
     return {"id": str(t.id), "title": t.title, "kind": t.task_type,
             "status": t.status, "priority": t.priority,
             "detail": (t.payload or {}).get("detail"),
+            "risk": (t.result or {}).get("risk") or (t.payload or {}).get("risk"),
+            "approval_item_id": (t.result or {}).get("approval_item_id")
+            or (t.payload or {}).get("approval_item_id"),
             "result": t.result, "error": t.error_message,
             "assigned_at": t.assigned_at.isoformat() if t.assigned_at else None,
             "completed_at": t.completed_at.isoformat() if t.completed_at else None}
 
 
+def _agent_out(db: Session, a: m.Agent) -> dict:
+    tasks = (db.query(m.AgentTask).filter(m.AgentTask.agent_id == a.id)
+             .order_by(m.AgentTask.assigned_at.desc()).limit(20).all())
+    return {
+        "id": str(a.id), "name": a.name, "role_key": a.role_key,
+        "description": a.description, "status": a.status,
+        "speaker": (a.capabilities or {}).get("speaker"),
+        "ongoing_duty": (a.capabilities or {}).get("ongoing_duty"),
+        "current_task": next((t.title for t in tasks if t.status == "running"), None),
+        "queued": sum(1 for t in tasks if t.status == "queued"),
+        "awaiting_approval": sum(1 for t in tasks if t.status == "awaiting_approval"),
+        "completed": sum(1 for t in tasks if t.status == "completed"),
+        "failed": sum(1 for t in tasks if t.status == "failed"),
+        "last_activity": a.last_activity.isoformat() if a.last_activity else None,
+        "tasks": [_task_out(t) for t in tasks],
+    }
+
+
 def team_overview(db: Session) -> dict:
     agents = ensure_team(db)
-    out = []
-    for a in agents:
-        tasks = (db.query(m.AgentTask).filter(m.AgentTask.agent_id == a.id)
-                 .order_by(m.AgentTask.assigned_at.desc()).limit(20).all())
-        out.append({
-            "id": str(a.id), "name": a.name, "role_key": a.role_key,
-            "description": a.description, "status": a.status,
-            "speaker": (a.capabilities or {}).get("speaker"),
-            "ongoing_duty": (a.capabilities or {}).get("ongoing_duty"),
-            "current_task": next((t.title for t in tasks if t.status == "running"), None),
-            "queued": sum(1 for t in tasks if t.status == "queued"),
-            "completed": sum(1 for t in tasks if t.status == "completed"),
-            "tasks": [_task_out(t) for t in tasks],
-        })
-    return {"team": out,
-            "note": "Owner-only builder team. Tasks run through safe checks, "
-                    "evals and proposals; code changes go through Code Factory "
-                    "staging + approval bounds. Duties continue after launch."}
+    return {"team": [_agent_out(db, a) for a in agents],
+            "note": "Owner-only Agent Workforce. Low-risk work runs "
+                    "immediately; approval-required work queues an "
+                    "ApprovalItem; blocked work never runs. Duties "
+                    "continue after launch."}
+
+
+def workforce_overview(db: Session) -> dict:
+    """Roster + board + policy + pre-approval status (owner endpoint)."""
+    from . import upgrade_proposals as up
+    agents = ensure_team(db)
+    roster = [_agent_out(db, a) for a in agents]
+    agent_ids = [a.id for a in agents]
+    board_tasks = (db.query(m.AgentTask)
+                   .filter(m.AgentTask.agent_id.in_(agent_ids))
+                   .order_by(m.AgentTask.assigned_at.desc()).limit(100).all())
+    board: dict[str, list] = {}
+    for task in board_tasks:
+        board.setdefault(task.status, []).append(_task_out(task))
+    pending_approvals = (db.query(m.ApprovalItem)
+                         .filter(m.ApprovalItem.status == "pending")
+                         .order_by(m.ApprovalItem.created_at.asc()).all())
+    return {
+        "workforce": roster,
+        "team": roster,
+        "board": {status: tasks[:25] for status, tasks in board.items()},
+        "board_counts": {status: len(tasks) for status, tasks in board.items()},
+        "pending_approvals": [
+            {"number": i + 1, "id": str(item.id), "kind": item.kind,
+             "title": item.title, "risk": item.risk,
+             "requested_by": item.requested_by,
+             "created_at": item.created_at.isoformat() if item.created_at else None}
+            for i, item in enumerate(pending_approvals)],
+        "policy": risk_policy.policy_dict(),
+        "preapproval": up.preapproval_status(db),
+        "note": "Owner-only workforce/brain/agents/financials. Low-risk "
+                "auto-do; hard bounds always need explicit approval.",
+    }
 
 
 def assign_task(db: Session, role_key: str, title: str, detail: str = "",
-                kind: str = "proposal", priority: int = 1) -> dict:
+                kind: str = "proposal", priority: int = 1,
+                payload: dict | None = None) -> dict:
     ensure_team(db)
     agent = db.query(m.Agent).filter(m.Agent.role_key == role_key).first()
     if agent is None:
-        raise HTTPException(status_code=422, detail=f"Unknown builder agent '{role_key}'.")
+        raise HTTPException(status_code=422, detail=f"Unknown workforce agent '{role_key}'.")
+    merged = {"detail": detail[:2000], "assigned_by": "owner", **(payload or {})}
+    merged["risk"] = risk_policy.classify_action(kind, merged)
     task = m.AgentTask(agent_id=agent.id, title=title[:255], task_type=kind,
-                       status="queued", priority=priority,
-                       payload={"detail": detail[:2000], "assigned_by": "owner"})
+                       status="queued", priority=priority, payload=merged)
     db.add(task)
     db.commit()
     db.refresh(task)
@@ -169,7 +322,7 @@ def set_agent_status(db: Session, role_key: str, status_value: str) -> dict:
     ensure_team(db)
     agent = db.query(m.Agent).filter(m.Agent.role_key == role_key).first()
     if agent is None:
-        raise HTTPException(status_code=404, detail="Builder agent not found")
+        raise HTTPException(status_code=404, detail="Workforce agent not found")
     agent.status = status_value
     agent.is_active = status_value == "running"
     db.commit()
@@ -204,19 +357,24 @@ def _run_launch_checklist(db: Session) -> dict:
     sign_in = REPO / "apps/web/app/sign-in/page.tsx"
     demo_picker = sign_in.exists() and "u_owner" in sign_in.read_text(errors="ignore")
     staging = REPO.parent / "magic-of-ai-deploy/repo"
+    pending = db.query(m.ApprovalItem).filter(m.ApprovalItem.status == "pending").count()
     checks = [
         {"item": "Own email+password sign-in", "done": True,
-         "note": "Built in (scrypt-hashed passwords); no third-party sign-in."},
+         "note": "Built in (scrypt-hashed passwords); no Google sign-in."},
         {"item": "Stripe business account + debit card", "done": bool(getattr(settings, "STRIPE_SECRET_KEY", "")),
          "note": "Stripe only; daily settlement to the business account, card ending 8365 spends from it."},
         {"item": "Stripe webhook secret", "done": bool(getattr(settings, "STRIPE_WEBHOOK_SECRET", "")),
-         "note": "Register after public URL exists."},
+         "note": "Needed for verified payment webhooks."},
         {"item": "Demo sign-in picker disabled", "done": not demo_picker,
          "note": "Must disable before public launch." if demo_picker else "Disabled."},
         {"item": "Deploy staging tree present", "done": staging.exists(),
-         "note": "Refresh staging copy before any push (builds 4-9 edits)."},
+         "note": "Refresh staging copy before any push."},
         {"item": "AI Network kill switch off", "done": not v11.kill_switch_on(db),
          "note": "Members blocked while on."},
+        {"item": "Approval board clear", "done": pending == 0,
+         "note": f"{pending} approval item(s) waiting on the owner."},
+        {"item": "Workforce roster seeded", "done": True,
+         "note": f"{len(TEAM)} owner-only agents with ongoing duties."},
     ]
     return {"checks": checks,
             "blockers": [c["item"] for c in checks if not c["done"]]}
@@ -235,42 +393,195 @@ def _run_design_audit(db: Session) -> dict:
                     "from shared components; audit is a marker scan, not a render."}
 
 
-def run_task(db: Session, user: m.User, task_id: str) -> dict:
+def _run_proposal(db: Session, user: m.User, agent, task, detail: str) -> dict:
+    prompt = (f"You are the {agent.name if agent else 'workforce'} agent for "
+              f"Magic of AI (app + website). Task: {task.title}. {detail}\n"
+              f"{risk_policy.POLICY_TEXT}\n"
+              f"Produce a concrete, honest proposal/plan. Include risks and "
+              f"test steps. Draft only — nothing is applied, published or spent.")
+    text, provider, model = v11.real_text(db, user, prompt)
+    return {"proposal": text[:8000], "provider": provider, "model": model,
+            "note": "Proposal only — code changes go through Code Factory "
+                    "staging + approval bounds."}
+
+
+def _execute_kind(db: Session, user: m.User, agent, task) -> dict:
+    kind = task.task_type or "proposal"
+    payload = task.payload or {}
+    detail = payload.get("detail") or ""
+    if kind == "health":
+        return _run_health(db)
+    if kind == "launch_checklist":
+        return _run_launch_checklist(db)
+    if kind == "design_audit":
+        return _run_design_audit(db)
+    if kind == "eval":
+        ev = v11.owner_run_eval(db, user)
+        return {"passed": ev["passed"], "total": ev["total"],
+                "results": [{k: r.get(k) for k in ("id", "ok", "provider", "model")}
+                            for r in ev["results"]]}
+    if kind in ("proposal", "research", "copy_fix", "fix_proposal",
+                "bug_fix_draft", "draft", "draft_content"):
+        return _run_proposal(db, user, agent, task, detail)
+    if kind == "catalog_update":
+        from . import free_models
+        cat = free_models.catalog()
+        return {"free_models": cat["count"], "by_provider": cat["by_provider"],
+                "paid_models_included": cat["paid_models_included"],
+                "note": cat["note"]}
+    if kind == "learning":
+        from . import brain_learning
+        topic = detail or task.title
+        learned = brain_learning.learn_anything(
+            db, user, topic, source=payload.get("source") or "eval")
+        return {"learned": learned, "growth": brain_learning.growth(db, user)}
+    if kind == "ops_health":
+        from . import eval_suite, key_health
+        report = key_health.health_report(db)
+        ev = eval_suite.run_eval_suite(db)
+        return {"key_health_summary": report["summary"],
+                "keys_total": report["total"], "rotate": report["rotate"],
+                "eval_suite": {"passed": ev["passed"], "total": ev["total"],
+                               "ok": ev["ok"],
+                               "failing": [c["name"] for c in ev["checks"] if not c["ok"]]},
+                "note": report["note"]}
+    if kind in ("bug_sweep", "error_scan"):
+        from . import bug_sweep
+        return bug_sweep.run_bug_sweep(db, user)
+    if kind == "promo_draft":
+        from . import promo_agent
+        draft = promo_agent.draft_promo(
+            db, user, payload.get("draft_kind") or "social_post",
+            detail or task.title, channel=payload.get("channel"))
+        return {"draft": draft,
+                "note": "Draft queued for owner approval only — nothing posted."}
+    if kind in ("finance_watch", "finance_summary"):
+        from . import finance_agent
+        summary = finance_agent.finance_summary(db, user)
+        return {"as_of": summary["as_of"], "revenue": summary["revenue"],
+                "subscriptions": summary["subscriptions"],
+                "costs": {k: summary["costs"][k] for k in
+                          ("ai_cost_total", "ai_cost_last_30d_cents",
+                           "real_provider_cost_cents")},
+                "net": summary["net"], "flags": summary["flags"],
+                "flag_count": summary["flag_count"],
+                "money_moved": False,
+                "note": "Read-only finance watch. No money moved, no refunds."}
+    if kind == "support_draft":
+        ticket = (db.query(m.SupportTicket)
+                  .filter(m.SupportTicket.status.in_(("open", "in_progress")))
+                  .order_by(m.SupportTicket.created_at.asc()).first())
+        if ticket is None:
+            return {"open_tickets": 0,
+                    "note": "No open support tickets — nothing to draft."}
+        prompt = (f"Draft a helpful support reply for Magic of AI. Ticket "
+                  f"subject: {ticket.subject}. Category: {ticket.category}. "
+                  f"Message: {(ticket.body or '')[:1500]}\n"
+                  f"{risk_policy.POLICY_TEXT}\n"
+                  "Reply draft only, plain and kind, no promises about "
+                  "refunds (no-refund policy) or pricing changes.")
+        text, provider, model = v11.real_text(db, user, prompt)
+        note = m.TicketMessage(ticket_id=ticket.id, author_id=user.id,
+                               body=f"[Support Agent draft — internal, not sent]\n{text[:4000]}",
+                               internal=True)
+        db.add(note)
+        db.commit()
+        return {"ticket_id": str(ticket.id), "subject": ticket.subject,
+                "draft": text[:4000], "provider": provider, "model": model,
+                "internal_note_id": str(note.id), "sent": False,
+                "note": "Internal draft only — owner reviews before sending."}
+    if kind in ("idea_generation", "idea_research"):
+        from . import idea_agent
+        return idea_agent.generate_ideas(
+            db, user, topic=detail or task.title,
+            count=payload.get("count") or idea_agent.DEFAULT_IDEAS_PER_RUN)
+    if kind == "bug_fix":
+        # Reached only when gates passed or the owner approved: stage
+        # the concrete patch if present, else draft the fix plan.
+        if payload.get("files"):
+            from . import bug_sweep
+            return bug_sweep.stage_fix_proposal(db, user, {
+                "title": task.title, "detail": detail,
+                "fix_class": payload.get("fix_class"),
+                "files": payload["files"], "auto_apply": True,
+                "tests_passed": payload.get("tests_passed")})
+        return _run_proposal(db, user, agent, task, detail)
+    if kind == "additive_feature":
+        return _run_proposal(db, user, agent, task, detail)
+    # Approval-kind tasks with no automated executor: owner approval
+    # was the gate; record honestly that the step itself is manual.
+    return {"executed": False,
+            "note": f"Owner approved '{kind}'; no automated executor exists "
+                    "for this kind, so the step itself stays manual. "
+                    "Nothing was spent/published/deleted automatically."}
+
+
+def run_task(db: Session, user: m.User, task_id: str,
+             approved: bool = False) -> dict:
+    """Run one workforce task under the risk policy.
+
+    Low risk executes immediately. Approval-required creates an
+    ApprovalItem (task waits ``awaiting_approval``) unless
+    ``approved=True`` (called from approvals dispatch after the owner
+    approved). Blocked never runs.
+    """
     task = db.get(m.AgentTask, uuid.UUID(task_id))
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
     agent = db.get(m.Agent, task.agent_id)
     if agent is not None and agent.status == "paused":
         raise HTTPException(status_code=409, detail=f"{agent.name} is paused.")
-    task.status = "running"
+    if task.status in ("completed", "cancelled"):
+        raise HTTPException(status_code=409,
+                            detail=f"Task already {task.status}; not re-run.")
+    kind = task.task_type or "proposal"
+    payload = dict(task.payload or {})
+    classification = risk_policy.classify_action(kind, payload)
     task.started_at = dt.datetime.now(dt.timezone.utc)
+
+    if classification["risk"] == "blocked":
+        task.status = "blocked"
+        task.result = {"risk": classification, "executed": False,
+                       "note": "Blocked by risk policy — never runs, "
+                               "not approvable through the workforce."}
+        task.error_message = "; ".join(classification["reasons"])[:500]
+        task.completed_at = dt.datetime.now(dt.timezone.utc)
+        db.commit()
+        return _task_out(task)
+
+    if classification["risk"] == "approval" and not approved:
+        from . import approvals
+        existing_id = payload.get("approval_item_id")
+        existing = db.get(m.ApprovalItem, uuid.UUID(existing_id)) \
+            if existing_id else None
+        if existing is None or existing.status != "pending":
+            item = approvals.create_approval(
+                db, user,
+                title=f"Workforce: {task.title}"[:255],
+                kind="workforce_task",
+                detail=(f"{agent.name if agent else 'Workforce'} wants to run "
+                        f"'{kind}': {payload.get('detail') or task.title}\n"
+                        f"Risk: {'; '.join(classification['reasons'])}")[:2000],
+                payload={"action": kind, "task_id": str(task.id),
+                         "role_key": agent.role_key if agent else None,
+                         "risk_classification": classification},
+                requested_by=agent.role_key if agent else "workforce",
+                risk="high")
+            payload["approval_item_id"] = str(item.id)
+        task.payload = payload
+        task.status = "awaiting_approval"
+        task.result = {"risk": classification, "executed": False,
+                       "approval_item_id": payload.get("approval_item_id"),
+                       "note": "Approval required — queued on the owner "
+                               "board instead of executing."}
+        db.commit()
+        return _task_out(task)
+
+    task.status = "running"
     db.commit()
     try:
-        kind = task.task_type or "proposal"
-        detail = (task.payload or {}).get("detail") or ""
-        if kind == "health":
-            result = _run_health(db)
-        elif kind == "launch_checklist":
-            result = _run_launch_checklist(db)
-        elif kind == "design_audit":
-            result = _run_design_audit(db)
-        elif kind == "eval":
-            ev = v11.owner_run_eval(db, user)
-            result = {"passed": ev["passed"], "total": ev["total"],
-                      "results": [{k: r.get(k) for k in ("id", "ok", "provider", "model")}
-                                  for r in ev["results"]]}
-        elif kind in ("proposal", "research"):
-            prompt = (f"You are the {agent.name if agent else 'builder'} agent for "
-                      f"Magic of AI (app + website). Task: {task.title}. {detail}\n"
-                      f"Produce a concrete, honest proposal/plan. Free tools only, "
-                      f"no spending, pricing stays $5/$10/owner-free, owner-only "
-                      f"internals stay owner-only. Include risks and test steps.")
-            text, provider, model = v11.real_text(db, user, prompt)
-            result = {"proposal": text[:8000], "provider": provider, "model": model,
-                      "note": "Proposal only — code changes go through Code Factory "
-                              "staging + approval bounds."}
-        else:
-            raise HTTPException(status_code=422, detail=f"Unknown task kind '{kind}'.")
+        result = _execute_kind(db, user, agent, task)
+        result = {**result, "risk": classification, "executed": True}
         task.result = result
         task.status = "completed"
         task.error_message = None
@@ -281,6 +592,8 @@ def run_task(db: Session, user: m.User, task_id: str) -> dict:
     except Exception as exc:  # honest failure record
         task.status = "failed"
         task.error_message = str(exc)[:500]
+        task.result = {"risk": classification, "executed": False,
+                       "error": str(exc)[:500]}
     task.completed_at = dt.datetime.now(dt.timezone.utc)
     if agent is not None:
         agent.last_activity = task.completed_at
@@ -289,13 +602,16 @@ def run_task(db: Session, user: m.User, task_id: str) -> dict:
 
 
 def run_cycle(db: Session, user: m.User) -> dict:
-    """One ongoing-duty cycle: each active agent runs its next queued
+    """One workforce cycle: each active agent runs its next queued
     task; an agent with an empty queue gets its ongoing duty reseeded.
-    This is how the team keeps working after the app/website is done."""
+    This is how the workforce keeps working after launch — including
+    proactive bug sweeps and Nova's idea research."""
     agents = ensure_team(db)
     ran = []
     for agent in agents:
         if agent.status == "paused":
+            ran.append({"agent": agent.name, "role_key": agent.role_key,
+                        "skipped": "paused"})
             continue
         task = (db.query(m.AgentTask)
                 .filter(m.AgentTask.agent_id == agent.id,
@@ -306,13 +622,37 @@ def run_cycle(db: Session, user: m.User) -> dict:
             title, kind, detail = ONGOING_TASKS[agent.role_key]
             task = m.AgentTask(agent_id=agent.id, title=title, task_type=kind,
                                status="queued", priority=0,
-                               payload={"detail": detail, "ongoing": True})
+                               payload={"detail": detail, "ongoing": True,
+                                        "risk": risk_policy.classify_action(kind, {"detail": detail})})
             db.add(task)
             db.commit()
             db.refresh(task)
         try:
-            ran.append({"agent": agent.name, "task": run_task(db, user, str(task.id))})
+            ran.append({"agent": agent.name, "role_key": agent.role_key,
+                        "task": run_task(db, user, str(task.id))})
         except HTTPException as exc:
-            ran.append({"agent": agent.name, "error": str(exc.detail)[:200]})
-    return {"ran": ran, "note": "Ongoing duties reseed automatically; "
-                                "the team keeps working after launch."}
+            ran.append({"agent": agent.name, "role_key": agent.role_key,
+                        "error": str(exc.detail)[:300]})
+        except Exception as exc:  # noqa: BLE001 - one agent never breaks the cycle
+            db.rollback()
+            ran.append({"agent": agent.name, "role_key": agent.role_key,
+                        "error": f"{type(exc).__name__}: {exc}"[:300]})
+    return {"ran": ran,
+            "agents": len(agents),
+            "note": "Ongoing duties reseed automatically; low-risk work ran, "
+                    "approval-required work queued ApprovalItems."}
+
+
+def last_run_at(db: Session) -> dt.datetime | None:
+    """Most recent workforce task start (cron throttle)."""
+    ensure_team(db)
+    agent_ids = [a.id for a in db.query(m.Agent)
+                 .filter(m.Agent.role_key.in_(ROLE_KEYS)).all()]
+    row = (db.query(m.AgentTask)
+           .filter(m.AgentTask.agent_id.in_(agent_ids),
+                   m.AgentTask.started_at.isnot(None))
+           .order_by(m.AgentTask.started_at.desc()).first())
+    if row is None or row.started_at is None:
+        return None
+    started = row.started_at
+    return started if started.tzinfo else started.replace(tzinfo=dt.timezone.utc)

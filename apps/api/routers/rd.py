@@ -401,15 +401,11 @@ def decide_approval_queue(
         raise HTTPException(status_code=404, detail="Approval not found")
     if item.status != "pending":
         raise HTTPException(status_code=422, detail=f"approval item is {item.status}")
-    item.status = payload.decision
-    item.decided_by = owner.email
-    item.decided_at = _utcnow()
-    db.add(m.AuditLog(
-        user_id=owner.id, action=f"approval.{payload.decision}",
-        resource_type="approval_item", resource_id=str(item.id), status="success",
-    ))
-    db.commit()
-    db.refresh(item)
+    # Same execution dispatch as PATCH /owner/approvals (promo publish,
+    # workforce task, idea build queue, ...); reject discards.
+    from core import approvals as approvals_core
+    result = approvals_core.decide_approval(db, owner, item, payload.decision)
+    item = result["item"]
     return s.ApprovalQueueItemOut(
         id=str(item.id), kind=item.kind, title=item.title, detail=item.detail,
         risk=item.risk, status=item.status, created_at=item.created_at,

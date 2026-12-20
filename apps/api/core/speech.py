@@ -52,13 +52,26 @@ VOICE_PROFILES: dict[str, dict] = {
                  "rate": 0.96, "pitch": 1.1, "persona": "the Designer Agent who guards the Galaxy theme of Magic of AI"},
     "release": {"label": "Release Agent", "browser_voice": "Microsoft Roger Online (Natural) - English (United States)",
                 "rate": 0.94, "pitch": 0.85, "persona": "the Release Agent who tracks Magic of AI launch readiness"},
+    "learning": {"label": "Learning Agent", "browser_voice": "Microsoft Ava Online (Natural) - English (United States)",
+                 "rate": 0.97, "pitch": 1.0, "persona": "the Learning Agent who distills lessons into the Magic of AI memory banks"},
+    "ops": {"label": "Ops / Health Agent", "browser_voice": "Microsoft Brian Online (Natural) - English (United States)",
+            "rate": 1.0, "pitch": 0.85, "persona": "the Ops/Health Agent who watches Magic of AI key health, evals and errors and queues fixes"},
+    "promo": {"label": "Promo Agent", "browser_voice": "Microsoft Emma Online (Natural) - English (United States)",
+              "rate": 1.03, "pitch": 1.1, "persona": "the Promo Agent who drafts Magic of AI promotion copy for owner approval and never posts"},
+    "finance": {"label": "Finance-watch Agent", "browser_voice": "Microsoft Andrew Online (Natural) - English (United States)",
+                "rate": 0.95, "pitch": 0.8, "persona": "the Finance-watch Agent who reports Magic of AI revenue and costs read-only and never moves money"},
+    "support": {"label": "Support Agent", "browser_voice": "Microsoft Sonia Online (Natural) - English (United States)",
+                "rate": 0.98, "pitch": 1.05, "persona": "the Support Agent who drafts Magic of AI support replies for owner review"},
+    "nova": {"label": "Nova — Idea Agent", "browser_voice": "Microsoft Aria Online (Natural) - English (United States)",
+             "rate": 1.02, "pitch": 1.15, "persona": "Nova, the Idea Agent who researches trends and pitches ranked ideas for Magic of AI"},
     "companion": {"label": "Companion (default)", "browser_voice": "Microsoft Ana Online (Natural) - English (United States)",
                   "rate": 1.0, "pitch": 1.15, "persona": "a friendly AI companion inside Magic of AI"},
     "member_agent": {"label": "My Agent (default)", "browser_voice": "Microsoft Davis Online (Natural) - English (United States)",
                      "rate": 1.0, "pitch": 0.95, "persona": "a personal AI agent inside Magic of AI"},
 }
 
-OWNER_ONLY_SPEAKERS = {"brain", "builder", "tester", "researcher", "designer", "release"}
+OWNER_ONLY_SPEAKERS = {"brain", "builder", "tester", "researcher", "designer", "release",
+                       "learning", "ops", "promo", "finance", "support", "nova"}
 
 
 def _assignments(db: Session) -> dict:

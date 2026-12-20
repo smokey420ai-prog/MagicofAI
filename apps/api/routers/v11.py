@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import builder_team, plans, speech, v11
+from core import builder_team, plans, speech, v11, workforce_talk
 from core.deps import get_db
 from core.security import get_current_user, require_owner
 
@@ -347,6 +347,7 @@ class BuilderTaskIn(BaseModel):
     detail: str = Field(default="", max_length=2000)
     kind: str = "proposal"
     priority: int = 1
+    payload: dict | None = None
 
 
 class BuilderStatusIn(BaseModel):
@@ -364,7 +365,8 @@ def builder_team_assign(payload: BuilderTaskIn,
                         _owner: m.User = Depends(require_owner),
                         db: Session = Depends(get_db)):
     return builder_team.assign_task(db, payload.role_key, payload.title,
-                                    payload.detail, payload.kind, payload.priority)
+                                    payload.detail, payload.kind, payload.priority,
+                                    payload=payload.payload)
 
 
 @router.post("/v1/owner/builder-team/tasks/{task_id}/run")
@@ -392,6 +394,56 @@ def builder_team_cycle(owner: m.User = Depends(require_owner),
                        db: Session = Depends(get_db)):
     """Run one ongoing-duty cycle for the whole team."""
     return builder_team.run_cycle(db, owner)
+
+
+# ------------------------------------------- Agent Workforce (owner-only)
+@router.get("/v1/owner/workforce")
+def workforce_overview(_owner: m.User = Depends(require_owner),
+                       db: Session = Depends(get_db)):
+    """Roster + task board + risk policy + pre-approval status."""
+    return builder_team.workforce_overview(db)
+
+
+@router.post("/v1/owner/workforce/run-now")
+def workforce_run_now(owner: m.User = Depends(require_owner),
+                      db: Session = Depends(get_db)):
+    """Run one cycle for the whole workforce right now."""
+    return builder_team.run_cycle(db, owner)
+
+
+@router.post("/v1/owner/workforce/tasks", status_code=201)
+def workforce_assign(payload: BuilderTaskIn,
+                     _owner: m.User = Depends(require_owner),
+                     db: Session = Depends(get_db)):
+    return builder_team.assign_task(db, payload.role_key, payload.title,
+                                    payload.detail, payload.kind, payload.priority,
+                                    payload=payload.payload)
+
+
+class WorkforceTalkIn(BaseModel):
+    text: str | None = Field(default=None, max_length=4000)
+    audio_b64: str | None = None
+    filename: str = "audio.webm"
+    confirm: bool = False
+    pending_confirmation: dict | None = None
+    speak: bool = True
+
+
+@router.post("/v1/owner/workforce/{role_key}/talk")
+def workforce_talk_endpoint(role_key: str, payload: WorkforceTalkIn,
+                            owner: m.User = Depends(require_owner),
+                            db: Session = Depends(get_db)):
+    """Speech-to-speech with one workforce agent (owner-only).
+
+    Text or audio in; reply in role with task/status context, spoken
+    in the agent's voice preset. Voice approve/reject returns
+    pending_confirmation and executes only on confirm=true; money and
+    credentials are never handled by voice."""
+    return workforce_talk.talk(
+        db, owner, role_key, text=payload.text, audio_b64=payload.audio_b64,
+        filename=payload.filename, confirm=payload.confirm,
+        pending_confirmation=payload.pending_confirmation,
+        speak_reply=payload.speak)
 
 
 # ------------------------------------------------- Speech for everyone

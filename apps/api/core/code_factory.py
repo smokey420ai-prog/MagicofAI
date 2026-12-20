@@ -156,6 +156,12 @@ def advance_pipeline(db: Session, owner: m.User, task: m.CodingTask, *,
     db.commit()
     db.refresh(task)
     result["task_status"] = task.status
+    if step == "approval" and result.get("approval_item_id"):
+        from . import approvals as _approvals
+        _approvals.notify_owner(db, f"Approval needed: Approve: {task.title}",
+                                "Code Factory change is waiting on the "
+                                "approval board; no deploy without approval.",
+                                owner=owner)
     return result
 
 

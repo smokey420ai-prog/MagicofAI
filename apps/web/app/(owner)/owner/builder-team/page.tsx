@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BuilderTeamClient } from "@/components/BuilderTeamClient";
 
 export const metadata = { title: "Builder Agent Team" };
@@ -19,6 +20,19 @@ export default function Page() {
           launch. Members never see this page.
         </p>
       </section>
+      <Link
+        href="/owner/workforce"
+        className="glass epic-card flex flex-wrap items-center justify-between gap-3 p-4 transition hover:border-fuchsia-500/40"
+      >
+        <span>
+          <span className="font-semibold text-white">🤖 Agent Workforce</span>
+          <span className="mt-0.5 block text-sm text-slate-400">
+            The whole team in one place — task board, Idea Agent pitches,
+            low-risk policy and your approval buttons.
+          </span>
+        </span>
+        <span className="font-medium text-fuchsia-300">Open workforce →</span>
+      </Link>
       <BuilderTeamClient />
     </div>
   );

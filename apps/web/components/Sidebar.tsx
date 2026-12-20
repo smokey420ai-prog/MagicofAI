@@ -111,6 +111,7 @@ const OWNER_NAV: NavItem[] = [
   { href: "/owner/brain-core", label: "Brain Core", icon: "🧙" },
   { href: "/owner/ai-network", label: "AI Network", icon: "🕸️" },
   { href: "/owner/builder-team", label: "Builder Team", icon: "🛠️" },
+  { href: "/owner/workforce", label: "Agent Workforce", icon: "🤖" },
   { href: "/owner/keyforge", label: "KeyForge", icon: "🔑" },
   { href: "/owner/revenue", label: "Revenue", icon: "💰" },
   { href: "/owner/earnings", label: "Owner Earnings", icon: "🏆" },

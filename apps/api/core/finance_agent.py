@@ -655,6 +655,10 @@ def request_payout(db: Session, owner: m.User, amount_cents: int, destination_id
     db.commit()
     db.refresh(withdrawal)
     db.refresh(approval)
+    from . import approvals as _approvals
+    _approvals.notify_owner(db, f"Approval needed: {approval.title}",
+                            "Payout request is waiting; no money moves "
+                            "without your approval + passkey path.", owner=owner)
     return {
         "withdrawal_id": str(withdrawal.id),
         "amount_cents": amount_cents,

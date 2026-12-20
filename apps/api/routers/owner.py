@@ -414,21 +414,14 @@ def decide_approval(
         raise HTTPException(status_code=404, detail="Approval not found")
     if payload.status not in ("approved", "rejected"):
         raise HTTPException(status_code=422, detail="invalid status")
-    approval.status = payload.status
-    approval.decided_by = owner.email
-    approval.decided_at = _utcnow()
-    db.add(
-        m.AuditLog(
-            user_id=owner.id,
-            action=f"approval.{payload.status}",
-            resource_type="approval_item",
-            resource_id=str(approval.id),
-            status="success",
-        )
-    )
-    db.commit()
-    db.refresh(approval)
-    return s.ApprovalOut.model_validate(approval)
+    # Approving EXECUTES the item (upgrade apply, promo publish, code
+    # staging, workforce task, idea build queue); rejecting discards.
+    # Already-decided items 409 and never re-execute.
+    from core import approvals as approvals_core
+    result = approvals_core.decide_approval(db, owner, approval, payload.status)
+    out = s.ApprovalOut.model_validate(result["item"])
+    out.execution = result["execution"]
+    return out
 
 
 # ------------------------------------------------------------------- flags ---

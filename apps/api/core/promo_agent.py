@@ -284,6 +284,10 @@ def draft_promo(
     db.commit()
     db.refresh(asset)
     db.refresh(approval)
+    from . import approvals as _approvals
+    _approvals.notify_owner(db, f"Approval needed: {approval.title}",
+                            "Promo draft is waiting on the approval board; "
+                            "nothing is posted until you approve.")
     return draft_out(db, asset, approval_id=str(approval.id))
 
 

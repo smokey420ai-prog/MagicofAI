@@ -1,0 +1,371 @@
+"""Approval execution (Dec 20, 2026 owner direction).
+
+Approving an ``ApprovalItem`` now EXECUTES it (previously PATCH only
+flipped status): dispatch by kind / payload action to the real
+existing mechanism — upgrade proposals decide+apply, promo drafts
+publish through the promo path, code changes advance the Code
+Factory pipeline to staged release, workforce tasks run, ideas queue
+a Builder build task. Rejecting discards (+ preference learning for
+ideas). Decisions are idempotent: an already-decided item is a 409.
+
+Hard bounds stay hard: payouts/money movement are recorded as
+approved but never executed here (withdrawals keep their passkey-
+gated path), refunds are refused by the no-refund policy, and
+blocked risk-policy actions refuse execution even if approved.
+
+The owner gets a system ``Notification`` on every new approval item
+created through :func:`create_approval` and on every decision.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import uuid
+
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
+
+import db_models as m
+
+from . import risk_policy
+
+
+def _utcnow() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def _owner_user(db: Session, owner: m.User | None = None) -> m.User | None:
+    if owner is not None:
+        return owner
+    return (db.query(m.User).filter(m.User.role == "owner")
+            .order_by(m.User.created_at.asc()).first())
+
+
+def notify_owner(db: Session, title: str, body: str,
+                 owner: m.User | None = None) -> bool:
+    """Best-effort system notification to the owner. Never raises —
+    a notification failure must not fail the approval action."""
+    try:
+        target = _owner_user(db, owner)
+        if target is None:
+            return False
+        db.add(m.Notification(user_id=target.id, type="system",
+                              title=title[:255], body=body[:2000]))
+        db.commit()
+        return True
+    except Exception:  # noqa: BLE001
+        db.rollback()
+        return False
+
+
+def create_approval(db: Session, owner: m.User | None, *, title: str,
+                    kind: str, detail: str | None = None,
+                    payload: dict | None = None,
+                    requested_by: str | None = None,
+                    risk: str | None = None) -> m.ApprovalItem:
+    """Create a pending ApprovalItem + notify the owner."""
+    item = m.ApprovalItem(title=title[:255], kind=kind, status="pending",
+                          risk=risk, detail=detail, payload=payload or {},
+                          requested_by=requested_by)
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    notify_owner(db, f"Approval needed: {item.title}",
+                 f"{kind} approval is waiting on the owner board. "
+                 f"{(detail or '')[:400]}", owner=owner)
+    return item
+
+
+def _audit(db: Session, owner: m.User, action: str, item: m.ApprovalItem,
+           status: str = "success", details: dict | None = None) -> None:
+    db.add(m.AuditLog(user_id=owner.id, action=action,
+                      resource_type="approval_item",
+                      resource_id=str(item.id), status=status,
+                      details={"kind": item.kind, **(details or {})}))
+
+
+def _as_uuid(raw) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(str(raw))
+    except (ValueError, TypeError, AttributeError):
+        return None
+
+
+# ------------------------------------------------------------ pre-checks
+def _precheck(db: Session, owner: m.User, item: m.ApprovalItem,
+              decision: str) -> None:
+    """Refuse (422, item stays pending) when approval cannot execute."""
+    payload = item.payload or {}
+    if decision != "approved":
+        return
+    classification = risk_policy.classify_action(
+        payload.get("action") or item.kind, payload)
+    if classification["risk"] == "blocked":
+        raise HTTPException(
+            status_code=422,
+            detail="Blocked by risk policy — cannot execute: "
+                   + "; ".join(classification["reasons"]))
+    if item.kind == "upgrade_proposal":
+        from . import upgrade_proposals as up
+        pid = _as_uuid(payload.get("proposal_id"))
+        proposal = db.get(m.UpgradeProposal, pid) if pid else None
+        if proposal is None:
+            raise HTTPException(status_code=422,
+                                detail="Upgrade proposal not found for this approval.")
+        if proposal.status != "proposed":
+            raise HTTPException(
+                status_code=422,
+                detail=f"Upgrade proposal is {proposal.status}; only 'proposed' can be approved.")
+        if not (proposal.test_results or {}).get("ok"):
+            raise HTTPException(
+                status_code=422,
+                detail="Cannot approve: the proposal has no passing test-gate "
+                       "result. Reject it or re-run the gate first.")
+        violations = up.validate_proposal_files(proposal.files or [])
+        if violations:
+            raise HTTPException(status_code=422,
+                                detail="Proposal violates safety bounds: "
+                                       + "; ".join(violations))
+    if item.kind in ("promo_publish", "promo_post", "promo_ad"):
+        from . import promo_agent
+        asset_id = payload.get("asset_id")
+        if asset_id and promo_agent.get_draft(db, owner, asset_id) is None:
+            raise HTTPException(status_code=422,
+                                detail="Promo draft not found for this approval.")
+
+
+# -------------------------------------------------------------- dispatch
+def _dispatch_approve(db: Session, owner: m.User, item: m.ApprovalItem) -> dict:
+    payload = item.payload or {}
+    kind = item.kind
+
+    if kind == "upgrade_proposal":
+        from . import upgrade_proposals as up
+        proposal = db.get(m.UpgradeProposal, _as_uuid(payload.get("proposal_id")))
+        # decide_proposal mirrors the decision onto this item; apply is
+        # the real execution (backups + post-apply gate + rollback).
+        up.decide_proposal(db, owner, proposal, "approved")
+        result = up.apply_proposal(db, owner, proposal)
+        return {"executed": True, "action": "upgrade_applied",
+                "proposal_id": str(proposal.id), "version": result.get("version"),
+                "files": result.get("files"), "gate_ok": bool((result.get("gate") or {}).get("ok"))}
+
+    if kind in ("promo_publish", "promo_post", "promo_ad"):
+        from . import promo_agent
+        asset_id = payload.get("asset_id")
+        if not asset_id:
+            return {"executed": False, "action": "promo_publish",
+                    "note": "No draft asset on this approval; nothing published."}
+        # Item is already marked approved, so publish_draft's gate passes.
+        result = promo_agent.publish_draft(db, owner, asset_id)
+        return {"executed": True, "action": "promo_published",
+                "asset_id": str(asset_id),
+                "publication_id": result.get("publication_id"),
+                "posted_externally": result.get("posted_externally", False),
+                "note": result.get("note")}
+
+    if kind == "code_change":
+        from . import code_factory
+        task_id = _as_uuid(payload.get("coding_task_id"))
+        task = db.get(m.CodingTask, task_id) if task_id else None
+        if task is None:
+            return {"executed": False, "action": "code_change",
+                    "note": "Code Factory task not found; approval recorded only."}
+        result = code_factory.advance_pipeline(db, owner, task, step="staged_release")
+        return {"executed": True, "action": "code_change_staged",
+                "coding_task_id": str(task.id),
+                "deployment_id": result.get("deployment_id"),
+                "note": "Advanced to staged release (staging only — no "
+                        "production deploy without a separate release step)."}
+
+    if kind == "workforce_task":
+        from . import builder_team
+        task_id = payload.get("task_id")
+        if not task_id:
+            return {"executed": False, "action": "workforce_task",
+                    "note": "No workforce task on this approval; nothing ran."}
+        result = builder_team.run_task(db, owner, str(task_id), approved=True)
+        return {"executed": result.get("status") == "completed",
+                "action": "workforce_task_ran", "task": result}
+
+    if kind == "idea":
+        from . import builder_team, idea_agent
+        idea = payload.get("idea") or {}
+        title = str(idea.get("title") or item.title)[:200]
+        detail = (f"Build Nova's approved idea. Pitch: {idea.get('pitch') or ''}\n"
+                  f"Effort {idea.get('effort')} · impact {idea.get('impact')} · "
+                  f"risk {idea.get('risk')}. Evidence: {idea.get('evidence') or ''}\n"
+                  f"Sources: {payload.get('sources') or []}\n"
+                  "Draft the implementation plan first; code only through Code "
+                  "Factory staging + upgrade-proposal approval bounds. Free/cloud "
+                  "only, Studio = everything, no refunds.")
+        task = builder_team.assign_task(
+            db, "builder-builder", f"Build idea: {title}"[:255], detail,
+            kind="proposal", priority=2)
+        preference = idea_agent.record_preference(db, owner, idea, "approved")
+        return {"executed": True, "action": "idea_build_queued",
+                "build_task_id": task["id"], "build_task": task,
+                "preference_learning": preference,
+                "note": "Builder build task queued; implementation still "
+                        "stages through Code Factory + approval bounds."}
+
+    if kind == "bug_fix":
+        from . import builder_team
+        finding = payload.get("finding") or {}
+        if finding.get("fix_class") in ("credentials", "money", "financial"):
+            return {"executed": False, "action": "bug_fix_owner_manual",
+                    "note": "Approved and recorded. Credential/money fixes "
+                            "stay owner-manual (secure entry / passkey path); "
+                            "agents never touch credentials or move money."}
+        task = builder_team.assign_task(
+            db, finding.get("assign_to") or "builder-builder",
+            str(finding.get("title") or item.title)[:255],
+            str(finding.get("detail") or item.detail or ""),
+            kind="proposal", priority=2,
+            payload={"approved_bug_fix": finding})
+        return {"executed": True, "action": "bug_fix_queued",
+                "task_id": task["id"], "task": task,
+                "note": "Fix task queued; code stages through Code Factory "
+                        "+ upgrade-proposal approval bounds."}
+
+    if kind in ("payout", "withdrawal", "money_movement"):
+        return {"executed": False, "action": "money_movement_recorded",
+                "money_moved": False,
+                "note": "Approval recorded. Money never moves from the "
+                        "approval board — withdrawals execute only through "
+                        "the passkey-gated withdrawal path."}
+
+    if kind in ("refund", "create_refund", "credit_refund"):
+        return {"executed": False, "action": "refund_refused",
+                "note": "No-refund policy: refunds are never executed in-app."}
+
+    return {"executed": True, "action": "generic",
+            "note": "Approved and marked executed (no automated executor "
+                    f"for kind '{kind}')."}
+
+
+def _dispatch_reject(db: Session, owner: m.User, item: m.ApprovalItem) -> dict:
+    payload = item.payload or {}
+    kind = item.kind
+    discarded: dict = {"executed": False, "action": "discarded", "kind": kind}
+
+    if kind == "upgrade_proposal":
+        from . import upgrade_proposals as up
+        proposal = db.get(m.UpgradeProposal, _as_uuid(payload.get("proposal_id")))
+        if proposal is not None and proposal.status == "proposed":
+            up.decide_proposal(db, owner, proposal, "rejected")
+            discarded["proposal_id"] = str(proposal.id)
+            discarded["proposal_status"] = "rejected"
+    elif kind in ("promo_publish", "promo_post", "promo_ad"):
+        from . import promo_agent
+        asset = promo_agent.get_draft(db, owner, payload.get("asset_id")) \
+            if payload.get("asset_id") else None
+        if asset is not None:
+            meta = dict(asset.meta or {})
+            meta["published"] = False
+            meta["rejected"] = True
+            asset.meta = meta
+            db.commit()
+            discarded["asset_id"] = str(asset.id)
+            discarded["note"] = "Promo draft discarded; nothing published."
+    elif kind == "workforce_task" and payload.get("task_id"):
+        task = db.get(m.AgentTask, _as_uuid(payload.get("task_id")))
+        if task is not None and task.status in ("queued", "awaiting_approval"):
+            task.status = "cancelled"
+            task.completed_at = _utcnow()
+            task.result = {**(task.result or {}),
+                           "discarded": "Owner rejected the approval; task cancelled."}
+            db.commit()
+            discarded["task_id"] = str(task.id)
+            discarded["task_status"] = "cancelled"
+    elif kind == "idea":
+        from . import idea_agent
+        idea = payload.get("idea") or {}
+        discarded["preference_learning"] = idea_agent.record_preference(
+            db, owner, idea, "rejected")
+        discarded["note"] = ("Idea discarded; preference recorded in the "
+                             "experience bank so Nova learns from the choice.")
+    elif kind == "code_change" and payload.get("coding_task_id"):
+        task = db.get(m.CodingTask, _as_uuid(payload.get("coding_task_id")))
+        if task is not None and task.status in ("queued", "running"):
+            task.status = "failed"
+            db.commit()
+            discarded["coding_task_id"] = str(task.id)
+            discarded["note"] = "Code Factory task discarded; nothing staged/applied."
+    return discarded
+
+
+def decide_approval(db: Session, owner: m.User, item: m.ApprovalItem,
+                    decision: str) -> dict:
+    """Decide + execute one approval item. Returns
+    ``{"item": item, "status": ..., "execution": {...}}``.
+
+    Idempotent: already-decided items raise 409 and never re-execute.
+    Execution failures are recorded on the item payload and returned
+    honestly instead of raising after the decision is recorded.
+    """
+    if decision not in ("approved", "rejected"):
+        raise HTTPException(status_code=422, detail="decision must be approved|rejected")
+    if item.status != "pending":
+        raise HTTPException(
+            status_code=409,
+            detail=f"Approval already {item.status}; decisions are final "
+                   "and never re-execute.")
+    _precheck(db, owner, item, decision)
+
+    # Upgrade proposals mirror the decision themselves in
+    # decide_proposal; every other kind is marked here first so
+    # executors that check approval status (promo publish) pass.
+    if not (decision == "approved" and item.kind == "upgrade_proposal") and \
+            not (decision == "rejected" and item.kind == "upgrade_proposal"):
+        item.status = decision
+        item.decided_by = owner.email
+        item.decided_at = _utcnow()
+        db.commit()
+        db.refresh(item)
+
+    try:
+        execution = (_dispatch_approve(db, owner, item) if decision == "approved"
+                     else _dispatch_reject(db, owner, item))
+        execution.setdefault("ok", True)
+    except HTTPException as exc:
+        db.rollback()
+        execution = {"ok": False, "executed": False,
+                     "error": str(exc.detail)[:500], "status_code": exc.status_code}
+    except Exception as exc:  # noqa: BLE001 - recorded, never hidden
+        db.rollback()
+        execution = {"ok": False, "executed": False,
+                     "error": f"{type(exc).__name__}: {exc}"[:500]}
+
+    db.refresh(item)
+    if item.status == "pending":
+        # decide_proposal path failed before mirroring — decision stands
+        # only if execution actually ran; otherwise leave it pending.
+        if execution.get("ok"):
+            item.status = decision
+            item.decided_by = owner.email
+            item.decided_at = _utcnow()
+    payload = dict(item.payload or {})
+    payload["execution"] = {**execution, "decision": decision,
+                            "decided_by": owner.email,
+                            "decided_at": _utcnow().isoformat()}
+    item.payload = payload
+    _audit(db, owner, f"approval.{decision}", item,
+           status="success" if execution.get("ok") else "failure",
+           details={"execution_action": execution.get("action"),
+                    "executed": execution.get("executed")})
+    db.commit()
+    db.refresh(item)
+    notify_owner(
+        db, f"Approval {decision}: {item.title}",
+        f"{item.kind} was {decision}."
+        + (f" Execution: {execution.get('action')}."
+           if execution.get("ok") else
+           f" Execution failed: {execution.get('error', 'unknown')[:300]}"),
+        owner=owner)
+    return {"item": item, "status": item.status, "execution": execution}
+
+
+def execute_approval(db: Session, owner: m.User, item: m.ApprovalItem) -> dict:
+    """Approve + execute (the spec entry point). See decide_approval."""
+    return decide_approval(db, owner, item, "approved")

@@ -32,7 +32,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 import db_models as m
-from core import brain_cycle, promo_team
+from core import brain_cycle, builder_team, promo_team
 from core.config import settings
 from core.deps import get_db, get_user_by_email
 
@@ -88,9 +88,27 @@ def brain_cycle_tick(request: Request, db: Session = Depends(get_db)):
                     "status": result["status"]})
     else:
         skipped.append("app_upgrade_not_due")
+    # Agent Workforce rides this same tick (no new Vercel cron config):
+    # one cycle when the last workforce run is 2h+ old. Low-risk work
+    # runs; approval-required work queues ApprovalItems; a workforce
+    # failure never breaks the brain-cycle tick.
+    try:
+        last = builder_team.last_run_at(db)
+        if last is None or (now - last) >= dt.timedelta(hours=2):
+            cycle = builder_team.run_cycle(db, owner)
+            ran.append({"kind": "workforce", "agents": cycle["agents"],
+                        "completed": sum(1 for r in cycle["ran"]
+                                         if (r.get("task") or {}).get("status") == "completed"),
+                        "awaiting_approval": sum(1 for r in cycle["ran"]
+                                                 if (r.get("task") or {}).get("status") == "awaiting_approval")})
+        else:
+            skipped.append("workforce_not_due")
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        skipped.append(f"workforce_failed:{type(exc).__name__}")
     return {"ok": True, "ran": ran, "skipped": skipped,
             "note": ("Daily Vercel Cron tick (Hobby plan limit: once/day). "
-                     "Due intervals enforced here: self-update 2h, app-upgrade 24h.")}
+                     "Due intervals enforced here: self-update 2h, app-upgrade 24h, workforce 2h.")}
 
 
 @router.get("/promo-team")

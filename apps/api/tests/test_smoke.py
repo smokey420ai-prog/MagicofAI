@@ -5346,8 +5346,12 @@ def test_builder_team_owner_only_and_tasks():
     r = client.get("/v1/owner/builder-team", headers=owner)
     assert r.status_code == 200, r.text
     team = {a["role_key"]: a for a in r.json()["team"]}
+    # Dec 20, 2026: builder team expanded into the full Agent Workforce.
     assert set(team) == {"builder-builder", "builder-tester", "builder-researcher",
-                         "builder-designer", "builder-release"}, team.keys()
+                         "builder-designer", "builder-release",
+                         "workforce-learning", "workforce-ops", "workforce-promo",
+                         "workforce-finance", "workforce-support",
+                         "workforce-idea"}, team.keys()
     assert all(a["ongoing_duty"] and a["speaker"] for a in team.values())
     # Seeded real tasks exist; run the tester health check for real.
     health = next(t for t in team["builder-tester"]["tasks"] if t["kind"] == "health")

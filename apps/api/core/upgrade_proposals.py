@@ -596,6 +596,15 @@ def create_proposal(
            {"title": title, "category": category, "gate_ok": bool(test_results.get("ok"))})
     db.commit()
     db.refresh(proposal)
+    try:
+        from . import approvals as _approvals
+        _approvals.notify_owner(db, f"Approval needed: Upgrade proposal: {title}",
+                                "Upgrade proposal is staged on the approval "
+                                "board (test gate "
+                                + ("passed" if test_results.get("ok") else "not passed")
+                                + ").", owner=owner)
+    except Exception:  # noqa: BLE001 - notification never breaks proposals
+        pass
     return proposal
 
 

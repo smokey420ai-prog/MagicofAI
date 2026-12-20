@@ -17,7 +17,7 @@ export default function Page() {
       <div>
         <h1 className="page-title">✅ Approval Buttons</h1>
         <p className="page-sub">
-          Your agents and AI assistants wait here for your word — promo posts, ads,
+          Your agents and AI assistants wait here for your word — Idea Agent pitches, bug fixes, promo posts, ads,
           publishing, upgrades and money movements. Approve runs only that item;
           Reject discards it. Nothing external or destructive ships without you.
         </p>
