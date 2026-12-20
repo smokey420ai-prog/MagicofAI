@@ -77,7 +77,26 @@ _ROWS = [
  ("fal_trial","fal.ai","dev_ai","trial_credits","trial credits media models","FAL_API_KEY","","trial only"),
  ("modal_trial","Modal","dev_ai","trial_credits","monthly free compute credits","MODAL_TOKEN_ID","","serverless GPU trial"),
  ("beam_trial","Beam","dev_ai","trial_credits","free compute credits","BEAM_API_KEY","","trial only"),
+ # AY Automate (ayautomate.com) — James said ayautomatic.com; that domain
+ # did not resolve/verify Dec 20 2026, closest verified site is AY
+ # Automate agency free directory (395 models) + free tools. No public
+ # API found; catalog/link only, no scraping. NVIDIA/SambaNova entries
+ # in their directory stay excluded by owner direction.
+ ("ay_free_models_directory","AY Automate Free AI Models Directory (395 models)","directory","permanent_free","free directory of free LLM APIs with limits/catches: ayautomate.com/free-models","","","directory only, no API; verify each provider terms; NVIDIA/SambaNova excluded"),
+ ("ay_ai_first_scorecard","AY AI-First Scorecard","automation","permanent_free","free quiz: score how AI-first your company is","","","web tool, no API found"),
+ ("ay_claude_md_examples","AY CLAUDE.md / AGENTS.md Examples","dev_ai","permanent_free","search/copy real CLAUDE.md + AGENTS.md from public GitHub","","","respect source repo licenses"),
+ ("ay_grok_bot_examples","AY Grok Bot Examples","automation","permanent_free","copyable Grok Bot prompts by job","","","prompts only"),
+ ("ay_jev_builds","AY Jev Builds Directory","directory","permanent_free","1,300+ real builds directory","","","directory only"),
+ ("ay_skills_agents","AY Skills and Agents Directory","dev_ai","permanent_free","skills/subagents their engineers run, explained","","","directory only"),
+ ("ay_skills_github","Ay-Skills (GitHub)","dev_ai","self_host_free","open-source Claude Code skills, free to copy","","","check repo license"),
+ ("ay_sheal","sheal (GitHub)","dev_ai","self_host_free","open-source self-healing loop for coding agents","","","check repo license"),
+ ("ay_session_porter","session-porter (GitHub)","dev_ai","self_host_free","move coding session Claude Code <-> Codex CLI","","","check repo license"),
+ ("ay_framework","AY Framework (GitHub)","automation","self_host_free","open-source agent swarm plan/build/review/test/ship with human gates","","","check repo license"),
+ ("ay_sandshell","sandshell (GitHub)","dev_ai","self_host_free","sandbox/guardrails/audit for coding agents","","","check repo license"),
+ ("ay_n8n_claude_template","n8n x Claude Code template (GitHub)","automation","self_host_free","seven n8n skills + MCP wired template","","","check repo license; fits our n8n"),
+ ("ay_playbook","AI-First Company Playbook + guides","directory","permanent_free","free playbook, FDE roadmap, 52-day Claude Code challenge","","","reading/guides"),
 ]
+
 CATALOG=[{"id":r[0],"name":r[1],"category":r[2],"free_kind":r[3],"free_terms":r[4],
           "slot":r[5],"base_url":r[6],"caution":r[7],
           "adapter":"openai_compat_chat" if r[6] else "catalog_slot",
