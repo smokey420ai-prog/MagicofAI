@@ -36,6 +36,7 @@ class CheckoutOut(BaseModel):
     checkout_url: str
     plan: PlanOut
     stub: bool = True
+    payment_method_types: list[str] = []
     note: str = "STUB checkout — no real charge. Supply real Stripe keys to take real payments."
 
 

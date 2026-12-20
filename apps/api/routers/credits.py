@@ -65,6 +65,7 @@ def buy_credits(payload: BuyIn, user: m.User = Depends(get_current_user),
     return {
         "session_id": session["id"],
         "checkout_url": session["url"],
+        "payment_method_types": session.get("payment_method_types") or [],
         "credits": payload.credits,
         "price_cents": credits.CREDIT_PACKS[payload.credits],
         "note": ("Real Stripe Checkout. Credits are granted only after the "
