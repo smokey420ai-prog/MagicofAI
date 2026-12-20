@@ -332,6 +332,27 @@ class Settings(BaseSettings):
     GITHUB_MCP_TOKEN: str = ""
     SENTRY_MCP_TOKEN: str = ""
     MCP_SERVERS_JSON: str = ""
+    # n8n workflow automation (Dec 20, 2026): owner self-host (free
+    # Community Edition) or Cloud trial-then-paid; nothing bought.
+    # Presence only in KeyForge; values in Vercel env, never chat.
+    # N8N_ALLOW_LOCALHOST=true only for a local self-host (dev).
+    N8N_BASE_URL: str = ""
+    N8N_API_KEY: str = ""
+    N8N_WEBHOOK_SECRET: str = ""
+    N8N_ALLOW_LOCALHOST: str = ""
+    # SAP intelligence slots (enterprise paid; trial/sandbox only, no signup/spending)
+    SAP_JOULE_BASE_URL: str = ""
+    SAP_JOULE_CLIENT_ID: str = ""
+    SAP_JOULE_CLIENT_SECRET: str = ""
+    SAP_AI_CORE_BASE_URL: str = ""
+    SAP_AI_CORE_CLIENT_ID: str = ""
+    SAP_AI_CORE_CLIENT_SECRET: str = ""
+    SAP_AI_CORE_RESOURCE_GROUP: str = ""
+    SAP_S4HANA_BASE_URL: str = ""
+    SAP_S4HANA_API_KEY: str = ""
+    SAP_ACCELERATOR_HUB_API_KEY: str = ""
+    SAP_DATASPHERE_BASE_URL: str = ""
+    SAP_HANA_CONNECTION_STRING: str = ""
     # Terabyte-ready storage slots (free tiers; paid 1TB needs approval)
     R2_ACCOUNT_ID: str = ""
     R2_ACCESS_KEY_ID: str = ""
@@ -342,6 +363,7 @@ class Settings(BaseSettings):
     B2_BUCKET: str = ""
     SUPABASE_URL: str = ""
     SUPABASE_SERVICE_KEY: str = ""
+    SUPABASE_BUCKET: str = ""
     # Cloud storage connectors (official OAuth/API slots; TeraBox manual, no creds)
     MEGA_SESSION_TOKEN: str = ""
     PCLOUD_CLIENT_ID: str = ""
