@@ -118,22 +118,16 @@ def generate(payload: GenerateIn, user: m.User = Depends(get_current_user), db: 
         "script (formatted script text), trailer ({teaser_script, tagline, duration_s}). "
         f"Idea: {payload.idea}. Genre: {payload.genre}. Tone: {payload.tone}. "
         f"Episodes: {payload.episodes}. Original characters only, no copyrighted franchises.")
-    mark = credits.pending_mark(db)
     try:
         result = gateway.route_job(db, user, job_type="draft", tier="standard", prompt=prompt)
     except GatewayError as exc:
-        credits.refund_since(db, user, mark, "gateway_job",
-                             "gateway failure")
         raise to_http_error(exc)
     pkg, template = _parse_package(
         result.get("output") or "", payload.kind, payload.idea,
         payload.genre, payload.tone, payload.episodes)
     if result.get("stub"):
         template = True
-    if template:
-        # No real model output: the template package is free.
-        credits.refund_since(db, user, mark, "gateway_job",
-                             "template fallback — no model output")
+    # Template fallback: gateway stub was never charged.
     pkg["template_fallback"] = template
     pkg["generation_source"] = "template_fallback" if template else "ai_model"
     scenes = pkg.get("scenes") or []

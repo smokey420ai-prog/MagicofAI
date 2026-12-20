@@ -2169,7 +2169,10 @@ def require_budget(db: Session, user: m.User, media: str) -> None:
             ),
         )
     from core import credits as _credits
-    _credits.spend(db, user, "maker_image" if media == "image" else "maker_text")
+    # No-refunds policy: pre-check only here; the final charge is
+    # written when the creation row saves (success). Failures are
+    # never charged, and no credit-back/refund path exists.
+    _credits.defer_charge(db, user, "maker_image" if media == "image" else "maker_text")
 
 
 def maker_or_422(kind: str) -> dict:
@@ -2850,10 +2853,7 @@ def generate_image(
     try:
         image_bytes, content_type, url, provider, license_ = _fetch_image(full_prompt, width, height)
     except Exception:
-        from core import credits as _credits
-        _credits.refund_pending(db, user, "maker_image",
-                                "image provider failure")
-        raise
+        raise  # never charged (deferred charge only on success)
     row = m.AiCreation(
         user_id=user.id,
         kind=kind,
@@ -3561,19 +3561,13 @@ def _synthesize_voice(db: Session, user: m.User, text: str,
 
     from . import voice
 
-    # Maker already charged its advertised price; no second gateway credit.
+    # Maker charge is deferred to creation success; no gateway credit.
     try:
         result = voice.synthesize(db, user, text, charge_credits=False)
     except Exception:
-        from core import credits as _credits
-        _credits.refund_pending(db, user, "maker_text",
-                                "voice provider failure")
-        raise
+        raise  # never charged (deferred charge only on success)
     audio_b64 = result.get("audio_b64")
     if result.get("stub") or not audio_b64:
-        from core import credits as _credits
-        _credits.refund_pending(db, user, "maker_text",
-                                "voice stub — nothing generated")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=(
@@ -3630,22 +3624,16 @@ def _generate_text(db: Session, user: m.User, prompt: str) -> tuple[str, str, st
     as if it were a real AI result.
     """
     try:
-        # Maker already charged (require_budget: text = 1 credit total
-        # as advertised) — suppress the gateway_job credit on this leg.
+        # Maker charge deferred to creation success (text = 1 credit
+        # total as advertised) — suppress gateway_job credit here.
         result = gateway.route_job(db, user, job_type="draft", tier="standard", prompt=prompt,
                                    charge_credits=False)
     except gateway.GatewayError as exc:
-        from core import credits as _credits
-        _credits.refund_pending(db, user, "maker_text",
-                                "model provider failure")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=f"The AI model could not run this right now: {exc} Nothing was faked.",
         ) from exc
     if result.get("stub") or not (result.get("output") or "").strip():
-        from core import credits as _credits
-        _credits.refund_pending(db, user, "maker_text",
-                                "model stub — nothing generated")
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=(

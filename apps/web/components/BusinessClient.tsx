@@ -80,7 +80,7 @@ export default function BusinessClient() {
               <p className="mt-1 text-sm text-slate-300"><b>We need from you:</b> {s.inputs.join(" · ")}</p>
               <p className="mt-1 text-sm text-slate-300"><b>Exclusions:</b> {s.exclusions.join(" · ")}</p>
               <p className="mt-1 text-sm text-slate-300"><b>Turnaround:</b> {s.turnaround} · <b>Revisions:</b> {s.revisions}</p>
-              <p className="mt-1 text-sm text-slate-300"><b>Refund:</b> {s.refund}</p>
+              <p className="mt-1 text-sm text-slate-300"><b>No refunds:</b> {s.refund}</p>
               <p className="mt-2 text-sm font-semibold text-fuchsia-200">Price: confirmed by the owner before checkout — no price is listed until scope and costs are verified.</p>
               <button className="btn-ghost mt-3 min-h-[48px]" onClick={() => setSelected(s.id)}>{selected === s.id ? "✓ Selected" : "Select this service"}</button>
             </article>

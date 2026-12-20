@@ -93,7 +93,8 @@ def _catalog_out(row: m.ServiceCatalog) -> dict:
             "description": row.description, "deliverables": row.deliverables,
             "inputs": row.inputs, "exclusions": row.exclusions,
             "price_cents": row.price_cents, "turnaround_days": row.turnaround_days,
-            "revision_policy": row.revision_policy, "refund_policy": row.refund_policy,
+            "revision_policy": row.revision_policy,
+            "refund_policy": "No refunds — all sales are final (no-refunds policy).",
             "provider_dependencies": row.provider_dependencies, "status": row.status}
 
 

@@ -191,16 +191,11 @@ def companion_reply(db: Session, user: m.User, char: m.Character, message: str) 
         "concisely (2-5 sentences unless asked for more). Remember the conversation below.\n"
         f"Conversation so far:\n{recent or '(new conversation)'}\nUser: {message}\n{char.name}:"
     )
-    mark = credits.pending_mark(db)
     try:
         result = gateway.route_job(db, user, job_type="chat", tier="standard", prompt=prompt)
     except GatewayError as exc:
-        credits.refund_since(db, user, mark, "gateway_job",
-                             "gateway failure")
         raise to_http_error(exc)
-    if result.get("stub"):
-        credits.refund_since(db, user, mark, "gateway_job",
-                             "model stub — no real reply")
+    # Stub reply: gateway never charged it (charge on real success).
     reply = (result.get("output") or "").strip()
     if not reply:
         reply = f"I'm {char.name} — my voice is warming up. Try asking me again in a moment."

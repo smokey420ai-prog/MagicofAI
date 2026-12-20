@@ -130,8 +130,9 @@ def test_member_notifications_and_single_maker_charge():
     assert client.get("/v1/notifications", headers=h).json()["unread"] == 0
     # single charge: trial balance 10,000 -> one joke maker -> 9,999.
     # (No provider keys in tests, so generation may 503 on the stub;
-    # Dec 19 wire-everything: a failed generation refunds its credit,
-    # so 503 leaves the balance whole, 201 charges exactly 1.)
+    # no-refunds policy: a failed generation is never charged in the
+    # first place, so 503 leaves the balance whole with no spend row,
+    # 201 charges exactly 1 and that charge is final.)
     before = client.get("/v1/credits", headers=h).json()["balance"]
     assert before == 10000, before
     r = client.post("/v1/makers/joke/generate",
@@ -142,7 +143,11 @@ def test_member_notifications_and_single_maker_charge():
     assert after["balance"] == (before - 1 if r.status_code == 201
                                 else before), after
     spends = [x for x in after["history"] if x["amount"] < 0]
-    assert len(spends) == 1 and spends[0]["note"] == "maker_text", after
+    if r.status_code == 201:
+        assert len(spends) == 1 and spends[0]["note"] == "maker_text", after
+    else:
+        assert spends == [], after
+    assert all(x["kind"] != "refund" for x in after["history"]), after
 
 
 def test_billing_plans_four_tiers():

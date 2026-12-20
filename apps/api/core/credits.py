@@ -106,14 +106,14 @@ def grant_purchased(db: Session, user_id, credits: int, session_id: str) -> bool
                        f"Purchased credit pack ({credits:,} credits)")
 
 
-def spend(db: Session, user: m.User, action: str) -> int:
-    """Spend credits for an action. Owner unlimited. Honest 402 when
-    the balance cannot cover it — nothing is generated on credit.
+def precheck(db: Session, user: m.User, action: str) -> int:
+    """Verify balance covers ``action`` WITHOUT charging.
 
-    Returns the credits charged (0 for owner). The spend is recorded
-    on the session's pending stack so a later failure in the same
-    request (cap rejection, stub, provider failure) can refund
-    exactly this spend via :func:`refund_pending`."""
+    No-refunds policy (owner direction Dec 19, 2026): we do not do
+    refunds — of money or credits. So a charge is only ever written
+    after the work succeeds; before the work we only pre-check caps
+    and balance. A failed/stub generation is never charged in the
+    first place, and a completed charge is final."""
     if plans.is_owner(user):
         return 0
     cost = CREDIT_COSTS.get(action, 1)
@@ -126,76 +126,55 @@ def spend(db: Session, user: m.User, action: str) -> int:
                     f"balance is {bal}. Buy more credits from the Buy Credits "
                     f"menu, or wait for your next monthly grant. "
                     f"All sales are final (no-refunds policy)."))
-    entry = m.CreditLedgerEntry(user_id=user.id, amount=-cost, kind="spend",
-                                grant_key=None, note=action)
-    db.add(entry)
-    db.flush()
-    entry_id = entry.id
-    db.commit()
-    db.info.setdefault("credit_pending_spends", []).append(
-        {"entry_id": entry_id, "user_id": user.id, "action": action,
-         "cost": cost})
     return cost
 
 
-def pending_mark(db: Session) -> int:
-    """Snapshot the pending-spend stack depth before a charged call."""
-    return len(db.info.get("credit_pending_spends", []))
+def spend(db: Session, user: m.User, action: str) -> int:
+    """Final credit charge — call ONLY after the work succeeded.
 
-
-def refund(db: Session, user: m.User, action: str, reason: str,
-           spend_entry_id=None) -> bool:
-    """Write a refund ledger entry reversing one spend of ``action``.
-
-    Idempotent per spend entry (grant_key ``refund:<entry_id>``), so
-    the same spend can never be refunded twice. Owner spends nothing,
-    so there is nothing to refund."""
-    if plans.is_owner(user):
-        return False
-    cost = CREDIT_COSTS.get(action, 1)
-    grant_key = f"refund:{spend_entry_id}" if spend_entry_id else None
-    if grant_key:
-        exists = (db.query(m.CreditLedgerEntry)
-                  .filter(m.CreditLedgerEntry.user_id == user.id,
-                          m.CreditLedgerEntry.grant_key == grant_key).first())
-        if exists:
-            return False
-    db.add(m.CreditLedgerEntry(
-        user_id=user.id, amount=cost, kind="refund",
-        grant_key=grant_key, note=f"{action}: {reason}"[:200]))
+    No-refunds policy: there is no credit-back/refund path anywhere.
+    Callers pre-check with :func:`precheck` before generating and
+    call this only on success, so failures are never charged and
+    completed charges are never reversed. Owner unlimited."""
+    cost = precheck(db, user, action)
+    if cost == 0:
+        return 0
+    db.add(m.CreditLedgerEntry(user_id=user.id, amount=-cost, kind="spend",
+                               grant_key=None, note=action))
     db.commit()
-    return True
+    return cost
 
 
-def refund_pending(db: Session, user: m.User, action: str,
-                   reason: str) -> bool:
-    """Refund the most recent not-yet-refunded spend of ``action``
-    made in this session/request. No pending spend -> no refund
-    (a failure before charging must not refund an older success)."""
-    stack = db.info.get("credit_pending_spends", [])
-    for i in range(len(stack) - 1, -1, -1):
-        item = stack[i]
-        if item["user_id"] == user.id and item["action"] == action:
-            del stack[i]
-            return refund(db, user, action, reason,
-                          spend_entry_id=item["entry_id"])
-    return False
+def defer_charge(db: Session, user: m.User, action: str) -> int:
+    """Pre-check now; write the charge only when the creation row is
+    saved (maker success). If generation fails, no creation row is
+    saved and no charge is ever written — no refund needed or given."""
+    cost = precheck(db, user, action)
+    if cost:
+        db.info.setdefault("credit_deferred_charges", []).append(
+            {"user_id": user.id, "action": action, "cost": cost})
+    return cost
 
 
-def refund_since(db: Session, user: m.User, mark: int, action: str,
-                 reason: str) -> bool:
-    """Refund a spend of ``action`` only if one was charged after
-    ``mark`` (see :func:`pending_mark`). Used around gateway calls,
-    where the charge happens inside the callee before cap/provider
-    checks: a failure before charging refunds nothing."""
-    stack = db.info.get("credit_pending_spends", [])
-    for i in range(len(stack) - 1, max(mark - 1, -1), -1):
-        item = stack[i]
-        if item["user_id"] == user.id and item["action"] == action:
-            del stack[i]
-            return refund(db, user, action, reason,
-                          spend_entry_id=item["entry_id"])
-    return False
+from sqlalchemy import event as _sa_event
+
+
+@_sa_event.listens_for(Session, "before_flush")
+def _flush_deferred_charges(session, flush_context, instances):
+    """On maker success (an AiCreation row entering the session),
+    write the deferred final charge in the same transaction."""
+    queue = session.info.get("credit_deferred_charges")
+    if not queue:
+        return
+    creations = [o for o in session.new if isinstance(o, m.AiCreation)]
+    for creation in creations:
+        for i, item in enumerate(queue):
+            if item["user_id"] == creation.user_id:
+                del queue[i]
+                session.add(m.CreditLedgerEntry(
+                    user_id=item["user_id"], amount=-item["cost"],
+                    kind="spend", grant_key=None, note=item["action"]))
+                break
 
 
 def status_for(db: Session, user: m.User) -> dict:

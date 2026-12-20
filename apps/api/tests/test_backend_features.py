@@ -1,5 +1,5 @@
 """Targeted tests: backend feature fixes (social blocks, marketplace
-delivery, promo publish state, paper trading, credit refunds,
+delivery, promo publish state, paper trading, no-refunds credit charging,
 TV/movie template labeling, companions, notifications, scheduled
 posts, moderation appeals).
 
@@ -372,9 +372,14 @@ def _balance(uid: str) -> int:
         db.close()
 
 
-def test_credit_refunds_cap_stub_provider_failure():
+def test_no_refunds_charge_only_on_success():
+    """No-refunds policy: failures/caps/stubs are never charged in the
+    first place; a completed charge is final; no refund path exists."""
     h, uid = register(uniq("credits"), "Credits")
     from core import credits, makers
+    assert not hasattr(credits, "refund")
+    assert not hasattr(credits, "refund_pending")
+    assert not hasattr(credits, "refund_since")
     db = SessionLocal()
     try:
         user = db.get(m.User, uuid.UUID(uid))
@@ -394,32 +399,25 @@ def test_credit_refunds_cap_stub_provider_failure():
         except Exception as exc:
             assert getattr(exc, "status_code", None) == 429, exc
         assert credits.balance(db, user) == start
-        # Provider/stub failure refunds the spend (fresh session =
-        # fresh request pending stack).
-    finally:
-        db.close()
-    db = SessionLocal()
-    try:
-        user = db.get(m.User, uuid.UUID(uid))
-        # Clear cap fillers so budget passes.
+        # Clear cap fillers; budget pre-check alone charges nothing.
         db.query(m.AiCreation).filter(
             m.AiCreation.user_id == user.id).delete()
         db.commit()
         makers.require_budget(db, user, "text")
+        assert credits.balance(db, user) == start
+        # Charge is written only when the creation row saves (success).
+        db.add(m.AiCreation(user_id=user.id, kind="caption",
+                            title="ok", prompt="x"))
+        db.commit()
         assert credits.balance(db, user) == start - 1
-        # Simulate stub seam: refund_pending reverses exactly once.
-        assert credits.refund_pending(db, user, "maker_text", "stub") is True
-        assert credits.balance(db, user) == start
-        assert credits.refund_pending(db, user, "maker_text", "stub") is False
-        assert credits.balance(db, user) == start
         kinds = [r.kind for r in db.query(m.CreditLedgerEntry)
                  .filter(m.CreditLedgerEntry.user_id == user.id).all()]
-        assert "refund" in kinds, kinds
+        assert "refund" not in kinds, kinds
     finally:
         db.close()
 
 
-def test_crypto_run_failure_refunds():
+def test_crypto_run_failure_never_charged():
     h, uid = register(uniq("runfail"), "RunFail")
     from core import credits, crypto_agents as ca
     credits.ensure_grants(SessionLocal(), db_user(uid))

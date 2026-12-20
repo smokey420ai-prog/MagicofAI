@@ -126,7 +126,7 @@ SUBSTRATE = [
     {"name": "KeyForge integration status", "module": "core/keyforge.py",
      "note": "An integration is 'available' only after a real successful call."},
     {"name": "cost ledger", "module": "db_models/commerce.py (LedgerEntry)",
-     "note": "Every charge/refund/cost is written to the ledger once."},
+     "note": "Every charge/cost is written to the ledger once. No refunds — all sales are final."},
     {"name": "rules engine", "module": "core/rules.py",
      "note": "Zero-key non-AI intelligence: rules, planning, calculators, converters."},
     {"name": "2-hour self-update cycle", "module": "core/brain_cycle.py",

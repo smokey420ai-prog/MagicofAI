@@ -3,7 +3,7 @@
 # "Magic of AI" watermark. See core/brain_cores/security_copyright.py.
 """Financial Core (id ``financial``, #16) — self-contained core module.
 
-revenue, ledger, costs, budgets, payouts, refunds, reports. The domain implementation lives in ``core/brain_financial.py`` (this
+revenue, ledger, costs, budgets, payouts, reports (no refunds — all sales final). The domain implementation lives in ``core/brain_financial.py`` (this
 core's own module); this registry module is its motherboard entry
 point, exposing ``META``, ``run()`` and its own code-building
 ``build_code()`` (code in its own domain, verified by the template
@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 META = {
     "id": "financial", "number": 16, "name": "Financial Core",
-    "method": "revenue, ledger, costs, budgets, payouts, refunds, reports",
+    "method": "revenue, ledger, costs, budgets, payouts, reports (no refunds — all sales final)",
     "key_required": None, "free_tier": None,
     "code_kind": "component", "domain": "financial",
 }

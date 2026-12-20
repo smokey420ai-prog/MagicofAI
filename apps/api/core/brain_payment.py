@@ -10,7 +10,7 @@ direction Dec 16, 2026): real Stripe integration is credential-gated.
 Until keys are configured, checkout is an HONEST STUB — clearly labelled as not charging
 anything, never faking a charge, never faking a receipt. Webhook
 handling (in the subscriptions router) is idempotent; every
-charge/refund is written to the ledger once.
+charge/cost is written to the ledger once. No refunds — all sales are final.
 
 Failed payments surface to the owner (financial agent flags) and to the
 customer as a clear retry path.

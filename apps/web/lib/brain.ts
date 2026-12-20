@@ -148,7 +148,7 @@ export const KIND_CHOICES: { value: TaskKind; label: string; hint: string }[] = 
   { value: "dependency_detector", label: "Dependency Detector", hint: "Find outdated dependencies — what each update changes, what breaks, what is safe." },
   { value: "performance_detector", label: "Performance Detector", hint: "Find slow routes, jobs, and generation — with real measurements, not guesses." },
   { value: "security_health_detector", label: "Security + Health Detector", hint: "Find auth holes, leaking surfaces, secrets in logs, failing health checks — High/Critical need your explicit approval." },
-  { value: "financial", label: "Financial", hint: "Revenue, ledger, costs, budgets, payouts, refunds, reconciliation, reports. Money never moves without your explicit approval — payouts and refunds are prepared and queued, never executed." },
+  { value: "financial", label: "Financial", hint: "Revenue, ledger, costs, budgets, payouts, reconciliation, reports. Money never moves without your explicit approval — payouts are prepared and queued, never executed. No refunds: all sales are final." },
   { value: "business", label: "Business", hint: "Business services, customers, orders, fulfillment tracking. Payment is verified server-side before any fulfillment." },
   { value: "promoting", label: "Promoting", hint: "Promotion drafts, campaigns, calendar, social content, performance. Nothing goes public without your explicit approval — publishing is blocked until approved." },
   { value: "tax", label: "Tax", hint: "Tax summaries, estimates, deductions, documents, prepared filings. Everything is a PREPARED DRAFT, not a filed return — filing or paying needs your explicit approval." },
@@ -1060,7 +1060,7 @@ export const CORE_META: Record<string, { label: string; blurb: string }> = {
   },
   financial: {
     label: "Financial Core",
-    blurb: "Revenue, ledger, costs, budgets, payouts, refunds, reconciliation, financial Q&A, reports. Money never moves without your explicit owner approval — payout and refund requests are prepared and queued, never executed.",
+    blurb: "Revenue, ledger, costs, budgets, payouts, reconciliation, financial Q&A, reports. Money never moves without your explicit owner approval — payout requests are prepared and queued, never executed. No refunds: all sales are final.",
   },
   business: {
     label: "Business Core",

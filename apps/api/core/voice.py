@@ -202,16 +202,12 @@ def synthesize(
     # Gateway call: enforces the voice tier gate + daily budget/quota and
     # records the would-be cost, even while the provider is a stub.
     from core import credits as _credits
-    _mark = _credits.pending_mark(db)
-    try:
-        result = gateway.route_job(
-            db, user, job_type="voice", tier="standard", prompt=text, voice_clone=voice_clone,
-            charge_credits=charge_credits,
-        )
-    except Exception:
-        _credits.refund_since(db, user, _mark, "gateway_job",
-                              "gateway failure")
-        raise
+    if charge_credits:
+        _credits.precheck(db, user, "gateway_job")  # no charge yet
+    result = gateway.route_job(
+        db, user, job_type="voice", tier="standard", prompt=text, voice_clone=voice_clone,
+        charge_credits=False,  # charged below only if real audio made
+    )
     audio_b64: str | None = None
     provider = result["provider"]
     audio = _elevenlabs_tts(text, voice_id or DEFAULT_ELEVENLABS_VOICE_ID,
@@ -227,10 +223,10 @@ def synthesize(
                 audio_b64 = base64.b64encode(_audio).decode("ascii")
                 provider = _name
                 break
-    if audio_b64 is None and charge_credits:
-        # Stub TTS (no audio produced) must not cost credits.
-        _credits.refund_since(db, user, _mark, "gateway_job",
-                              "voice stub — no audio generated")
+    if audio_b64 is not None and charge_credits:
+        # Final charge on success only; stub TTS is never charged and
+        # completed charges are never refunded (no-refunds policy).
+        _credits.spend(db, user, "gateway_job")
     return {
         "voice_preset": voice_preset if voice_preset in VOICE_PRESETS else None,
         "stub": audio_b64 is None,

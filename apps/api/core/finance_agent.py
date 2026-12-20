@@ -13,14 +13,16 @@ Sources of truth (all integer cents unless noted):
 - AI/run cost: ``cost_records`` (gateway would-be costs; real only when a
   real provider was charged) plus ``expenses`` and ``budget_policies``.
 - Money out: ``withdrawals`` (owner-facing requests) + ``owner_withdrawals``,
-  ``payouts``, ``payout_destinations``, ``refunds``.
+  ``payouts``, ``payout_destinations``. (``refunds`` is legacy
+  accounting history only — no-refunds policy, all sales final.)
 - Failed payments: ``payment_events`` (``invoice.payment_failed`` /
   ``payment_failed``) written by the subscriptions webhook.
 
-SAFETY — no money ever moves here. Payout/refund requests only create a
-``pending`` row plus a pending ``ApprovalItem`` (kind ``payout`` / ``refund``);
-the owner approves in /owner/approvals and the existing withdrawal flow
-records the outcome. The payment provider is Stripe
+SAFETY — no money ever moves here. Payout requests only create a
+``pending`` row plus a pending ``ApprovalItem``; the owner approves in
+/owner/approvals and the existing withdrawal flow records the outcome.
+We do not do refunds: refund requests are refused
+(``refused_no_refund_policy``), never created or queued. The payment provider is Stripe
 (``stripe-stub`` until real Stripe keys are supplied) — this agent never claims a real payment happened.
 
 All finance endpoints are OWNER-ONLY (enforced in the router).
@@ -395,15 +397,15 @@ def check_flags(db: Session, owner: m.User) -> list[dict]:
             "amount_cents": sum(w.amount_cents for w in stale),
         })
 
-    # 5) Pending refunds waiting on a decision.
+    # 5) Legacy refund rows on record (no-refunds policy).
     pending_refunds = db.query(func.count(m.Refund.id)).filter(m.Refund.status == "pending").scalar() or 0
     if pending_refunds:
         flags.append({
             "code": "refunds_pending",
             "severity": "medium",
-            "title": f"{pending_refunds} refund(s) waiting for a decision",
-            "explanation": "Customers are waiting on refunds you have not approved or rejected yet.",
-            "suggested_fix": "Review the pending refunds and approve or reject each one — refunds only move after your approval.",
+            "title": f"{pending_refunds} legacy refund row(s) on record",
+            "explanation": "No-refunds policy: all sales are final; no refund decision is offered in-app.",
+            "suggested_fix": "No action: we do not do refunds. Owner exceptions are manual in Stripe only.",
             "count": int(pending_refunds),
         })
 
@@ -473,7 +475,7 @@ def answer_question(db: Session, owner: m.User, question: str) -> dict:
     elif any(w in q for w in ("refund",)):
         answer = (
             f"Completed refunds total {_money(summary['refunds']['completed_cents'])} and "
-            f"{summary['refunds']['pending_count']} refund(s) totalling {_money(summary['refunds']['pending_cents'])} are waiting for your decision."
+            f"All sales are final under the no-refunds policy; no refund request flow exists."
         )
     elif any(w in q for w in ("tax", "accountant")):
         answer = (
@@ -671,61 +673,11 @@ def request_payout(db: Session, owner: m.User, amount_cents: int, destination_id
 
 def request_refund(db: Session, owner: m.User, user_id: str | None, subscription_id: str | None,
                    amount_cents: int, reason: str | None) -> dict:
-    """No-refunds policy (Dec 19, 2026): refund requests are not
-    accepted anywhere in the app, for anything paid. Owner exceptions
-    are manual in the Stripe Dashboard only."""
+    """No-refunds policy (Dec 19, 2026): we do not do refunds — of
+    money or credits, for anything paid. No refund request is ever
+    created or queued in-app. Owner exceptions are manual in the
+    Stripe Dashboard only."""
     raise ValueError(
-        "No-refunds policy: all sales in Magic of AI are final and there "
+        "refused_no_refund_policy: all sales in Magic of AI are final and there "
         "is no refund-request flow. Owner exceptions are manual in Stripe only.")
-    if amount_cents <= 0:
-        raise HTTPException(status_code=422, detail="amount_cents must be positive")
-    target_uuid = None
-    if user_id:
-        try:
-            from core.ids import as_uuid
 
-            target_uuid = as_uuid(user_id)
-        except ValueError:
-            raise HTTPException(status_code=404, detail="User not found")
-        if not db.get(m.User, target_uuid):
-            raise HTTPException(status_code=404, detail="User not found")
-    sub_uuid = None
-    if subscription_id:
-        try:
-            from core.ids import as_uuid
-
-            sub_uuid = as_uuid(subscription_id)
-        except ValueError:
-            raise HTTPException(status_code=404, detail="Subscription not found")
-        if not db.get(m.Subscription, sub_uuid):
-            raise HTTPException(status_code=404, detail="Subscription not found")
-    refund = m.Refund(
-        user_id=target_uuid, subscription_id=sub_uuid, amount_cents=amount_cents,
-        reason=reason, status="pending",
-    )
-    db.add(refund)
-    db.flush()
-    approval = m.ApprovalItem(
-        title=f"Approve refund of {_money(amount_cents)}",
-        kind="refund",
-        status="pending",
-        risk="medium",
-        detail=f"Refund request for {_money(amount_cents)}. Reason: {reason or 'not given'}. No money moves until you approve this item.",
-        payload={"refund_id": str(refund.id), "amount_cents": amount_cents,
-                 "user_id": str(target_uuid) if target_uuid else None},
-        requested_by=owner.email,
-    )
-    db.add(approval)
-    db.commit()
-    db.refresh(refund)
-    db.refresh(approval)
-    return {
-        "refund_id": str(refund.id),
-        "amount_cents": amount_cents,
-        "amount": _money(amount_cents),
-        "status": "pending",
-        "approval_item_id": str(approval.id),
-        "approval_status": "pending",
-        "money_moved": False,
-        "note": "No money moved. This refund stays pending until you approve it at PATCH /owner/approvals/{id}, and the provider is stubbed — approval records it, it does not send a real refund.",
-    }

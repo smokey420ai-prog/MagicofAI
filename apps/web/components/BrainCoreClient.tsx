@@ -44,7 +44,7 @@
  *        secrets in logs/responses, failing health checks, with
  *        severity; High/Critical need explicit owner approval.
  *     15. Financial Core — revenue, ledger, costs, budgets, payouts,
- *        refunds, reconciliation, reports. Money never moves without
+ *        reconciliation, reports. Money never moves without
  *        explicit owner approval — payouts/refunds are prepared and
  *        queued, never executed.
  *     16. Business Core — business services, customers, orders,
@@ -1758,7 +1758,7 @@ function TaskCoreExtras({ d }: { d: BrainTaskDetail }) {
         <div>
           <h3 className="text-sm font-semibold text-white">Financial — reconciled summary</h3>
           <p className="mt-1 text-xs text-slate-500">
-            Money never moves without your explicit approval — payout and refund requests are
+            Money never moves without your explicit approval — payout requests are
             prepared and queued, never executed.
           </p>
           <div className="mt-2 rounded-lg bg-black/30 p-3 text-sm text-slate-300">

@@ -147,7 +147,7 @@ CORE_META = {
     "dependency_detector": (13, "Dependency Detector Core", "finds outdated dependencies and safe upgrades", None, None),
     "performance_detector": (14, "Performance Detector Core", "finds slow real-time paths with measurements", None, None),
     "security_health_detector": (15, "Security + Health Detector Core", "finds security and health gaps", None, None),
-    "financial": (16, "Financial Core", "revenue, ledger, costs, budgets, payouts, refunds, reports", None, None),
+    "financial": (16, "Financial Core", "revenue, ledger, costs, budgets, payouts, reports (no refunds — all sales final)", None, None),
     "business": (17, "Business Core", "business services, customers, orders, fulfillment", None, None),
     "promoting": (18, "Promoting Core", "promotion drafts, campaigns, calendar, social content", None, None),
     "tax": (19, "Tax Core", "tax summaries, estimates, deductions, prepared filings", None, None),

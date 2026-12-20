@@ -3,10 +3,10 @@
 Builds on the EXISTING financial agent (``core.finance_agent``) — read-mostly,
 reconciled summaries, flags — and never rebuilds it.
 
-HARD RULE: money NEVER moves without explicit owner approval. Payout and
-refund requests are PREPARED and QUEUED only: ``finance_agent.request_payout``
-/ ``request_refund`` create a pending ``Withdrawal``/``Refund`` row plus a
-pending ``ApprovalItem`` and return ``money_moved: False``. The Brain Core
+HARD RULE: money NEVER moves without explicit owner approval. Payout
+requests are PREPARED and QUEUED only. We do not do refunds: a refund
+request is refused (``refused_no_refund_policy``), never prepared,
+queued, or executed — all sales are final. The Brain Core
 records the request in ``brain_payout_requests`` so the task detail can show
 it, and never executes it.
 """

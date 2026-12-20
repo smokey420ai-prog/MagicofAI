@@ -24,12 +24,12 @@ def market(user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
     except Exception as e: raise HTTPException(502,f"CoinGecko unavailable: {e}")
 @router.post("/run")
 def run(user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
-    gate(db,user); credits.spend(db,user,"crypto_agent_run")
-    try: return ca.run_agents(db,user)
+    gate(db,user); credits.precheck(db,user,"crypto_agent_run")
+    try: out=ca.run_agents(db,user)
     except Exception as e:
-        credits.refund_pending(db,user,"crypto_agent_run",
-                               "agent run failed")
-        raise HTTPException(502,f"Agent run failed: {e}")
+        raise HTTPException(502,f"Agent run failed (never charged): {e}")
+    credits.spend(db,user,"crypto_agent_run")  # final, on success only
+    return out
 @router.get("/portfolio")
 def portfolio(user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
     gate(db,user)

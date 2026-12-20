@@ -17,7 +17,7 @@ export default function RefundsPage() {
               website: subscriptions on every plan (Starter $5/mo, Creator $10/mo, Pro $20/mo,
               Studio $50/mo), marketplace purchases, credits and packs, themes, and any other
               one-time or recurring payment. There is no refund-request flow, and payments are
-              not refunded for unused time, unused credits, or a change of mind.
+              not refunded for unused time, unused credits, or a change of mind. Credits spent on a completed generation or action are final and are never credited back; a generation that fails is not charged in the first place.
             </p>
           </section>
           <section>

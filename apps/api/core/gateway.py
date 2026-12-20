@@ -554,9 +554,11 @@ def check_budget_and_quota(db: Session, user: m.User, tier: str, est_cost_cents:
     # maker already charged its advertised price (text 1 / image 5),
     # so the gateway leg must not charge a second credit.
     if charge_credits:
+        # No-refunds policy: pre-check balance only; the final charge
+        # is written in route_job after a real provider succeeds.
         from core import credits as _credits
         try:
-            _credits.spend(db, user, "gateway_job")
+            _credits.precheck(db, user, "gateway_job")
         except Exception as exc:
             raise QuotaExceededError(str(getattr(exc, "detail", exc))) from exc
     limits = plans.limits_for_tier(tier)
@@ -747,6 +749,11 @@ def route_job(
     # published-price estimate (flagged as estimated); stub jobs keep the
     # would-be routing-table cost. Budget guardrails above already ran.
     is_real = bool(chosen["real"])
+    if is_real and charge_credits:
+        # Final charge on success only — stub/failure never charged,
+        # completed charge never refunded (no-refunds policy).
+        from core import credits as _credits_charge
+        _credits_charge.spend(db, user, "gateway_job")
     if is_real and real_result is not None:
         cost_cents = real_result.cost_cents
         cost_estimated = real_result.cost_estimated

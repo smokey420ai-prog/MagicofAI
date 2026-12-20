@@ -314,16 +314,11 @@ def talk(payload: TalkIn, user: m.User = Depends(get_current_user), db: Session 
             "to be human. Answer helpfully in 1-4 spoken sentences, conversational, "
             f"no markdown lists. User said: {heard}")
         from core import credits as _credits
-        _mark = _credits.pending_mark(db)
         try:
             result = _gw.route_job(db, user, job_type="chat", tier="standard", prompt=prompt)
         except _GE as exc:
-            _credits.refund_since(db, user, _mark, "gateway_job",
-                                  "gateway failure")
             raise _to_http(exc)
-        if result.get("stub"):
-            _credits.refund_since(db, user, _mark, "gateway_job",
-                                  "model stub — no real reply")
+        # Stub reply: never charged (charge on real success only).
         reply = (result.get("output") or "").strip() or "I'm here — say that again and I'll help."
 
     audio_b64 = None
