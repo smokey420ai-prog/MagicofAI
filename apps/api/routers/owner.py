@@ -431,11 +431,13 @@ def list_flags(db: Session = Depends(get_db), _owner: m.User = Depends(require_o
 
 
 @router.patch("/flags/{key}", response_model=s.FlagOut)
-def toggle_flag(key: str, payload: s.FlagUpdate, db: Session = Depends(get_db), _owner: m.User = Depends(require_owner)):
+def toggle_flag(key: str, payload: s.FlagUpdate, db: Session = Depends(get_db), owner: m.User = Depends(require_owner)):
     flag = db.query(m.FeatureFlag).filter(m.FeatureFlag.key == key).first()
     if not flag:
         raise HTTPException(status_code=404, detail="Flag not found")
     flag.enabled = payload.enabled
+    db.add(m.AuditLog(user_id=owner.id, action=f"flag.{'enabled' if payload.enabled else 'disabled'}",
+                      resource_type="feature_flag", resource_id=key, status="success"))
     db.commit()
     db.refresh(flag)
     return s.FlagOut.model_validate(flag)
@@ -449,7 +451,7 @@ def list_settings(db: Session = Depends(get_db), _owner: m.User = Depends(requir
 
 @router.put("/settings/{key}", response_model=s.SettingOut)
 def upsert_setting(
-    key: str, payload: s.SettingsUpdate, db: Session = Depends(get_db), _owner: m.User = Depends(require_owner)
+    key: str, payload: s.SettingsUpdate, db: Session = Depends(get_db), owner: m.User = Depends(require_owner)
 ):
     setting = db.query(m.SystemSetting).filter(m.SystemSetting.key == key).first()
     if setting is None:
@@ -459,6 +461,9 @@ def upsert_setting(
         setting.value = payload.value
         if payload.description is not None:
             setting.description = payload.description
+    # Audit the write (key only — never the value, it may be sensitive).
+    db.add(m.AuditLog(user_id=owner.id, action="settings.updated",
+                      resource_type="system_setting", resource_id=key, status="success"))
     db.commit()
     db.refresh(setting)
     return s.SettingOut.model_validate(setting)

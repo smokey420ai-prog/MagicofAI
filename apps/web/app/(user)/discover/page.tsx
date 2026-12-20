@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Card from "@/components/Card";
 import ShareButton from "@/components/ShareButton";
 import { APP_URL } from "@/lib/share";
-import { initialsBg } from "@/lib/mock";
+import { initialsBg } from "@/lib/avatar";
 import {
   displayName, errorText, followUser, getMe, initialsOf, likePost, listPosts,
   listUsers, unfollowUser, unlikePost, type RealPost, type RealUser,

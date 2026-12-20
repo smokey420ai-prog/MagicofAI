@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { accounts } from "@/lib/mock";
 import Sidebar from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
@@ -15,11 +14,10 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
   const session = getSession();
   if (!session.role) redirect("/sign-in");
 
-  const account = accounts.find((a) => a.email === session.user?.email);
-  const name = session.user?.name ?? account?.name ?? "Creator";
-  const email = session.user?.email ?? account?.email ?? "";
+  const name = session.user?.name ?? "Creator";
+  const email = session.user?.email ?? "";
   const initials =
-    account?.initials ?? name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+    name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const view = session.view ?? session.role;
 
   return (

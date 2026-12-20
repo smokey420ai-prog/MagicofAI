@@ -96,11 +96,16 @@ APPROVAL_SEED_QUEUE = (
      "detail": "Settings delete-voice button is honestly disabled: no delete "
                "endpoint exists. Building one touches auth/voice data — "
                "approve to build with owner-reviewed deletion semantics."},
-    {"title": "Owner settings save endpoint (replaces demo button)",
+    {"title": "Creator storefronts + seller payouts (payments-adjacent)",
      "kind": "upgrade", "risk": "high",
-     "detail": "Owner settings screen has a disabled demo save button. A real "
-               "save path writes platform settings — approve to wire it "
-               "server-side with audit logging."},
+     "detail": "Nova Cycle 2 idea: user seller accounts/storefronts for the "
+               "Marketplace. Touches Stripe payouts, tax and fraud policy — "
+               "never auto-built; approve to scope it with James first."},
+    {"title": "Auto-moderation hide threshold policy",
+     "kind": "upgrade", "risk": "medium",
+     "detail": "Moderation queue is now real (Cycle 2). Auto-hiding content "
+               "after N reports is a policy decision with false-positive "
+               "risk — approve a threshold before any automation."},
     {"title": "Jamendo commercial licensing + social account linking",
      "kind": "upgrade", "risk": "medium",
      "detail": "Music stock + Promo publishing stay labelled/draft-only until "

@@ -1,41 +1,43 @@
 import Link from "next/link";
 import Card from "@/components/Card";
-import EmptyState from "@/components/EmptyState";
 
 export const metadata = { title: "3D Studio" };
 
-/** Deferred per the blueprint's launch decisions — owner-only placeholder. */
+/** Owner 3D hub (Cycle 2, Dec 20 2026): the old "later phase"
+ * placeholder is retired — these are the real shipped 3D/character
+ * surfaces. Rigging/mocap import have no cloud provider yet and are
+ * stated honestly instead of shown as planned demo cards. */
+const SURFACES: [string, string, string][] = [
+  ["🧊 3D Companions", "/companions-3d", "Talk-to-talk 3D companions with memory (Studio)"],
+  ["🎭 Avatar Studio", "/avatar", "Build and customize your avatar + signature effects"],
+  ["🧑‍🎨 Character Maker", "/characters/new", "Create characters, sheets and galleries"],
+  ["✏️ 2D Companions", "/companions-2d", "Realistic / cartoon / anime 2D companion maker"],
+  ["🎬 Studios", "/studios", "All creation studios in one place"],
+  ["🤖 Agent Workforce", "/owner/workforce", "Owner-only agents that build and upgrade the app"],
+];
+
 export default function Studio3DPage() {
   return (
     <div className="space-y-6">
       <div>
         <h1 className="page-title">Character / 3D Studio</h1>
-        <p className="page-sub">Owner-exclusive creation tools</p>
+        <p className="page-sub">Real shipped 3D &amp; character surfaces — pick one to open it</p>
       </div>
-
-      <EmptyState
-        icon="🧊"
-        title="Later phase"
-        sub="The full 3D studio is deferred until the core app is stable, per the launch plan. The Avatar Studio in the user app covers character building today."
-        action={
-          <Link href="/studios" className="btn-primary">
-            Open Avatar Studio
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {SURFACES.map(([title, href, sub]) => (
+          <Link key={href} href={href}>
+            <Card className="h-full transition hover:border-fuchsia-500/40">
+              <p className="font-semibold text-white">{title}</p>
+              <p className="mt-1 text-sm text-slate-400">{sub}</p>
+              <p className="mt-3 text-sm font-medium text-fuchsia-300">Open →</p>
+            </Card>
           </Link>
-        }
-      />
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[
-          ["🎭 Character rigging", "Planned"],
-          ["🌐 3D scene builder", "Planned"],
-          ["🎞️ Motion capture import", "Planned"],
-        ].map(([t, s]) => (
-          <Card key={t as string} className="opacity-60">
-            <p className="font-semibold text-white">{t}</p>
-            <p className="mt-1"><span className="badge badge-amber">{s}</span></p>
-          </Card>
         ))}
       </div>
+      <p className="text-xs text-slate-500">
+        Character rigging and motion-capture import are not available yet — no free cloud
+        provider covers them today, so nothing here pretends they exist.
+      </p>
     </div>
   );
 }

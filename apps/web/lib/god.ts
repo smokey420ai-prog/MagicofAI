@@ -269,6 +269,30 @@ export async function godPatch<T>(path: string, body: unknown, viaProxy = false)
   }
 }
 
+export async function godPut<T>(path: string, body: unknown, viaProxy = false): Promise<ApiResult<T>> {
+  // Same-origin proxy only (see godGet). Added Cycle 2 for owner settings.
+  void viaProxy;
+  const url = `/api/backend/${path}`;
+  try {
+    const res = await fetch(url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+    const text = await res.text();
+    let data: T | null = null;
+    try { data = text ? (JSON.parse(text) as T) : null; } catch { data = null; }
+    if (!res.ok) {
+      const detail = (data as { detail?: string } | null)?.detail ?? text.slice(0, 320) ?? null;
+      return { live: false, data: null, status: res.status, error: detail };
+    }
+    return { live: true, data, status: res.status };
+  } catch (e) {
+    return { live: false, data: null, error: e instanceof Error ? e.message : "unreachable" };
+  }
+}
+
 /* ---------- backend response mappers (v1 contract) ---------- */
 
 /** Map a backend /v1/nexus/plans plan_out row onto the local GodPlan shape.

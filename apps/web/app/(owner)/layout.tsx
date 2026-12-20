@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { accounts } from "@/lib/mock";
 import Sidebar, { MobileNav } from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
 import AppBackground from "@/components/AppBackground";
@@ -12,11 +11,10 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
   if (!session.role) redirect("/sign-in");
   if (session.role !== "owner") redirect("/home");
 
-  const account = accounts.find((a) => a.email === session.user?.email);
-  const name = session.user?.name ?? account?.name ?? "Owner";
-  const email = session.user?.email ?? account?.email ?? "";
+  const name = session.user?.name ?? "Owner";
+  const email = session.user?.email ?? "";
   const initials =
-    account?.initials ?? name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+    name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
   return (
     <div className="min-h-screen">

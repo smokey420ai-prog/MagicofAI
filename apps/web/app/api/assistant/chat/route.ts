@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { lyraReply } from "@/lib/mock";
 import { getSession } from "@/lib/auth";
 import { serverBackendBase } from "@/lib/backend";
 
@@ -20,8 +19,9 @@ export const dynamic = "force-dynamic";
  * had no memory of the chat. A stale conversation_id (404) retries
  * once as a new conversation seeded with the client history.
  *
- * When the backend call fails, falls back to the local mock Gody
- * brain (reply only, stub-labelled, conversation_id null).
+ * When the backend call fails, returns an honest 502 unavailable
+ * reply (Cycle 2: the local mock Gody brain was retired — no demo
+ * replies, ever).
  */
 export async function POST(request: NextRequest) {
   let message = "";
@@ -93,17 +93,19 @@ export async function POST(request: NextRequest) {
       });
     }
   } catch {
-    /* fall through to the mock brain below */
+    /* fall through to the honest unavailable reply below */
   }
 
-  await new Promise((r) => setTimeout(r, 350));
-  return NextResponse.json({
-    reply: lyraReply(message),
-    brain: {
-      stub: true, provider: null, model: null, plan_steps: [], citations: [],
-      explanation: ["Backend not connected or unreachable — local demo reply, no model connected."],
-      intent: "demo",
+  return NextResponse.json(
+    {
+      reply: "Gody's brain is unreachable right now — no reply was generated. Please try again in a moment.",
+      brain: {
+        stub: true, provider: null, model: null, plan_steps: [], citations: [],
+        explanation: ["Backend not connected or unreachable — honest unavailable state, no demo reply."],
+        intent: "unavailable",
+      },
+      conversation_id: null,
     },
-    conversation_id: null,
-  });
+    { status: 502 },
+  );
 }

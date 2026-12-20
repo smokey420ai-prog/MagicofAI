@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { initialsBg } from "@/lib/mock";
+import { initialsBg } from "@/lib/avatar";
 import Logo from "@/components/Logo";
 import ProBadge from "@/components/ProBadge";
 import ShareButton from "@/components/ShareButton";

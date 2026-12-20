@@ -7,11 +7,10 @@
      with the session token). Backend resources go through
      lib/backend.ts helpers -> /api/backend proxy. Never call the
      FastAPI origin directly from the browser (no auth reaches it).
-   - When the backend is unreachable, each call gracefully falls
-     back to the local mock implementations so the UI keeps working.
+   - When the backend is unreachable, calls return honest
+     unavailable states (Cycle 2: local mock fallbacks retired).
    ============================================================ */
 
-import { lyraReply } from "./mock";
 
 
 async function tryFetch<T>(path: string, init: RequestInit, fallback: () => Promise<T> | T): Promise<T> {
@@ -31,7 +30,7 @@ export interface ChatMsg {
 }
 
 /** The wizard's thinking panel, returned by the real backend brain
- * (POST /assistant/chat). Absent on the mock fallback path. */
+ * (POST /assistant/chat). Absent when the brain is unreachable. */
 export interface AssistantPlanStep {
   id: string;
   title: string;
@@ -130,7 +129,7 @@ export function chatAssistant(
       headers: { "Content-Type": "application/json" },
       // conversation_id threads the backend conversation (history is
       // loaded server-side from it); history rides along so a fresh
-      // conversation can be seeded / the mock fallback stays honest.
+      // conversation can be seeded with prior turns.
       body: JSON.stringify({
         message,
         history,
@@ -138,10 +137,11 @@ export function chatAssistant(
         conversation_id: opts?.conversationId ?? null,
       }),
     },
-    () =>
-      new Promise((resolve) =>
-        setTimeout(() => resolve({ reply: lyraReply(message), brain: { stub: true, provider: null, model: null, plan_steps: [], citations: [], explanation: ["Backend unreachable — local demo reply, no model connected."], intent: "demo" } }), 600)
-      )
+    () => ({
+      reply: "Gody's brain is unreachable right now — no reply was generated. Please try again in a moment.",
+      brain: { stub: true, provider: null, model: null, plan_steps: [], citations: [], explanation: ["Backend unreachable — honest unavailable state, no demo reply."], intent: "unavailable" },
+      conversation_id: null,
+    })
   );
 }
 
@@ -166,7 +166,7 @@ export function transcribeVoice(audioB64: string, filename = "audio.webm"): Prom
       transcribed: false,
       text: null,
       stub: true,
-      detail: "Voice input needs the backend — transcription is unavailable in the offline mock.",
+      detail: "Voice input needs the backend — transcription is unavailable right now.",
     })
   );
 }

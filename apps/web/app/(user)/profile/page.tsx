@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Card from "@/components/Card";
-import { initialsBg } from "@/lib/mock";
+import { initialsBg } from "@/lib/avatar";
 import {
   displayName, errorText, getMe, getUserProfile, initialsOf, listPosts,
   type RealPost, type RealUser,

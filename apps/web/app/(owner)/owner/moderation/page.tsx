@@ -1,5 +1,4 @@
-import OwnerRealList from "@/components/OwnerRealList";
+import ModerationClient from "./Client";
 export const metadata = { title: "🛡️ Moderation — Magic of AI" };
-export default function Page() {
-  return <OwnerRealList endpoint="owner/moderation" title="🛡️ Moderation" />;
-}
+/** Real interactive owner screen (Cycle 2): wired to the live backend endpoint. */
+export default function Page() { return <ModerationClient />; }

@@ -78,6 +78,27 @@ _SEED_IDEAS = (
      "effort": "medium", "impact": "medium", "risk": "low",
      "evidence": "Seed idea (Dec 20 upgrade cycle); extends Universe "
                  "Library + share buttons already shipped."},
+    {"title": "Gody Morning Briefing — your galaxy day at a glance",
+     "pitch": "Opt-in daily briefing from realistic Gody: yesterday's "
+              "creations, streak, new makers, one suggested creation. "
+              "In-app first; email only if James approves sending.",
+     "effort": "low", "impact": "high", "risk": "low",
+     "evidence": "Seed idea (Dec 20 upgrade cycle 2); reuses notifications "
+                 "+ Universe + streak data already shipped."},
+    {"title": "Galaxy Radio — stations built from your Music Studio tracks",
+     "pitch": "Personal radio stations mixing the user's generated songs "
+              "with Jamendo stock by mood; shareable station links drive "
+              "music-studio usage. Jamendo commercial gate still applies.",
+     "effort": "medium", "impact": "high", "risk": "medium",
+     "evidence": "Seed idea (Dec 20 upgrade cycle 2); Music Studio is live, "
+                 "stations are curation + playback over existing tracks."},
+    {"title": "Creator Storefronts — public seller pages for the Marketplace",
+     "pitch": "User seller accounts with public storefront pages, replacing "
+              "owner-only listings. Touches payments/payouts/tax, so it "
+              "needs explicit owner approval before any build.",
+     "effort": "high", "impact": "high", "risk": "high",
+     "evidence": "Seed idea (Dec 20 upgrade cycle 2); FAQ + marketplace copy "
+                 "already promise seller accounts in a later phase."},
     {"title": "Crypto Paper League — weekly paper-trading seasons",
      "pitch": "Seasonal paper-trading leaderboard with badges; no real "
               "money, pure engagement for the crypto agents.",

@@ -1,5 +1,4 @@
-import OwnerRealList from "@/components/OwnerRealList";
+import AgentsClient from "./Client";
 export const metadata = { title: "🤖 Agents — Magic of AI" };
-export default function Page() {
-  return <OwnerRealList endpoint="owner/agents" title="🤖 Agents" />;
-}
+/** Real interactive owner screen (Cycle 2): wired to the live backend endpoint. */
+export default function Page() { return <AgentsClient />; }
