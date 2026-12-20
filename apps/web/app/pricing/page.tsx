@@ -104,7 +104,7 @@ export default function PricingPage() {
           <b className="text-slate-300">No-refunds policy: all sales are final</b> — subscriptions,
           marketplace purchases, credits/packs, themes, and anything else paid in the app are
           not refunded. Cancel anytime to stop future billing; you keep access until the period
-          ends. Pay with any card, Cash App Pay, Apple Pay, Google Pay, Link, Klarna, Affirm, Afterpay, Amazon Pay, bank payment (ACH) and more — every payment option Stripe offers for your location and purchase is shown at checkout (any card: Visa, Mastercard, Amex, Discover and more), all inside the app and website through secure Stripe checkout. No charge is made during your
+          ends. Pay for subscriptions with any card or Cash App Pay (Apple Pay, Google Pay and Link where available) — Stripe shows the methods you're eligible for at checkout. Buy-now-pay-later options such as Klarna, Affirm or Afterpay, when Stripe shows them, are for eligible one-time purchases (like credit packs), not subscriptions (any card: Visa, Mastercard, Amex, Discover and more), all inside the app and website through secure Stripe checkout. No charge is made during your
           7-day free trial with 10,000 free credits (same as Studio). See the <Link href="/legal/refunds" className="underline">No-Refunds Policy</Link>.
         </p>
       </main>
