@@ -1,25 +1,17 @@
 /* Magic of AI — service worker.
    Offline-first PWA cache (dependency-free, no paid tooling).
-   Strategies:
-   - App shell (public pages + /offline + icons): precached at install.
-   - Navigations: stale-while-revalidate — serve the cached page
-     instantly, refresh it in the background; if both network and
-     cache miss, fall back to /offline. Only same-URL (non-redirect)
-     responses are cached, so a logged-out redirect to /sign-in is
-     never stored under an authed URL.
-   - GET reads (same-origin /api/* route handlers and cross-origin
-     API reads): stale-while-revalidate, so non-AI features
-     (search, planning, canon/project reads, creator tools) keep
-     working offline from cache. Only `ok` (CORS) responses cached.
-   - Static assets (/_next/static, icons, logos): cache-first.
-   - Never cached: non-GET requests, /api/auth/* callbacks,
-     /subscriptions/* (checkout), or anything that isn't a plain
-     successful GET. AI generation/voice/gateway calls are POSTs,
-     so they are never cached — offline they surface the honest
-     offline banner instead of a fake result. */
+   Privacy rules (audit fix):
+   - NEVER cache /api/* (includes /api/backend/* signed-in proxy and
+     /api/auth/*) — API responses can be per-user; always network.
+   - NEVER cache authenticated pages (everything outside the public
+     list below) — navigations there are network-only, so one user's
+     pages can never be served to the next user of this device.
+   - Public pages: stale-while-revalidate. Static assets: cache-first.
+   - Logout clears the runtime cache (message from the page, and the
+     SW also clears it when it sees the /api/auth/logout request). */
 
-const SHELL_CACHE = "acol-shell-v2";
-const RUNTIME_CACHE = "acol-runtime-v2";
+const SHELL_CACHE = "acol-shell-v3";
+const RUNTIME_CACHE = "acol-runtime-v3";
 const SHELL = [
   "/",
   "/offline",
@@ -34,6 +26,19 @@ const SHELL = [
   "/icons/apple-touch-icon.png",
 ];
 
+const PUBLIC_PATHS = [
+  "/", "/features", "/pricing", "/faq", "/contact", "/legal",
+  "/sign-in", "/register", "/login", "/signup",
+  "/forgot-password", "/reset-password", "/offline",
+];
+
+function isPublicPath(pathname) {
+  if (pathname === "/") return true;
+  return PUBLIC_PATHS.some(
+    (p) => p !== "/" && (pathname === p || pathname.startsWith(p + "/"))
+  );
+}
+
 const MAX_RUNTIME_ENTRIES = 120;
 
 async function trimCache(cache) {
@@ -42,9 +47,7 @@ async function trimCache(cache) {
     if (keys.length > MAX_RUNTIME_ENTRIES) {
       await Promise.all(keys.slice(0, keys.length - MAX_RUNTIME_ENTRIES).map((k) => cache.delete(k)));
     }
-  } catch {
-    /* Cache trimming is best-effort. */
-  }
+  } catch { /* best-effort */ }
 }
 
 async function putRuntime(request, response) {
@@ -52,12 +55,9 @@ async function putRuntime(request, response) {
     const cache = await caches.open(RUNTIME_CACHE);
     await cache.put(request, response.clone());
     await trimCache(cache);
-  } catch {
-    /* Caching is best-effort; the response is still returned. */
-  }
+  } catch { /* best-effort */ }
 }
 
-/** Same final URL as requested (i.e. the fetch was not redirected). */
 function sameUrl(request, response) {
   try {
     return new URL(response.url).pathname === new URL(request.url).pathname;
@@ -66,22 +66,22 @@ function sameUrl(request, response) {
   }
 }
 
+async function clearRuntimeCache() {
+  try { await caches.delete(RUNTIME_CACHE); } catch { /* best-effort */ }
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(SHELL_CACHE)
+    caches.open(SHELL_CACHE)
       .then((cache) => cache.addAll(SHELL))
       .then(() => self.skipWaiting())
-      .catch(() => {
-        /* Shell pre-cache is best-effort; the app still works online. */
-      })
+      .catch(() => { /* shell pre-cache is best-effort */ })
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
+    caches.keys()
       .then((keys) =>
         Promise.all(
           keys.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE).map((k) => caches.delete(k))
@@ -91,27 +91,41 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/* Page asks us to wipe per-session cache on logout. */
+self.addEventListener("message", (event) => {
+  if (event.data && (event.data.type === "LOGOUT" || event.data.type === "CLEAR_RUNTIME_CACHE")) {
+    event.waitUntil(clearRuntimeCache());
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
 
-  // Never cache auth callbacks or checkout flows.
-  if (url.pathname.startsWith("/api/auth/") || url.pathname.startsWith("/subscriptions/")) {
+  // Logout: wipe runtime cache, then let the network handle it.
+  if (url.pathname === "/api/auth/logout") {
+    event.waitUntil(clearRuntimeCache());
     return;
   }
 
+  // Never cache any API response (signed-in proxy, auth, studios, …).
+  if (url.pathname.startsWith("/api/")) return;
+
   const sameOrigin = url.origin === self.location.origin;
+  if (!sameOrigin) return;
+
   const isStatic =
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
+    url.pathname.startsWith("/brand/") ||
     url.pathname === "/favicon.ico" ||
-    url.pathname.startsWith("/logo-");
-  const isApiRead =
-    url.pathname.startsWith("/api/") || (!sameOrigin && url.pathname.startsWith("/api/"));
+    url.pathname === "/favicon.svg" ||
+    url.pathname === "/manifest.webmanifest" ||
+    url.pathname.startsWith("/logo-") ||
+    url.pathname === "/og-image.png";
 
-  // Static assets: cache-first (immutable hashed Next.js assets + icons).
   if (isStatic) {
     event.respondWith(
       caches.match(request).then(
@@ -126,8 +140,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Navigations + API reads: stale-while-revalidate.
-  if (request.mode === "navigate" || isApiRead) {
+  if (request.mode === "navigate") {
+    // Authenticated pages: network-only, never cached. Offline gets
+    // the public /offline page instead of a stale signed-in page.
+    if (!isPublicPath(url.pathname)) {
+      event.respondWith(
+        fetch(request).catch(async () => {
+          const offline = await caches.match("/offline");
+          return offline || new Response("Offline.", { status: 503, headers: { "Content-Type": "text/plain" } });
+        })
+      );
+      return;
+    }
+    // Public pages: stale-while-revalidate.
     event.respondWith(
       (async () => {
         const cached = await caches.match(request);
@@ -138,16 +163,13 @@ self.addEventListener("fetch", (event) => {
           })
           .catch(() => null);
         if (cached) {
-          // Refresh in the background; never block on it.
           network.catch(() => {});
           return cached;
         }
         const res = await network;
         if (res) return res;
-        if (request.mode === "navigate") {
-          const offline = await caches.match("/offline");
-          if (offline) return offline;
-        }
+        const offline = await caches.match("/offline");
+        if (offline) return offline;
         return new Response("Offline — this content is not cached yet.", {
           status: 503,
           headers: { "Content-Type": "text/plain" },
