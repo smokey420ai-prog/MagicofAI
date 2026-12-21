@@ -10,8 +10,17 @@ Verified free tiers (Dec 2026 research, docs/DEC19-MORE-FREE-AI-KEYS-DELTA.md):
   needs Pro — labelled; used only as fallback voice)
 - Resend email: 3,000 emails/mo, 100/day free (password-reset fallback)
 SiliconFlow text lives in providers.py (gateway adapter).
+Dec 20, 2026 evening: 13 providers verified live through secure-entry
+connectors (Resend, Exa, SiliconFlow, Z.ai, Gonka, Agnes, TinyFish,
+Diffbot, Linkup, You.com, Speechmatics, Requesty, Soniox) — real
+adapters/routing below; keys still must be pasted into Vercel env by
+James (connector proof is not app-runtime proof). Soniox is metered:
+never auto-routed without SONIOX_METERED_ENABLED=true opt-in.
 """
 from __future__ import annotations
+
+import json
+import time
 
 import httpx
 
@@ -270,26 +279,214 @@ def geoapify_configured() -> bool:
 
 
 # ------------------------------------------- Round 2 free providers
-# Slots ready-to-drop-in (Dec 19, 2026). Agnes/OVH route in the
-# gateway (providers.py); search/STT slots are presence-tested in
-# KeyForge until James's free signup verifies live endpoints with
-# his key — endpoints are never guessed. Empty env = not configured.
+# Verified live Dec 20, 2026 via secure-entry connectors (endpoints
+# below are the verified shapes, never guessed). Empty env = honestly
+# not configured; existing fallbacks keep working. No paid routing:
+# Linkup stays on fast depth, Soniox stays opt-in metered only.
 def agnes_configured() -> bool:
     return bool(_key("AGNES_API_KEY"))
 
 
+def _key_any(*names: str) -> str:
+    for name in names:
+        value = _key(name)
+        if value:
+            return value
+    return ""
+
+
+def _search_rows(rows, source: str, max_results: int) -> list[dict]:
+    out = []
+    for item in rows or []:
+        if not isinstance(item, dict):
+            continue
+        summary = (item.get("summary") or item.get("snippet")
+                   or item.get("content") or item.get("description") or "")
+        if not summary and item.get("snippets"):
+            summary = " ".join(item["snippets"])
+        out.append({"title": item.get("title") or item.get("name")
+                    or item.get("url", ""),
+                    "url": item.get("url", ""),
+                    "summary": str(summary)[:600], "source": source})
+        if len(out) >= max_results:
+            break
+    return out
+
+
+# ---------------------------------------------------------------- TinyFish
 def tinyfish_configured() -> bool:
     return bool(_key("TINYFISH_API_KEY"))
 
 
+def tinyfish_search(query: str, max_results: int = 5) -> list[dict]:
+    """TinyFish TinySearch (free tier, verified Dec 20, 2026)."""
+    key = _key("TINYFISH_API_KEY")
+    if not key:
+        raise RuntimeError("TinyFish not configured (TINYFISH_API_KEY empty)")
+    try:
+        r = httpx.get("https://api.search.tinyfish.ai",
+                      params={"query": query},
+                      headers={"X-API-Key": key}, timeout=25,
+                      follow_redirects=False)
+    except httpx.HTTPError as exc:
+        raise RuntimeError(f"TinyFish request failed: {exc}") from exc
+    if r.status_code != 200:
+        raise RuntimeError(f"TinyFish HTTP {r.status_code}: {r.text[:200]}")
+    data = r.json()
+    rows = (data.get("results") or data.get("data") or []) if isinstance(data, dict) else data
+    return _search_rows(rows, "tinyfish", max_results)
+
+
+def tinyfish_fetch(url: str) -> dict:
+    """TinyFish TinyFetch: page -> markdown (free tier)."""
+    key = _key("TINYFISH_API_KEY")
+    if not key:
+        raise RuntimeError("TinyFish not configured (TINYFISH_API_KEY empty)")
+    try:
+        r = httpx.post("https://api.fetch.tinyfish.ai",
+                       headers={"X-API-Key": key,
+                                "Content-Type": "application/json"},
+                       json={"urls": [url], "format": "markdown"},
+                       timeout=30, follow_redirects=False)
+    except httpx.HTTPError as exc:
+        raise RuntimeError(f"TinyFish fetch failed: {exc}") from exc
+    if r.status_code != 200:
+        raise RuntimeError(f"TinyFish fetch HTTP {r.status_code}: {r.text[:200]}")
+    data = r.json()
+    items = (data.get("results") or data.get("data") or []) if isinstance(data, dict) else []
+    first = items[0] if items and isinstance(items[0], dict) else {}
+    content = first.get("markdown") or first.get("content") or first.get("text") or ""
+    return {"title": first.get("title") or url, "url": first.get("url") or url,
+            "summary": content[:600], "content": content, "source": "tinyfish"}
+
+
+# ----------------------------------------------------------------- Diffbot
 def diffbot_configured() -> bool:
-    return bool(_key("DIFFBOT_TOKEN"))
+    return bool(_key_any("DIFFBOT_TOKEN", "DIFFBOT_API_KEY"))
 
 
+def diffbot_extract(url: str) -> dict:
+    """Diffbot Analyze/extract (10k calls/mo free, verified Dec 20,
+    2026). Diffbot extracts a known URL; it is not a query search, so
+    it enriches/fetches rather than joining the query chain."""
+    token = _key_any("DIFFBOT_TOKEN", "DIFFBOT_API_KEY")
+    if not token:
+        raise RuntimeError("Diffbot not configured (DIFFBOT_TOKEN empty)")
+    try:
+        r = httpx.get("https://api.diffbot.com/v3/analyze",
+                      params={"token": token, "url": url},
+                      headers={"Accept": "application/json"}, timeout=30,
+                      follow_redirects=False)
+    except httpx.HTTPError as exc:
+        raise RuntimeError(f"Diffbot request failed: {exc}") from exc
+    if r.status_code != 200:
+        raise RuntimeError(f"Diffbot HTTP {r.status_code}: {r.text[:200]}")
+    objects = r.json().get("objects") or []
+    first = objects[0] if objects and isinstance(objects[0], dict) else {}
+    text = first.get("text") or ""
+    return {"title": first.get("title") or url,
+            "url": first.get("pageUrl") or url,
+            "summary": text[:600], "content": text,
+            "type": first.get("type"), "source": "diffbot"}
+
+
+# ------------------------------------------------------------------ Linkup
 def linkup_configured() -> bool:
     return bool(_key("LINKUP_API_KEY"))
 
 
+def linkup_search(query: str, max_results: int = 5) -> list[dict]:
+    """Linkup search ($20/mo credit, verified Dec 20, 2026).
+    Depth pinned to fast — deeper modes cost more and are never
+    auto-routed (no-spending rule)."""
+    key = _key("LINKUP_API_KEY")
+    if not key:
+        raise RuntimeError("Linkup not configured (LINKUP_API_KEY empty)")
+    try:
+        r = httpx.post("https://api.linkup.so/v1/search",
+                       headers={"Authorization": f"Bearer {key}",
+                                "Content-Type": "application/json"},
+                       json={"q": query, "depth": "fast",
+                             "outputType": "searchResults",
+                             "maxResults": max_results},
+                       timeout=30, follow_redirects=False)
+    except httpx.HTTPError as exc:
+        raise RuntimeError(f"Linkup request failed: {exc}") from exc
+    if r.status_code != 200:
+        raise RuntimeError(f"Linkup HTTP {r.status_code}: {r.text[:200]}")
+    return _search_rows(r.json().get("results"), "linkup", max_results)
+
+
+# ----------------------------------------------------------------- You.com
+def you_configured() -> bool:
+    return bool(_key_any("YDC_API_KEY", "YOUCOM_API_KEY"))
+
+
+youcom_configured = you_configured
+
+
+def you_search(query: str, max_results: int = 5) -> list[dict]:
+    """You.com Web Search (verified Dec 20, 2026). Canonical env
+    YDC_API_KEY; YOUCOM_API_KEY accepted as alias."""
+    key = _key_any("YDC_API_KEY", "YOUCOM_API_KEY")
+    if not key:
+        raise RuntimeError("You.com not configured (YDC_API_KEY empty)")
+    try:
+        r = httpx.post("https://ydc-index.io/v1/search",
+                       headers={"X-API-Key": key,
+                                "Content-Type": "application/json"},
+                       json={"query": query, "count": max_results},
+                       timeout=25, follow_redirects=False)
+    except httpx.HTTPError as exc:
+        raise RuntimeError(f"You.com request failed: {exc}") from exc
+    if r.status_code != 200:
+        raise RuntimeError(f"You.com HTTP {r.status_code}: {r.text[:200]}")
+    raw = r.json().get("results", {})
+    rows = raw.get("web", []) if isinstance(raw, dict) else raw
+    return _search_rows(rows, "you", max_results)
+
+
+youcom_search = you_search
+
+
+def verified_search_chain() -> list[tuple[str, object]]:
+    """Configured Dec 20 verified search fallbacks, cheapest first:
+    TinyFish (free) -> Exa ($10/mo resets) -> Linkup ($20/mo credit)
+    -> You.com ($100/60d finite, preserved last). Diffbot is URL
+    extract, not query search (see diffbot_extract)."""
+    chain = []
+    if tinyfish_configured():
+        chain.append(("tinyfish", tinyfish_search))
+    if exa_configured():
+        chain.append(("exa", exa_search))
+    if linkup_configured():
+        chain.append(("linkup", linkup_search))
+    if you_configured():
+        chain.append(("you", you_search))
+    return chain
+
+
+def fetch_url_chain(url: str) -> dict:
+    """Fetch/extract one URL: TinyFish fetch, then Diffbot extract.
+    Raises RuntimeError with every failure if neither is configured
+    or both fail — never fakes page content."""
+    errors = []
+    for name, fn in (("tinyfish", tinyfish_fetch), ("diffbot", diffbot_extract)):
+        configured = tinyfish_configured() if name == "tinyfish" else diffbot_configured()
+        if not configured:
+            continue
+        try:
+            result = fn(url)
+            if result.get("content"):
+                return result
+            errors.append(f"{name}: empty content")
+        except RuntimeError as exc:
+            errors.append(str(exc))
+    raise RuntimeError("; ".join(errors) or
+                       "No fetch provider configured (TINYFISH_API_KEY / DIFFBOT_TOKEN)")
+
+
+# ------------------------------------------------------------------- OVH
 def ovh_configured() -> bool:
     return (_key("OVH_AI_ENDPOINTS_ENABLED").lower() in ("1", "true", "yes")
             and bool(_key("OVH_BASE_URL")) and bool(_key("OVH_MODEL")))
@@ -299,12 +496,179 @@ def gonka_configured() -> bool:
     return bool(_key("GONKA_BROKER_API_KEY"))
 
 
-def you_configured() -> bool:
-    return bool(_key("YDC_API_KEY"))
-
-
+# ------------------------------------------------------------ Speechmatics
 def speechmatics_configured() -> bool:
     return bool(_key("SPEECHMATICS_API_KEY"))
+
+
+def _speechmatics_base() -> str:
+    region = (_key("SPEECHMATICS_REGION") or "us1").lower()
+    if region not in ("us1", "eu1"):
+        region = "us1"
+    return f"https://{region}.asr.api.speechmatics.com"
+
+
+def speechmatics_transcribe(audio_bytes: bytes, filename: str = "audio.webm",
+                            poll_budget_s: float = 35.0) -> dict:
+    """Speechmatics batch STT ($100 credit/12mo; fresh key verified
+    Dec 20, 2026). Standard model to preserve credit. Honest
+    pending state if the job outlives the poll budget."""
+    key = _key("SPEECHMATICS_API_KEY")
+    if not key:
+        return {"transcribed": False, "text": None, "stub": True,
+                "provider": "speechmatics",
+                "detail": "Speechmatics not configured (SPEECHMATICS_API_KEY empty)."}
+    base = _speechmatics_base()
+    headers = {"Authorization": f"Bearer {key}"}
+    config = {"type": "transcription",
+              "transcription_config": {"language": "en", "model": "standard"}}
+    try:
+        r = httpx.post(f"{base}/v2/jobs", headers=headers,
+                       files={"data_file": (filename or "audio.webm", audio_bytes)},
+                       data={"config": json.dumps(config)},
+                       timeout=60, follow_redirects=False)
+    except httpx.HTTPError as exc:
+        return {"transcribed": False, "text": None, "stub": False,
+                "provider": "speechmatics",
+                "detail": f"Speechmatics request failed: {exc}"}
+    if r.status_code not in (200, 201):
+        return {"transcribed": False, "text": None, "stub": False,
+                "provider": "speechmatics",
+                "detail": f"Speechmatics HTTP {r.status_code}: {r.text[:200]}"}
+    job_id = (r.json() or {}).get("id")
+    if not job_id:
+        return {"transcribed": False, "text": None, "stub": False,
+                "provider": "speechmatics",
+                "detail": "Speechmatics returned no job id."}
+    deadline = time.monotonic() + max(0.0, poll_budget_s)
+    status = "running"
+    while True:
+        try:
+            jr = httpx.get(f"{base}/v2/jobs/{job_id}", headers=headers,
+                           timeout=20, follow_redirects=False)
+            job = (jr.json() or {}).get("job") or {}
+            status = job.get("status") or status
+        except httpx.HTTPError:
+            pass
+        if status in ("done", "rejected", "deleted"):
+            break
+        if time.monotonic() >= deadline:
+            return {"transcribed": False, "text": None, "stub": False,
+                    "pending": True, "provider": "speechmatics",
+                    "transcript_id": job_id, "status": status,
+                    "detail": "Speechmatics job still running; no text yet."}
+        time.sleep(2)
+    if status != "done":
+        return {"transcribed": False, "text": None, "stub": False,
+                "provider": "speechmatics", "transcript_id": job_id,
+                "status": status,
+                "detail": f"Speechmatics job {status}; no text was produced."}
+    try:
+        tr = httpx.get(f"{base}/v2/jobs/{job_id}/transcript",
+                       params={"format": "txt"}, headers=headers,
+                       timeout=20, follow_redirects=False)
+    except httpx.HTTPError as exc:
+        return {"transcribed": False, "text": None, "stub": False,
+                "provider": "speechmatics", "transcript_id": job_id,
+                "detail": f"Speechmatics transcript fetch failed: {exc}"}
+    text = tr.text.strip() if tr.status_code == 200 else ""
+    return {"transcribed": bool(text), "text": text or None, "stub": False,
+            "provider": "speechmatics", "transcript_id": job_id,
+            "detail": ("Real Speechmatics transcription." if text
+                       else "Speechmatics produced no text.")}
+
+
+# ------------------------------------------------------------------ Soniox
+def soniox_configured() -> bool:
+    return bool(_key("SONIOX_API_KEY"))
+
+
+def soniox_metered_enabled() -> bool:
+    """Metered guard: key presence alone NEVER routes Soniox (no
+    recurring free tier; ~$0.10/audio-hour). Explicit owner opt-in
+    SONIOX_METERED_ENABLED=true = confirmed credit/spending approval."""
+    return _key("SONIOX_METERED_ENABLED").lower() in ("1", "true", "yes")
+
+
+def soniox_transcribe(audio_bytes: bytes, filename: str = "audio.webm",
+                      poll_budget_s: float = 35.0) -> dict:
+    """Soniox async STT (verified Dec 20, 2026), fallback only behind
+    the metered guard above. Upload -> create -> poll -> transcript;
+    uploaded file/transcription deleted best-effort afterwards."""
+    key = _key("SONIOX_API_KEY")
+    if not key:
+        return {"transcribed": False, "text": None, "stub": True,
+                "provider": "soniox",
+                "detail": "Soniox not configured (SONIOX_API_KEY empty)."}
+    if not soniox_metered_enabled():
+        return {"transcribed": False, "text": None, "stub": True,
+                "provider": "soniox", "metered_guard": True,
+                "detail": ("Soniox is metered with no recurring free tier; "
+                           "not routed without SONIOX_METERED_ENABLED=true "
+                           "(owner opt-in / confirmed credit).")}
+    headers = {"Authorization": f"Bearer {key}"}
+    base = "https://api.soniox.com"
+    file_id = transcription_id = None
+    try:
+        up = httpx.post(f"{base}/v1/files", headers=headers,
+                        files={"file": (filename or "audio.webm", audio_bytes)},
+                        timeout=60, follow_redirects=False)
+        if up.status_code not in (200, 201):
+            return {"transcribed": False, "text": None, "stub": False,
+                    "provider": "soniox",
+                    "detail": f"Soniox upload HTTP {up.status_code}: {up.text[:200]}"}
+        file_id = (up.json() or {}).get("id")
+        cr = httpx.post(f"{base}/v1/transcriptions", headers=headers,
+                        json={"model": "stt-async-v4", "file_id": file_id},
+                        timeout=30, follow_redirects=False)
+        if cr.status_code not in (200, 201):
+            return {"transcribed": False, "text": None, "stub": False,
+                    "provider": "soniox",
+                    "detail": f"Soniox create HTTP {cr.status_code}: {cr.text[:200]}"}
+        transcription_id = (cr.json() or {}).get("id")
+        deadline = time.monotonic() + max(0.0, poll_budget_s)
+        status = "queued"
+        while True:
+            gr = httpx.get(f"{base}/v1/transcriptions/{transcription_id}",
+                           headers=headers, timeout=20, follow_redirects=False)
+            status = (gr.json() or {}).get("status") or status
+            if status in ("completed", "error"):
+                break
+            if time.monotonic() >= deadline:
+                return {"transcribed": False, "text": None, "stub": False,
+                        "pending": True, "provider": "soniox",
+                        "transcript_id": transcription_id, "status": status,
+                        "detail": "Soniox job still running; no text yet."}
+            time.sleep(2)
+        if status != "completed":
+            return {"transcribed": False, "text": None, "stub": False,
+                    "provider": "soniox", "transcript_id": transcription_id,
+                    "status": status,
+                    "detail": "Soniox job errored; no text was produced."}
+        tr = httpx.get(f"{base}/v1/transcriptions/{transcription_id}/transcript",
+                       headers=headers, timeout=20, follow_redirects=False)
+        data = tr.json() if tr.status_code == 200 else {}
+        text = (data.get("text") or "").strip()
+        if not text and data.get("tokens"):
+            text = "".join(t.get("text", "") for t in data["tokens"]
+                           if isinstance(t, dict)).strip()
+        return {"transcribed": bool(text), "text": text or None, "stub": False,
+                "provider": "soniox", "transcript_id": transcription_id,
+                "detail": ("Real Soniox transcription (metered, opt-in)."
+                           if text else "Soniox produced no text.")}
+    except httpx.HTTPError as exc:
+        return {"transcribed": False, "text": None, "stub": False,
+                "provider": "soniox",
+                "detail": f"Soniox request failed: {exc}"}
+    finally:
+        for path in (f"/v1/transcriptions/{transcription_id}" if transcription_id else None,
+                     f"/v1/files/{file_id}" if file_id else None):
+            if path:
+                try:
+                    httpx.delete(f"{base}{path}", headers=headers, timeout=10,
+                                 follow_redirects=False)
+                except httpx.HTTPError:
+                    pass
 
 
 def gladia_configured() -> bool:
@@ -320,5 +684,6 @@ ROUND2_SLOTS = {
     "gonka": ("GONKA_BROKER_API_KEY", gonka_configured),
     "you": ("YDC_API_KEY", you_configured),
     "speechmatics": ("SPEECHMATICS_API_KEY", speechmatics_configured),
+    "soniox": ("SONIOX_API_KEY", soniox_configured),
     "gladia": ("GLADIA_API_KEY", gladia_configured),
 }

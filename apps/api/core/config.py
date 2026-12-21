@@ -301,11 +301,13 @@ class Settings(BaseSettings):
     # OpenAI-compatible. Commercial-use terms NOT stated — caution:
     # wired as text fallback only, labelled everywhere it appears.
     AGNES_API_KEY: str = ""
-    # TinyFish search/fetch (free tier) — research fallback slot.
+    # TinyFish search/fetch (free tier; verified live Dec 20, 2026).
     TINYFISH_API_KEY: str = ""
-    # Diffbot extract/knowledge (10k calls/mo free) — research slot.
+    # Diffbot extract/knowledge (10k calls/mo free; verified Dec 20,
+    # 2026). Canonical DIFFBOT_TOKEN; DIFFBOT_API_KEY accepted as alias.
     DIFFBOT_TOKEN: str = ""
-    # Linkup search ($20/mo credit, work email) — research slot.
+    DIFFBOT_API_KEY: str = ""
+    # Linkup search ($20/mo credit; verified Dec 20, 2026, fast depth).
     LINKUP_API_KEY: str = ""
     # OVHcloud AI Endpoints: anonymous keyless lane (~2 req/min).
     # OPT-IN only: set OVH_AI_ENDPOINTS_ENABLED=true + OVH_BASE_URL +
@@ -314,14 +316,24 @@ class Settings(BaseSettings):
     OVH_BASE_URL: str = ""
     OVH_MODEL: str = ""
     OVH_API_KEY: str = ""
-    # Gonka broker (1M tokens/mo free, SMS verify) — model slot.
+    # Gonka broker (1M tokens/mo free; verified Dec 20, 2026).
     GONKA_BROKER_API_KEY: str = ""
-    # You.com search ($100 credit/60d; keyless MCP exists) — research slot.
+    # You.com search ($100 credit/60d; verified Dec 20, 2026).
+    # Canonical YDC_API_KEY (existing repo name); YOUCOM_API_KEY alias.
     YDC_API_KEY: str = ""
-    # Speechmatics STT ($100 credit/12mo) + Gladia STT (€50 credit/1yr):
-    # transcription fallback slots behind AssemblyAI/Deepgram.
+    YOUCOM_API_KEY: str = ""
+    # Speechmatics STT ($100 credit/12mo; fresh key verified Dec 20,
+    # 2026) + Gladia STT: transcription fallbacks behind
+    # AssemblyAI/Deepgram. Region us1|eu1 (job lives in its region).
     SPEECHMATICS_API_KEY: str = ""
+    SPEECHMATICS_REGION: str = "us1"
     GLADIA_API_KEY: str = ""
+    # Soniox STT (verified Dec 20, 2026): METERED, no recurring free
+    # tier found — fallback only and NEVER auto-routed on key presence
+    # alone. Routing requires explicit owner opt-in
+    # SONIOX_METERED_ENABLED=true (confirmed credit / spending approval).
+    SONIOX_API_KEY: str = ""
+    SONIOX_METERED_ENABLED: str = ""
     # Dec 20, 2026 all-free-LLM round: LLM7 turbo free-token lane +
     # Requesty free plan (200 free-model req/day). Keys by James signup.
     LLM7_API_KEY: str = ""

@@ -297,15 +297,15 @@ CATALOG: list[dict] = [
      "region": "global", "status": "discovered"},
     {"provider": "tinyfish", "display_name": "TinyFish search/fetch", "category": "research",
      "auth_type": "api_key", "docs_url": "https://tinyfish.ai", "scopes": ["search", "fetch"],
-     "pricing_terms": "Free search/fetch tier. Research fallback slot; set TINYFISH_API_KEY (live endpoint verified after signup).",
+     "pricing_terms": "Free search/fetch tier; verified live Dec 20, 2026. Research fallback; set TINYFISH_API_KEY.",
      "region": "global", "status": "discovered"},
     {"provider": "diffbot", "display_name": "Diffbot", "category": "research",
      "auth_type": "api_key", "docs_url": "https://docs.diffbot.com", "scopes": ["extract"],
-     "pricing_terms": "Free 10,000 calls/mo. Research/extract slot; set DIFFBOT_TOKEN.",
+     "pricing_terms": "Free 10,000 calls/mo; verified live Dec 20, 2026. URL extract; set DIFFBOT_TOKEN (DIFFBOT_API_KEY alias).",
      "region": "global", "status": "discovered"},
     {"provider": "linkup", "display_name": "Linkup search", "category": "research",
      "auth_type": "api_key", "docs_url": "https://docs.linkup.so", "scopes": ["search"],
-     "pricing_terms": "$20/mo credit (work email). Research slot; set LINKUP_API_KEY.",
+     "pricing_terms": "$20/mo credit; verified live Dec 20, 2026 (fast depth only). Set LINKUP_API_KEY.",
      "region": "global", "status": "discovered"},
     {"provider": "ovh", "display_name": "OVHcloud AI Endpoints (keyless opt-in)", "category": "model",
      "auth_type": "none", "docs_url": "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/", "scopes": ["chat"],
@@ -313,7 +313,7 @@ CATALOG: list[dict] = [
      "region": "global", "status": "discovered"},
     {"provider": "gonka", "display_name": "Gonka broker", "category": "model",
      "auth_type": "api_key", "docs_url": "https://gonka.ai", "scopes": ["chat"],
-     "pricing_terms": "1M tokens/mo free (SMS verify). Model slot; set GONKA_BROKER_API_KEY.",
+     "pricing_terms": "1M tokens/mo free; verified live Dec 20, 2026. Free models only. Set GONKA_BROKER_API_KEY.",
      "region": "global", "status": "discovered"},
     {"provider": "mcp_servers", "display_name": "MCP / AI servers", "category": "ai-network",
      "auth_type": "api_key", "docs_url": "https://modelcontextprotocol.io", "scopes": ["mcp"],
@@ -341,11 +341,15 @@ CATALOG: list[dict] = [
      "region": "local", "status": "discovered"},
     {"provider": "you", "display_name": "You.com search", "category": "research",
      "auth_type": "api_key", "docs_url": "https://documentation.you.com", "scopes": ["search"],
-     "pricing_terms": "$100 credit/60 days; keyless MCP also exists. Research slot; set YDC_API_KEY.",
+     "pricing_terms": "$100 credit/60 days; verified live Dec 20, 2026. Set YDC_API_KEY (YOUCOM_API_KEY alias).",
      "region": "global", "status": "discovered"},
     {"provider": "speechmatics", "display_name": "Speechmatics STT", "category": "audio",
      "auth_type": "api_key", "docs_url": "https://docs.speechmatics.com", "scopes": ["transcribe"],
-     "pricing_terms": "$100 credit/12 months. STT fallback slot; set SPEECHMATICS_API_KEY.",
+     "pricing_terms": "$100 credit/12 months; fresh key verified Dec 20, 2026. STT fallback; set SPEECHMATICS_API_KEY.",
+     "region": "global", "status": "discovered"},
+    {"provider": "soniox", "display_name": "Soniox STT (metered, opt-in)", "category": "audio",
+     "auth_type": "api_key", "docs_url": "https://docs.soniox.com", "scopes": ["transcribe"],
+     "pricing_terms": "METERED (~$0.10/audio-hour), no recurring free tier; verified Dec 20, 2026. Fallback only, never auto-routed: set SONIOX_API_KEY + SONIOX_METERED_ENABLED=true only with confirmed credit/spending approval.",
      "region": "global", "status": "discovered"},
     {"provider": "gladia", "display_name": "Gladia STT", "category": "audio",
      "auth_type": "api_key", "docs_url": "https://docs.gladia.io", "scopes": ["transcribe"],
@@ -949,10 +953,11 @@ def _test_custom(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"Custom provider request failed: {exc}"
 
 
-def _simple_test(name, method, url, headers, json_body=None):
+def _simple_test(name, method, url, headers, json_body=None, params=None):
     started = time.monotonic()
     try:
-        r = httpx.request(method, url, headers=headers, json=json_body, timeout=20)
+        r = httpx.request(method, url, headers=headers, json=json_body,
+                          params=params, timeout=20, follow_redirects=False)
         ms = int((time.monotonic() - started) * 1000)
         if r.status_code == 200:
             return True, ms, f"{name} responded 200 (authenticated)"
@@ -997,6 +1002,64 @@ def _test_resend(secret):
                         {"Authorization": f"Bearer {secret}"})
 
 
+# Dec 20, 2026 verified providers: cheap authenticated probes only
+# (list/models/search-1); Soniox/Speechmatics probes spend no STT credit.
+def _test_zai(secret):
+    return _simple_test("Z.ai", "GET", "https://api.z.ai/api/paas/v4/models",
+                        {"Authorization": f"Bearer {secret}"})
+
+
+def _test_gonka(secret):
+    return _simple_test("Gonka", "GET", "https://proxy.gonkabroker.com/v1/models",
+                        {"Authorization": f"Bearer {secret}"})
+
+
+def _test_requesty(secret):
+    return _simple_test("Requesty", "GET", "https://router.requesty.ai/v1/models",
+                        {"Authorization": f"Bearer {secret}"})
+
+
+def _test_tinyfish(secret):
+    return _simple_test("TinyFish", "GET", "https://api.search.tinyfish.ai",
+                        {"X-API-Key": secret}, params={"query": "test"})
+
+
+def _test_diffbot(secret):
+    return _simple_test("Diffbot", "GET", "https://api.diffbot.com/v3/analyze",
+                        {"Accept": "application/json"},
+                        params={"token": secret, "url": "https://example.com"})
+
+
+def _test_linkup(secret):
+    return _simple_test("Linkup", "POST", "https://api.linkup.so/v1/search",
+                        {"Authorization": f"Bearer {secret}",
+                         "Content-Type": "application/json"},
+                        {"q": "test", "depth": "fast",
+                         "outputType": "searchResults", "maxResults": 1})
+
+
+def _test_you(secret):
+    return _simple_test("You.com", "POST", "https://ydc-index.io/v1/search",
+                        {"X-API-Key": secret, "Content-Type": "application/json"},
+                        {"query": "test", "count": 1})
+
+
+def _test_speechmatics(secret):
+    region = (getattr(settings, "SPEECHMATICS_REGION", "") or "us1").lower()
+    if region not in ("us1", "eu1"):
+        region = "us1"
+    return _simple_test("Speechmatics", "GET",
+                        f"https://{region}.asr.api.speechmatics.com/v2/jobs",
+                        {"Authorization": f"Bearer {secret}"},
+                        params={"limit": 1})
+
+
+def _test_soniox(secret):
+    return _simple_test("Soniox", "GET", "https://api.soniox.com/v1/transcriptions",
+                        {"Authorization": f"Bearer {secret}"},
+                        params={"limit": 1})
+
+
 # provider -> (env var that may hold the key, tester)
 # NOTE (Dec 10, 2026): no "groq" entry — Groq dropped per owner direction.
 _TESTERS = {
@@ -1025,6 +1088,15 @@ _TESTERS = {
     "cartesia": ("CARTESIA_API_KEY", _test_cartesia),
     "resend": ("RESEND_API_KEY", _test_resend),
     "agnes": ("AGNES_API_KEY", _test_agnes),
+    "zai": ("ZAI_API_KEY", _test_zai),
+    "gonka": ("GONKA_BROKER_API_KEY", _test_gonka),
+    "requesty": ("REQUESTY_API_KEY", _test_requesty),
+    "tinyfish": ("TINYFISH_API_KEY", _test_tinyfish),
+    "diffbot": ("DIFFBOT_TOKEN", _test_diffbot),
+    "linkup": ("LINKUP_API_KEY", _test_linkup),
+    "you": ("YDC_API_KEY", _test_you),
+    "speechmatics": ("SPEECHMATICS_API_KEY", _test_speechmatics),
+    "soniox": ("SONIOX_API_KEY", _test_soniox),
 }
 
 
@@ -1050,8 +1122,12 @@ def test_integration(db: Session, owner: m.User, integration: m.Integration) -> 
                   .order_by(m.SecretReference.created_at.desc()).first())
     secret = decrypt_secret(secret_ref.ciphertext) if secret_ref else None
     env_var, tester = _TESTERS.get(integration.provider, (None, None))
+    _ENV_ALIASES = {"you": "YOUCOM_API_KEY", "diffbot": "DIFFBOT_API_KEY"}
     if secret is None and env_var:
         secret = os.environ.get(env_var) or getattr(settings, env_var, "") or None
+    if secret is None and integration.provider in _ENV_ALIASES:
+        _alias = _ENV_ALIASES[integration.provider]
+        secret = os.environ.get(_alias) or getattr(settings, _alias, "") or None
     if tester is None:
         detail = (f"No live tester for {integration.provider} yet — test is "
                   "not implemented, so the integration stays needs_setup. "

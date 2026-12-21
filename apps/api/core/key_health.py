@@ -65,8 +65,8 @@ BRAIN_KEYS: dict[str, dict] = {
     "cartesia": {"display": "Cartesia", "env": ["CARTESIA_API_KEY"], "category": "voice", "recheck_h": 24},
     "resend": {"display": "Resend email", "env": ["RESEND_API_KEY"], "category": "email", "recheck_h": 24},
     "stripe": {"display": "Stripe", "env": ["STRIPE_SECRET_KEY"], "category": "commerce", "recheck_h": 6},
-    # Round 2 free providers: presence-tested until James's signup
-    # verifies a live endpoint with his key (never guessed).
+    # Round 2 free providers: verified live Dec 20, 2026; real
+    # KeyForge testers probe each key (no presence-only claims).
     "agnes": {"display": "Agnes AI (trial fallback)", "env": ["AGNES_API_KEY"], "category": "model", "recheck_h": 24},
     "tinyfish": {"display": "TinyFish search/fetch", "env": ["TINYFISH_API_KEY"], "category": "research", "recheck_h": 24},
     "diffbot": {"display": "Diffbot", "env": ["DIFFBOT_TOKEN"], "category": "research", "recheck_h": 24},
@@ -74,6 +74,8 @@ BRAIN_KEYS: dict[str, dict] = {
     "gonka": {"display": "Gonka broker", "env": ["GONKA_BROKER_API_KEY"], "category": "model", "recheck_h": 24},
     "you": {"display": "You.com search", "env": ["YDC_API_KEY"], "category": "research", "recheck_h": 24},
     "speechmatics": {"display": "Speechmatics STT", "env": ["SPEECHMATICS_API_KEY"], "category": "audio", "recheck_h": 24},
+    "soniox": {"display": "Soniox STT (metered, opt-in)", "env": ["SONIOX_API_KEY"], "category": "audio", "recheck_h": 24},
+    "zai": {"display": "Z.ai GLM free Flash", "env": ["ZAI_API_KEY"], "category": "model", "recheck_h": 24},
     "gladia": {"display": "Gladia STT", "env": ["GLADIA_API_KEY"], "category": "audio", "recheck_h": 24},
 }
 
@@ -212,14 +214,12 @@ def _test_stripe(secret: str) -> tuple[bool, int | None, str]:
         return False, None, f"Stripe request failed: {type(exc).__name__}"
 
 
-# Presence-only testers (Round 2 slots): honest "key present" state,
-# never a fake live pass. Agnes gets a real tester via KeyForge.
+# Presence-only testers: only providers with no verified live probe
+# yet. Dec 20, 2026 verified set (tinyfish/diffbot/linkup/gonka/you/
+# speechmatics/soniox/zai/requesty) uses real KeyForge testers.
 _PRESENCE_ONLY = {
-    "tinyfish": "TINYFISH_API_KEY", "diffbot": "DIFFBOT_TOKEN",
-    "linkup": "LINKUP_API_KEY", "gonka": "GONKA_BROKER_API_KEY",
-    "you": "YDC_API_KEY", "speechmatics": "SPEECHMATICS_API_KEY",
     "gladia": "GLADIA_API_KEY",
-    "llm7": "LLM7_API_KEY", "requesty": "REQUESTY_API_KEY",
+    "llm7": "LLM7_API_KEY",
 }
 
 def _test_grexlabs(_secret):

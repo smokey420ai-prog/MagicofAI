@@ -13,7 +13,10 @@ Voice-in / voice-out pipeline over ``/ws/assistant``:
      credits, finite; async job polled inside the serverless cap,
      honest pending state with transcript id if unfinished —
      core/assemblyai.py, wired Dec 19, 2026);
-  2. OpenAI Whisper when ``OPENAI_API_KEY`` is set;
+  2. Deepgram, then Speechmatics ($100 credit/12mo, verified
+     Dec 20, 2026), then Soniox ONLY behind its metered opt-in
+     guard (SONIOX_METERED_ENABLED=true; never on key presence);
+  3. OpenAI Whisper when ``OPENAI_API_KEY`` is set;
   3. otherwise an honest "voice input not connected yet" response.
   (Dec 10, 2026: the Groq Whisper path was removed — Groq dropped
   entirely per owner direction. No Groq STT here.)
@@ -82,21 +85,33 @@ def voice_status() -> dict:
     tts_key = bool(_env("ELEVENLABS_API_KEY"))
     stt_key = bool(_env("OPENAI_API_KEY"))
     assemblyai_key = bool(_env("ASSEMBLYAI_API_KEY"))
+    deepgram_key = bool(_env("DEEPGRAM_API_KEY"))
+    speechmatics_key = bool(_env("SPEECHMATICS_API_KEY"))
+    soniox_key = bool(_env("SONIOX_API_KEY"))
+    soniox_enabled = soniox_key and _env("SONIOX_METERED_ENABLED").lower() in ("1", "true", "yes")
     from core.config import settings as _settings
     # Cloud Network only: local STT is never the default/required path.
     local_stt = _local_stt_available() and not _settings.CLOUD_NETWORK_ONLY
     stt_provider = ("assemblyai" if assemblyai_key
-                    else ("openai-whisper" if stt_key
-                          else ("faster-whisper-local" if local_stt else None)))
+                    else ("deepgram" if deepgram_key
+                          else ("speechmatics" if speechmatics_key
+                                else ("soniox" if soniox_enabled
+                                      else ("openai-whisper" if stt_key
+                                            else ("faster-whisper-local" if local_stt else None))))))
     return {
         "tts_connected": tts_key,
         "tts_provider": "elevenlabs" if tts_key else "elevenlabs-stub",
         "tts_local_available": False,
         "tts_local_note": "Cloud Network only: TTS runs via ElevenLabs in the cloud; no device or local install is needed.",
-        "stt_connected": stt_key or local_stt or assemblyai_key,
+        "stt_connected": bool(stt_key or local_stt or assemblyai_key
+                              or deepgram_key or speechmatics_key or soniox_enabled),
         "stt_provider": stt_provider,
         "stt_local_available": local_stt,
         "stt_assemblyai_configured": assemblyai_key,
+        "stt_deepgram_configured": deepgram_key,
+        "stt_speechmatics_configured": speechmatics_key,
+        "stt_soniox_configured": soniox_key,
+        "stt_soniox_metered_enabled": soniox_enabled,
         "note": (
             "Real voice runs in the cloud: ELEVENLABS_API_KEY (TTS) and "
             "ASSEMBLYAI_API_KEY (speech-to-text, free credits) or "
@@ -303,20 +318,34 @@ def transcribe(audio_bytes: bytes, filename: str = "audio.webm") -> dict:
         if result.get("transcribed") or result.get("pending"):
             return result
         # Completed-empty / error / exhausted credits: fall through to
-        # Whisper if configured, else report AssemblyAI's honest error.
-        if not _env("OPENAI_API_KEY"):
+        # Deepgram/Speechmatics/Soniox(opt-in)/Whisper if configured,
+        # else report AssemblyAI's honest error.
+        if not (_env("OPENAI_API_KEY") or _env("DEEPGRAM_API_KEY")
+                or _env("SPEECHMATICS_API_KEY")
+                or (_env("SONIOX_API_KEY")
+                    and _env("SONIOX_METERED_ENABLED").lower() in ("1", "true", "yes"))):
             return {"transcribed": False, "text": None, "stub": False,
                     "provider": "assemblyai",
                     "transcript_id": result.get("transcript_id"),
                     "status": result.get("status"),
                     "detail": result.get("detail")
                     or "AssemblyAI produced no text."}
-    # 1b) Deepgram Nova (cloud, $200 free signup credit, Dec 19, 2026).
+    # 1b) Deepgram Nova (cloud, $200 free signup credit, Dec 19, 2026),
+    # then Speechmatics (verified Dec 20, 2026), then Soniox behind
+    # its metered opt-in guard (never routed on key presence alone).
+    from core import free_providers as _fp
     if _env("DEEPGRAM_API_KEY"):
-        from core import free_providers as _fp
         _dg = _fp.deepgram_transcribe(audio_bytes, filename)
-        if _dg.get("transcribed"):
+        if _dg.get("transcribed") or _dg.get("pending"):
             return _dg
+    if _fp.speechmatics_configured():
+        _sm = _fp.speechmatics_transcribe(audio_bytes, filename)
+        if _sm.get("transcribed") or _sm.get("pending"):
+            return _sm
+    if _fp.soniox_metered_enabled() and _fp.soniox_configured():
+        _sx = _fp.soniox_transcribe(audio_bytes, filename)
+        if _sx.get("transcribed") or _sx.get("pending"):
+            return _sx
     # 2) OpenAI Whisper (cloud) (paid, key-gated). (Dec 10, 2026: the Groq Whisper
     # path was removed — Groq dropped entirely per owner direction.)
     key = _env("OPENAI_API_KEY")
@@ -326,8 +355,9 @@ def transcribe(audio_bytes: bytes, filename: str = "audio.webm") -> dict:
             "text": None,
             "stub": True,
             "detail": "Voice input not connected yet — no speech-to-text provider is "
-                      "configured in the cloud. Set ASSEMBLYAI_API_KEY (free credits) "
-                      "or OPENAI_API_KEY to enable cloud transcription — no device "
+                      "configured in the cloud. Set ASSEMBLYAI_API_KEY (free credits), "
+                      "SPEECHMATICS_API_KEY, or OPENAI_API_KEY to enable cloud "
+                      "transcription — no device "
                       "needs to be connected. "
                       "No transcription was attempted and none is shown.",
         }

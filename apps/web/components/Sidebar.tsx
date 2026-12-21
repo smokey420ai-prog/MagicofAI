@@ -116,6 +116,8 @@ const OWNER_NAV: NavItem[] = [
   { href: "/owner/builder-team", label: "Builder Team", icon: "🛠️" },
   { href: "/owner/workforce", label: "Agent Workforce", icon: "🤖" },
   { href: "/owner/keyforge", label: "KeyForge", icon: "🔑" },
+  { href: "/owner/provider-keys", label: "Provider Keys (13)", icon: "🗝️" },
+  { href: "/owner/free-ai", label: "Free AI", icon: "🆓" },
   { href: "/owner/revenue", label: "Revenue", icon: "💰" },
   { href: "/owner/earnings", label: "Owner Earnings", icon: "🏆" },
   { href: "/owner/withdrawals", label: "Withdrawals", icon: "🏦" },

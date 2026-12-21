@@ -63,23 +63,24 @@ REGISTRY: dict[str, dict] = {
     "sightengine": ("Sightengine moderation", "data", ["SIGHTENGINE_API_USER", "SIGHTENGINE_API_SECRET"], "presence"),
     # --- Round 2 free providers (Dec 19, 2026) ---
     "agnes": ("Agnes AI (trial, commercial terms unstated — fallback only)", "model", ["AGNES_API_KEY"], "live"),
-    "tinyfish": ("TinyFish search/fetch (free)", "research", ["TINYFISH_API_KEY"], "presence"),
-    "diffbot": ("Diffbot (10k/mo free)", "research", ["DIFFBOT_TOKEN"], "presence"),
-    "linkup": ("Linkup search ($20/mo credit)", "research", ["LINKUP_API_KEY"], "presence"),
+    "tinyfish": ("TinyFish search/fetch (free, verified Dec 20 2026)", "research", ["TINYFISH_API_KEY"], "live"),
+    "diffbot": ("Diffbot extract (10k/mo free, verified Dec 20 2026)", "research", ["DIFFBOT_TOKEN", "DIFFBOT_API_KEY"], "live"),
+    "linkup": ("Linkup search ($20/mo credit, verified Dec 20 2026)", "research", ["LINKUP_API_KEY"], "live"),
     "ovh": ("OVHcloud AI Endpoints (keyless opt-in)", "model",
             ["OVH_AI_ENDPOINTS_ENABLED", "OVH_BASE_URL", "OVH_MODEL", "OVH_API_KEY"], "presence"),
-    "gonka": ("Gonka broker (1M tokens/mo free)", "model", ["GONKA_BROKER_API_KEY"], "presence"),
+    "gonka": ("Gonka broker (1M tokens/mo free, verified Dec 20 2026)", "model", ["GONKA_BROKER_API_KEY"], "live"),
     "storage_tiers": ("Cloud storage connectors (R2/B2/Supabase + official OAuth/API slots; TeraBox manual no creds)", "storage", ["R2_ACCOUNT_ID","R2_ACCESS_KEY_ID","R2_SECRET_ACCESS_KEY","R2_BUCKET","B2_KEY_ID","B2_APPLICATION_KEY","B2_BUCKET","SUPABASE_URL","SUPABASE_SERVICE_KEY","SUPABASE_BUCKET","MEGA_SESSION_TOKEN","PCLOUD_CLIENT_ID","PCLOUD_CLIENT_SECRET","PCLOUD_ACCESS_TOKEN","FILEN_API_KEY","INTERNXT_API_TOKEN","GOOGLE_DRIVE_CLIENT_ID","GOOGLE_DRIVE_CLIENT_SECRET","GOOGLE_DRIVE_REFRESH_TOKEN","GOOGLE_DRIVE_FOLDER_ID","ONEDRIVE_CLIENT_ID","ONEDRIVE_CLIENT_SECRET","ONEDRIVE_REFRESH_TOKEN","DROPBOX_CLIENT_ID","DROPBOX_CLIENT_SECRET","DROPBOX_REFRESH_TOKEN","BOX_CLIENT_ID","BOX_CLIENT_SECRET","BOX_REFRESH_TOKEN"], "presence"),
     "local_ai_servers": ("Local AI servers (catalog only, NEVER routed, cloud-only)", "model", ["OLLAMA_BASE_URL","LM_STUDIO_BASE_URL","LM_STUDIO_API_KEY","VLLM_BASE_URL","VLLM_API_KEY","LLAMA_CPP_BASE_URL","LLAMA_CPP_API_KEY","GPT4ALL_BASE_URL","GPT4ALL_API_KEY","JAN_BASE_URL","JAN_API_KEY","LOCALAI_BASE_URL","LOCALAI_API_KEY","TEXTGEN_WEBUI_BASE_URL","TEXTGEN_WEBUI_API_KEY"], "presence"),
     "mcp_servers": ("MCP / AI servers (owner-connected)", "ai-network", ["MCP_SERVER_TOKEN","CONTEXT7_API_KEY","GITHUB_MCP_TOKEN","SENTRY_MCP_TOKEN","MCP_SERVERS_JSON"], "presence"),
     "n8n": ("n8n workflow automation (owner self-host free / Cloud trial)", "automation", ["N8N_BASE_URL","N8N_API_KEY","N8N_WEBHOOK_SECRET","N8N_ALLOW_LOCALHOST"], "presence"),
     "sap": ("SAP Joule/BTP AI Core/Business AI (enterprise paid; sandbox/trial slots)", "business", ["SAP_JOULE_BASE_URL", "SAP_JOULE_CLIENT_ID", "SAP_JOULE_CLIENT_SECRET", "SAP_AI_CORE_BASE_URL", "SAP_AI_CORE_CLIENT_ID", "SAP_AI_CORE_CLIENT_SECRET", "SAP_AI_CORE_RESOURCE_GROUP", "SAP_S4HANA_BASE_URL", "SAP_S4HANA_API_KEY", "SAP_ACCELERATOR_HUB_API_KEY", "SAP_DATASPHERE_BASE_URL", "SAP_HANA_CONNECTION_STRING"], "presence"),
     "free_ai_sweep": ("Free-AI sweep: trial/free-tier models, automation, media (fallback-only trials)", "model", ["ACTIVEPIECES_API_KEY", "AI21_API_KEY", "AKASHML_API_KEY", "ATLASCLOUD_API_KEY", "BEAM_API_KEY", "BOTPRESS_API_KEY", "BRAVE_SEARCH_API_KEY", "DEEPINFRA_API_KEY", "DIFY_API_KEY", "EXA_API_KEY", "FAL_API_KEY", "FEATHERLESS_API_KEY", "FIRECRAWL_API_KEY", "FLOWISE_API_KEY", "GITHUB_MODELS_TOKEN", "GMI_CLOUD_API_KEY", "HAILUO_API_KEY", "HYPERBOLIC_API_KEY", "IDEOGRAM_API_KEY", "IFTTT_WEBHOOK_KEY", "IONET_API_KEY", "KLING_API_KEY", "KREA_API_KEY", "LANGFLOW_API_KEY", "LEONARDO_API_KEY", "LUMA_API_KEY", "MAKE_API_KEY", "MINIMAX_API_KEY", "MISTRAL_API_KEY", "MODAL_TOKEN_ID", "MOONSHOT_API_KEY", "MURF_API_KEY", "N8N_BASE_URL", "NEBIUS_API_KEY", "NOVITA_API_KEY", "PARASAIL_API_KEY", "PIKA_API_KEY", "PIPEDREAM_API_KEY", "PLAYHT_API_KEY", "RECRAFT_API_KEY", "REPLICATE_API_TOKEN", "RIME_API_KEY", "RUNWAY_API_KEY", "SAP_ACCELERATOR_HUB_API_KEY", "SAP_AI_CORE_CLIENT_ID", "SPEECHIFY_API_KEY", "SPHERON_API_KEY", "STEPFUN_API_KEY", "TOGETHER_API_KEY", "UPSTAGE_API_KEY", "WINDMILL_API_KEY", "ZAPIER_WEBHOOK_URL"], "presence"),
-    "you": ("You.com search ($100/60d credit)", "research", ["YDC_API_KEY"], "presence"),
-    "speechmatics": ("Speechmatics STT ($100/12mo credit)", "audio", ["SPEECHMATICS_API_KEY"], "presence"),
+    "you": ("You.com search ($100/60d credit, verified Dec 20 2026)", "research", ["YDC_API_KEY", "YOUCOM_API_KEY"], "live"),
+    "speechmatics": ("Speechmatics STT ($100/12mo credit, verified Dec 20 2026)", "audio", ["SPEECHMATICS_API_KEY", "SPEECHMATICS_REGION"], "live"),
+    "soniox": ("Soniox STT (metered, opt-in only, verified Dec 20 2026)", "audio", ["SONIOX_API_KEY", "SONIOX_METERED_ENABLED"], "live"),
     "gladia": ("Gladia STT (€50/1yr credit)", "audio", ["GLADIA_API_KEY"], "presence"),
     "llm7": ("LLM7.io free turbo models", "model", ["LLM7_API_KEY"], "presence"),
-    "requesty": ("Requesty free plan (200/day)", "model", ["REQUESTY_API_KEY"], "presence"),
+    "requesty": ("Requesty free plan (200/day, verified Dec 20 2026)", "model", ["REQUESTY_API_KEY"], "live"),
     "openweather": ("OpenWeather", "data", ["OPENWEATHER_API_KEY"], "live"),
     "coingecko": ("CoinGecko", "finance", ["COINGECKO_API_KEY"], "live"),
     "alphavantage": ("Alpha Vantage", "finance", ["ALPHA_VANTAGE_API_KEY"], "live"),
@@ -334,9 +335,19 @@ def registry_report(db: Session) -> dict:
     entries = []
     for provider, (display, category, envs, tester) in REGISTRY.items():
         present = {e: bool(env_or_setting(e)) for e in envs}
-        # Configured = every secret-bearing var present; keyless entries
-        # (no env vars) are configured by definition.
-        configured = all(present.values()) if envs else True
+        # Configured = every required var present; keyless entries
+        # (no env vars) are configured by definition. Alias pairs
+        # (canonical OR alias) need only one; optional vars (sender,
+        # region, metered opt-in flag) never block "configured".
+        _alias_pairs = (("YDC_API_KEY", "YOUCOM_API_KEY"),
+                        ("DIFFBOT_TOKEN", "DIFFBOT_API_KEY"))
+        _optional = {"RESEND_FROM", "SPEECHMATICS_REGION",
+                     "SONIOX_METERED_ENABLED", "CARTESIA_VOICE_ID"}
+        _required = [e for e in envs if e not in _optional
+                     and not any(e in pair for pair in _alias_pairs)]
+        configured = all(present[e] for e in _required) and all(
+            any(present[e] for e in pair if e in present)
+            for pair in _alias_pairs if any(e in present for e in pair))
         h = health.get(provider)
         if h:
             state, detail, checked = h["state"], h["detail"], h["checked_at"]

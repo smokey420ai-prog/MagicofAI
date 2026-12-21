@@ -119,8 +119,15 @@ def research_mode() -> str:
 
     if jina_search.jina_configured():
         return "jina"
+    if serper_search.serper_configured():
+        return "serper"
+    # Dec 20, 2026 verified search fallbacks (cheapest first).
+    from core import free_providers as _fp
+    chain = _fp.verified_search_chain()
+    if chain:
+        return chain[0][0]
     # Cycle 4: keyless Wikipedia/DuckDuckGo always available.
-    return "serper" if serper_search.serper_configured() else "wikipedia"
+    return "wikipedia"
 
 
 def tavily_search(query: str, max_results: int = 5) -> list[dict]:
@@ -662,7 +669,7 @@ def run_research(
     sources: list[dict] = []
     error: str | None = None
     try:
-        if mode in ("tavily", "jina", "serper", "exa", "firecrawl", "wikipedia", "duckduckgo") and text.strip():
+        if mode in ("tavily", "jina", "serper", "tinyfish", "exa", "linkup", "you", "firecrawl", "wikipedia", "duckduckgo") and text.strip():
             from core import jina_search  # local import: avoids a cycle
             from core import serper_search
 
@@ -676,8 +683,9 @@ def run_research(
             if serper_search.serper_configured():
                 live.append(("serper", serper_search.serper_search))
             from core import free_providers as _fp
-            if _fp.exa_configured():
-                live.append(("exa", _fp.exa_search))
+            # Dec 20, 2026 verified: TinyFish -> Exa -> Linkup -> You.com
+            # (finite credits preserved last; Diffbot is URL extract).
+            live.extend(_fp.verified_search_chain())
             if _fp.firecrawl_configured():
                 live.append(("firecrawl", _fp.firecrawl_search))
             # Cycle 4: keyless free knowledge fallback, always last so

@@ -1224,7 +1224,26 @@ class OllamaAdapter(BaseProvider):
 
 
 
-class SiliconFlowAdapter(OpenAICompatibleAdapter):
+
+class FreeModelsOnlyAdapter(OpenAICompatibleAdapter):
+    """Spend guard (Dec 20, 2026): a configured key must never route a
+    paid model. generate_text refuses any model outside the subclass
+    FREE_MODELS allowlist (catalog-verified free/trial models only),
+    so direct callers and gateway alternates alike cannot spend."""
+
+    FREE_MODELS: frozenset[str] = frozenset()
+
+    def generate_text(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        chosen = model or self.default_models["text"]
+        if chosen not in self.FREE_MODELS:
+            raise ProviderError(
+                f"{self.name}: model {chosen!r} is not on the free-only "
+                "allowlist; refusing to route a possibly-paid model "
+                "(no-spending rule).")
+        return super().generate_text(prompt, model=chosen, **kwargs)
+
+
+class SiliconFlowAdapter(FreeModelsOnlyAdapter):
     """SiliconFlow free models (Dec 19, 2026) — permanently free small
     models (Qwen3-8B, GLM-4-9B), no card, OpenAI-compatible. Joins the
     gateway as a free text route behind Gemini/OpenRouter/Cloudflare.
@@ -1234,6 +1253,9 @@ class SiliconFlowAdapter(OpenAICompatibleAdapter):
     display_name = "SiliconFlow (free models)"
     capabilities = frozenset({"text"})
     default_models = {"text": "Qwen/Qwen3-8B"}
+    FREE_MODELS = frozenset({"Qwen/Qwen3-8B", "THUDM/GLM-4-9B-0414",
+                             "Qwen/Qwen2.5-7B-Instruct",
+                             "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"})
     paid_only = False
     free_tier = "Free models (Qwen3-8B etc.), no card; paid models never defaulted"
     not_configured_note = "Free: create key at cloud.siliconflow.com, set SILICONFLOW_API_KEY"
@@ -1269,7 +1291,7 @@ class KiloAdapter(OpenAICompatibleAdapter):
         return os.environ.get("KILO_FREE_ENABLED", "").strip().lower() in ("1", "true", "yes") or bool(settings.KILO_API_KEY)
 
 
-class ZaiAdapter(OpenAICompatibleAdapter):
+class ZaiAdapter(FreeModelsOnlyAdapter):
     """Z.ai (Zhipu GLM) free models (Dec 19, 2026): GLM-4.7-Flash and
     GLM-4.5-Flash $0 permanently, no card, OpenAI-compatible. Key
     pending James signup. Only free Flash models defaulted."""
@@ -1278,6 +1300,7 @@ class ZaiAdapter(OpenAICompatibleAdapter):
     display_name = "Z.ai GLM (free Flash)"
     capabilities = frozenset({"text"})
     default_models = {"text": "glm-4.7-flash"}
+    FREE_MODELS = frozenset({"glm-4.7-flash", "glm-4.5-flash", "glm-4.6v-flash"})
     paid_only = False
     free_tier = "GLM-4.7-Flash / GLM-4.5-Flash free permanently, no card"
     not_configured_note = "Free: create key at z.ai, set ZAI_API_KEY"
@@ -1290,7 +1313,7 @@ class ZaiAdapter(OpenAICompatibleAdapter):
         return bool(settings.ZAI_API_KEY)
 
 
-class AgnesAdapter(OpenAICompatibleAdapter):
+class AgnesAdapter(FreeModelsOnlyAdapter):
     """Agnes AI (Round 2 research): agnes-3.0-flash text/image/video
     on a $0 trial tier, OpenAI-compatible. CAUTION: commercial-use
     terms are not stated by the provider, so this is wired as a
@@ -1302,6 +1325,7 @@ class AgnesAdapter(OpenAICompatibleAdapter):
     display_name = "Agnes AI (trial — commercial terms unstated)"
     capabilities = frozenset({"text"})
     default_models = {"text": "agnes-3.0-flash"}
+    FREE_MODELS = frozenset({"agnes-3.0-flash"})
     paid_only = False
     free_tier = ("$0 trial tier (agnes-3.0-flash); commercial-use terms "
                  "NOT stated — fallback only, use with caution")
@@ -1340,12 +1364,15 @@ class OvhAdapter(OpenAICompatibleAdapter):
                 and bool(settings.OVH_BASE_URL) and bool(settings.OVH_MODEL))
 
 
-class GonkaAdapter(OpenAICompatibleAdapter):
+class GonkaAdapter(FreeModelsOnlyAdapter):
     """Gonka Broker (Dec 20, 2026): ~1M tokens/mo free, SMS verify,
     OpenAI-compatible. Only catalog free models defaulted."""
     name = "gonka"; display_name = "Gonka Broker (free tokens)"
     capabilities = frozenset({"text"})
     default_models = {"text": "zai-org/GLM-5.3-Flash"}
+    FREE_MODELS = frozenset({"zai-org/GLM-5.3-Flash",
+                             "deepseek-ai/DeepSeek-V4-Flash-0731",
+                             "MiniMaxAI/MiniMax-M2.7"})
     paid_only = False
     free_tier = "~1M tokens/month free (SMS verification), 6 RPM"
     not_configured_note = "Free: signup at app.gonkabroker.com, set GONKA_BROKER_API_KEY"
@@ -1373,12 +1400,16 @@ class Llm7Adapter(OpenAICompatibleAdapter):
         return bool(settings.LLM7_API_KEY)
 
 
-class RequestyAdapter(OpenAICompatibleAdapter):
+class RequestyAdapter(FreeModelsOnlyAdapter):
     """Requesty (Dec 20, 2026): free plan 200 free-model req/day,
     20 RPM, no card. Only zero-priced models defaulted."""
     name = "requesty"; display_name = "Requesty (free plan)"
     capabilities = frozenset({"text"})
     default_models = {"text": "nvidia/nemotron-3-ultra-550b-a55b"}
+    FREE_MODELS = frozenset({"nvidia/nemotron-3-ultra-550b-a55b",
+                             "nvidia/nemotron-3.5-lightning-30b-a3b",
+                             "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+                             "google/gemma-4-31b-it"})
     paid_only = False
     free_tier = "Free plan: 200 free-model requests/day, 20 RPM, no card"
     not_configured_note = "Free signup at requesty.ai, set REQUESTY_API_KEY"

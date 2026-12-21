@@ -307,22 +307,35 @@ def _reset_fingerprint(user: m.User) -> str:
     return hashlib.sha256((user.password_hash or "").encode()).hexdigest()[:16]
 
 
-def _email_delivery_configured() -> bool:
+def _smtp_configured() -> bool:
     return bool((settings.SMTP_HOST or "").strip() and (settings.SMTP_FROM or "").strip())
 
 
+def _email_delivery_configured() -> bool:
+    # Brevo SMTP primary; Resend (verified Dec 20, 2026) is a real
+    # fallback — delivery counts as configured if either can send.
+    if _smtp_configured():
+        return True
+    from core import free_providers as _fp
+    return _fp.resend_configured()
+
+
+def _send_reset_via_resend(email: str, token: str) -> bool:
+    from core import free_providers as _fp
+    if not _fp.resend_configured():
+        return False
+    link = f"{settings.WEB_BASE_URL.rstrip('/')}/reset-password?token={token}"
+    return _fp.resend_send(
+        email, "Reset your Magic of AI password",
+        "Someone asked to reset the password for this Magic of AI "
+        f"account.\n\nReset it here (link expires in 1 hour): {link}"
+        "\n\nIf this wasn't you, ignore this email — your password "
+        "is unchanged.")
+
+
 def _send_reset_email(email: str, token: str) -> bool:
-    # Resend free fallback (Dec 19, 2026) when SMTP is not configured.
-    if not _email_delivery_configured():
-        from core import free_providers as _fp
-        if _fp.resend_configured():
-            link = f"{settings.WEB_BASE_URL.rstrip('/')}/reset-password?token={token}"
-            return _fp.resend_send(
-                email, "Reset your Magic of AI password",
-                "Someone asked to reset the password for this Magic of AI "
-                f"account.\n\nReset it here (link expires in 1 hour): {link}"
-                "\n\nIf this wasn't you, ignore this email — your password "
-                "is unchanged.")
+    if not _smtp_configured():
+        return _send_reset_via_resend(email, token)
     link = f"{settings.WEB_BASE_URL.rstrip('/')}/reset-password?token={token}"
     msg = EmailMessage()
     msg["Subject"] = "Reset your Magic of AI password"
@@ -359,7 +372,8 @@ def _send_reset_email(email: str, token: str) -> bool:
             f"port={settings.SMTP_PORT} error={type(exc).__name__}{detail}",
             flush=True,
         )
-        return False
+        # SMTP failed: Resend fallback before giving up honestly.
+        return _send_reset_via_resend(email, token)
 
 
 @router.post("/password-reset/request")
@@ -391,7 +405,7 @@ def password_reset_request(payload: s.PasswordResetRequestIn, request: Request, 
         "detail": (
             "If an account exists for that email, a reset link is on its way."
             if configured
-            else "Email delivery needs setup (SMTP is not configured), so no "
+            else "Email delivery needs setup (SMTP/Resend not configured), so no "
                  "reset email can be sent yet. Nothing was sent."
         ),
         "sent": sent if configured else False,

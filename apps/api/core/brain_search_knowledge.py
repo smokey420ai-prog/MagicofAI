@@ -51,6 +51,14 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
         live_sources.append(("jina", jina_search.jina_search, "free Jina tokens"))
     if serper_search.serper_configured():
         live_sources.append(("serper", serper_search.serper_search, "1 free Serper query"))
+    # Dec 20, 2026 verified search fallbacks, cheapest first.
+    from core import free_providers as _fp
+    _labels = {"tinyfish": "free TinyFish search",
+               "exa": "Exa monthly free credit",
+               "linkup": "Linkup monthly credit (fast depth)",
+               "you": "You.com finite credit"}
+    for _name, _fn in _fp.verified_search_chain():
+        live_sources.append((_name, _fn, _labels.get(_name, "free search")))
     for source_name, search_fn, cost_label in live_sources:
         try:
             results = search_fn(query, max_results=5)
@@ -80,11 +88,11 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
         except Exception as exc:  # noqa: BLE001
             missing.append(f"Local RAG search failed: {exc}")
     if not citations:
-        missing.append("No citations found — neither live search (Tavily/Jina/Serper) nor the local knowledge base returned results for this query.")
+        missing.append("No citations found — neither live search (Tavily/Jina/Serper/TinyFish/Exa/Linkup/You.com) nor the local knowledge base returned results for this query.")
     return {
         "search_knowledge": {"citations": citations, "staleness": [c.get("staleness") for c in citations],
                              "mode": mode,
-                             "note": "Live results are cited with staleness labels and their source (tavily/jina/serper); without a live-search key the core uses local RAG only and never invents web results."},
+                             "note": "Live results are cited with staleness labels and their source (tavily/jina/serper/tinyfish/exa/linkup/you); without a live-search key the core uses local RAG only and never invents web results."},
         "summary": f"Research via {mode}: {len(citations)} citations.",
         "done": done,
         "missing": missing,

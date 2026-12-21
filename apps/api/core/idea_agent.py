@@ -203,7 +203,7 @@ def _exa_search(query: str, max_results: int = 5) -> list[dict]:
 
 
 def research_chain(query: str, max_results: int = 5) -> tuple[list[dict], str, list[str]]:
-    """Tavily → Jina → Serper → Exa fallback. Returns (findings,
+    """Tavily → Jina → Serper → TinyFish/Exa/Linkup/You.com. Returns (findings,
     source_used, errors). No configured/failing source = ([], 'none',
     errors) — callers label gateway-only ideas honestly."""
     from . import jina_search, rd_agents, serper_search
@@ -216,8 +216,8 @@ def research_chain(query: str, max_results: int = 5) -> tuple[list[dict], str, l
         chain.append(("jina", jina_search.jina_search))
     if serper_search.serper_configured():
         chain.append(("serper", serper_search.serper_search))
-    if _exa_configured():
-        chain.append(("exa", _exa_search))
+    from . import free_providers as _fp
+    chain.extend(_fp.verified_search_chain())
     for name, fn in chain:
         try:
             findings = fn(query, max_results=max_results)
