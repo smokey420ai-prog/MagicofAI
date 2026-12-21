@@ -2897,6 +2897,15 @@ def generate_image(
     db.add(row)
     db.commit()
     db.refresh(row)
+    try:
+        from core import activity_learning
+        activity_learning.record_activity(
+            db, user, surface="makers", action=kind,
+            capability="image", provider=provider, ok=True,
+            preferences={"style": style_key, "kind": kind,
+                         "aspect": aspect})
+    except Exception:
+        pass
     return row
 
 
@@ -4448,6 +4457,14 @@ def _text_creation(db, user, *, kind, title, prompt, text, provider, meta):
     db.add(row)
     db.commit()
     db.refresh(row)
+    try:
+        from core import activity_learning
+        activity_learning.record_activity(
+            db, user, surface="makers", action=kind,
+            capability="text", provider=provider, ok=True,
+            preferences={"kind": kind})
+    except Exception:
+        pass
     return row
 
 

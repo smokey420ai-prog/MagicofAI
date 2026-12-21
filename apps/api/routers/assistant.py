@@ -207,6 +207,16 @@ def chat(payload: ChatMessageIn, user: m.User = Depends(get_current_user), db: S
 
     brain = assistant_brain.answer(db, user, payload.message, conversation_id=str(conv.id),
                                    fast=payload.fast)
+    try:
+        from core import activity_learning
+        activity_learning.record_activity(
+            db, user, surface="gody", action="chat",
+            capability="chat",
+            provider=str(brain.get("provider") or "brain"),
+            model=str(brain.get("model") or ""), ok=True,
+            preferences={"fast": bool(payload.fast)})
+    except Exception:
+        pass
     reply_text = brain["reply"]
     assistant_msg = m.AssistantMessage(conversation_id=conv.id, role="assistant", content=reply_text)
     db.add(assistant_msg)

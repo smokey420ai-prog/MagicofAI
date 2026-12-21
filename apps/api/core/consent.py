@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-KINDS = ("likeness", "voice")
+KINDS = ("likeness", "voice", "brain_learning")
 DEFAULT_SCOPE = "personal_use"
 
 

@@ -592,6 +592,9 @@ def account_export(user: m.User = Depends(get_current_user),
             "text_content", "created_at")),
         "posts": rows(m.Post, field="author_id", fields=(
             "id", "body", "media_url", "is_public", "created_at")),
+        "brain_learning": __import__(
+            "core.activity_learning", fromlist=["x"]
+        ).export_learning_data(db, user),
         "note": ("Your own data only. Passwords, tokens, API keys and "
                  "payment credentials are never included."),
     }

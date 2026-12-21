@@ -70,6 +70,12 @@ LEARN_SOURCES = (
     # wired free lanes / fallbacks
     "kilo", "ovh", "grexlabs", "qwen", "cerebras", "kimi", "mistral",
     "novita", "deepgram", "gladia", "witai",
+    # Non-AI models/tools (Dec 20, 2026): the brain also learns
+    # skills/features from deterministic non-AI intelligence —
+    # creator calculators/converters, free data tools, rules and
+    # planning engines. Original code only, same rule as providers.
+    "nonai_creator_tools", "nonai_data_tools", "nonai_rules",
+    "nonai_planning", "nonai_calculators",
     "web", "user", "eval",
 )
 
@@ -102,6 +108,12 @@ PROVIDER_SKILLS = {
     "ai_horde": ("community image generation queue", "howto"),
     "jina": ("reader search and embeddings", "howto"),
     "serper": ("google search results API", "howto"),
+    # Non-AI skills/features the brain distills and reuses offline:
+    "nonai_creator_tools": ("deterministic creator calculators converters color music and print tools", "howto"),
+    "nonai_data_tools": ("keyless data lookup dictionary books papers fx and reference tools", "howto"),
+    "nonai_rules": ("deterministic rules engine decisions and guardrails", "howto"),
+    "nonai_planning": ("deterministic planning scheduling and constraint solving", "howto"),
+    "nonai_calculators": ("exact arithmetic unit conversion and estimator formulas", "howto"),
 }
 _KEYFORGE_ALIASES = {"gemini": "google_ai", "cloudflare": "cloudflare_workers_ai",
                      "youcom": "youcom", "zai": "zai", "gonka": "gonka"}
