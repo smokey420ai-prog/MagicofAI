@@ -31,7 +31,8 @@ export default function CreditsPage() {
         <h1 className="page-title mt-2">Buy Credits</h1>
         <p className="page-sub">
           Every subscription includes free credits every month — Starter 500 ·
-          Creator 1,500 · Pro 4,000 · Studio 10,000. The 7-day free trial
+          Creator 1,500 · Pro 4,000 · Studio 10,000 · Universe 15,000.
+          Seven packs from 500/$3 to 50,000/$90. The 7-day free trial
           includes 15,000 credits, the same as Universe ($70). Need more this month?
           Buy a pack right here in the app.
         </p>
@@ -48,6 +49,12 @@ export default function CreditsPage() {
           </>
         )}
       </Card>
+      {st?.tier === "locked" && (
+        <p className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+          🔒 Account locked — your trial ended. <Link href="/subscription" className="font-semibold underline">Subscribe ($5–$70/mo)</Link> to
+          unlock first; credit packs can be bought once your subscription is active. Your balance is kept.
+        </p>
+      )}
       {error && <p className="text-red-300">{error}</p>}
       {st && !st.unlimited && (
         <div className="grid gap-4 md:grid-cols-3">
@@ -55,7 +62,7 @@ export default function CreditsPage() {
             <Card key={pack.credits}>
               <p className="text-2xl font-bold">{pack.credits.toLocaleString()} credits</p>
               <p className="mt-1 text-xl">${(pack.price_cents / 100).toFixed(0)}</p>
-              <button className="btn-primary mt-4 w-full" disabled={busy === pack.credits}
+              <button className="btn-primary mt-4 w-full" disabled={busy === pack.credits || st.tier === "locked"}
                 onClick={() => buy(pack.credits)}>
                 {busy === pack.credits ? "Opening checkout…" : "Buy in app"}
               </button>

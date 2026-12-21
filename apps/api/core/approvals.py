@@ -15,6 +15,15 @@ blocked risk-policy actions refuse execution even if approved.
 
 The owner gets a system ``Notification`` on every new approval item
 created through :func:`create_approval` and on every decision.
+
+Upgrade (Dec 21, 2026): computed risk tiers (low = provably
+bulk-eligible, medium, high = hard-bound, blocked), filters/search,
+selected-item bulk decisions (approve is low-risk-only; hard bounds
+are NEVER bulk/auto), an owner audit-log view, and expiry — stale
+pending items expire instead of executing weeks later (promo/money
+7 days, high 14, medium 30, low 45; ``payload.expires_at`` overrides).
+Expiry/tier live in the payload/computation, so no DB migration is
+needed. Everything here is owner-only at the router layer.
 """
 
 from __future__ import annotations
@@ -63,12 +72,37 @@ def create_approval(db: Session, owner: m.User | None, *, title: str,
                     kind: str, detail: str | None = None,
                     payload: dict | None = None,
                     requested_by: str | None = None,
-                    risk: str | None = None) -> m.ApprovalItem:
-    """Create a pending ApprovalItem + notify the owner."""
+                    risk: str | None = None,
+                    expires_in_days: float | None = None) -> m.ApprovalItem:
+    """Create a pending ApprovalItem + notify the owner.
+
+    Stamps ``payload.expires_at`` (tier/kind TTL unless overridden)
+    and, when the caller did not set ``risk``, the computed tier.
+    Creation is audit-logged (``approval.created``)."""
+    payload = dict(payload or {})
     item = m.ApprovalItem(title=title[:255], kind=kind, status="pending",
-                          risk=risk, detail=detail, payload=payload or {},
+                          risk=risk, detail=detail, payload=payload,
                           requested_by=requested_by)
+    tier = risk_tier(db, item)["tier"]
+    if item.risk is None:
+        item.risk = tier
+    if expires_in_days is not None:
+        payload["expires_at"] = (
+            _utcnow() + dt.timedelta(days=expires_in_days)).isoformat()
+    elif not payload.get("expires_at"):
+        payload["expires_at"] = (
+            _utcnow() + dt.timedelta(days=ttl_days(item))).isoformat()
+    item.payload = payload
     db.add(item)
+    db.flush()
+    target = _owner_user(db, owner)
+    db.add(m.AuditLog(user_id=target.id if target else None,
+                      action="approval.created",
+                      resource_type="approval_item",
+                      resource_id=str(item.id), status="success",
+                      details={"kind": kind, "risk_tier": tier,
+                               "requested_by": requested_by,
+                               "expires_at": payload["expires_at"]}))
     db.commit()
     db.refresh(item)
     notify_owner(db, f"Approval needed: {item.title}",
@@ -419,13 +453,17 @@ def _dispatch_reject(db: Session, owner: m.User, item: m.ApprovalItem) -> dict:
 
 
 def decide_approval(db: Session, owner: m.User, item: m.ApprovalItem,
-                    decision: str) -> dict:
+                    decision: str, via: str = "owner_board") -> dict:
     """Decide + execute one approval item. Returns
     ``{"item": item, "status": ..., "execution": {...}}``.
 
     Idempotent: already-decided items raise 409 and never re-execute.
-    Execution failures are recorded on the item payload and returned
-    honestly instead of raising after the decision is recorded.
+    A pending item past its expiry is marked ``expired`` (audited,
+    nothing executes) and the decision raises 410 — a stale approval
+    must never run weeks later. Execution failures are recorded on
+    the item payload and returned honestly instead of raising after
+    the decision is recorded. ``via`` records the decision channel
+    (owner_board / bulk_low_risk / bulk_reject / ...) in the audit log.
     """
     if decision not in ("approved", "rejected"):
         raise HTTPException(status_code=422, detail="decision must be approved|rejected")
@@ -434,6 +472,16 @@ def decide_approval(db: Session, owner: m.User, item: m.ApprovalItem,
             status_code=409,
             detail=f"Approval already {item.status}; decisions are final "
                    "and never re-execute.")
+    if is_expired(item):
+        _mark_expired(db, owner, item, via=via)
+        notify_owner(db, f"Approval expired: {item.title}",
+                     "It passed its expiry while pending, so nothing "
+                     "executed. Re-queue it if it is still wanted.",
+                     owner=owner)
+        raise HTTPException(
+            status_code=410,
+            detail="Approval expired while pending; nothing executed. "
+                   "Re-queue it if still wanted.")
     _precheck(db, owner, item, decision)
 
     # Upgrade proposals mirror the decision themselves in
@@ -460,6 +508,23 @@ def decide_approval(db: Session, owner: m.User, item: m.ApprovalItem,
         execution = {"ok": False, "executed": False,
                      "error": f"{type(exc).__name__}: {exc}"[:500]}
 
+    if decision == "approved" and execution.get("ok"):
+        # Automatic build/update/upgrade pipeline within bounds:
+        # low-risk follow-ups auto-queue, hard-bound next steps gate
+        # behind their own explicit approval. A pipeline failure is
+        # recorded honestly and never undoes the owner's decision.
+        try:
+            execution["pipeline"] = trigger_pipeline(db, owner, item, execution)
+        except Exception as exc:  # noqa: BLE001 - recorded, never hidden
+            db.rollback()
+            execution["pipeline"] = {
+                "status": "failed",
+                "error": f"{type(exc).__name__}: {exc}"[:500],
+                "note": "Approval stands; pipeline did not queue."}
+            _audit(db, owner, "approval.pipeline_failed", item,
+                   status="failure",
+                   details={"error": execution["pipeline"]["error"]})
+            db.commit()
     db.refresh(item)
     if item.status == "pending":
         # decide_proposal path failed before mirroring — decision stands
@@ -470,13 +535,16 @@ def decide_approval(db: Session, owner: m.User, item: m.ApprovalItem,
             item.decided_at = _utcnow()
     payload = dict(item.payload or {})
     payload["execution"] = {**execution, "decision": decision,
-                            "decided_by": owner.email,
+                            "decided_by": owner.email, "via": via,
                             "decided_at": _utcnow().isoformat()}
     item.payload = payload
+    tier_info = risk_tier(db, item)
     _audit(db, owner, f"approval.{decision}", item,
            status="success" if execution.get("ok") else "failure",
            details={"execution_action": execution.get("action"),
-                    "executed": execution.get("executed")})
+                    "executed": execution.get("executed"), "via": via,
+                    "risk_tier": tier_info["tier"],
+                    "hard_bound": tier_info["hard_bound"]})
     db.commit()
     db.refresh(item)
     notify_owner(
@@ -613,28 +681,13 @@ def classify_bulk_eligibility(db: Session, item: m.ApprovalItem) -> dict:
     payload = item.payload or {}
     if item.status != "pending":
         return {"eligible": False, "reasons": [f"status is {item.status}, not pending"]}
-    if item.kind in NEVER_BULK_KINDS:
-        reasons.append(f"kind '{item.kind}' is a hard bound — explicit "
-                       "per-item owner approval only, never bulk")
-    classification = risk_policy.classify_action(
-        payload.get("action") or item.kind, payload)
-    if classification["risk"] == "blocked":
-        reasons.append("blocked by risk policy: "
-                       + "; ".join(classification["reasons"]))
-    for flag in ("spending", "spends_money", "touches_credentials",
-                 "auth_change", "billing_change", "security_change",
-                 "financial_change", "deletes_data", "public",
-                 "publishes", "pricing_change", "money_movement",
-                 "breaking", "breaking_change"):
-        if payload.get(flag):
-            reasons.append(f"payload flag '{flag}' is a hard bound")
-    amount = payload.get("amount_cents")
-    if isinstance(amount, (int, float)) and amount > 0:
-        reasons.append("amount_cents > 0 — money movement/spending")
-    hit = _HARD_BOUND_TEXT.search(_item_text(item))
-    if hit:
-        reasons.append(f"hard-bound topic in text ('{hit.group(0)}') — "
-                       "stays pending for James")
+    if is_expired(item):
+        reasons.append("expired while pending — never bulk-approved; "
+                       "re-queue if still wanted")
+    reasons.extend(_hard_bound_reasons(item))
+    blocked = _blocked_reasons(item)
+    if blocked:
+        reasons.append("blocked by risk policy: " + "; ".join(blocked))
 
     if item.kind == "idea":
         if (item.risk or "").lower() != "low":
@@ -678,8 +731,11 @@ def approve_low_risk_pending(db: Session, owner: m.User | None = None,
     Idempotent: decided items are never re-decided."""
     owner = _owner_user(db, owner)
     if owner is None:
-        return {"approved": [], "still_pending": [], "dry_run": dry_run,
+        return {"approved": [], "still_pending": [], "expired": [],
+                "dry_run": dry_run,
                 "note": "owner account not registered; nothing approved"}
+    # Stale items expire first — they are never bulk-approved.
+    expired = expire_stale_approvals(db, owner, dry_run=dry_run)["expired"]
     rows = (db.query(m.ApprovalItem)
             .filter(m.ApprovalItem.status == "pending")
             .order_by(m.ApprovalItem.created_at.asc()).all())
@@ -687,7 +743,10 @@ def approve_low_risk_pending(db: Session, owner: m.User | None = None,
     for item in rows:
         verdict = classify_bulk_eligibility(db, item)
         entry = {"approval_item_id": str(item.id), "title": item.title,
-                 "kind": item.kind, "risk": item.risk}
+                 "kind": item.kind, "risk": item.risk,
+                 "risk_tier": risk_tier(db, item)["tier"],
+                 "expires_at": (expiry_at(item).isoformat()
+                                if expiry_at(item) else None)}
         if not verdict["eligible"]:
             still_pending.append({**entry, "reasons": verdict["reasons"]})
             continue
@@ -696,7 +755,8 @@ def approve_low_risk_pending(db: Session, owner: m.User | None = None,
                              "would_execute_via": "decide_approval"})
             continue
         try:
-            result = decide_approval(db, owner, item, "approved")
+            result = decide_approval(db, owner, item, "approved",
+                                     via="bulk_low_risk_sweep")
             approved.append({**entry, "execution": result["execution"]})
         except HTTPException as exc:
             db.rollback()
@@ -709,7 +769,602 @@ def approve_low_risk_pending(db: Session, owner: m.User | None = None,
             + f". {len(still_pending)} item(s) stay pending "
               "(hard-bound or not provably low-risk).", owner=owner)
     return {"approved": approved, "still_pending": still_pending,
-            "dry_run": dry_run,
+            "expired": expired, "dry_run": dry_run,
             "note": ("Only provably low-risk items were approved; "
                      "hard-bound items stay pending for explicit "
                      "per-item owner approval.")}
+
+
+# ------------------------------------------- risk tiers / expiry / listing
+#: Computed tiers. ``low`` means exactly "provably bulk-eligible"
+#: (pending); ``high`` means a hard bound is present; ``blocked``
+#: means risk policy refuses execution outright. Stored ``risk`` is
+#: only a hint — the tier is the truth shown to the owner.
+RISK_TIERS = ("low", "medium", "high", "blocked")
+_TTL_DAYS_BY_TIER = {"low": 45, "medium": 30, "high": 14, "blocked": 7}
+#: Time-sensitive kinds expire fast: a stale publish/payout approval
+#: must never execute weeks after it was queued.
+_TTL_DAYS_BY_KIND = {
+    "promo_publish": 7, "promo_post": 7, "promo_ad": 7,
+    "payout": 7, "withdrawal": 7, "money_movement": 7,
+    "refund": 7, "create_refund": 7, "credit_refund": 7,
+    "paperwork": 7, "deploy": 7, "deployment": 7,
+}
+_HARD_BOUND_FLAGS = (
+    "spending", "spends_money", "touches_credentials", "auth_change",
+    "billing_change", "security_change", "financial_change",
+    "deletes_data", "public", "publishes", "pricing_change",
+    "money_movement", "breaking", "breaking_change",
+)
+
+
+def _hard_bound_reasons(item: m.ApprovalItem) -> list[str]:
+    """Hard bounds NEVER auto/bulk: spending, credentials,
+    auth/billing/security/financial, deletion, publishing, pricing,
+    money. Explicit per-item owner approval only."""
+    payload = item.payload or {}
+    reasons: list[str] = []
+    if item.kind in NEVER_BULK_KINDS:
+        reasons.append(f"kind '{item.kind}' is a hard bound — explicit "
+                       "per-item owner approval only, never bulk/auto")
+    for flag in _HARD_BOUND_FLAGS:
+        if payload.get(flag):
+            reasons.append(f"payload flag '{flag}' is a hard bound")
+    amount = payload.get("amount_cents")
+    if isinstance(amount, (int, float)) and amount > 0:
+        reasons.append("amount_cents > 0 — money movement/spending")
+    hit = _HARD_BOUND_TEXT.search(_item_text(item))
+    if hit:
+        reasons.append(f"hard-bound topic in text ('{hit.group(0)}') — "
+                       "stays pending for James")
+    return reasons
+
+
+def _blocked_reasons(item: m.ApprovalItem) -> list[str]:
+    payload = item.payload or {}
+    classification = risk_policy.classify_action(
+        payload.get("action") or item.kind, payload)
+    return classification["reasons"] if classification["risk"] == "blocked" else []
+
+
+def risk_tier(db: Session | None, item: m.ApprovalItem) -> dict:
+    """{"tier", "hard_bound", "reasons"} — see RISK_TIERS note."""
+    blocked = _blocked_reasons(item)
+    if blocked:
+        return {"tier": "blocked", "hard_bound": True, "reasons": blocked}
+    hard = _hard_bound_reasons(item)
+    stored = (item.risk or "").lower()
+    if hard or stored in ("high", "critical"):
+        return {"tier": "high", "hard_bound": True,
+                "reasons": hard or [f"stored risk is '{stored}'"]}
+    if item.status == "pending" and db is not None:
+        verdict = classify_bulk_eligibility(db, item)
+        if verdict["eligible"]:
+            return {"tier": "low", "hard_bound": False,
+                    "reasons": ["provably low-risk: bulk-eligible"]}
+        return {"tier": "medium", "hard_bound": False,
+                "reasons": verdict["reasons"]}
+    if stored == "low":
+        return {"tier": "low", "hard_bound": False,
+                "reasons": ["stored risk is low, no hard bound present"]}
+    return {"tier": "medium", "hard_bound": False,
+            "reasons": [f"stored risk is '{stored or 'unset'}'"]}
+
+
+def ttl_days(item: m.ApprovalItem) -> int:
+    if item.kind in _TTL_DAYS_BY_KIND:
+        return _TTL_DAYS_BY_KIND[item.kind]
+    return _TTL_DAYS_BY_TIER.get((item.risk or "").lower(), 30)
+
+
+def _aware(value: dt.datetime | None) -> dt.datetime | None:
+    if value is None:
+        return None
+    return value if value.tzinfo else value.replace(tzinfo=dt.timezone.utc)
+
+
+def expiry_at(item: m.ApprovalItem) -> dt.datetime | None:
+    """Payload ``expires_at`` if set, else created_at + TTL (legacy
+    rows). None only when neither is known (transient item)."""
+    raw = (item.payload or {}).get("expires_at")
+    if isinstance(raw, str) and raw:
+        try:
+            return _aware(dt.datetime.fromisoformat(raw.replace("Z", "+00:00")))
+        except ValueError:
+            pass
+    created = _aware(item.created_at)
+    if created is None:
+        return None
+    return created + dt.timedelta(days=ttl_days(item))
+
+
+def is_expired(item: m.ApprovalItem, now: dt.datetime | None = None) -> bool:
+    if item.status != "pending":
+        return False
+    expires = expiry_at(item)
+    return expires is not None and expires <= (now or _utcnow())
+
+
+def _mark_expired(db: Session, owner: m.User | None,
+                  item: m.ApprovalItem, via: str = "expiry_sweep") -> None:
+    item.status = "expired"
+    item.decided_by = "system:expiry"
+    item.decided_at = _utcnow()
+    payload = dict(item.payload or {})
+    payload["execution"] = {"ok": True, "executed": False,
+                            "action": "expired", "decision": "expired",
+                            "via": via,
+                            "decided_at": _utcnow().isoformat(),
+                            "note": "Expired while pending; nothing executed."}
+    item.payload = payload
+    db.add(m.AuditLog(user_id=owner.id if owner else None,
+                      action="approval.expired",
+                      resource_type="approval_item",
+                      resource_id=str(item.id), status="success",
+                      details={"kind": item.kind, "via": via,
+                               "risk_tier": risk_tier(db, item)["tier"]}))
+    db.commit()
+    db.refresh(item)
+
+
+def expire_stale_approvals(db: Session, owner: m.User | None = None,
+                           dry_run: bool = False) -> dict:
+    """Expire every pending item past its expiry. Never executes
+    anything; idempotent. ``dry_run`` only reports."""
+    owner = _owner_user(db, owner)
+    now = _utcnow()
+    rows = (db.query(m.ApprovalItem)
+            .filter(m.ApprovalItem.status == "pending")
+            .order_by(m.ApprovalItem.created_at.asc()).all())
+    expired = []
+    for item in rows:
+        if not is_expired(item, now):
+            continue
+        entry = {"approval_item_id": str(item.id), "title": item.title,
+                 "kind": item.kind,
+                 "expires_at": expiry_at(item).isoformat(),
+                 "dry_run": dry_run}
+        expired.append(entry)
+        if not dry_run:
+            _mark_expired(db, owner, item)
+    if expired and not dry_run:
+        notify_owner(db, f"{len(expired)} approval(s) expired",
+                     "; ".join(e["title"] for e in expired)[:1500]
+                     + ". Nothing executed; re-queue if still wanted.",
+                     owner=owner)
+    return {"expired": expired, "dry_run": dry_run,
+            "note": "Expired items never execute; re-queue if still wanted."}
+
+
+def enrich(db: Session, item: m.ApprovalItem) -> dict:
+    """Endpoint-ready approval dict with tier/bulk/expiry truth."""
+    tier = risk_tier(db, item)
+    verdict = (classify_bulk_eligibility(db, item)
+               if item.status == "pending"
+               else {"eligible": False,
+                     "reasons": [f"status is {item.status}, not pending"]})
+    expires = expiry_at(item)
+    now = _utcnow()
+    payload = item.payload or {}
+    return {
+        "id": str(item.id), "kind": item.kind, "title": item.title,
+        "detail": item.detail, "payload": payload, "status": item.status,
+        "risk": item.risk, "risk_tier": tier["tier"],
+        "hard_bound": tier["hard_bound"], "tier_reasons": tier["reasons"],
+        "bulk_eligible": verdict["eligible"],
+        "bulk_reasons": verdict["reasons"],
+        "requested_by": item.requested_by, "decided_by": item.decided_by,
+        "decided_at": item.decided_at, "created_at": item.created_at,
+        "expires_at": expires,
+        "expired": is_expired(item, now),
+        "days_left": (round((expires - now).total_seconds() / 86400, 1)
+                      if expires and item.status == "pending" else None),
+        "execution": payload.get("execution"),
+        "pipeline": payload.get("pipeline"),
+    }
+
+
+def list_approvals(db: Session, *, status: str | None = None,
+                   kind: str | None = None, tier: str | None = None,
+                   search: str | None = None,
+                   requested_by: str | None = None,
+                   hard_bound: bool | None = None,
+                   bulk_eligible: bool | None = None,
+                   expiring_within_days: float | None = None,
+                   sort: str = "newest", limit: int = 200,
+                   offset: int = 0) -> dict:
+    """Filtered/searched approval list. ``search`` matches title,
+    detail, kind and requested_by (case-insensitive substring)."""
+    query = db.query(m.ApprovalItem)
+    if status:
+        query = query.filter(m.ApprovalItem.status == status)
+    if kind:
+        query = query.filter(m.ApprovalItem.kind == kind)
+    if requested_by:
+        query = query.filter(m.ApprovalItem.requested_by == requested_by)
+    if search:
+        like = f"%{search.strip()}%"
+        query = query.filter(
+            m.ApprovalItem.title.ilike(like)
+            | m.ApprovalItem.detail.ilike(like)
+            | m.ApprovalItem.kind.ilike(like)
+            | m.ApprovalItem.requested_by.ilike(like))
+    rows = [enrich(db, item) for item in query.all()]
+    if tier:
+        rows = [r for r in rows if r["risk_tier"] == tier.lower()]
+    if hard_bound is not None:
+        rows = [r for r in rows if r["hard_bound"] is hard_bound]
+    if bulk_eligible is not None:
+        rows = [r for r in rows if r["bulk_eligible"] is bulk_eligible]
+    if expiring_within_days is not None:
+        rows = [r for r in rows if r["days_left"] is not None
+                and r["days_left"] <= expiring_within_days]
+    epoch = dt.datetime.min.replace(tzinfo=dt.timezone.utc)
+    if sort == "oldest":
+        rows.sort(key=lambda r: _aware(r["created_at"]) or epoch)
+    elif sort == "expiring":
+        rows.sort(key=lambda r: (r["expires_at"] is None,
+                                 r["expires_at"] or epoch))
+    elif sort == "risk":
+        order = {t: i for i, t in enumerate(("blocked", "high", "medium", "low"))}
+        rows.sort(key=lambda r: (order[r["risk_tier"]],
+                                 -(_aware(r["created_at"]) or epoch).timestamp()))
+    else:  # newest
+        rows.sort(key=lambda r: _aware(r["created_at"]) or epoch, reverse=True)
+    total = len(rows)
+    limit = max(1, min(limit, 500))
+    offset = max(0, offset)
+    return {"items": rows[offset:offset + limit], "total": total,
+            "limit": limit, "offset": offset}
+
+
+def approval_summary(db: Session) -> dict:
+    """Owner-board counts: by status/tier/kind, hard-bound pending,
+    bulk-eligible, expiring within 3 days, expired-but-pending."""
+    from sqlalchemy import func
+    by_status = dict(db.query(m.ApprovalItem.status,
+                              func.count(m.ApprovalItem.id))
+                     .group_by(m.ApprovalItem.status).all())
+    by_kind = dict(db.query(m.ApprovalItem.kind,
+                            func.count(m.ApprovalItem.id))
+                   .filter(m.ApprovalItem.status == "pending")
+                   .group_by(m.ApprovalItem.kind).all())
+    pending = [enrich(db, item) for item in db.query(m.ApprovalItem)
+               .filter(m.ApprovalItem.status == "pending").all()]
+    by_tier = {t: 0 for t in RISK_TIERS}
+    for row in pending:
+        by_tier[row["risk_tier"]] += 1
+    return {
+        "by_status": by_status, "pending_by_kind": by_kind,
+        "pending_by_tier": by_tier,
+        "pending_total": len(pending),
+        "pending_hard_bound": sum(1 for r in pending if r["hard_bound"]),
+        "bulk_eligible": sum(1 for r in pending if r["bulk_eligible"]),
+        "expiring_within_3d": sum(1 for r in pending
+                                  if r["days_left"] is not None
+                                  and 0 <= r["days_left"] <= 3),
+        "expired_pending": sum(1 for r in pending if r["expired"]),
+        "hard_bounds_never_auto": True,
+        "note": ("Low tier = provably bulk-eligible. Hard-bound items "
+                 "(spending/credentials/auth/billing/security/financial/"
+                 "deletion/publishing/pricing/money) need explicit "
+                 "per-item owner approval, never bulk/auto."),
+    }
+
+
+def audit_log(db: Session, *, approval_id: str | None = None,
+              action: str | None = None, limit: int = 50,
+              offset: int = 0) -> dict:
+    """Approval audit trail (created/approved/rejected/expired/
+    pipeline/rollback), newest first, with item titles."""
+    query = db.query(m.AuditLog).filter(
+        m.AuditLog.resource_type == "approval_item")
+    if approval_id:
+        query = query.filter(m.AuditLog.resource_id == str(approval_id))
+    if action:
+        query = query.filter(m.AuditLog.action == action)
+    total = query.count()
+    rows = (query.order_by(m.AuditLog.created_at.desc())
+            .offset(max(0, offset)).limit(max(1, min(limit, 200))).all())
+    titles = {}
+    ids = {_as_uuid(r.resource_id) for r in rows} - {None}
+    if ids:
+        titles = {str(i.id): i.title for i in db.query(m.ApprovalItem)
+                  .filter(m.ApprovalItem.id.in_(ids)).all()}
+    return {"total": total, "events": [{
+        "id": str(r.id), "action": r.action, "status": r.status,
+        "approval_item_id": r.resource_id,
+        "title": titles.get(r.resource_id or ""),
+        "details": r.details or {}, "created_at": r.created_at,
+    } for r in rows]}
+
+
+def bulk_decide(db: Session, owner: m.User, ids: list[str],
+                decision: str) -> dict:
+    """Bulk-decide SELECTED items. Approve is low-risk-only: any
+    selected item that is not provably bulk-eligible (hard bound,
+    medium/high/blocked, expired) is skipped with reasons and stays
+    pending — bulk can never approve a hard bound. Reject discards
+    any pending selected item (discarding is always safe). Each
+    decision executes/audits through ``decide_approval``."""
+    if decision not in ("approved", "rejected"):
+        raise HTTPException(status_code=422,
+                            detail="decision must be approved|rejected")
+    unique = list(dict.fromkeys(str(i) for i in ids))[:100]
+    decided, skipped = [], []
+    for raw_id in unique:
+        item = db.get(m.ApprovalItem, _as_uuid(raw_id))
+        if item is None:
+            skipped.append({"approval_item_id": raw_id,
+                            "reasons": ["approval not found"]})
+            continue
+        entry = {"approval_item_id": str(item.id), "title": item.title,
+                 "kind": item.kind,
+                 "risk_tier": risk_tier(db, item)["tier"]}
+        if decision == "approved":
+            verdict = classify_bulk_eligibility(db, item)
+            if not verdict["eligible"]:
+                skipped.append({**entry, "reasons": verdict["reasons"]})
+                continue
+        elif item.status != "pending":
+            skipped.append({**entry,
+                            "reasons": [f"status is {item.status}, not pending"]})
+            continue
+        try:
+            result = decide_approval(
+                db, owner, item, decision,
+                via="bulk_low_risk" if decision == "approved" else "bulk_reject")
+            decided.append({**entry, "execution": result["execution"]})
+        except HTTPException as exc:
+            db.rollback()
+            skipped.append({**entry, "reasons": [
+                f"decision refused ({exc.status_code}): {exc.detail}"]})
+    if decided:
+        notify_owner(db, f"Bulk {decision}: {len(decided)} approval(s)",
+                     "; ".join(d["title"] for d in decided)[:1500]
+                     + f". {len(skipped)} skipped (hard-bound/not low-risk).",
+                     owner=owner)
+    return {"decision": decision, "decided": decided, "skipped": skipped,
+            "note": ("Bulk approve is low-risk-only; hard-bound items "
+                     "stay pending for explicit per-item approval."
+                     if decision == "approved" else
+                     "Rejected items are discarded; nothing executed.")}
+
+
+# --------------------------------- approval-triggered build pipeline
+#: Approving triggers an automatic build/update/upgrade pipeline
+#: WITHIN bounds: low-risk follow-ups (build task already queued by
+#: dispatch, tester eval/health verification, release checklist
+#: draft) queue automatically; every hard-bound next step (deploy,
+#: publish, spend, credentials, deletion, pricing, money) is gated
+#: behind its own explicit ApprovalItem or stays owner-manual.
+#: Every step is audit-logged and carries a rollback handle.
+_PIPELINE_GATED_KINDS = frozenset({
+    "payout", "withdrawal", "money_movement", "refund",
+    "create_refund", "credit_refund", "paperwork",
+})
+
+
+def _pipeline_task(db: Session, role: str, title: str, detail: str,
+                   kind: str, item: m.ApprovalItem) -> dict:
+    from . import builder_team
+    task = builder_team.assign_task(
+        db, role, title[:255], detail, kind=kind, priority=2,
+        payload={"approval_item_id": str(item.id),
+                 "pipeline": "approval_triggered"})
+    return {"step": kind, "status": "queued", "task_id": task["id"],
+            "agent": role, "title": title[:255]}
+
+
+def trigger_pipeline(db: Session, owner: m.User, item: m.ApprovalItem,
+                     execution: dict) -> dict:
+    """Queue the bounded follow-up pipeline for an approved item.
+    Idempotent: an item with a recorded pipeline never re-queues."""
+    payload = dict(item.payload or {})
+    if payload.get("pipeline"):
+        return payload["pipeline"]
+    tier = risk_tier(db, item)
+    steps: list[dict] = []
+    rollback: dict = {"type": "cancel_queued_tasks", "task_ids": []}
+    status = "queued"
+
+    if item.kind in _PIPELINE_GATED_KINDS:
+        status = "gated_no_auto"
+        steps.append({"step": "owner_manual", "status": "gated",
+                      "note": "Money/refund/paperwork never auto-executes; "
+                              "passkey/owner-manual path only."})
+        rollback = {"type": "manual",
+                    "note": "Nothing moved here, so nothing to roll back."}
+    elif item.kind in ("promo_publish", "promo_post", "promo_ad"):
+        status = "gated_no_auto"
+        steps.append({"step": "publish", "status": "done_explicit",
+                      "note": "Published only because the owner explicitly "
+                              "approved this item; no further auto-posting."})
+        rollback = {"type": "unpublish_local",
+                    "asset_id": (item.payload or {}).get("asset_id"),
+                    "note": "Rollback unpublishes locally; an external "
+                            "post already sent cannot be unsent here."}
+    else:
+        build_task_id = (execution.get("build_task_id")
+                         or execution.get("task_id")
+                         or (execution.get("task") or {}).get("id"))
+        if build_task_id:
+            steps.append({"step": "build", "status": "queued",
+                          "task_id": str(build_task_id)})
+            rollback["task_ids"].append(str(build_task_id))
+        if item.kind == "upgrade_proposal" and execution.get("version"):
+            steps.append({"step": "upgrade_applied", "status": "done",
+                          "version": execution["version"],
+                          "gate_ok": execution.get("gate_ok")})
+            rollback = {"type": "upgrade_version",
+                        "version": execution["version"],
+                        "note": "Rollback restores the pre-apply backups "
+                                "(latest applied version only)."}
+        if item.kind == "code_change" and execution.get("deployment_id"):
+            steps.append({"step": "staged_release", "status": "done",
+                          "deployment_id": execution["deployment_id"]})
+        if not build_task_id and item.kind not in (
+                "upgrade_proposal", "code_change", "workforce_task"):
+            # Generic/medium approval: auto-scope with low-risk research
+            # before any build; the build itself still needs its own
+            # proposal/approval bounds.
+            step = _pipeline_task(
+                db, "builder-researcher",
+                f"Scope approved item: {item.title}",
+                "Research/scope this owner-approved item and draft an "
+                "implementation proposal. Free/cloud only; no spending, "
+                "credentials, auth/billing/security/financial changes, "
+                "deletion, publishing or pricing changes — those need "
+                "their own explicit approval.",
+                "research", item)
+            steps.append(step)
+            rollback["task_ids"].append(step["task_id"])
+        # Low-risk verification always auto-queues.
+        step = _pipeline_task(
+            db, "builder-tester",
+            f"Verify approved change: {item.title}",
+            "Run evals/regression + health checks for this approved "
+            "item and report. Read-only verification; fix proposals "
+            "stage through approval bounds.",
+            "eval", item)
+        steps.append(step)
+        if rollback["type"] == "cancel_queued_tasks":
+            rollback["task_ids"].append(step["task_id"])
+        step = _pipeline_task(
+            db, "builder-release",
+            f"Release checklist draft: {item.title}",
+            "Draft the launch/ops checklist for this approved item. "
+            "Draft only — deploying/publishing needs explicit owner "
+            "approval as its own approval item.",
+            "launch_checklist", item)
+        steps.append(step)
+        if rollback["type"] == "cancel_queued_tasks":
+            rollback["task_ids"].append(step["task_id"])
+        if item.kind in ("upgrade_proposal", "code_change"):
+            # Production deploy is a hard bound: its own explicit
+            # approval item, never auto, deduped per source item.
+            existing = (db.query(m.ApprovalItem)
+                        .filter(m.ApprovalItem.kind == "deploy",
+                                m.ApprovalItem.status == "pending")
+                        .all())
+            if not any((e.payload or {}).get("source_approval_id")
+                       == str(item.id) for e in existing):
+                deploy_item = create_approval(
+                    db, owner,
+                    title=f"Deploy approved change: {item.title}"[:255],
+                    kind="deploy", risk="high",
+                    detail="Pipeline gate: the approved change is built/"
+                           "staged and verified by queued low-risk tasks. "
+                           "Deploying to production is a hard bound and "
+                           "needs this explicit per-item approval.",
+                    payload={"action": "deploy",
+                             "source_approval_id": str(item.id)},
+                    requested_by="approval-pipeline")
+                steps.append({"step": "deploy", "status": "gated",
+                              "approval_item_id": str(deploy_item.id),
+                              "note": "Explicit owner approval required; "
+                                      "never auto-deployed."})
+            else:
+                steps.append({"step": "deploy", "status": "gated",
+                              "note": "Deploy approval already pending."})
+
+    pipeline = {"status": status, "risk_tier": tier["tier"],
+                "hard_bound": tier["hard_bound"], "steps": steps,
+                "rollback": rollback,
+                "triggered_at": _utcnow().isoformat(),
+                "note": ("Low-risk steps auto-queue; hard-bound steps "
+                         "(deploy/publish/spend/credentials/deletion/"
+                         "pricing/money) stay gated for explicit "
+                         "per-item owner approval.")}
+    db.refresh(item)
+    payload = dict(item.payload or {})
+    payload["pipeline"] = pipeline
+    item.payload = payload
+    _audit(db, owner, "approval.pipeline_triggered", item,
+           details={"pipeline_status": status, "risk_tier": tier["tier"],
+                    "hard_bound": tier["hard_bound"],
+                    "steps": [s["step"] for s in steps]})
+    db.commit()
+    db.refresh(item)
+    return pipeline
+
+
+def rollback_pipeline(db: Session, owner: m.User,
+                      item: m.ApprovalItem) -> dict:
+    """Owner-triggered rollback of an approved item's pipeline:
+    restore upgrade backups, cancel still-queued pipeline tasks, or
+    locally unpublish a promo. Money/refunds refuse (nothing moved
+    here). Audited; honest about partial/manual outcomes."""
+    payload = dict(item.payload or {})
+    pipeline = payload.get("pipeline") or {}
+    handle = pipeline.get("rollback") or {}
+    result: dict = {"approval_item_id": str(item.id), "title": item.title,
+                    "handle": handle.get("type"), "rolled_back": False,
+                    "actions": []}
+    if item.status != "approved":
+        raise HTTPException(status_code=422,
+                            detail=f"Only approved items can roll back; "
+                                   f"this item is {item.status}.")
+    if handle.get("type") == "upgrade_version" and handle.get("version"):
+        from . import upgrade_proposals as up
+        try:
+            outcome = up.rollback_version(db, owner, int(handle["version"]))
+        except Exception as exc:  # ProposalError etc. — honest refusal
+            raise HTTPException(status_code=422,
+                                detail=f"Upgrade rollback refused: {exc}")
+        result["rolled_back"] = True
+        result["actions"].append({"action": "upgrade_rolled_back",
+                                  "version": handle["version"],
+                                  "outcome": outcome})
+    task_ids = list(handle.get("task_ids") or [])
+    for step in pipeline.get("steps") or []:
+        if step.get("task_id") and step["task_id"] not in task_ids:
+            task_ids.append(step["task_id"])
+    for raw_id in task_ids:
+        task = db.get(m.AgentTask, _as_uuid(raw_id))
+        if task is not None and task.status in ("queued", "awaiting_approval"):
+            task.status = "cancelled"
+            task.completed_at = _utcnow()
+            task.result = {**(task.result or {}),
+                           "discarded": "Owner rolled back the approval pipeline."}
+            result["actions"].append({"action": "task_cancelled",
+                                      "task_id": str(task.id)})
+            result["rolled_back"] = True
+    if handle.get("type") == "unpublish_local" and handle.get("asset_id"):
+        from . import promo_agent
+        asset = promo_agent.get_draft(db, owner, handle["asset_id"])
+        if asset is not None:
+            meta = dict(asset.meta or {})
+            meta["published"] = False
+            meta["rolled_back"] = True
+            asset.meta = meta
+            result["actions"].append({"action": "unpublished_locally",
+                                      "asset_id": str(asset.id),
+                                      "note": handle.get("note")})
+            result["rolled_back"] = True
+    if handle.get("type") == "manual":
+        result["note"] = handle.get("note")
+    if not result["actions"] and not result.get("note"):
+        result["note"] = ("Nothing auto-rollbackable remains (tasks "
+                          "already ran or no handle recorded); manual "
+                          "review required.")
+    db.refresh(item)
+    payload = dict(item.payload or {})
+    pipeline = dict(payload.get("pipeline") or {})
+    pipeline["status"] = "rolled_back" if result["rolled_back"] else pipeline.get("status")
+    pipeline["rollback_result"] = {**result,
+                                   "rolled_back_at": _utcnow().isoformat(),
+                                   "rolled_back_by": owner.email}
+    payload["pipeline"] = pipeline
+    item.payload = payload
+    _audit(db, owner, "approval.rollback", item,
+           status="success" if result["rolled_back"] else "failure",
+           details={"handle": handle.get("type"),
+                    "actions": [a["action"] for a in result["actions"]]})
+    db.commit()
+    db.refresh(item)
+    notify_owner(db, f"Approval rollback: {item.title}",
+                 result.get("note") or
+                 f"{len(result['actions'])} rollback action(s) done.",
+                 owner=owner)
+    return result

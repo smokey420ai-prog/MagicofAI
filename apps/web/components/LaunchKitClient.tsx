@@ -2,7 +2,7 @@
 
 /** Creator Launch Kit (Cycle 5): QR + palette + promo holidays +
  * keywords/sentiment + CC media in one pack, saved to Universe.
- * Free tools only, no credits. Starter+ (Studio everything). */
+ * Free tools only, no credits. Starter+ (Universe = everything). */
 import { useState } from "react";
 import { godPost } from "@/lib/god";
 
@@ -39,7 +39,7 @@ export default function LaunchKitClient() {
     setBusy(false);
     if (r.live && r.data && !r.data.detail) setKit(r.data);
     else setError(r.data?.detail ||
-      "Launch Kit not reachable — it is on Starter and up (Studio gets everything). Nothing was faked.");
+      "Launch Kit not reachable — it is on Starter and up (Universe gets everything). Nothing was faked.");
   }
 
   return (

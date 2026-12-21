@@ -39,6 +39,10 @@ def buy_credits(payload: BuyIn, user: m.User = Depends(get_current_user),
     if plans.is_owner(user):
         raise HTTPException(status_code=400, detail=(
             "Owner account has unlimited credits free forever — no purchase needed."))
+    if plans.get_user_tier(db, user) == "locked":
+        raise HTTPException(status_code=403, detail=(
+            "Your account is locked (trial ended) — subscribe ($5-$70/mo) "
+            "first to unlock, then buy credit packs. No charge was made."))
     if payload.credits not in credits.CREDIT_PACKS:
         raise HTTPException(status_code=422, detail=(
             f"credits pack must be one of {sorted(credits.CREDIT_PACKS)}"))

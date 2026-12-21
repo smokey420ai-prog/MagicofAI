@@ -19,7 +19,7 @@
    split; they are NOT a substitute for the server check.
    ============================================================ */
 
-export type TierId = "trial" | "starter" | "creator" | "pro" | "studio" | "universe" | "owner" | "free";
+export type TierId = "trial" | "starter" | "creator" | "pro" | "studio" | "universe" | "owner" | "free" | "locked";
 
 export const TRIAL_DAYS = 7;
 
@@ -38,7 +38,7 @@ export interface TierDef {
   ladder: { designs: string; features: string; skills: string };
 }
 
-export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
+export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef> = {
   starter: {
     id: "starter",
     name: "Starter",
@@ -315,6 +315,9 @@ export function tierRank(tier: TierId): number {
  * so a newly added feature is automatically included for the owner and never paywalled. */
 export function tierCanAccess(tier: TierId, feature: FeatureKey): boolean {
   if (tier === "owner") return true;
+  // Trial ended, no paid plan: account is locked — no feature access
+  // (account/settings/support/subscription stay reachable via nav).
+  if (tier === "locked") return false;
   if ((OWNER_ONLY_FEATURES as readonly string[]).includes(feature)) {
     return false;
   }
@@ -349,7 +352,7 @@ export function tierLabel(tier: string | null | undefined): string {
 }
 
 /** Feature-gating matrix (Dec 21, 2026): Universe $70 gets everything,
- * highest caps; Studio $50 everything at studio-scale caps;
+ * highest caps; Studio $50 = Pro + studio pack at studio-scale caps;
  * trial = everything (Universe); locked after trial until paid; owner unlimited. */
 export const FEATURE_GATING_MATRIX = {
   "ai-3d-companions": ["trial", "creator", "pro", "studio", "universe", "owner"],

@@ -317,6 +317,8 @@ export interface Plan {
 
 export interface Entitlements {
   tier: TierId;
+  locked?: boolean;
+  unlock?: string | null;
   tier_name?: string;
   caps?: { key: string; label: string; value: number | null }[];
   features: string[];

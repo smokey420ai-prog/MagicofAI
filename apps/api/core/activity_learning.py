@@ -162,10 +162,20 @@ def record_activity(db: Session, user: m.User, *, surface: str,
         if owner is None:
             return {"recorded": False, "reason": "no_owner_row"}
         prefs = scrub_preferences(preferences)
+        # Metadata fields are tokens, not free text (Dec 21, 2026):
+        # content/credentials cannot ride in through surface/action/
+        # provider/model, and owner detail is secret-scrubbed.
+        from . import research_distill as _rd
+        surface = _rd.safe_token(surface, 40) or "unknown"
+        action = _rd.safe_token(action, 60) or "unknown"
+        capability = _rd.safe_token(capability, 40)
+        provider = _rd.safe_token(provider, 60)
+        model = _rd.safe_token(model, 80)
+        detail = _rd.scrub_secrets(detail)
         outcome: dict = {
-            "surface": surface[:40], "action": action[:60],
-            "capability": capability[:40],
-            "provider": provider[:60], "model": model[:80],
+            "surface": surface, "action": action,
+            "capability": capability,
+            "provider": provider, "model": model,
             "ok": ok, "latency_bucket": _latency_bucket(ms),
             "day": dt.datetime.now(dt.timezone.utc).date().isoformat(),
             "mode": state["mode"],
@@ -221,6 +231,7 @@ def aggregate_summary(db: Session, owner: m.User,
             .limit(limit).all())
     by: dict[str, dict] = {}
     prefs: dict[str, dict] = {}
+    owner_prefs: dict[str, dict] = {}
     for r in rows:
         o = r.outcome or {}
         key = f"{o.get('surface')}/{o.get('capability') or o.get('action')}"
@@ -230,13 +241,31 @@ def aggregate_summary(db: Session, owner: m.User,
         slot["ok"] += 1 if o.get("ok") else 0
         prov = o.get("provider") or "brain"
         slot["providers"][prov] = slot["providers"].get(prov, 0) + 1
+        target = owner_prefs if r.source == "owner_activity" else prefs
         for pk, pv in (o.get("preferences") or {}).items():
-            bucket = prefs.setdefault(pk, {})
+            bucket = target.setdefault(pk, {})
             bucket[str(pv)] = bucket.get(str(pv), 0) + 1
+    # k-anonymity (Dec 21, 2026): a consented preference value seen
+    # fewer than 5 times could single out a person — suppress it
+    # (counted, not shown). Owner signals are the owner's own.
+    from . import research_distill as _rd
+    shown_prefs: dict[str, dict] = {}
+    suppressed = 0
+    for pk, bucket in prefs.items():
+        kept, n_suppressed = _rd.suppress_small_cells(bucket, 5)
+        suppressed += n_suppressed
+        if kept:
+            shown_prefs[pk] = kept
+    merged = {**shown_prefs}
+    for pk, bucket in owner_prefs.items():
+        merged.setdefault(pk, {}).update(bucket)
     return {"events": len(rows), "by_surface_capability": by,
-            "preference_signals": prefs,
-            "note": "Aggregates + consented/owner preference "
-                    "signals only; no user content ever recorded."}
+            "preference_signals": merged,
+            "suppressed_preference_values": suppressed,
+            "note": "Aggregates + owner preference signals in full; "
+                    "consented preference values below 5 events are "
+                    "suppressed (k-anonymity); no user content ever "
+                    "recorded."}
 
 
 def export_learning_data(db: Session, user: m.User) -> dict:

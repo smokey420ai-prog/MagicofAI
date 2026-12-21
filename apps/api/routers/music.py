@@ -5,7 +5,7 @@ Unsplash stock-photo pattern (``GET /v1/backgrounds/stock``). Every
 track carries artist attribution and its exact CC license; NC
 (non-commercial) licenses are labelled as such and can be filtered
 out with ``commercial_only=true``. Tier gate: ``music_studio``
-(Starter+, trial/Creator included; owner everything free forever).
+(Starter+, trial = Universe everything; owner everything free forever).
 """
 from __future__ import annotations
 

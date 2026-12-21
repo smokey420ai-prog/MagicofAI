@@ -12,6 +12,9 @@
 - POST /v1/brain/learning/experience — record an experience-bank entry
 - GET /v1/brain/learning/growth — bank counts + what was learned lately
 - GET /v1/brain/learning/events — audit log (what, when, from where)
+- POST /v1/brain/learning/research — multi-source research, distilled to banks
+- GET /v1/brain/learning/activity-patterns — privacy-safe activity patterns
+- POST /v1/brain/learning/eval-research-learning — golden research/learning evals
 
 Distilled content is the brain's own original work, never copied
 proprietary code or model weights, and never a credential. A distilled
@@ -184,3 +187,47 @@ def growth(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)
 def events(owner: m.User = Depends(require_owner), db: Session = Depends(get_db),
            limit: int = Query(50, ge=1, le=200)):
     return {"events": bl.list_events(db, owner, limit=limit)}
+
+
+class ResearchIn(BaseModel):
+    topic: str = Field(min_length=1)
+    max_providers: int = Field(default=3, ge=1, le=6)
+    bank: bool = True
+
+
+@router.post("/research")
+def research(payload: ResearchIn, owner: m.User = Depends(require_owner),
+             db: Session = Depends(get_db)):
+    """Multi-source research brief; by default the distillation is
+    banked (knowledge + skill + experience + audit event)."""
+    from core import brain_research, research_distill
+    raw, notes, mode = brain_research.collect_sources(
+        db, owner, payload.topic, max_providers=payload.max_providers)
+    brief = brain_research.research_brief_from_raw(
+        db, owner, payload.topic, raw, notes, mode)
+    result = {"brief": brief, "banked": False}
+    if payload.bank:
+        banked = research_distill.distill_to_banks(
+            db, owner, payload.topic, raw,
+            provider_label=mode.split("+")[0])
+        result.update({"banked": bool(banked.get("banked")),
+                       "deduped": bool(banked.get("deduped")),
+                       "reason": banked.get("reason"),
+                       "knowledge_entry_id": banked.get("knowledge_entry_id"),
+                       "skill_id": banked.get("skill_id")})
+    return result
+
+
+@router.get("/activity-patterns")
+def activity_patterns(owner: m.User = Depends(require_owner),
+                      db: Session = Depends(get_db),
+                      min_cell: int = Query(5, ge=2, le=100)):
+    from core import research_distill
+    return research_distill.activity_patterns(db, owner, min_cell=min_cell)
+
+
+@router.post("/eval-research-learning")
+def eval_research_learning(owner: m.User = Depends(require_owner),
+                           db: Session = Depends(get_db)):
+    from core import research_distill
+    return research_distill.eval_research_learning(db, owner)

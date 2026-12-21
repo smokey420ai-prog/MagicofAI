@@ -47,6 +47,7 @@ from core import keyforge as kf
 from core import knowledge as kn
 from core import motherboard
 from core import rd_agents
+from core import research_distill as _rd
 from core.config import env_or_setting
 
 # Sources the brain can learn from. "gemini" maps to KeyForge's
@@ -414,7 +415,8 @@ def learn_from_provider(db: Session, owner: m.User, provider: str, topic: str,
     nothing is silently overwritten.
     """
     provider = (provider or "").lower().strip()
-    topic = (topic or "").strip()
+    topic = _rd.scrub_secrets((topic or "").strip())
+    note = _rd.scrub_secrets(note)[:500] if note else note
     if provider not in LEARN_SOURCES:
         raise ValueError(f"unknown learning source: {provider!r}")
     if not topic:
@@ -582,62 +584,57 @@ def learn_anything(db: Session, owner: m.User, topic: str,
         result["mode"] = "user_interaction"
         return result
 
-    # web: live Tavily when configured, else honest queue/doc mode.
-    findings: list[dict] = []
-    mode = "queue_doc"
-    if rd_agents.tavily_configured():
-        try:
-            findings = rd_agents.tavily_search(topic, max_results=5)
-            mode = "tavily"
-        except Exception as exc:  # noqa: BLE001 - live research is best-effort
-            findings = []
-            mode = f"queue_doc (tavily failed: {exc})"
-    if findings:
-        distilled = (
-            f"Web research about {topic} (Tavily, {len(findings)} source(s), "
-            f"{dt.date.today().isoformat()}):\n"
-            + "\n".join(f"- {f['title']}: {f['summary'][:200]} ({f['url']})"
-                        for f in findings)
-            + "\nDistilled in the brain's own words from those sources; "
-              "the sources above are the provenance — read them for the "
-              "original claims.")
-        kb = m.KnowledgeBankEntry(
-            entry_type="fact", title=topic[:255], content=distilled,
-            source_provider="tavily",
-            source_url=findings[0]["url"] if findings else None,
-            source_detail="Tavily basic search", version=1, owner_id=owner.id,
-            provenance={"sources": [f["url"] for f in findings],
-                        "mode": "tavily"})
-        db.add(kb)
-        db.flush()
-        kn.ingest_document(db, owner, title=f"Web research: {topic[:200]}",
-                           text=distilled, source_url=findings[0]["url"],
-                           publisher="Tavily", confidence=75)
-        _log_event(db, owner, kind="web_research", bank="knowledge",
-                   source="tavily",
-                   detail={"topic": topic, "sources": len(findings)})
-        db.commit()
-        db.refresh(kb)
-        return {"mode": mode, "entry": _knowledge_out(kb),
-                "sources": [f["url"] for f in findings],
-                "honest_label": _HONEST_LABEL.format(provider="Tavily web research")}
+    # web: multi-source research (every configured provider, cheapest
+    # first, capped) distilled into the banks with cited claims,
+    # original synthesis, licenses, and confidence — never raw source
+    # text. Falls back to honest queue/doc mode when nothing returns.
+    from core import brain_research
+    raw, notes, mode = brain_research.collect_sources(db, owner, topic)
+    web_raw = [r for r in raw if r.get("kind") == "web"]
+    if web_raw:
+        banked = _rd.distill_to_banks(
+            db, owner, topic, raw, provider_label=mode.split("+")[0])
+        d = banked["distillation"]
+        entry = None
+        if banked.get("knowledge_entry_id"):
+            row = db.get(m.KnowledgeBankEntry,
+                         uuid.UUID(banked["knowledge_entry_id"]))
+            entry = _knowledge_out(row) if row else None
+        return {"mode": mode, "entry": entry,
+                "banked": bool(banked.get("banked")),
+                "deduped": bool(banked.get("deduped")),
+                "reason": banked.get("reason"),
+                "confidence": d["confidence"],
+                "claims": d["claims"], "gaps": d["gaps"],
+                "sources": [src["url"] for src in d["sources"]],
+                "notes": notes,
+                "honest_label": _HONEST_LABEL.format(
+                    provider="multi-source web research")}
 
     # Queue/doc mode: distill from local documents only, labelled honestly.
     result = learn_from_provider(db, owner, "web", topic,
                                 note="No live web research available — distilled from local docs only.")
-    result["mode"] = mode
+    result["mode"] = "queue_doc"
+    result["notes"] = notes
     return result
 
 
 def record_experience(db: Session, owner: m.User, *, kind: str, title: str,
                       content: str, source: str | None = None,
                       outcome: dict | None = None) -> m.ExperienceBankEntry:
-    """Write one experience-bank entry (what worked / failed / lesson)."""
+    """Write one experience-bank entry (what worked / failed / lesson).
+
+    Every write passes the secret/PII scrubber and outcome sanitizer
+    (Dec 21, 2026): credentials and personal data can never enter a
+    memory bank through this path, whoever the caller is."""
     if kind not in ("success", "failure", "lesson", "eval"):
         raise ValueError(f"unknown experience kind: {kind!r}")
+    title = _rd.scrub_secrets(title)
+    content = _rd.scrub_secrets(content)
     entry = m.ExperienceBankEntry(
-        kind=kind, title=title[:255], content=content, source=source,
-        outcome=outcome or {}, owner_id=owner.id)
+        kind=kind, title=title[:255], content=content,
+        source=_rd.safe_token(source, 120) or None,
+        outcome=_rd.sanitize_outcome(outcome), owner_id=owner.id)
     db.add(entry)
     db.flush()
     _log_event(db, owner, kind="eval" if kind in ("eval", "lesson") else "learn_pass",

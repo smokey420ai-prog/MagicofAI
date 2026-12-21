@@ -115,7 +115,8 @@ class Settings(BaseSettings):
     STRIPE_PRICE_PRO: str = ""
     STRIPE_PRICE_STUDIO: str = ""
     STRIPE_PRICE_UNIVERSE: str = ""
-    # Credit pack one-time Prices (Dec 19, 2026): 1,000/$5, 3,000/$10, 10,000/$25.
+    # Credit pack one-time Prices (seven packs): 500/$3, 1,000/$5,
+    # 3,000/$10, 5,000/$15, 10,000/$25, 25,000/$50, 50,000/$90.
     STRIPE_PRICE_CREDITS_500: str = ""
     STRIPE_PRICE_CREDITS_1000: str = ""
     STRIPE_PRICE_CREDITS_5000: str = ""

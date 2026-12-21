@@ -15,7 +15,7 @@ function CrownIcon() {
 
 /**
  * Tier pill in the header.
- * - Creator / Owner / active trial (full Creator access) → violet gradient PRO pill.
+ * - Creator / Owner / active trial (EVERYTHING, same as Universe $70) → violet gradient PRO pill.
  * - Starter → "Upgrade" affordance linking to /pricing.
  * While the tier is loading, renders nothing (avoids a flash of the wrong state).
  * Tier comes from the live entitlements endpoint when connected, else the
@@ -27,7 +27,7 @@ export default function ProBadge() {
 
   if (tierRank(tier) >= 2) {
     return (
-      <span className="pro-badge" title={tier === "owner" ? "Owner — everything unlocked, free forever" : tier === "trial" ? "Free trial — full Creator access" : tier === "universe" ? "Universe — $70/mo, everything" : tier === "studio" ? "Studio — $50/mo" : tier === "pro" ? "Pro — $20/mo" : "Creator — $10/mo"}>
+      <span className="pro-badge" title={tier === "owner" ? "Owner — everything unlocked, free forever" : tier === "trial" ? "Free trial — EVERYTHING (same as Universe $70)" : tier === "universe" ? "Universe — $70/mo, everything" : tier === "studio" ? "Studio — $50/mo" : tier === "pro" ? "Pro — $20/mo" : "Creator — $10/mo"}>
         <CrownIcon />
         PRO
       </span>

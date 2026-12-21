@@ -2,8 +2,9 @@
 
 > **Current state (Dec 19, 2026):** Magic of AI is LIVE (web + API on
 > Vercel, Neon Postgres). Own email+password auth (no Google sign-in),
-> Stripe-only payments, four tiers $5/$10/$20/$50 (Studio = everything
-> included), 7-day free trial, all sales final — no refunds,
+> Stripe-only payments, five tiers $5/$10/$20/$50/$70 (Universe = everything
+> included), 7-day free trial (everything, same as Universe, 15,000
+> credits, then the account locks until a subscription is paid), all sales final — no refunds,
 > charge-on-success only. 153 AI makers, 3D companions, TV/movie
 > makers, crypto agents (paper only). Free/cloud providers only.
 > Sections below that describe mocks/stubs/two tiers are historical.
@@ -57,7 +58,7 @@ docker compose up --build
 
 On first boot the API auto-creates tables and seeds demo data (`SEED_DEMO=true`):
 register your own email+password account on `/register` (7-day free trial,
-full Creator access, no card required), or use the demo sign-in on
+EVERYTHING same as Universe $70 + 15,000 credits, no card required), or use the demo sign-in on
 `/sign-in` as **nova@example.com** (user) or **smokey420ai@gmail.com**
 (owner, everything free forever). Google sign-in was removed Dec 16, 2026.
 
@@ -90,13 +91,16 @@ echo 'NEXT_PUBLIC_API_URL=http://localhost:8000' > .env.local
 npm run dev   # http://localhost:3000
 ```
 
-## Subscriptions — two tiers (Dec 7, 2026 override, supersedes the blueprint's single $5 plan)
+## Subscriptions — five tiers $5/$10/$20/$50/$70 (Dec 21, 2026; Universe = everything)
 
 | Tier | Price | Access |
 |---|---|---|
-| Free trial | $0, 3 days | Full Creator access; at the end, pick $5 or $10 |
+| Free trial | $0, 7 days | EVERYTHING (same as Universe $70) + 15,000 credits; then the account locks until a subscription is paid |
 | Starter | **$5/month** | Partial: Home + AI command center (standard tier, daily task cap), Character Forge (≤5), Avatar Maker (basic), World Maker (1), Story/Image (capped)/Music (capped)/Voice (basic TTS, no cloning)/Comic studios, Learning Companions, Project Library (≤10), Social Network, Account/Settings/Support |
 | Creator | **$10/month** | Everything: all Starter features uncapped (fair use) + TV & Movie, Cartoon & Anime, Video, Audiobook, CGI & 3D, Game Maker, AI App Builder, Social Media Maker + publishing, Business Services, Trading Intelligence (research + paper trading), CloudMine, full Avatar Universe (21 characters, rigging/animation), full agent workforce, priority queue |
+| Pro | **$20/month** | Creator + Pro design/skill pack, much higher caps, priority, early access, 4,000 credits/mo |
+| Studio | **$50/month** | Pro + Studio design/skill pack, team/API/bulk, studio-scale caps, 10,000 credits/mo |
+| Universe | **$70/month** | EVERYTHING in the app + website (owner-only internals excluded), highest caps, 15,000 credits/mo |
 | Owner | **Free forever** | `smokey420ai@gmail.com` only: everything unlocked, no payment method required |
 
 Enforcement is driven by `GET /subscriptions/entitlements` (`lib/api.ts`, `components/TierGate.tsx`);
@@ -179,7 +183,7 @@ ai-creator-of-life-app/
 ## Roadmap → blueprint launch decisions
 
 - ✅ One app, one login, role-based `user`/`owner` (middleware + `require_owner`)
-- ✅ Two-tier subscriptions after a 7-day free trial with full Creator access: Starter $5/mo (partial) / Creator $10/mo (everything); owner free forever (`GET /subscriptions/entitlements` drives `TierGate` in the UI; pricing at `/pricing`, management at `/subscription`)
+- ✅ Five-tier subscriptions $5/$10/$20/$50/$70 (Universe = everything) after a 7-day free trial with EVERYTHING (same as Universe, 15,000 credits, then locked until paid); seven credit packs; owner free forever unlimited (`GET /subscriptions/entitlements` drives `TierGate` in the UI; pricing at `/pricing`, management at `/subscription`)
 - ✅ PWA installable: manifest + service worker + Install button on both auth pages
 - ✅ Full §54 navigation (all 34 items as routes) + 5 new owner modules (command center, subscriptions, payments, earnings, marketing); owner pages read live `GET /owner/*` when the backend answers, demo-labeled otherwise
 - ✅ Agent workforce as **named role-configured agents** (`Agent.role_key`), not 2,000 systems

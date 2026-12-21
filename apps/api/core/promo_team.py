@@ -97,7 +97,7 @@ ANGLES: dict[str, dict] = {
     },
     "buy_credits": {
         "label": "Buy Credits in-app",
-        "topic": "Need more credits mid-month? Buy Credits right in the menu — 1,000/$5, 3,000/$10, 10,000/$25, added instantly after payment",
+        "topic": "Need more credits mid-month? Buy Credits right in the menu — seven packs from 500/$3 to 50,000/$90, added after verified payment",
         "hook": "Top up credits in-app 🪙",
     },
 }

@@ -360,11 +360,20 @@ def approval_queue(
         .limit(limit)
         .all()
     )
+    from core import approvals as approvals_core
     for a in others:
+        enriched = approvals_core.enrich(db, a)
         items.append(s.ApprovalQueueItemOut(
             id=str(a.id), kind=a.kind, title=a.title, detail=a.detail,
             risk=a.risk, status=a.status, created_at=a.created_at,
             proposal=None, payload=a.payload or {},
+            risk_tier=enriched["risk_tier"],
+            hard_bound=enriched["hard_bound"],
+            bulk_eligible=enriched["bulk_eligible"],
+            expires_at=enriched["expires_at"],
+            expired=enriched["expired"],
+            days_left=enriched["days_left"],
+            requested_by=a.requested_by,
         ))
     items.sort(key=lambda i: i.created_at or dt.datetime.min.replace(tzinfo=dt.timezone.utc), reverse=True)
     return items[:limit]

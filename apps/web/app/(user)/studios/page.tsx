@@ -50,7 +50,7 @@ export default function Page() {
         <p className="page-sub">
           Every studio is real — generate, save to Universe, download, share.
           Talk to Gody (corner) to control any studio by voice.
-          Studio plan includes everything.
+          Universe ($70/mo) includes everything; the 7-day trial is the same as Universe.
         </p>
       </div>
       {GROUPS.map((group) => (

@@ -163,6 +163,21 @@ class ApprovalOut(BaseModel):
     created_at: dt.datetime
     # Set on PATCH decide responses: what actually executed (additive).
     execution: dict[str, Any] | None = None
+    # Computed risk tier / bulk / expiry truth (additive, Dec 21, 2026).
+    risk_tier: str | None = None  # low|medium|high|blocked
+    hard_bound: bool = False
+    tier_reasons: list[str] = []
+    bulk_eligible: bool = False
+    bulk_reasons: list[str] = []
+    expires_at: dt.datetime | None = None
+    expired: bool = False
+    days_left: float | None = None
+    pipeline: dict[str, Any] | None = None
+
+
+class ApprovalBulkIn(BaseModel):
+    ids: list[str]
+    decision: str  # approved (low-risk only) | rejected
 
 
 class FlagUpdate(BaseModel):

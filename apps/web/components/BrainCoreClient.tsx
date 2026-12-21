@@ -100,7 +100,7 @@
  *        keys, no connection: rules, planning, calculators, converters,
  *        local RAG, offline PWA.
  *     31. Payment Core — subscription checkout ($5 Starter / $10
- *        Creator, 7-day free trial with full Creator access), billing,
+ *        Creator, 7-day free trial with EVERYTHING (same as Universe $70)), billing,
  *        receipts, failed-payment retries, proration, cancellation.
  *        Stripe-only, credential-gated — until keys exist it
  *        is an honest stub: nothing is charged, no fake charge or
@@ -2203,7 +2203,7 @@ function TaskCoreExtras({ d }: { d: BrainTaskDetail }) {
               <p className="mt-2">
                 Free trial:{" "}
                 {d.payment.trial.active === true ? (
-                  <span className="badge badge-green">Active — full Creator access</span>
+                  <span className="badge badge-green">Active — EVERYTHING (same as Universe $70)</span>
                 ) : d.payment.trial.active === false ? (
                   <span className="badge">Not active</span>
                 ) : (
@@ -4240,7 +4240,7 @@ export default function BrainCoreClient() {
           </div>
         )}
 
-        {/* #2–54 — engines then cores, one unified list */}
+        {/* #2–56 — engines then cores, one unified list */}
         <div className="mt-4 grid gap-4 lg:grid-cols-3">
           {restOfRoster.map((entry) => (
             <SubsystemCard

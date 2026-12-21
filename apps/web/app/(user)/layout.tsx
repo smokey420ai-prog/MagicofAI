@@ -5,6 +5,7 @@ import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
 import AppBackground from "@/components/AppBackground";
 import TalkToTalk from "@/components/TalkToTalk";
+import LockedGate from "@/components/LockedGate";
 
 /** User App shell: sidebar + top bar (with owner role switcher) around every user page.
  *  BottomNav is the persistent Cinely-style floating nav (Home / Explore /
@@ -31,6 +32,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
         role={session.role}
         view={view}
       />
+      <LockedGate />
       <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 pb-28 sm:px-6 lg:pb-28">
         <Sidebar section="user" isOwner={session.role === "owner"} />
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">{children}</main>

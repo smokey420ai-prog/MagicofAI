@@ -36,7 +36,11 @@ export default function ApprovalsClient() {
         {result && <p style={{ marginTop: 8 }}>{result}</p>}
         <p style={{ opacity: 0.75, fontSize: 13 }}>
           Hard bounds (spending, credentials, auth/billing/security/financial,
-          deletion, public publishing) stay pending for your per-item approval.
+          deletion, public publishing, pricing, money) stay pending for your
+          explicit per-item approval — never bulk, never auto. Approving an
+          item triggers its build/update/upgrade pipeline within bounds
+          (low-risk verify/checklist steps auto-queue, deploy gates behind
+          its own approval, rollback in Decision history).
         </p>
       </div>
       <ApprovalQueue />

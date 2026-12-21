@@ -324,8 +324,8 @@ def test_google_routes_gone():
 
 
 def test_register_trial_is_7_days():
-    """New registration: 7-day free trial, full Creator access
-    (features AND caps identical to Creator), no card required."""
+    """New registration: 7-day free trial, EVERYTHING (same as
+    Universe $70 — features AND caps identical to Universe), no card."""
     import datetime as _dt
     before = _dt.datetime.now(_dt.timezone.utc)
     r = client.post("/auth/register", json={
@@ -343,10 +343,11 @@ def test_register_trial_is_7_days():
     assert ent["tier"] == "trial" and ent["trial_active"] is True, ent
     assert ent["trial_days"] == 7 and ent["trial_days_left"] == 7, ent
     import core.plans as _plans
-    assert ent["limits"] == _plans.limits_for_tier("creator"), ent["limits"]
-    creator_feats = {k for k, v in ent["features"].items() if v}
-    assert creator_feats == set(_plans.features_for_tier("creator")), creator_feats
-    # Expiry drops to Free honestly.
+    assert ent["limits"] == _plans.limits_for_tier("universe"), ent["limits"]
+    trial_feats = {k for k, v in ent["features"].items() if v}
+    assert trial_feats == set(_plans.features_for_tier("universe")), trial_feats
+    assert not (trial_feats & _plans.OWNER_ONLY_FEATURES)
+    # Expiry locks the account until a subscription is paid.
     db = SessionLocal()
     try:
         user = db.query(m.User).filter(m.User.email == "trial7@example.com").one()
@@ -355,7 +356,7 @@ def test_register_trial_is_7_days():
     finally:
         db.close()
     ent = client.get("/subscriptions/entitlements", headers=h).json()
-    assert ent["tier"] == "free" and ent["trial_active"] is False, ent
+    assert ent["tier"] == "locked" and ent["locked"] is True and ent["trial_active"] is False, ent
 
 
 def test_gateway_job_chat_and_image():
@@ -3172,7 +3173,7 @@ def test_brain_payment_checkout_stub():
     detail = _brain_wait(tid, h)
     checkout = detail["payment"]["checkout"]
     assert checkout["plan"] == "creator" and checkout["trial_days"] == 7, checkout
-    assert checkout["stub"] is True and checkout["trial_access"] == "full Creator access", checkout
+    assert checkout["stub"] is True and checkout["trial_access"] == "EVERYTHING (same as Universe $70)", checkout
     assert detail["payment"]["receipts"] == [] or isinstance(detail["payment"]["receipts"], list), detail
 
 
@@ -4264,7 +4265,7 @@ def test_makers_tier_enforcement_and_caps():
             assert r.status_code == 201, r.text
         r = client.post("/v1/makers/meme/generate", json={"prompt": "one too many"}, headers=h)
         assert r.status_code == 429, r.text
-        # Free tier (trial expired): makers locked, catalog says so.
+        # Locked tier (trial expired, unpaid): every maker locked.
         free = login("mk-free@example.com")
         db = SessionLocal()
         try:
@@ -4276,8 +4277,9 @@ def test_makers_tier_enforcement_and_caps():
             db.close()
         r = client.get("/v1/makers/catalog", headers=free)
         assert r.status_code == 200, r.text
-        # Build 11: Daily AI Idea is free for everyone; the rest stay locked.
-        assert {mk["kind"] for mk in r.json()["makers"] if mk["unlocked"]} == {"daily_idea"}, r.text
+        # Dec 21 lock: trial ended -> account locked, no maker unlocked.
+        assert r.json()["tier"] == "locked", r.json()["tier"]
+        assert {mk["kind"] for mk in r.json()["makers"] if mk["unlocked"]} == set(), r.text
         assert client.post("/v1/makers/logo/generate",
                            json={"prompt": "galaxy"}, headers=free).status_code == 403
         assert client.post("/v1/makers/caption/generate",
@@ -5703,7 +5705,8 @@ def test_daily_idea_feed_all_tiers():
         "Make it with: Story Studio"
     )
     try:
-        # Free tier (trial expired): daily idea open, other makers locked.
+        # Locked tier (trial expired, unpaid): daily idea locked too;
+        # subscribing (Starter) unlocks it again.
         free = login("daily-idea-free@example.com")
         db = SessionLocal()
         try:
@@ -5716,8 +5719,14 @@ def test_daily_idea_feed_all_tiers():
             db.close()
         r = client.get("/v1/makers/catalog", headers=free)
         by_kind = {mk["kind"]: mk for mk in r.json()["makers"]}
-        assert by_kind["daily_idea"]["unlocked"] is True, by_kind["daily_idea"]
+        assert by_kind["daily_idea"]["unlocked"] is False, by_kind["daily_idea"]
         assert by_kind["outfit"]["unlocked"] is False, by_kind["outfit"]
+        assert client.post("/v1/makers/daily_idea/generate",
+                           json={"focus": ""}, headers=free).status_code == 403
+        activate_plan(free, "starter")  # payment unlocks immediately
+        r = client.get("/v1/makers/catalog", headers=free)
+        by_kind = {mk["kind"]: mk for mk in r.json()["makers"]}
+        assert by_kind["daily_idea"]["unlocked"] is True, by_kind["daily_idea"]
         assert r.json()["daily_idea_theme_today"], r.json()
         r = client.post("/v1/makers/daily_idea/generate",
                         json={"focus": ""}, headers=free)
@@ -5727,18 +5736,17 @@ def test_daily_idea_feed_all_tiers():
         assert first["kind"] == "daily_idea" and first["title"], first
         assert first["meta"]["date"] and first["meta"]["theme"], first
         # Second call same day returns today's saved idea, no new row,
-        # and the paid text pool is untouched (free limit stays 0/0).
+        # and the paid text pool is untouched.
         r = client.post("/v1/makers/daily_idea/generate",
                         json={"focus": "something else"}, headers=free)
         assert r.status_code == 201, r.text
         assert r.json()["cached"] is True, r.json()
         assert r.json()["creation"]["id"] == first["id"], r.json()
         assert r.json()["usage"]["text_used_today"] == 0, r.json()
-        # Paid makers stay locked for free.
-        r = client.post("/v1/makers/translate/generate",
-                        json={"text": "hello", "target_language": "spanish"},
-                        headers=free)
-        assert r.status_code == 403, r.text
+        # Starter makers are unlocked again after subscribing.
+        r = client.get("/v1/makers/catalog", headers=free)
+        by_kind = {mk["kind"]: mk for mk in r.json()["makers"]}
+        assert by_kind["outfit"]["unlocked"] is True, by_kind["outfit"]
     finally:
         restore()
 

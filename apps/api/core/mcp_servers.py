@@ -35,8 +35,13 @@ CATALOG=[
  {"id":"magic-of-ai","name":"Magic of AI MCP (ours)","url":"/mcp/server","auth":"app_signin","env":"MCP_SERVER_TOKEN","category":"platform","terms":"Our own endpoint: Gody plan, makers/free-tools catalogs, pricing; brain status owner-only.","status":"operational"},
 ]
 CONSEQUENTIAL=re.compile(r"(delete|remove|write|create|update|send|post|publish|pay|charge|refund|deploy|merge|push|execute|run_command|transfer|withdraw)",re.I)
-def catalog(): return {"servers":CATALOG,"count":len(CATALOG),
- "policy":"Owner connects servers; consequential tools need per-call approval; credentials env/KeyForge only; pricing/payouts unchanged; no refunds."}
+def catalog(is_owner:bool=False):
+    # Owner separation: server URLs, auth modes and env-slot names are
+    # owner internals — regular users see name/category/terms/status only.
+    servers=CATALOG if is_owner else [
+        {k:s[k] for k in ("id","name","category","terms","status")} for s in CATALOG]
+    return {"servers":servers,"count":len(CATALOG),
+     "policy":"Owner connects servers; consequential tools need per-call approval; credentials env/KeyForge only; pricing/payouts unchanged; no refunds."}
 def validate_url(url:str)->str:
     p=urlparse(url or "")
     if p.scheme!="https" or not p.hostname: raise ValueError("MCP server URL must be https")
@@ -96,7 +101,7 @@ OWN_TOOLS=[
  {"name":"magic_god_plan","description":"GOD AI plan for a request","inputSchema":{"type":"object","properties":{"request":{"type":"string"}},"required":["request"]}},
  {"name":"magic_free_tools","description":"Free tools catalog","inputSchema":{"type":"object","properties":{}}},
  {"name":"magic_mcp_catalog","description":"MCP servers catalog","inputSchema":{"type":"object","properties":{}}},
- {"name":"magic_blueprint_ledger","description":"Blueprint implementation ledger","inputSchema":{"type":"object","properties":{}}},
+ {"name":"magic_blueprint_ledger","description":"OWNER ONLY blueprint implementation ledger","inputSchema":{"type":"object","properties":{}}},
  {"name":"magic_brain_status","description":"OWNER ONLY brain/KeyForge status","inputSchema":{"type":"object","properties":{}}},
 ]
 def own_call(name:str,args:dict,is_owner:bool):
@@ -106,8 +111,9 @@ def own_call(name:str,args:dict,is_owner:bool):
         from core import blueprint as bp; return bp.god_plan(str(args.get("request","")))
     if name=="magic_free_tools":
         from core import free_tools; return {"tools":free_tools.catalog()}
-    if name=="magic_mcp_catalog": return catalog()
+    if name=="magic_mcp_catalog": return catalog(is_owner)
     if name=="magic_blueprint_ledger":
+        if not is_owner: raise PermissionError("owner only")
         from core import blueprint as bp; return {"ledger":bp.ledger()}
     if name=="magic_brain_status":
         if not is_owner: raise PermissionError("owner only")
@@ -117,7 +123,7 @@ def own_rpc(body:dict,is_owner:bool):
     method=body.get("method"); mid=body.get("id",1); params=body.get("params") or {}
     try:
         if method=="initialize": result={"protocolVersion":"2025-03-26","capabilities":{"tools":{}},"serverInfo":{"name":"Magic of AI MCP","version":"2.0"}}
-        elif method=="tools/list": result={"tools":[t for t in OWN_TOOLS if is_owner or t["name"]!="magic_brain_status"]}
+        elif method=="tools/list": result={"tools":[t for t in OWN_TOOLS if is_owner or t["name"] not in ("magic_brain_status","magic_blueprint_ledger")]}
         elif method=="tools/call":
             out=own_call(params.get("name",""),params.get("arguments") or {},is_owner)
             result={"content":[{"type":"text","text":json.dumps(out)[:50000]}],"structuredContent":out}

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import Sidebar, { MobileNav } from "@/components/Sidebar";
+import Sidebar from "@/components/Sidebar";
+import BottomNav from "@/components/BottomNav";
 import TopBar from "@/components/TopBar";
 import AppBackground from "@/components/AppBackground";
 import TalkToTalk from "@/components/TalkToTalk";
@@ -27,11 +28,11 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
         role={session.role}
         view="owner"
       />
-      <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 pb-24 sm:px-6 lg:pb-10">
+      <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 pb-28 sm:px-6 lg:pb-28">
         <Sidebar section="owner" isOwner={session.role === "owner"} />
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">{children}</main>
       </div>
-      <MobileNav section="owner" />
+      <BottomNav isOwner />
       <TalkToTalk />
     </div>
   );

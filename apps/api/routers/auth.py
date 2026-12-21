@@ -6,8 +6,9 @@ password, hashed with stdlib scrypt into ``users.password_hash``
 (core/security.py). Sessions are the existing itsdangerous-signed
 tokens + ``sessions`` rows, so protected routes are unchanged.
 
-- ``POST /auth/register``: create account, 7-day free trial with full
-  Creator access starts immediately, no card required. The owner
+- ``POST /auth/register``: create account, 7-day free trial with
+  EVERYTHING (same as Universe $70, 15,000 credits) starts immediately,
+  no card required; then the account locks until a subscription is paid. The owner
   email registers as role ``owner`` (free forever, everything).
   Duplicate email -> 409. An existing passwordless account (seeded
   demo/owner) may set its first password only while demo sign-in is
@@ -227,8 +228,8 @@ def register(payload: s.RegisterIn, request: Request, response: Response, db: Se
             _notify.notify(
                 db, user.id, type="billing",
                 title="Your 7-day free trial has started",
-                body=(f"You have {settings.TRIAL_DAYS} days of full Creator "
-                      "access and 15,000 free credits (same as Universe $70) — "
+                body=(f"You have {settings.TRIAL_DAYS} days of EVERYTHING "
+                      "(same as Universe $70) and 15,000 free credits — "
                       "no card required. Text makers cost 1 credit, "
                       "image makers 5."))
     except Exception:  # noqa: BLE001 - registration never fails on this

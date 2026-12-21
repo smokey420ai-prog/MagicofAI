@@ -1,7 +1,7 @@
 """Brain evaluation suite (Dec 19, 2026 — owner: evaluations on the
 app and website). Deterministic, no-spend checks the brain cycle runs
 every cycle: free-model catalog integrity, routing quality order,
-pricing/trial/credits policy, Studio=everything, no-refunds policy,
+pricing/trial/credits policy, Universe=everything, no-refunds policy,
 key registry completeness, owner-only internals. Live end-to-end
 evaluations (fresh trial user against production) are run by the
 operator and recorded in delta docs; this suite is the in-brain
@@ -79,7 +79,7 @@ def run_eval_suite(db=None) -> dict:
         check("studio_everything",
               plans.STUDIO_FEATURES >= plans.CREATOR_FEATURES
               and not (plans.STUDIO_FEATURES & plans.OWNER_ONLY_FEATURES),
-              "Studio = everything except owner-only internals")
+              "Studio = Creator + studio pack, owner-only internals excluded")
         check("universe_everything",
               plans.UNIVERSE_FEATURES >= plans.STUDIO_FEATURES
               and plans.UNIVERSE_FEATURES >= plans.FREE_FEATURES
@@ -190,6 +190,17 @@ def run_eval_suite(db=None) -> dict:
     except Exception as exc:  # noqa: BLE001
         check("monthly_credits_exact", False, str(exc)[:120])
         check("gody_realistic_not_3d", False, str(exc)[:120])
+
+    # Research + learning pipeline (Dec 21, 2026): multi-source
+    # dedupe/rank, distillation citations + originality gate, secret
+    # scrubber, injection quarantine, k-anonymity, license labels.
+    try:
+        from core import research_distill as _rd
+        _rl = _rd.eval_research_learning()
+        for _c in _rl["checks"]:
+            check(f"research_learning_{_c['name']}", _c["ok"], _c["detail"])
+    except Exception as exc:  # noqa: BLE001
+        check("research_learning_suite", False, str(exc)[:120])
 
     passed = sum(1 for c in checks if c["ok"])
     return {"score": f"{passed}/{len(checks)}", "passed": passed,

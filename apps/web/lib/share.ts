@@ -1,6 +1,6 @@
 /* Share Magic of AI — app/website link sharing (Dec 19, 2026).
  * Web Share API on mobile; platform share-intent links as fallback.
- * Copy is accurate: 153 makers, four tiers, 7-day trial with 15,000 credits,
+ * Copy is accurate: 153 makers, five tiers ($5/$10/$20/$50/$70, Universe = everything), 7-day trial with 15,000 credits,
  * cloud network only. Mirrors GET /v1/share/config on the API. */
 
 export const APP_URL = "https://magic-of-ai-ai-open-world.vercel.app";

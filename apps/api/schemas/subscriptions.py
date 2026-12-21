@@ -70,6 +70,9 @@ class SubscriptionMeOut(BaseModel):
 
 class EntitlementsOut(BaseModel):
     tier: str
+    locked: bool = False
+    unlock: str | None = None
+    ladder: dict = {}
     plan: str
     status: str | None = None
     trial_active: bool = False

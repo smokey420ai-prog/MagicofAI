@@ -393,13 +393,87 @@ def update_task(
 @router.get("/approvals", response_model=list[s.ApprovalOut])
 def list_approvals(
     status_: str | None = Query(default=None, alias="status"),
+    kind: str | None = Query(default=None),
+    tier: str | None = Query(default=None, description="low|medium|high|blocked"),
+    q: str | None = Query(default=None, description="search title/detail/kind/requester"),
+    requested_by: str | None = Query(default=None),
+    hard_bound: bool | None = Query(default=None),
+    bulk_eligible: bool | None = Query(default=None),
+    expiring_within_days: float | None = Query(default=None),
+    sort: str = Query(default="newest", description="newest|oldest|expiring|risk"),
+    limit: int = Query(default=200, le=500),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     _owner: m.User = Depends(require_owner),
 ):
-    query = db.query(m.ApprovalItem)
-    if status_:
-        query = query.filter(m.ApprovalItem.status == status_)
-    return [s.ApprovalOut.model_validate(a) for a in query.order_by(m.ApprovalItem.created_at.desc()).all()]
+    """Owner-only approval list with computed risk tier, hard-bound
+    flag, bulk eligibility and expiry on every row. Filters/search
+    combine; total count is in the X-Total-Count header."""
+    from core import approvals as approvals_core
+    result = approvals_core.list_approvals(
+        db, status=status_, kind=kind, tier=tier, search=q,
+        requested_by=requested_by, hard_bound=hard_bound,
+        bulk_eligible=bulk_eligible,
+        expiring_within_days=expiring_within_days,
+        sort=sort, limit=limit, offset=offset)
+    return [s.ApprovalOut(**row) for row in result["items"]]
+
+
+@router.get("/approvals/summary")
+def approvals_summary(db: Session = Depends(get_db),
+                      _owner: m.User = Depends(require_owner)):
+    """Pending counts by tier/kind, hard-bound, bulk-eligible, expiring."""
+    from core import approvals as approvals_core
+    return approvals_core.approval_summary(db)
+
+
+@router.get("/approvals/audit")
+def approvals_audit(approval_id: str | None = Query(default=None),
+                    action: str | None = Query(default=None),
+                    limit: int = Query(default=50, le=200),
+                    offset: int = Query(default=0, ge=0),
+                    db: Session = Depends(get_db),
+                    _owner: m.User = Depends(require_owner)):
+    """Approval audit log: created/decided/expired/pipeline/rollback."""
+    from core import approvals as approvals_core
+    return approvals_core.audit_log(db, approval_id=approval_id,
+                                    action=action, limit=limit,
+                                    offset=offset)
+
+
+@router.post("/approvals/bulk")
+def bulk_decide_approvals(payload: s.ApprovalBulkIn,
+                          owner: m.User = Depends(require_owner),
+                          db: Session = Depends(get_db)):
+    """Bulk-decide selected items. Approve is low-risk-only — selected
+    hard-bound/medium/high/blocked/expired items are skipped with
+    reasons and stay pending. Reject discards selected pending items."""
+    from core import approvals as approvals_core
+    return approvals_core.bulk_decide(db, owner, payload.ids,
+                                      payload.decision)
+
+
+@router.post("/approvals/expire-stale")
+def expire_stale_approvals(dry_run: bool = Query(default=False),
+                           owner: m.User = Depends(require_owner),
+                           db: Session = Depends(get_db)):
+    """Expire pending items past their expiry (never executes)."""
+    from core import approvals as approvals_core
+    return approvals_core.expire_stale_approvals(db, owner, dry_run=dry_run)
+
+
+@router.post("/approvals/{approval_id}/rollback")
+def rollback_approval(approval_id: str,
+                      owner: m.User = Depends(require_owner),
+                      db: Session = Depends(get_db)):
+    """Roll back an approved item's pipeline (upgrade backups /
+    cancel queued tasks / local unpublish). Audited; money/refunds
+    refuse — nothing moved through the approval board."""
+    approval = db.get(m.ApprovalItem, _uuid_or_404(approval_id))
+    if not approval:
+        raise HTTPException(status_code=404, detail="Approval not found")
+    from core import approvals as approvals_core
+    return approvals_core.rollback_pipeline(db, owner, approval)
 
 
 @router.post("/approvals/approve-low-risk")
@@ -451,7 +525,7 @@ def decide_approval(
     # Already-decided items 409 and never re-execute.
     from core import approvals as approvals_core
     result = approvals_core.decide_approval(db, owner, approval, payload.status)
-    out = s.ApprovalOut.model_validate(result["item"])
+    out = s.ApprovalOut(**approvals_core.enrich(db, result["item"]))
     out.execution = result["execution"]
     return out
 

@@ -98,7 +98,7 @@ export default function EmailAuthForm({
       </button>
       <p className="text-center text-xs text-slate-500">
         {mode === "up"
-          ? "Your 7-day free trial with full Creator access starts right away — no card required."
+          ? "Your 7-day free trial with EVERYTHING (same as Universe $70) and 15,000 credits starts right away — no card required. After the trial your account locks until you subscribe."
           : "Your password is verified securely on the server — it is never stored in your browser."}
       </p>
     </form>

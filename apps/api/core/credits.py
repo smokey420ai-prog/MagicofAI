@@ -1,8 +1,9 @@
 """Credits — monthly subscription allowances + purchasable packs.
 
-Owner direction Dec 19, 2026: each subscription comes with free credits
-every month; the 7-day free trial comes with as many credits as the
-$50 Studio subscription; users can buy more credits in the menu.
+Owner direction Dec 19-21, 2026: each subscription comes with free
+credits every month; the 7-day free trial is EVERYTHING (same as
+Universe $70) with 15,000 credits, then the account locks until a
+subscription ($5-$70) is paid; users can buy more credits in the menu.
 
 Allowances (per month while subscribed):
   Starter $5 -> 500 · Creator $10 -> 1,500 · Pro $20 -> 4,000 ·
@@ -35,7 +36,7 @@ import db_models as m
 
 from . import plans
 
-#: Monthly credit allowance per tier. Trial = Studio amount (Dec 19).
+#: Monthly credit allowance per tier. Trial = Universe amount (Dec 21).
 MONTHLY_CREDITS: dict[str, int] = {
     "free": 0,
     "starter": 500,
@@ -64,7 +65,7 @@ CREDIT_COSTS = {
     "studio_job": 10,
 }
 #: Higher tiers pay fewer credits per action (more money, more you get):
-#: fraction of base cost charged. Trial = Creator rate. Owner = 0.
+#: fraction of base cost charged. Trial = Universe rate. Owner = 0.
 TIER_CREDIT_RATE = {"free": 1.0, "locked": 1.0, "starter": 1.0, "trial": 0.25,
                     "creator": 0.9, "pro": 0.75, "studio": 0.5,
                     "universe": 0.25, "owner": 0.0}
@@ -126,10 +127,19 @@ def ensure_grants(db: Session, user: m.User) -> dict:
         granted = _grant_once(db, user, allowance, "trial_grant", f"trial:{user.id}",
                     "7-day free trial credits (same amount as Universe $70/mo)")
         if not granted:
-            # Existing trial users granted the old 10,000 get the
-            # 5,000 top-up to the new Universe amount, once.
-            _grant_once(db, user, 5000, "trial_topup", f"trial-topup:{user.id}",
-                        "Trial credits upgraded to Universe amount (15,000)")
+            # Existing trial users granted the OLD 10,000 get topped up
+            # to the Universe amount (15,000) once. New users already
+            # granted 15,000 must NOT get an extra 5,000 (audit Dec 21:
+            # the unconditional top-up gave every new trial 20,000).
+            already = int(db.query(func.coalesce(func.sum(
+                m.CreditLedgerEntry.amount), 0)).filter(
+                m.CreditLedgerEntry.user_id == user.id,
+                m.CreditLedgerEntry.kind.in_(
+                    ("trial_grant", "trial_topup"))).scalar() or 0)
+            if 0 < already < allowance:
+                _grant_once(db, user, allowance - already, "trial_topup",
+                            f"trial-topup:{user.id}",
+                            "Trial credits upgraded to Universe amount (15,000)")
     elif tier in plans.PURCHASABLE_PLAN_IDS:
         period = _now().strftime("%Y-%m")
         _grant_once(db, user, allowance, "subscription_grant",
@@ -159,6 +169,14 @@ def precheck(db: Session, user: m.User, action: str) -> int:
     first place, and a completed charge is final."""
     if plans.is_owner(user):
         return 0
+    if plans.get_user_tier(db, user) == "locked":
+        # Trial ended: leftover trial/purchased credits cannot be spent
+        # while locked — subscribe ($5-$70) to unlock (balance is kept).
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=("Your 7-day free trial ended and your account is locked. "
+                    "Subscribe ($5-$70/mo) to unlock — your credit balance "
+                    "is kept and unlocks immediately when payment succeeds."))
     cost = cost_for(db, user, action)
     ensure_grants(db, user)
     bal = balance(db, user)
@@ -239,6 +257,9 @@ def status_for(db: Session, user: m.User) -> dict:
                      "created_at": r.created_at.isoformat() if r.created_at else None}
                     for r in rows],
         "note": ("Owner: unlimited credits, free forever." if st["unlimited"] else
+                 "Account locked — trial ended. Subscribe ($5-$70/mo) to unlock; "
+                 "your balance is kept. All sales are final (no-refunds policy)."
+                 if st["tier"] == "locked" else
                  "Monthly credits grant automatically while subscribed; "
                  "the 7-day trial includes 15,000 credits (same as Universe $70). "
                  "All sales are final (no-refunds policy)."),

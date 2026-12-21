@@ -30,6 +30,7 @@ function demoTierFromCookie(): { tier: TierId; trialDaysLeft: number } {
     if (user.role === "owner") return { tier: "owner", trialDaysLeft: 0 };
     if (user.plan === "trial") return { tier: "trial", trialDaysLeft: user.trialDaysLeft ?? 7 };
     if (user.plan === "creator" || user.plan === "pro" || user.plan === "studio" || user.plan === "universe") return { tier: user.plan, trialDaysLeft: 0 };
+    if (user.plan === "free" || user.plan === "locked") return { tier: "locked", trialDaysLeft: 0 };
     return { tier: "starter", trialDaysLeft: 0 };
   } catch {
     return { tier: "starter", trialDaysLeft: 0 };
@@ -207,8 +208,14 @@ export default function SubscriptionManager() {
         <p className="text-2xl font-bold text-white">{currentLabel}</p>
         {isTrial && (
           <p className="mt-2 text-sm text-amber-200">
-            ⏳ Trial: {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} left of full Creator access.
-            When it ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo) or Universe ($70/mo — everything).
+            ⏳ Trial: {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} left of EVERYTHING (same as Universe $70).
+            When it ends your account locks until you pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo) or Universe ($70/mo — everything).
+          </p>
+        )}
+        {tier === "locked" && (
+          <p className="mt-2 text-sm text-amber-200">
+            🔒 Account locked — your 7-day trial ended. Pick a plan below to unlock
+            everything immediately when payment succeeds.
           </p>
         )}
         {tier === "owner" && (
@@ -332,10 +339,10 @@ export default function SubscriptionManager() {
         })}
       </div>
 
-      <Card title="Free trial" sub={`${TRIAL.priceLabel} · full Creator access`}>
+      <Card title="Free trial" sub={`${TRIAL.priceLabel} · EVERYTHING (same as Universe $70)`}>
         <p className="text-sm text-slate-300">
-          Every new account starts with a 7-day free trial with full Creator access — no card
-          required. When the trial ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo) or Universe ($70/mo — everything). The owner
+          Every new account starts with a 7-day free trial with EVERYTHING (same as Universe $70) and 15,000 credits — no card
+          required. When the trial ends your account locks until you pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo) or Universe ($70/mo — everything). The owner
           account is free forever with everything unlocked.
         </p>
       </Card>

@@ -146,6 +146,14 @@ class ApprovalQueueItemOut(BaseModel):
     created_at: dt.datetime | None = None
     proposal: ProposalOut | None = None
     payload: dict[str, Any] | None = None
+    # Computed tier/bulk/expiry (additive, Dec 21, 2026).
+    risk_tier: str | None = None
+    hard_bound: bool = False
+    bulk_eligible: bool = False
+    expires_at: dt.datetime | None = None
+    expired: bool = False
+    days_left: float | None = None
+    requested_by: str | None = None
 
 
 class ChangeLogEntryOut(BaseModel):

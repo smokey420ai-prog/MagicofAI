@@ -2,8 +2,9 @@
 
 > **Current state (Dec 19, 2026):** Magic of AI is LIVE (web + API on
 > Vercel, Neon Postgres). Own email+password auth (no Google sign-in),
-> Stripe-only payments, four tiers $5/$10/$20/$50 (Studio = everything
-> included), 7-day free trial, all sales final — no refunds,
+> Stripe-only payments, five tiers $5/$10/$20/$50/$70 (Universe = everything
+> included), 7-day free trial (everything, same as Universe, 15,000
+> credits, then the account locks until a subscription is paid), all sales final — no refunds,
 > charge-on-success only. 153 AI makers, 3D companions, TV/movie
 > makers, crypto agents (paper only). Free/cloud providers only.
 > Sections below that describe mocks/stubs/two tiers are historical.
@@ -87,8 +88,8 @@ cd apps/api && python3 tests/test_smoke.py
 ## Auth — own email+password (Google sign-in removed Dec 16, 2026)
 
 - `POST /auth/register` `{email, password, name}` → 201 + session token;
-  7-day free trial with full Creator access starts immediately, no card
-  required. Duplicate email → 409. Owner email → role `owner`, free
+  7-day free trial with EVERYTHING (same as Universe $70) + 15,000
+  credits starts immediately, no card required; then locked until paid. Duplicate email → 409. Owner email → role `owner`, free
   forever, no trial. Passwords are scrypt-hashed (`users.password_hash`).
 - `POST /auth/login` `{email, password}` → session token; generic 401
   for unknown email / wrong password.
@@ -104,16 +105,20 @@ cd apps/api && python3 tests/test_smoke.py
   (+ optional `X-User-Id` / `X-User-Email`) headers bypass login.
 - Old `/auth/google/*` routes are gone and 404.
 
-## Subscriptions — canonical two tiers
+## Subscriptions — canonical five tiers $5/$10/$20/$50/$70
 
-The Dec 7 override supersedes the blueprint's single $5 plan and the old
-$19/mo "Creator Pro" / 14-day trial code (now removed everywhere):
+Universe $70 = everything (owner-only internals excluded). Seven credit
+packs: 500/$3, 1,000/$5, 3,000/$10, 5,000/$15, 10,000/$25, 25,000/$50,
+50,000/$90. The old $19/mo "Creator Pro" / 14-day trial is removed:
 
 | Tier | Price | Access |
 |---|---|---|
-| Trial | Free, 7 days | Full Creator access, then pick $5 or $10 |
+| Trial | Free, 7 days | EVERYTHING (same as Universe $70) + 15,000 credits, then locked until a subscription is paid |
 | Starter | $5/mo | Partial: Home + AI command center (GOD AI, standard tier, daily task cap); Character Forge (≤5); Avatar Maker (basic); World Maker (1 world); Story Studio; Image Studio (capped); Music Studio (capped); Voice Studio (basic TTS, **no cloning**); Comic Studio; Learning Companions; Project Library (≤10); Social Network; Account/Settings/Support |
 | Creator | $10/mo | Everything: all Starter features uncapped (fair use) + TV & Movie Studio, Cartoon & Anime Maker, Video Studio, Audiobook Studio, CGI & 3D Studio, Game Maker, AI App Builder, Social Media Maker + publishing, Business Services, Trading Intelligence (research + paper trading), CloudMine dashboard, full Avatar Universe (21 characters, rigging/animation), full agent workforce, priority queue |
+| Pro | $20/mo | Creator + Pro pack, higher caps, 4,000 credits/mo |
+| Studio | $50/mo | Pro + Studio pack (team/API/bulk), 10,000 credits/mo |
+| Universe | $70/mo | EVERYTHING in app + website, highest caps, 15,000 credits/mo |
 | Owner | Free forever | `smokey420ai@gmail.com` only: everything unlocked, no payment method, never checks out |
 
 The split lives in `core/plans.py` (the single source of truth; the web app

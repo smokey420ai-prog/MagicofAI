@@ -42,7 +42,8 @@ const JSON_LD = {
     { "@type": "Offer", name: "Starter", price: "5.00", priceCurrency: "USD" },
     { "@type": "Offer", name: "Creator", price: "10.00", priceCurrency: "USD" },
     { "@type": "Offer", name: "Pro", price: "20.00", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Studio (everything included)", price: "50.00", priceCurrency: "USD" },
+    { "@type": "Offer", name: "Studio", price: "50.00", priceCurrency: "USD" },
+    { "@type": "Offer", name: "Universe (everything included)", price: "70.00", priceCurrency: "USD" },
   ],
 };
 

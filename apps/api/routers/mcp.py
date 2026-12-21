@@ -11,7 +11,9 @@ router=APIRouter(prefix="/mcp",tags=["mcp"])
 class DiscoverIn(BaseModel): server_id:str=""; url:str=""
 class InvokeIn(BaseModel): server_id:str=""; url:str=""; tool:str; arguments:dict={}; approved:bool=False
 @router.get("/catalog")
-def catalog(user:m.User=Depends(get_current_user)): return mc.catalog()
+def catalog(user:m.User=Depends(get_current_user)):
+    from core import plans
+    return mc.catalog(plans.is_owner(user))
 @router.get("/owner/local-ai")
 def local_ai(owner:m.User=Depends(require_owner)): return las.catalog()
 @router.post("/owner/discover")

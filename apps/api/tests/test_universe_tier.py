@@ -46,6 +46,8 @@ OWNER_EMAIL = "smokey420ai@gmail.com"
 def register(email: str) -> dict:
     r = client.post("/auth/register",
                     json={"email": email, "password": PW, "name": "Uni"})
+    if r.status_code == 409:  # owner already registered by another test file
+        r = client.post("/auth/login", json={"email": email, "password": PW})
     assert r.status_code in (200, 201), r.text
     tok = r.json().get("access_token") or r.json().get("token")
     if not tok:
