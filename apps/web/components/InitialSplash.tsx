@@ -25,8 +25,8 @@ export default function InitialSplash() {
       /* private mode — still show briefly */
     }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const minHold = reduced ? 400 : 900;
-    const maxHold = reduced ? 700 : 1800;
+    const minHold = reduced ? 700 : 2400;
+    const maxHold = reduced ? 1000 : 3600;
     const started = performance.now();
     let fadeTimer: ReturnType<typeof setTimeout>;
     let hideTimer: ReturnType<typeof setTimeout>;

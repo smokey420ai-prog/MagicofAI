@@ -909,3 +909,19 @@ html.splash-seen .initial-splash{display:none!important}
   .dragon-loading-stars--mid,.dragon-loading-glow,.dragon-loading-shooting{animation:none!important}
   .dragon-loading-shooting{display:none}
 }
+
+/* Dec 21, 2026 dragon visibility fix: whole dragon in sky, esp. mobile.
+   Old 150vw width + radial mask cropped/faded the dragon off-screen. */
+.dragon-loading{justify-content:center;padding:18px 0 28px}
+.dragon-loading-flight{position:relative;inset:auto;z-index:1;width:100%;flex:0 1 auto;padding:0 10px;animation:dragon-flight-visible 5.5s ease-in-out infinite alternate}
+@keyframes dragon-flight-visible{from{transform:translate(-2.5vw,1.2vh) rotate(-1deg)}to{transform:translate(2.5vw,-1.8vh) rotate(1deg)}}
+.dragon-loading-art{width:min(1050px,98vw);height:auto;max-height:62vh;object-fit:contain;object-position:center;-webkit-mask-image:none;mask-image:none;border-radius:18px;filter:brightness(1.14) saturate(1.12) contrast(1.05) drop-shadow(0 0 34px rgba(168,85,247,.65))}
+.dragon-loading-caption{padding:14px 16px 0}
+@media (max-width:640px){
+ .dragon-loading{justify-content:flex-start;padding-top:7vh}
+ .dragon-loading-flight{padding:0 4px}
+ .dragon-loading-art{width:100vw;max-height:58vh;border-radius:12px}
+ .dragon-loading-caption{padding-top:12px}
+ .dragon-loading-title{font-size:2.15rem}
+}
+@media (prefers-reduced-motion:reduce){.dragon-loading-flight{animation:none!important}}
