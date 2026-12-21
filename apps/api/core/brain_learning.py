@@ -53,20 +53,59 @@ from core.config import env_or_setting
 # "google_ai" entry; everything else maps to itself. "web" is general
 # web research, "user" is learning from user interactions, "eval" is
 # learning from eval results.
+# Every connected AI/search/voice/email/storage provider the brain learns
+# from (Dec 20 2026: expanded from 8 to all wired providers incl. the 14
+# newly verified). Groq/SambaNova excluded by owner direction. Learning is
+# distillation into original wording/code only — never proprietary code,
+# model weights, or credentials; provider terms/license recorded per entry.
 LEARN_SOURCES = (
-    "gemini",
-    "openrouter",
-    "tavily",
-    "cloudflare",
-    "pollinations",
-    "elevenlabs",
-    "nvidia-nim",
-    "cohere",
-    "web",
-    "user",
-    "eval",
+    "gemini", "openrouter", "tavily", "cloudflare", "pollinations",
+    "elevenlabs", "cohere", "huggingface", "jina", "serper", "voyage",
+    "assemblyai", "ai_horde", "unsplash", "jamendo", "openweather",
+    "coingecko", "alphavantage", "newsapi", "brevo",
+    # 14 verified Dec 20 2026
+    "resend", "exa", "siliconflow", "zai", "gonka", "agnes", "tinyfish",
+    "diffbot", "linkup", "youcom", "speechmatics", "requesty", "soniox",
+    "aihubmix",
+    # wired free lanes / fallbacks
+    "kilo", "ovh", "grexlabs", "qwen", "cerebras", "kimi", "mistral",
+    "novita", "deepgram", "gladia", "witai",
+    "web", "user", "eval",
 )
-_KEYFORGE_PROVIDER = {"gemini": "google_ai"}
+
+# What the brain distills from each provider: (topic, skill kind).
+# Original synthesis of the documented capability — not provider text.
+PROVIDER_SKILLS = {
+    "resend": ("transactional email sending and domain verification", "howto"),
+    "exa": ("neural web search and content retrieval", "howto"),
+    "siliconflow": ("open model chat inference routing", "howto"),
+    "zai": ("GLM flash chat and vision reasoning", "howto"),
+    "gonka": ("free broker model routing DeepSeek GLM MiniMax", "howto"),
+    "agnes": ("flash text generation fallback", "howto"),
+    "tinyfish": ("web search and page fetch extraction", "howto"),
+    "diffbot": ("structured web page analyze and extract", "howto"),
+    "linkup": ("sourced web search answers", "howto"),
+    "youcom": ("web search API results ranking", "howto"),
+    "speechmatics": ("speech to text transcription jobs", "howto"),
+    "requesty": ("multi model router free model selection", "howto"),
+    "soniox": ("speech to text transcription fallback", "howto"),
+    "aihubmix": ("free GLM coding model routing", "howto"),
+    "gemini": ("multimodal chat vision and generation", "howto"),
+    "openrouter": ("free model catalog routing and fallback", "howto"),
+    "tavily": ("web research search summarization", "howto"),
+    "cloudflare": ("workers AI inference and R2 storage", "howto"),
+    "pollinations": ("keyless image and text generation", "howto"),
+    "elevenlabs": ("voice synthesis and speech", "howto"),
+    "cohere": ("embeddings rerank and chat", "howto"),
+    "huggingface": ("open models inference and datasets", "howto"),
+    "assemblyai": ("speech to text transcription", "howto"),
+    "ai_horde": ("community image generation queue", "howto"),
+    "jina": ("reader search and embeddings", "howto"),
+    "serper": ("google search results API", "howto"),
+}
+_KEYFORGE_ALIASES = {"gemini": "google_ai", "cloudflare": "cloudflare_workers_ai",
+                     "youcom": "youcom", "zai": "zai", "gonka": "gonka"}
+_KEYFORGE_PROVIDER = _KEYFORGE_ALIASES
 
 # Topics that are live generation: the distilled prompt/knowledge works
 # offline, but the generation itself still needs the provider.
@@ -378,7 +417,8 @@ def learn_from_provider(db: Session, owner: m.User, provider: str, topic: str,
             version=1, owner_id=owner.id,
             provenance={"sources": ([catalog.get("docs_url")] if catalog and catalog.get("docs_url") else [])
                         + [d.source_url for d in docs if d.source_url],
-                        "coverage": coverage,
+                        "coverage": coverage, "license_terms": (catalog or {}).get("pricing_terms"),
+                        "original_work_only": True, "no_weights_no_proprietary_code": True,
                         "note": note or ""})
         db.add(cap)
         db.flush()
@@ -896,3 +936,67 @@ def list_events(db: Session, owner: m.User, limit: int = 50) -> list[dict]:
             db.query(m.LearningEvent)
             .filter(m.LearningEvent.owner_id == owner.id)
             .order_by(m.LearningEvent.created_at.desc()).limit(limit).all()]
+
+
+def learning_coverage(db: Session, owner: m.User) -> dict:
+    """Audit: which providers the brain has distilled skills for vs not."""
+    have = {c.source_provider for c in db.query(m.LearnedCapability)
+            .filter(m.LearnedCapability.owner_id == owner.id).all()}
+    providers = [p for p in LEARN_SOURCES if p not in ("web", "user", "eval")]
+    return {"providers_total": len(providers),
+            "learned": sorted(have & set(providers)),
+            "missing": [p for p in providers if p not in have],
+            "coverage_pct": round(100 * len(have & set(providers)) / max(1, len(providers)), 1),
+            "rule": "original wording/code only; no proprietary code, weights, or credentials; terms recorded"}
+
+def learn_all_providers(db: Session, owner: m.User, *, only_missing: bool = True) -> dict:
+    """Distill a skill+knowledge entry from EVERY wired provider.
+
+    Catalog/usage-grounded original synthesis; key-pending providers are
+    labelled as documented-capability briefs, never as live experience.
+    Idempotent-ish: only_missing skips providers already learned.
+    """
+    have = {c.source_provider for c in db.query(m.LearnedCapability)
+            .filter(m.LearnedCapability.owner_id == owner.id).all()}
+    learned, skipped, failed = [], [], []
+    for provider in LEARN_SOURCES:
+        if provider in ("web", "user", "eval"):
+            continue
+        if only_missing and provider in have:
+            skipped.append(provider); continue
+        topic = PROVIDER_SKILLS.get(provider, (f"{provider} provider skills and features", "howto"))[0]
+        try:
+            r = learn_from_provider(db, owner, provider, topic,
+                                    note="learn-all sweep Dec 2026; original distillation")
+            learned.append({"provider": provider, "slug": r["capability"]["slug"],
+                            "fallback_status": r["fallback_status"]})
+        except Exception as exc:  # noqa: BLE001
+            failed.append({"provider": provider, "error": str(exc)[:200]})
+    try:
+        consolidation = consolidate_banks(db, owner)
+    except Exception as exc:  # noqa: BLE001
+        consolidation = {"error": str(exc)[:200]}
+    _log_event(db, owner, kind="learn_all", bank="registry", source="brain",
+               detail={"learned": len(learned), "skipped": len(skipped), "failed": len(failed)})
+    db.commit()
+    return {"learned": learned, "skipped": skipped, "failed": failed,
+            "consolidation": consolidation, "coverage": learning_coverage(db, owner),
+            "growth": growth(db, owner)}
+
+def eval_distilled_skills(db: Session, owner: m.User, limit: int = 20) -> dict:
+    """Eval: run distilled skills offline, record lesson, report pass rate."""
+    caps = (db.query(m.LearnedCapability)
+            .filter(m.LearnedCapability.owner_id == owner.id)
+            .order_by(m.LearnedCapability.learned_at.desc()).limit(limit).all())
+    results = []
+    for cap in caps:
+        r = run_skill(db, owner, cap.slug, "Summarize what you learned and how to use it safely.")
+        results.append({"slug": cap.slug, "provider": cap.source_provider,
+                        "ran": bool(r.get("ran")), "kind": r.get("kind")})
+    passed = sum(1 for r in results if r["ran"])
+    record_experience(db, owner, kind="eval",
+                      title=f"Distilled skill eval {passed}/{len(results)}",
+                      content=f"Offline distilled-skill eval: {passed}/{len(results)} ran. "
+                              "Distilled skills are original approximations, not provider parity.",
+                      source="eval", outcome={"passed": passed, "total": len(results)})
+    return {"passed": passed, "total": len(results), "results": results}

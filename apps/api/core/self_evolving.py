@@ -92,6 +92,7 @@ def run_evolution_cycle(db: Session, owner: m.User, *,
             tasks_queued += 1
     consolidation = None
     try:
+        learn_all = brain_learning.learn_all_providers(db, owner)
         consolidation = brain_learning.consolidate_banks(db, owner)
     except Exception:
         db.rollback()
@@ -104,7 +105,7 @@ def run_evolution_cycle(db: Session, owner: m.User, *,
                           "queued": scan["queued"]},
             "decision_lessons_recorded": lessons,
             "fix_tasks_queued": tasks_queued,
-            "memory_growth": brain_learning.growth(db, owner),
+            "memory_growth": brain_learning.growth(db, owner), "learn_all": {"learned": len(learn_all.get("learned",[])), "coverage": learn_all.get("coverage")},
             "consolidation": consolidation,
             "rollback": "Applied upgrades roll back via "
                         "upgrade_proposals.rollback_version (/rd/versions).",

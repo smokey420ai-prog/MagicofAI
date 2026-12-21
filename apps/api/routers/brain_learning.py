@@ -116,6 +116,18 @@ def learn_anything(payload: LearnAnythingIn, owner: m.User = Depends(require_own
         raise HTTPException(status_code=422, detail=str(exc))
 
 
+@router.post("/learn-all")
+def learn_all(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    return bl.learn_all_providers(db, owner)
+
+@router.get("/coverage")
+def coverage(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    return bl.learning_coverage(db, owner)
+
+@router.post("/eval-skills")
+def eval_skills(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
+    return bl.eval_distilled_skills(db, owner)
+
 @router.post("/check-expiry")
 def check_expiry(owner: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     return bl.check_provider_expiry(db, owner)
