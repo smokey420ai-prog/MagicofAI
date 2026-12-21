@@ -76,7 +76,7 @@ def generate_music(payload: MusicGenerateIn,
                    db: Session = Depends(get_db)):
     """Real generated track (procedural composition, free/cloud):
     prompt/genre/mood/lyrics -> WAV saved to Universe, playable and
-    downloadable. Studio = everything; Starter+ capped by plan."""
+    downloadable. Universe = everything; Starter+ capped by plan."""
     plans.require_feature(db, user, "music_studio")
     from core import music_gen
     wav_bytes, meta = music_gen.compose(

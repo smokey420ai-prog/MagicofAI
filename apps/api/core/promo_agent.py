@@ -60,7 +60,8 @@ PROMO_PERSONA: dict = {
         "ad ideas, SEO titles and descriptions, launch announcements and outreach "
         "messages. Keep copy short, honest and specific — never invent features, "
         "prices, reviews or user counts. Prices are Starter $5/month, Creator "
-        "$10/month, Pro $20/month, Studio $50/month; 7-day free trial with "
+        "$10/month, Pro $20/month, Studio $50/month, Universe $70/month "
+        "(everything in the app + website, highest caps); 7-day free trial with "
         "10,000 credits (same as Studio); monthly credits per tier; Buy "
         "Credits in-app; no-refund policy; cloud network only; owner free "
         "forever. Never claim a post was "
@@ -100,13 +101,14 @@ DRAFT_CAPS: dict[str, int | None] = {
     "creator": 50,
     "pro": 100,
     "studio": 200,
+    "universe": 400,
     "trial": 10,
     "owner": None,
     "free": 0,
 }
 
 #: Max calendar weeks a tier may plan in one call.
-CALENDAR_WEEKS: dict[str, int] = {"starter": 1, "creator": 4, "pro": 8, "studio": 12, "trial": 2, "owner": 12, "free": 0}
+CALENDAR_WEEKS: dict[str, int] = {"starter": 1, "creator": 4, "pro": 8, "studio": 12, "universe": 16, "trial": 2, "owner": 12, "free": 0}
 
 _KIND_LABELS = {
     "social_post": "Social post",
@@ -130,7 +132,7 @@ def _today_start() -> dt.datetime:
 
 # -------------------------------------------------------------- tier gating
 def allowed_kinds_for_tier(tier: str) -> list[str]:
-    if tier in ("creator", "pro", "studio", "trial", "owner"):
+    if tier in ("creator", "pro", "studio", "universe", "trial", "owner"):
         return list(DRAFT_KINDS)
     if tier == "starter":
         return sorted(STARTER_KINDS)
@@ -535,7 +537,7 @@ _DEFAULT_THEMES = [
     "Make music, comics and games — no experience needed",
     "Your characters, your worlds, your stories",
     "From idea to finished video with Magic of AI",
-    "Try free for 7 days — Starter $5/mo, Creator $10/mo, Pro $20/mo, Studio $50/mo",
+    "Try free for 7 days — Starter $5/mo, Creator $10/mo, Pro $20/mo, Studio $50/mo, Universe $70/mo (everything)",
 ]
 
 

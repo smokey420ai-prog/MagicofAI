@@ -246,7 +246,7 @@ def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
     """
     capability = JOB_CAPABILITY.get(job_type)
     plan_tier = plans.get_user_tier(db, user)
-    quality_first = plan_tier in ("owner", "studio", "pro", "creator") or tier == "reasoning"
+    quality_first = plan_tier in ("owner", "universe", "studio", "pro", "creator") or tier == "reasoning"
     if tier == "efficient":
         quality_first = False
 
@@ -694,13 +694,13 @@ def route_job(
     if not plans.has_feature(db, user, feature):
         raise TierGateError(
             f"Job type '{job_type}' requires feature '{feature}' — "
-            "included on Creator ($10/mo), Pro ($20/mo) and Studio "
-            "($50/mo, everything included), or use the 7-day free trial."
+            "included on Creator ($10/mo), Pro ($20/mo), Studio ($50/mo) "
+            "and Universe ($70/mo, everything included), or use the 7-day free trial."
         )
     if voice_clone and not plans.has_feature(db, user, "voice_cloning"):
         raise TierGateError(
-            "Voice cloning is included on Creator ($10/mo), Pro ($20/mo) "
-            "and Studio ($50/mo, everything included).")
+            "Voice cloning is included on Creator ($10/mo), Pro ($20/mo), "
+            "Studio ($50/mo) and Universe ($70/mo, everything included).")
 
     routes = get_routes(db, job_type, tier)
     if not routes:

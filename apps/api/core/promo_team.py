@@ -23,7 +23,7 @@ OAuth/env tokens. Standing hard bounds, enforced here:
 - Unlinked platform = draft stays "ready to post" with a one-tap share
   link, honestly labelled "not linked". No accounts are created for
   James and no passwords are ever asked for.
-- Copy is accurate: Starter $5 / Creator $10 / Pro $20 / Studio $50,
+- Copy is accurate: Starter $5 / Creator $10 / Pro $20 / Studio $50 / Universe $70 (everything),
   7-day free trial with 10,000 credits (same as Studio), monthly
   credits per tier, Buy Credits in-app, no-refund policy, cloud
   network only, owner free forever.
@@ -76,8 +76,8 @@ ANGLES: dict[str, dict] = {
         "hook": "7 days free + 10,000 credits 🎁",
     },
     "tiers": {
-        "label": "Plans $5/$10/$20/$50",
-        "topic": "Simple plans: Starter $5, Creator $10, Pro $20, Studio $50 a month, each with monthly free credits, cancel anytime",
+        "label": "Plans $5/$10/$20/$50/$70",
+        "topic": "Simple plans: Starter $5, Creator $10, Pro $20, Studio $50, Universe $70 (everything) a month, each with monthly free credits, cancel anytime",
         "hook": "Plans from $5/month 💫",
     },
     "galaxy_design": {
@@ -687,7 +687,7 @@ AD_FORMATS = ("image_post", "video_ad")
 def _ad_links_block() -> str:
     return (f"\n\n📱 App: {app_url()}"
             f"\n🌐 Website: {app_url()}"
-            "\n7-day free trial with 10,000 credits · Plans $5/$10/$20/$50 · All sales final (no-refund policy)")
+            "\n7-day free trial with 10,000 credits · Plans $5/$10/$20/$50/$70 · All sales final (no-refund policy)")
 
 
 def _storyboard(angle: str) -> list[dict]:

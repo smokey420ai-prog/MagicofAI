@@ -18,6 +18,7 @@ function demoTierFromCookie(): TierId {
     if (user.plan === "creator") return "creator";
     if (user.plan === "pro") return "pro";
     if (user.plan === "studio") return "studio";
+    if (user.plan === "universe") return "universe";
     if (user.plan === "starter") return "starter";
     return "starter";
   } catch {

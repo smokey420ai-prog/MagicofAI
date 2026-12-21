@@ -12,7 +12,7 @@ def test_56_cores():
 
 def test_canonical_overrides():
     c=bp.CANONICAL
-    assert c["pricing"]=={"starter":5,"creator":10,"pro":20,"studio":50,"trial_days":7,"owner_free_forever":True,"studio_everything":True}
+    assert c["pricing"]=={"starter":5,"creator":10,"pro":20,"studio":50,"universe":70,"trial_days":7,"owner_free_forever":True,"studio_everything":True,"universe_everything":True}
     assert "PayPal not offered" in c["payments"] and "no refunds" in c["payments"]
     assert "Groq" in c["excluded_providers"]
 

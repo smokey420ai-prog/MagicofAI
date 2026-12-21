@@ -20,6 +20,7 @@ class PlanOut(BaseModel):
     caps: list[dict] = []
     credits: dict = {}  # {monthly, monthly_allowance, trial, trial_days}
     purchasable: bool = True
+    ladder: dict = {}  # {rank, designs, features, skills} (Dec 21, 2026)
 
 
 class SubscribeIn(BaseModel):

@@ -18,8 +18,10 @@ class PlanOut(BaseModel):
     trial_days: int
     features: list[str] = []
     caps: list[dict] = []
-    credits: dict = {}  # {monthly, monthly_allowance, trial, trial_days} (Dec 19, 2026)
+    credits: dict = {}
+    ladder: dict = {}  # current tier's designs/features/skills split  # {monthly, monthly_allowance, trial, trial_days} (Dec 19, 2026)
     purchasable: bool = True
+    ladder: dict = {}  # {rank, designs, features, skills} tier split (Dec 21, 2026)
 
 
 class CheckoutIn(BaseModel):

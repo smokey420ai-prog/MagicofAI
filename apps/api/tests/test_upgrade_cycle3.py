@@ -81,8 +81,8 @@ def test_api_gzip_and_honest_500():
                        headers={"Accept-Encoding": "gzip"})
     assert plans.status_code == 200
     data = plans.json()
-    assert [p["price_cents"] for p in data] == [500, 1000, 2000, 5000]
-    assert [p["credits"]["monthly"] for p in data] == [500, 1500, 4000, 10000]
+    assert [p["price_cents"] for p in data] == [500, 1000, 2000, 5000, 7000]
+    assert [p["credits"]["monthly"] for p in data] == [500, 1500, 4000, 10000, 15000]
     assert all(p["trial_days"] == 7 and p["credits"]["trial"] == 10000
                for p in data)
 

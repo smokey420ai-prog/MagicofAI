@@ -329,7 +329,7 @@ def generate_ideas(db: Session, owner: m.User, topic: str = "",
     prompt = (
         f"You are {AGENT_NAME} for Magic of AI (Galaxy-themed AI creator app + "
         f"website; makers for movies/stories/music/comics/games/characters; "
-        f"pricing $5/$10/$20/$50, Studio = everything, 7-day trial, no refunds, "
+        f"pricing $5/$10/$20/$50/$70, Universe = everything, 7-day trial, no refunds, "
         f"free/cloud only).\n{risk_policy.POLICY_TEXT}\n"
         f"Research topic: {query}\nEvidence:\n{evidence_text}\n"
         f"Owner's past idea choices (learn from these):\n{pref_text}\n"

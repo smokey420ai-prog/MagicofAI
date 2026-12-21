@@ -127,9 +127,9 @@ def test_pricing_tiers_and_credits():
     assert r.status_code == 200
     plans = {p["id"]: p for p in r.json()}
     assert [plans[k]["price_cents"] for k in
-            ("starter", "creator", "pro", "studio")] == [500, 1000, 2000, 5000]
+            ("starter", "creator", "pro", "studio", "universe")] == [500, 1000, 2000, 5000, 7000]
     assert [plans[k]["credits"]["monthly"] for k in
-            ("starter", "creator", "pro", "studio")] == [500, 1500, 4000, 10000]
+            ("starter", "creator", "pro", "studio", "universe")] == [500, 1500, 4000, 10000, 15000]
     assert plans["starter"]["credits"]["trial"] == 10000
     assert plans["starter"]["trial_days"] == 7
 

@@ -321,7 +321,7 @@ def _dispatch_approve(db: Session, owner: m.User, item: m.ApprovalItem) -> dict:
                   f"Sources: {payload.get('sources') or []}\n"
                   "Draft the implementation plan first; code only through Code "
                   "Factory staging + upgrade-proposal approval bounds. Free/cloud "
-                  "only, Studio = everything, no refunds.")
+                  "only, Universe $70 = everything, no refunds.")
         task = builder_team.assign_task(
             db, "builder-builder", f"Build idea: {title}"[:255], detail,
             kind="proposal", priority=2)
@@ -555,7 +555,7 @@ def execute_approved_unexecuted(db: Session,
 #: publishing/posting (promo included — promo items carry risk="low"
 #: in the DB, so kind is checked before risk), pricing changes, money
 #: movement/payouts/withdrawals, refunds, paperwork signing, or
-#: code_change staging. Pricing $5/$10/$20/$50, no-refunds, free/cloud
+#: code_change staging. Pricing $5/$10/$20/$50/$70 (Universe=everything), no-refunds, free/cloud
 #: and owner-only internals are untouched by anything approved here:
 #: an approved idea/bug-fix only queues a Builder task that still
 #: stages through Code Factory + upgrade-proposal bounds.

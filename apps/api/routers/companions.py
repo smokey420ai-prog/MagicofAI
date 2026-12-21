@@ -124,7 +124,7 @@ def catalog(user: m.User = Depends(get_current_user), db: Session = Depends(get_
                        for k, v in styles.STYLE_PRESETS.items()],
         "styles_2d": [{"id": k, "name": v[0]} for k, v in styles.TWO_D_STYLES.items()],
         "unlocked": plans.has_feature(db, user, "ai_3d_companions"),
-        "tier_note": "AI 3D + 2D Companions are full on Creator ($10/mo), Pro, Studio (everything), the 7-day free trial, and owner (unlimited).",
+        "tier_note": "AI 3D + 2D Companions are full on Creator ($10/mo), Pro, Studio, Universe ($70/mo, everything), the 7-day free trial, and owner (unlimited).",
     }
 
 

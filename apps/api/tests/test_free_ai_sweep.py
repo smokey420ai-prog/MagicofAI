@@ -31,3 +31,34 @@ def test_provider_universe_dec21_honest():
                       ("flito","unverified_name")]:
         r=fas.chat(pid,"m","hi"); assert r["ok"] is False and r["state"]==state and r["free_equivalent"]
     assert "NOT integration" in c["honest"]
+def test_provider_universe_wave2_dec21_honest():
+    from core import provider_universe as pu
+    from core import brain_learning as bl
+    counts=pu.counts()
+    assert counts["wave2_count"]==123 and counts["count"]==195
+    assert counts["wave2_by_status"]=={"unverified_name":49,"api_key_pending":2,
+        "model_catalog":40,"already_cataloged":1,"catalog_only_no_api":25,
+        "open_source_catalog":4,"paid_api_slot":1,"owner_skipped":1}
+    c=fas.catalog(); ids={e["id"] for e in c["entries"]}
+    assert c["count"]>=273
+    for pid in ["clever_ai_detector","airtop","fal_live","glm_5_3","glm_5_3_flash",
+                "spec_kit_github","tally_forms","heygen_hyperframes","lyra2_nvidia",
+                "gemma4","kimi_k2_5","kimi_k2_6","gpt_5_3_codex","trellis2","deerflow",
+                "agent_tars","whatsapp_sender","createwalink","gemini_personal_intelligence",
+                "translategemma","qwen3_tts","stable_audio3","project_genie"]:
+        assert pid in ids, pid
+    wave2=[e for e in pu.entries() if e["source"]=="james_list_dec21_2026_wave2"]
+    assert len(wave2)==123 and len({e["id"] for e in wave2})==123
+    assert all(e["configured"] is False and e["free_equivalent"] and e["skill"]
+               and e["feature"]==e["free_equivalent"] for e in wave2)
+    q=c["key_queue"]
+    assert q["then"][-2:]==["Airtop","Tally"]
+    assert "HeyGen HyperFrames" not in q["then"] and "Lyra 2 (NVIDIA)" not in q["then"]
+    for pid,state in [("heygen_hyperframes","paid_api_slot"),("lyra2_nvidia","owner_skipped"),
+                      ("spec_kit_github","open_source_catalog"),("glm_5_3","model_catalog"),
+                      ("clever_ai_detector","unverified_name"),("image_to_3d","catalog_only_no_api"),
+                      ("fal_live","already_cataloged"),("airtop","catalog_only"),
+                      ("tally_forms","catalog_only")]:
+        r=fas.chat(pid,"m","hi"); assert r["ok"] is False and r["state"]==state, (pid,r)
+    assert "provider_universe_dec21_wave2" in bl.LEARN_SOURCES
+    assert "provider_universe_dec21_wave2" in bl.PROVIDER_SKILLS

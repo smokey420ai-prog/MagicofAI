@@ -6,9 +6,22 @@ The two-tier split — implemented identically on the web side — is:
 - ``creator`` $10/mo (everything)
 - ``pro`` $20/mo (Creator + much higher caps, priority, early access)
 - ``studio`` $50/mo (Pro + studio-scale caps, team/API entitlements)
+- ``universe`` $70/mo (EVERYTHING in the app + website — every non-owner
+  feature flag, highest caps; owner-only internals stay owner-only)
 - ``owner`` (``smokey420ai@gmail.com`` only): free forever, everything unlocked
-- trial: 7-day free trial with full Creator access, then pick $5/$10/$20/$50
-  (owner direction Dec 19, 2026: add $20 + $50, keep $5/$10/trial/owner)
+- trial: 7-day free trial with full Creator access, then pick $5/$10/$20/$50/$70
+  (owner direction Dec 19, 2026: add $20 + $50, keep $5/$10/trial/owner;
+  Dec 21, 2026: add $70 Universe = everything, keep the rest unchanged)
+
+TIER LADDER (owner direction Dec 21, 2026 — more money, more you get):
+designs, features and skills split by tier, each tier keeping everything
+below it and adding its own pack (see TIER_LADDER + the designs_*/skills_*
+flags): Starter = core designs/skills, Creator = full effects + all maker
+styles + companion/TV/movie/crypto skills, Pro = Pro design/skill pack +
+early access + commercial license, Studio = Studio design/skill pack +
+team/API/bulk, Universe $70 = EVERY design pack, feature and skill in the
+app + website (incl. future ones day one) at the highest caps. Owner-only
+internals are never sold at any tier.
 
 This module is the single source of truth for the split. Routers enforce it
 server-side via :func:`require_feature`; the gateway enforces job-type gates.
@@ -19,7 +32,7 @@ flag, no payment method, no paywall, ever. It is encoded in
 :func:`has_feature` as an owner short-circuit: for the owner, ANY feature
 check returns True, including flags added later. New features/upgrades
 (including agent-built ones) are therefore included for the owner by
-default. The $5 Starter / $10 Creator tiers are unchanged; Pro $20 / Studio $50 were added Dec 19, 2026.
+default. The $5 Starter / $10 Creator tiers are unchanged; Pro $20 / Studio $50 were added Dec 19, 2026 and Universe $70 (everything) Dec 21, 2026.
 """
 
 from __future__ import annotations
@@ -40,7 +53,66 @@ STARTER_PRICE_CENTS = 500
 CREATOR_PRICE_CENTS = 1000
 PRO_PRICE_CENTS = 2000
 STUDIO_PRICE_CENTS = 5000
-PURCHASABLE_PLAN_IDS = ("starter", "creator", "pro", "studio")
+UNIVERSE_PRICE_CENTS = 7000
+PURCHASABLE_PLAN_IDS = ("starter", "creator", "pro", "studio", "universe")
+
+#: Tier ladder (Dec 21, 2026): designs / features / skills split by tier —
+#: more money, more you get. Each tier keeps everything below it and adds
+#: its own design + skill pack; Universe ($70) gets EVERYTHING. Exposed on
+#: /subscriptions/plans + /billing/plans (plan_out) and entitlements so the
+#: website/app render the same ladder the server enforces (designs_*/
+#: skills_* flags above).
+TIER_LADDER: dict[str, dict] = {
+    "starter": {
+        "rank": 1,
+        "designs": "Core designs — Galaxy themes, basic avatar, core signature effects, preset + custom backgrounds (capped)",
+        "features": "Essentials — home/command center, Character Forge (5), Story/Image/Music/Voice/Comic studios (capped), talk-to-talk",
+        "skills": "Core skills — 153 AI makers in core styles (capped), learning companions, basic RAG/search/planning",
+    },
+    "creator": {
+        "rank": 2,
+        "designs": "Creator designs — full 14-effect signature library, all maker styles, full Avatar Universe, all wallpaper sizes",
+        "features": "Everything in Starter uncapped (fair use) + 3D/2D companions, TV/Movie/Cartoon/Video/Audiobook/CGI/Game/App Builder, crypto agents (paper)",
+        "skills": "Creator skills — voice cloning, priority queue, full RAG/search/analytics, agent maker (20 agents)",
+    },
+    "pro": {
+        "rank": 3,
+        "designs": "Pro design pack — Creator designs + early-access designs/styles, 150 backgrounds/wallpapers a day",
+        "features": "Everything in Creator with much higher caps + priority queue ahead of Creator",
+        "skills": "Pro skill pack — early access to new makers + all future makers day one, commercial-use license, 50 agents",
+    },
+    "studio": {
+        "rank": 4,
+        "designs": "Studio design pack — Pro designs + team/bulk/API design workflows, 500 backgrounds/wallpapers a day",
+        "features": "Everything in Pro at studio-scale caps + team workspace, bulk generation, API access",
+        "skills": "Studio skill pack — team/API/bulk skills, 200 agents · 2,000 runs/day, priority ahead of Pro",
+    },
+    "universe": {
+        "rank": 5,
+        "designs": "EVERY design — all design packs incl. future designs day one, 1,000 backgrounds/wallpapers a day",
+        "features": "EVERYTHING in the app + website — every maker, studio, companion & feature, highest caps",
+        "skills": "EVERY skill — all skill packs incl. future skills day one, 500 agents · 5,000 runs/day, highest priority queue",
+    },
+    "trial": {
+        "rank": 2,
+        "designs": "Creator designs for 7 days (full Creator access)",
+        "features": "Full Creator access for 7 days, then pick $5/$10/$20/$50/$70",
+        "skills": "Creator skills for 7 days",
+    },
+    "owner": {
+        "rank": 6,
+        "designs": "Everything, free forever (incl. owner-only internals)",
+        "features": "Everything, free forever, uncapped",
+        "skills": "Everything, free forever",
+    },
+    "free": {
+        "rank": 0,
+        "designs": "Preset backgrounds + Phone Studio theme packs, 1 AI background/day",
+        "features": "Home, account, support, creator tools, daily idea",
+        "skills": "—",
+    },
+}
+
 
 # --------------------------------------------------------------------- plans
 PLANS: dict[str, dict] = {
@@ -52,6 +124,7 @@ PLANS: dict[str, dict] = {
         "interval": "month",
         "trial_days": TRIAL_DAYS,
         "features": [
+            "Core designs + core skills — the essentials tier (more money, more designs/features/skills)",
             "Home + AI command center (GOD AI, standard tier, daily task cap)",
             "Character Forge (up to 5 characters)",
             "Avatar Maker (basic)",
@@ -102,7 +175,7 @@ PLANS: dict[str, dict] = {
         "interval": "month",
         "trial_days": TRIAL_DAYS,
         "features": [
-            "Everything in Starter, uncapped (fair use)",
+            "Everything in Starter, uncapped (fair use) + Creator design & skill packs",
             "AI 3D Companions — interactive 3D companions with memory, chat & voice",
             "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
             "TV Show Maker — seasons, episodes, script, storyboard, voiceover & trailer",
@@ -145,7 +218,7 @@ PLANS: dict[str, dict] = {
         "id": "pro", "name": "Pro", "price_cents": PRO_PRICE_CENTS,
         "currency": "usd", "interval": "month", "trial_days": TRIAL_DAYS,
         "features": [
-            "Everything in Creator, with much higher caps",
+            "Everything in Creator, with much higher caps + Pro design & skill packs",
             "150 AI image + 300 AI text maker generations/day",
             "50 personal AI agents · 500 agent runs/day",
             "Priority cloud queue ahead of Creator",
@@ -159,19 +232,39 @@ PLANS: dict[str, dict] = {
         "id": "studio", "name": "Studio", "price_cents": STUDIO_PRICE_CENTS,
         "currency": "usd", "interval": "month", "trial_days": TRIAL_DAYS,
         "features": [
-            "Everything included — every maker, studio, companion & feature in Magic of AI, highest caps",
+            "Everything in Pro at studio-scale caps + Studio design & skill packs (team/API/bulk)",
             "AI 3D Companions — interactive 3D companions with memory, chat & voice",
             "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
             "TV Show Maker — seasons, episodes, script, storyboard, voiceover & trailer",
-            "Movie Maker — acts, scenes, script, storyboard, voiceover & trailer — highest caps",
+            "Movie Maker — acts, scenes, script, storyboard, voiceover & trailer — studio-scale caps",
             "Crypto Investment & Trading Agents — live prices, signals, paper trading, watchlist & alerts (paper only)",
             "500 AI image + 1,000 AI text maker generations/day",
             "200 personal AI agents · 2,000 agent runs/day",
-            "Highest priority cloud queue",
+            "Priority cloud queue ahead of Pro",
             "Team workspace + bulk generation",
             "API access for your own apps",
             "500 AI background/wallpaper generations/day",
             "20,000 personal memory items",
+        ],
+    },
+    "universe": {
+        "id": "universe", "name": "Universe", "price_cents": UNIVERSE_PRICE_CENTS,
+        "currency": "usd", "interval": "month", "trial_days": TRIAL_DAYS,
+        "features": [
+            "EVERYTHING in Magic of AI — every design pack, feature & skill in the app and on the website, highest caps",
+            "15,000 free credits every month",
+            "AI 3D + 2D Companions — interactive companions with memory, chat & talk-to-talk voice",
+            "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
+            "TV Show Maker + Movie Maker — seasons, episodes, acts, scenes, scripts, storyboards, voiceover & trailers, highest caps",
+            "Crypto Investment & Trading Agents — live prices, signals, paper trading, watchlist & alerts (paper only), highest caps",
+            "1,000 AI image + 2,000 AI text maker generations/day",
+            "500 personal AI agents · 5,000 agent runs/day",
+            "Highest priority cloud queue — ahead of Studio",
+            "Team workspace + bulk generation + API access for your own apps",
+            "Commercial-use license for your generated assets",
+            "1,000 AI background/wallpaper generations/day",
+            "50,000 personal memory items",
+            "Every future maker & feature included day one (owner-only internals stay owner-only)",
         ],
     },
 }
@@ -179,6 +272,8 @@ PLANS: dict[str, dict] = {
 # -------------------------------------------------------------- feature flags
 #: Features included in Starter ($5/mo, partial).
 STARTER_FEATURES: frozenset[str] = frozenset({
+    "designs_core",  # tier ladder: core Galaxy designs/themes/effects
+    "skills_core",  # tier ladder: core maker/studio skills (capped)
     "home",
     "command_center",  # GOD AI, standard tier, daily task cap
     "character_forge",  # <= 5 characters (see limits)
@@ -402,6 +497,8 @@ STARTER_FEATURES: frozenset[str] = frozenset({
 
 #: Extra features Creator ($10/mo) adds on top of Starter.
 CREATOR_ONLY_FEATURES: frozenset[str] = frozenset({
+    "designs_creator",  # tier ladder: full effects library + all maker styles
+    "skills_creator",  # tier ladder: companions/TV/movie/crypto/app-builder skills
     "tv_movie_studio",
     "cartoon_anime_maker",
     "video_studio",
@@ -446,12 +543,16 @@ CREATOR_FEATURES: frozenset[str] = STARTER_FEATURES | CREATOR_ONLY_FEATURES
 #: Extra entitlements Pro ($20/mo) adds on top of Creator (Dec 19, 2026).
 PRO_ONLY_FEATURES: frozenset[str] = frozenset({
     "priority_queue_pro", "early_access_makers", "commercial_license",
+    "designs_pro",  # tier ladder: Pro design pack (early-access designs/styles)
+    "skills_pro",  # tier ladder: Pro skill pack (early makers, commercial use)
 })
 PRO_FEATURES: frozenset[str] = CREATOR_FEATURES | PRO_ONLY_FEATURES
 
 #: Extra entitlements Studio ($50/mo) adds on top of Pro (Dec 19, 2026).
 STUDIO_ONLY_FEATURES: frozenset[str] = frozenset({
     "priority_queue_studio", "team_workspace", "bulk_generation", "api_access",
+    "designs_studio",  # tier ladder: Studio design pack (team/bulk/API design workflows)
+    "skills_studio",  # tier ladder: Studio skill pack (team/API/bulk skills)
 })
 STUDIO_FEATURES: frozenset[str] = PRO_FEATURES | STUDIO_ONLY_FEATURES
 
@@ -474,6 +575,25 @@ FREE_FEATURES: frozenset[str] = frozenset({
     # cache cap; paid tiers keep the full maker suite + higher caps).
     "daily_idea_feed",
 })
+
+#: Extra entitlement Universe ($70/mo) adds on top of Studio (Dec 21, 2026).
+UNIVERSE_ONLY_FEATURES: frozenset[str] = frozenset({
+    "priority_queue_universe",
+    "designs_universe",  # tier ladder: EVERY design pack, incl. future designs day one
+    "skills_universe",  # tier ladder: EVERY skill, incl. future skills day one
+})
+
+#: Universe = EVERYTHING in the app + website: every Studio feature plus
+#: the free-tier features, at the highest caps. Owner-only internals
+#: (brain/agents/controls/financials, OWNER_ONLY_FEATURES) are NOT
+#: included — they stay owner-only on every paid plan, Universe included.
+UNIVERSE_FEATURES: frozenset[str] = (
+    STUDIO_FEATURES | FREE_FEATURES | UNIVERSE_ONLY_FEATURES
+)
+
+#: Owner = Universe + owner-only internals (and, via has_feature's
+#: short-circuit, every future flag too), free forever.
+OWNER_FEATURES = UNIVERSE_FEATURES | OWNER_ONLY_FEATURES  # type: ignore[no-redef]
 
 ALL_FEATURES: list[str] = sorted(OWNER_FEATURES | FREE_FEATURES)
 
@@ -555,6 +675,18 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "member_agents_limit": 200, "member_agent_runs_per_day": 2000,
         "ai_network_collaborations_per_day": 500, "learning_sets_per_day": 500,
         "memory_items_limit": 20000,
+    },
+    "universe": {  # $70/mo: everything, highest caps (Dec 21, 2026)
+        "characters": 200, "worlds": None, "projects": None,
+        "daily_jobs": 3000, "daily_cost_cents": 7000,
+        "image_generations_per_day": 3000, "music_generations_per_day": 3000,
+        "rag_top_k": 100, "agent_runs_per_day": 600, "pipeline_runs_per_day": 600,
+        "voice_tts_per_day": 3000, "search_top_k": 200, "recommendations_limit": 100,
+        "plans_limit": None, "wallpaper_generations_per_day": 1000,
+        "maker_image_generations_per_day": 1000, "maker_text_generations_per_day": 2000,
+        "member_agents_limit": 500, "member_agent_runs_per_day": 5000,
+        "ai_network_collaborations_per_day": 1000, "learning_sets_per_day": 1000,
+        "memory_items_limit": 50000,
     },
     # Full Creator access during the 7-day trial: identical caps.
     "trial": None,  # filled from "creator" below
@@ -638,7 +770,8 @@ JOB_FEATURES: dict[str, str] = {
 #: as ``STARTER_FEATURES | {...}``), one display entry in ``PLANS``,
 #: and — only after explicit owner approval — a Stripe price. No
 #: router changes: every gate resolves through this registry by
-#: tier id. Prices: $5/$10 kept, Pro $20 / Studio $50 added Dec 19, 2026, owner
+#: tier id. Prices: $5/$10 kept, Pro $20 / Studio $50 added Dec 19, 2026,
+#: Universe $70 (everything) added Dec 21, 2026, owner
 #: free forever; ``purchasable`` marks tiers checkout may sell.
 TIER_DEFINITIONS: list[dict] = [
     {"id": "free", "name": "Free", "price_cents": 0, "purchasable": False,
@@ -653,6 +786,8 @@ TIER_DEFINITIONS: list[dict] = [
      "purchasable": True, "features": PRO_FEATURES, "limits": LIMITS["pro"]},
     {"id": "studio", "name": "Studio", "price_cents": STUDIO_PRICE_CENTS,
      "purchasable": True, "features": STUDIO_FEATURES, "limits": LIMITS["studio"]},
+    {"id": "universe", "name": "Universe", "price_cents": UNIVERSE_PRICE_CENTS,
+     "purchasable": True, "features": UNIVERSE_FEATURES, "limits": LIMITS["universe"]},
     {"id": "owner", "name": "Owner", "price_cents": 0, "purchasable": False,
      "features": OWNER_FEATURES, "limits": LIMITS["owner"]},
 ]
@@ -737,7 +872,7 @@ def _trial_days_left(db: Session, user: m.User) -> int:
 
 
 def get_user_tier(db: Session, user: m.User) -> str:
-    """Effective tier: owner|studio|pro|creator|starter|trial|free."""
+    """Effective tier: owner|universe|studio|pro|creator|starter|trial|free."""
     if is_owner(user):
         return "owner"
     sub = latest_subscription(db, user)
@@ -784,6 +919,7 @@ def entitlements_for(db: Session, user: m.User) -> dict:
         ),
         "features": {name: name in allowed for name in ALL_FEATURES},
         "limits": limits_for_tier(tier),
+        "ladder": dict(TIER_LADDER.get(tier, {})),
     }
 
 
@@ -810,10 +946,12 @@ def require_feature(db: Session, user: m.User, feature: str) -> None:
         return
     if feature in OWNER_ONLY_FEATURES:
         detail = f"Feature '{feature}' is available only to the platform owner."
+    elif feature in UNIVERSE_ONLY_FEATURES:
+        detail = f"Feature '{feature}' requires the Universe plan ($70/mo)."
     elif feature in STUDIO_ONLY_FEATURES:
-        detail = f"Feature '{feature}' requires the Studio plan ($50/mo)."
+        detail = f"Feature '{feature}' requires the Studio plan ($50/mo) or Universe ($70/mo)."
     elif feature in PRO_ONLY_FEATURES:
-        detail = f"Feature '{feature}' requires the Pro plan ($20/mo) or Studio ($50/mo)."
+        detail = f"Feature '{feature}' requires the Pro plan ($20/mo), Studio ($50/mo) or Universe ($70/mo)."
     elif feature in CREATOR_ONLY_FEATURES:
         detail = f"Feature '{feature}' requires the Creator plan ($10/mo) or the 7-day free trial."
     else:
@@ -851,4 +989,6 @@ def plan_out(plan_id: str) -> dict:
                     "trial": _credits.MONTHLY_CREDITS.get("trial", 0),
                     "trial_days": plan["trial_days"]},
         "purchasable": tier_definition(plan_id)["purchasable"],
+        # Tier ladder split (designs/features/skills) for pricing UI.
+        "ladder": dict(TIER_LADDER.get(plan_id, {})),
     }

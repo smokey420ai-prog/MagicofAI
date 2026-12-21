@@ -140,7 +140,7 @@ def chat(provider_id, model, prompt, max_tokens=512):
     if not e: return {"ok":False,"state":"unknown_provider"}
     if e["free_kind"]=="retired": return {"ok":False,"state":"retired","detail":"Provider retired; do not paste a key or route traffic."}
     if e["free_kind"]=="paid_no_free": return {"ok":False,"state":"paid_no_free","detail":"No free route (verified Dec 20, 2026); slot only, never routed, do not paste/top up."}
-    if e["free_kind"] in ("paid_api_slot","catalog_only_no_api","unverified_name","owner_skipped","model_catalog","already_cataloged"):
+    if e["free_kind"] in ("paid_api_slot","catalog_only_no_api","unverified_name","owner_skipped","model_catalog","already_cataloged","open_source_catalog"):
         return {"ok":False,"state":e["free_kind"],"detail":e["caution"],"free_equivalent":e.get("free_equivalent","")}
     if not e["base_url"]: return {"ok":False,"state":"catalog_only","detail":"No chat adapter; catalog/slot only."}
     key=env(e["slot"]) if e["slot"] else ""

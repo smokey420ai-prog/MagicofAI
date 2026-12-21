@@ -850,9 +850,10 @@ def _stub_reply(message: str, intent: dict, citations: list[dict], history_len: 
     free key that unlocks it). Never presents stub output as real."""
     if intent["intent"] == "pricing":
         return (
-            "There are four plans: Starter at $5/month, Creator at $10/month "
-            "(everything), Pro at $20/month (much higher caps, priority, early "
-            "access) and Studio at $50/month (studio-scale caps), with a 7-day "
+            "There are five plans: Starter at $5/month, Creator at $10/month, "
+            "Pro at $20/month (much higher caps, priority, early access), "
+            "Studio at $50/month (studio-scale caps) and Universe at $70/month "
+            "(everything in the app and website, highest caps, 15,000 credits), with a 7-day "
             "free trial that unlocks full Creator access. Everything runs in "
             "the cloud — no device needs to be connected. The owner account "
             "is free forever. "

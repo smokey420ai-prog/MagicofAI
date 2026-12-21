@@ -63,7 +63,7 @@ def test_no_simulated_studio_jobs():
 def test_exact_credits_and_pricing_eval():
     assert credits.MONTHLY_CREDITS == {
         "free": 0, "starter": 500, "creator": 1500,
-        "pro": 4000, "studio": 10000, "trial": 10000}
+        "pro": 4000, "studio": 10000, "universe": 15000, "trial": 10000}
     ev = eval_suite.run_eval_suite()
     names = {c["name"]: c["ok"] for c in ev["checks"]}
     assert names["monthly_credits_exact"] and names["gody_realistic_not_3d"]

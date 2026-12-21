@@ -29,7 +29,7 @@ function demoTierFromCookie(): { tier: TierId; trialDaysLeft: number } {
     };
     if (user.role === "owner") return { tier: "owner", trialDaysLeft: 0 };
     if (user.plan === "trial") return { tier: "trial", trialDaysLeft: user.trialDaysLeft ?? 7 };
-    if (user.plan === "creator" || user.plan === "pro" || user.plan === "studio") return { tier: user.plan, trialDaysLeft: 0 };
+    if (user.plan === "creator" || user.plan === "pro" || user.plan === "studio" || user.plan === "universe") return { tier: user.plan, trialDaysLeft: 0 };
     return { tier: "starter", trialDaysLeft: 0 };
   } catch {
     return { tier: "starter", trialDaysLeft: 0 };
@@ -53,7 +53,7 @@ export default function SubscriptionManager() {
     // Plan preselected on /pricing -> /register?plan=… -> here. Highlight
     // only: landing here never charges or switches anything by itself.
     const picked = new URLSearchParams(window.location.search).get("plan");
-    if (picked && ["starter", "creator", "pro", "studio"].includes(picked)) {
+    if (picked && ["starter", "creator", "pro", "studio", "universe"].includes(picked)) {
       setPickedPlan(picked);
     }
     let cancelled = false;
@@ -183,7 +183,7 @@ export default function SubscriptionManager() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="page-title">Subscription</h1>
-        <p className="page-sub">Your plan, trial & billing — Starter $5 · Creator $10 · Pro $20 · Studio $50/mo · cloud network, no device connected</p>
+        <p className="page-sub">Your plan, trial & billing — Starter $5 · Creator $10 · Pro $20 · Studio $50 · Universe $70/mo (everything) · cloud network, no device connected</p>
       </div>
 
       {!live && !loading && (
@@ -208,7 +208,7 @@ export default function SubscriptionManager() {
         {isTrial && (
           <p className="mt-2 text-sm text-amber-200">
             ⏳ Trial: {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} left of full Creator access.
-            When it ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo) or Studio ($50/mo).
+            When it ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo) or Universe ($70/mo — everything).
           </p>
         )}
         {tier === "owner" && (
@@ -269,7 +269,7 @@ export default function SubscriptionManager() {
           <p className="mt-3 text-xs text-slate-500">
             Free accounts get background presets, Phone Studio theme packs and
             1 AI background generation a day. Starter ($5/mo), Creator
-            ($10/mo), Pro ($20/mo) and Studio ($50/mo) raise every cap; the owner account is uncapped, free forever.
+            ($10/mo), Pro ($20/mo), Studio ($50/mo) and Universe ($70/mo — everything, highest caps) raise every cap; the owner account is uncapped, free forever.
           </p>
         </Card>
       )}
@@ -285,7 +285,7 @@ export default function SubscriptionManager() {
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        {(["starter", "creator", "pro", "studio"] as const).map((id) => {
+        {(["starter", "creator", "pro", "studio", "universe"] as const).map((id) => {
           const def = TIERS[id];
           const isCurrent = tier === id;
           const livePlan = plans?.find((p) => p.id === id || p.name?.toLowerCase().includes(id));
@@ -296,6 +296,11 @@ export default function SubscriptionManager() {
               sub={`${def.priceLabel} · ${isCurrent ? "current plan" : "Stripe · cancel anytime"}`}
               className={pickedPlan === id ? "!border-fuchsia-400 shadow-glow" : id === "creator" ? "!border-fuchsia-500/40" : ""}
             >
+              <p className="mb-3 space-y-1 text-xs text-slate-400">
+                <span className="block"><b className="text-slate-200">Designs:</b> {def.ladder.designs}</span>
+                <span className="block"><b className="text-slate-200">Features:</b> {def.ladder.features}</span>
+                <span className="block"><b className="text-slate-200">Skills:</b> {def.ladder.skills}</span>
+              </p>
               <ul className="space-y-2 text-sm text-slate-300">
                 {def.features.slice(0, 6).map((f) => (
                   <li key={f} className="flex gap-2"><span className="text-fuchsia-300">✦</span> {f}</li>
@@ -304,7 +309,7 @@ export default function SubscriptionManager() {
               </ul>
               <button
                 onClick={() =>
-                  ["starter", "creator", "pro", "studio"].includes(tier)
+                  ["starter", "creator", "pro", "studio", "universe"].includes(tier)
                     ? void changePlan(livePlan?.id ?? id)
                     : void checkout(livePlan?.id ?? id)
                 }
@@ -315,7 +320,7 @@ export default function SubscriptionManager() {
                   ? "Current plan"
                   : busy === (livePlan?.id ?? id)
                     ? "Working…"
-                    : ["starter", "creator", "pro", "studio"].includes(tier)
+                    : ["starter", "creator", "pro", "studio", "universe"].includes(tier)
                       ? `Switch to ${def.name} — ${def.priceLabel}`
                       : `Choose ${def.name} — ${def.priceLabel}`}
               </button>
@@ -330,7 +335,7 @@ export default function SubscriptionManager() {
       <Card title="Free trial" sub={`${TRIAL.priceLabel} · full Creator access`}>
         <p className="text-sm text-slate-300">
           Every new account starts with a 7-day free trial with full Creator access — no card
-          required. When the trial ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo) or Studio ($50/mo). The owner
+          required. When the trial ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo) or Universe ($70/mo — everything). The owner
           account is free forever with everything unlocked.
         </p>
       </Card>

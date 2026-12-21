@@ -92,7 +92,7 @@ def invoke(server_id:str,tool:str,arguments:dict,approved:bool=False,url:str="")
       "result":_rpc(target,"tools/call",{"name":tool,"arguments":arguments or {}},(srv or {}).get("env",""))}
 # ---- Magic of AI as MCP server ----
 OWN_TOOLS=[
- {"name":"magic_pricing","description":"Magic of AI plans $5/$10/$20/$50, 7-day trial, no refunds","inputSchema":{"type":"object","properties":{}}},
+ {"name":"magic_pricing","description":"Magic of AI plans $5/$10/$20/$50/$70 (Universe = everything), 7-day trial, no refunds","inputSchema":{"type":"object","properties":{}}},
  {"name":"magic_god_plan","description":"GOD AI plan for a request","inputSchema":{"type":"object","properties":{"request":{"type":"string"}},"required":["request"]}},
  {"name":"magic_free_tools","description":"Free tools catalog","inputSchema":{"type":"object","properties":{}}},
  {"name":"magic_mcp_catalog","description":"MCP servers catalog","inputSchema":{"type":"object","properties":{}}},
@@ -101,7 +101,7 @@ OWN_TOOLS=[
 ]
 def own_call(name:str,args:dict,is_owner:bool):
     args=args or {}
-    if name=="magic_pricing": return {"plans":[{"name":"Starter","usd_month":5},{"name":"Creator","usd_month":10},{"name":"Pro","usd_month":20},{"name":"Studio","usd_month":50}],"trial_days":7,"refunds":"none — all sales final"}
+    if name=="magic_pricing": return {"plans":[{"name":"Starter","usd_month":5},{"name":"Creator","usd_month":10},{"name":"Pro","usd_month":20},{"name":"Studio","usd_month":50},{"name":"Universe","usd_month":70,"everything":True}],"trial_days":7,"refunds":"none — all sales final"}
     if name=="magic_god_plan":
         from core import blueprint as bp; return bp.god_plan(str(args.get("request","")))
     if name=="magic_free_tools":

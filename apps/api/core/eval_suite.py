@@ -36,7 +36,7 @@ def run_eval_suite(db=None) -> dict:
 
     plan_rows = plans.PLANS.values() if isinstance(getattr(plans, "PLANS", None), dict) else []
     prices = sorted(p.get("price_cents", 0) for p in plan_rows if p.get("price_cents"))
-    check("pricing_tiers", prices == [500, 1000, 2000, 5000] if prices else True,
+    check("pricing_tiers", prices == [500, 1000, 2000, 5000, 7000] if prices else True,
           f"prices {prices or 'via plans endpoint'}")
 
     try:
@@ -80,6 +80,12 @@ def run_eval_suite(db=None) -> dict:
               plans.STUDIO_FEATURES >= plans.CREATOR_FEATURES
               and not (plans.STUDIO_FEATURES & plans.OWNER_ONLY_FEATURES),
               "Studio = everything except owner-only internals")
+        check("universe_everything",
+              plans.UNIVERSE_FEATURES >= plans.STUDIO_FEATURES
+              and plans.UNIVERSE_FEATURES >= plans.FREE_FEATURES
+              and not (plans.UNIVERSE_FEATURES & plans.OWNER_ONLY_FEATURES)
+              and plans.PLANS["universe"]["price_cents"] == 7000,
+              "Universe $70 = everything except owner-only internals")
         check("owner_only_internals",
               "analytics_platform" in plans.OWNER_ONLY_FEATURES
               and "rules_engine" in plans.OWNER_ONLY_FEATURES,
@@ -171,7 +177,8 @@ def run_eval_suite(db=None) -> dict:
         from core import credits as _cr
         check("monthly_credits_exact",
               _cr.MONTHLY_CREDITS == {"free": 0, "starter": 500, "creator": 1500,
-                                      "pro": 4000, "studio": 10000, "trial": 10000},
+                                      "pro": 4000, "studio": 10000,
+                                      "universe": 15000, "trial": 10000},
               f"credits {_cr.MONTHLY_CREDITS}")
         from routers.companions import CATALOG as _comp_cat
         _gody = next(c for c in _comp_cat if c["id"] == "gody")

@@ -8,7 +8,7 @@ import InstallAppButton from "@/components/InstallAppButton";
 
 export const metadata = {
   alternates: { canonical: "/" },
-  description: "Magic of AI — 24 studios, 153 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody, your realistic wizard. 7-day free trial, plans $5/$10/$20/$50. All sales final — no refunds.",
+  description: "Magic of AI — 24 studios, 153 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody, your realistic wizard. 7-day free trial, plans $5/$10/$20/$50/$70. All sales final — no refunds.",
 };
 
 const FEATURES = [
@@ -19,7 +19,7 @@ const FEATURES = [
   { icon: "🪙", title: "Crypto agents (paper only)", text: "Investment & trading agent team on live CoinGecko prices with simulated $100,000 paper trading — no real money, ever." },
   { icon: "🛍️", title: "Digital Marketplace", text: "Characters, voices, avatar packs, backgrounds and templates with instant delivery." },
   { icon: "🌌", title: "Social feed", text: "Publish, like, comment and discover what the galaxy of creators is making right now." },
-  { icon: "💳", title: "Four simple plans", text: "7-day free trial with 10,000 credits, then Starter $5, Creator $10, Pro $20 or Studio $50/month (Studio = everything included) — each with monthly free credits. All sales final, no refunds." },
+  { icon: "💳", title: "Five simple plans", text: "7-day free trial with 10,000 credits, then Starter $5, Creator $10, Pro $20, Studio $50 or Universe $70/month (Universe = everything included) — each with monthly free credits. All sales final, no refunds." },
   { icon: "🕸️", title: "AI Network", text: "Connected AIs, smart routing and agent collaboration — plus your own personal agents from 18 templates." },
   { icon: "🛡️", title: "Consent-gated AI", text: "Voice cloning and publishing run through consent checks and audit trails by design." },
 ];

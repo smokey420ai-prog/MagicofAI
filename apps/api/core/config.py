@@ -93,7 +93,8 @@ class Settings(BaseSettings):
 
     # --- Billing (credential-gated; keys intentionally empty) ------------------
     # Canonical tiers: Starter $5/mo, Creator $10/mo, Pro $20/mo,
-    # Studio $50/mo (added Dec 19, 2026), Owner free forever.
+    # Studio $50/mo (added Dec 19, 2026), Universe $70/mo = everything
+    # (added Dec 21, 2026), Owner free forever.
     # Real checkout is wired (routers/subscriptions.py via core/stripe_client.py)
     # and stays an HONEST STUB until real keys exist — no
     # charge is ever faked. Taking real payments needs real Stripe keys +
@@ -102,12 +103,18 @@ class Settings(BaseSettings):
     STRIPE_SECRET_KEY: str = ""
     STRIPE_PUBLISHABLE_KEY: str = ""
     STRIPE_WEBHOOK_SECRET: str = ""
-    # Stripe Price IDs for the four plans (checkout refuses honestly
-    # with a setup error until the plan's price is set).
+    # Stripe Price IDs for the five plans (checkout refuses honestly
+    # with a setup error until the plan's price is set). Universe slot
+    # added Dec 21, 2026: create the $70/mo recurring price in the live
+    # Stripe account (product "Magic of AI Universe", tax code
+    # txcd_10103000 like the other subscription products) and set
+    # STRIPE_PRICE_UNIVERSE in Vercel Production env — until then
+    # Universe checkout is an honest 503, never a fake session.
     STRIPE_PRICE_STARTER: str = ""
     STRIPE_PRICE_CREATOR: str = ""
     STRIPE_PRICE_PRO: str = ""
     STRIPE_PRICE_STUDIO: str = ""
+    STRIPE_PRICE_UNIVERSE: str = ""
     # Credit pack one-time Prices (Dec 19, 2026): 1,000/$5, 3,000/$10, 10,000/$25.
     STRIPE_PRICE_CREDITS_1000: str = ""
     STRIPE_PRICE_CREDITS_3000: str = ""
@@ -129,6 +136,7 @@ class Settings(BaseSettings):
     CREATOR_PRICE_CENTS: int = 1000
     PRO_PRICE_CENTS: int = 2000
     STUDIO_PRICE_CENTS: int = 5000
+    UNIVERSE_PRICE_CENTS: int = 7000
     BILLING_CURRENCY: str = "usd"
     TRIAL_DAYS: int = 7  # owner direction Dec 16, 2026: 7-day free trial
 

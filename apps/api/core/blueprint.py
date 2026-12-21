@@ -2,7 +2,7 @@
 56-core registry, native skills lifecycle, GENESIS continuity,
 business marketplace engine, NEXUS status, and the honest
 implementation ledger. Cloud-only; canonical overrides applied:
-pricing $5/$10/$20/$50 + 7-day trial, Stripe only (no PayPal),
+pricing $5/$10/$20/$50/$70 (Universe = everything) + 7-day trial, Stripe only (no PayPal),
 own email/password (no Google sign-in), no Groq/SambaNova/NVIDIA/
 Pexels/Freesound/DeepL, no hardware/GPU fleet/private network
 (catalog/status only), no refunds, free only, owner-only brain.
@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib, re
 
 CANONICAL = {
- "pricing": {"starter":5,"creator":10,"pro":20,"studio":50,"trial_days":7,"owner_free_forever":True,"studio_everything":True},
+ "pricing": {"starter":5,"creator":10,"pro":20,"studio":50,"universe":70,"trial_days":7,"owner_free_forever":True,"studio_everything":True,"universe_everything":True},
  "payments": "Stripe only, all eligible methods incl. Cash App Pay; PayPal not offered; tax collected/remitted by Stripe; no refunds, all sales final, no refund flow; failed generation not charged; spent credits never credited back",
  "auth": "Magic of AI own email/password; Google sign-in removed (Gemini provider unaffected)",
  "excluded_providers": ["Groq","SambaNova","NVIDIA","Pexels","Freesound","DeepL"],
@@ -269,7 +269,7 @@ def ledger():
      ("Game Maker","tested","Design/assets/systems/testing plans + playable builds where generated"),
      ("Social Creator Universe","operational","Profiles/feed/engagement/rights/moderation; external publish approval-gated"),
      ("Business Marketplace","operational","Catalog/intake/scope/quote/Stripe/delivery/revisions"),
-     ("Subscriptions/checkout","operational","$5/$10/$20/$50, 7-day trial, Stripe verified webhooks, no refunds"),
+     ("Subscriptions/checkout","operational","$5/$10/$20/$50/$70 (Universe = everything), 7-day trial, Stripe verified webhooks, no refunds"),
      ("Owner Command Center","operational","Real metrics, customers, departments, AI ops, approvals, emergency pause"),
      ("NEXUS Core","operational","Auth/authz/gateway/data/jobs/events/security/notifications/analytics"),
      ("NEXUS Network/GPU Cloud","planned","Catalog/status only — cloud-only, no hardware built"),

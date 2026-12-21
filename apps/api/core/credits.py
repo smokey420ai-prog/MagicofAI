@@ -6,8 +6,9 @@ $50 Studio subscription; users can buy more credits in the menu.
 
 Allowances (per month while subscribed):
   Starter $5 -> 500 · Creator $10 -> 1,500 · Pro $20 -> 4,000 ·
-  Studio $50 -> 10,000 · 7-day trial -> 10,000 (same as Studio, for
-  the 7 days) · Owner -> unlimited (free forever, no credit constraint).
+  Studio $50 -> 10,000 · Universe $70 -> 15,000 (everything, Dec 21, 2026) ·
+  7-day trial -> 10,000 (same as Studio, for the 7 days) ·
+  Owner -> unlimited (free forever, no credit constraint).
 
 Mechanics (real, ledger-backed — no fake counter):
 - Every grant and spend is a ``credit_ledger`` row; balance is the sum.
@@ -41,6 +42,7 @@ MONTHLY_CREDITS: dict[str, int] = {
     "creator": 1500,
     "pro": 4000,
     "studio": 10000,
+    "universe": 15000,
     "trial": 10000,
 }
 

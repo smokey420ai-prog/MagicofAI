@@ -1,6 +1,6 @@
 """Payment Core (id ``payment``, #31) — customers pay for subscriptions.
 
-Subscription checkout for Starter $5, Creator $10, Pro $20, Studio $50/month, with
+Subscription checkout for Starter $5, Creator $10, Pro $20, Studio $50, Universe $70/month (everything), with
 the 7-day free trial with full Creator access; billing, receipts,
 failed-payment retries, proration, cancellation.
 

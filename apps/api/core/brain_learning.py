@@ -81,6 +81,10 @@ LEARN_SOURCES = (
     # Cursor/DeepSeek/Grok/Gamma/Synthesia/Kling/Jasper + named tools).
     # Cataloging is not integration; paid/catalog-only never routed.
     "provider_universe_dec21",
+    # Wave 2 (123 names): model catalog, humanizers/detectors, senders,
+    # face/world/3D tools, editors — same documented-capability briefs,
+    # free equivalents, never integration claims.
+    "provider_universe_dec21_wave2",
     "web", "user", "eval",
 )
 
@@ -142,6 +146,7 @@ PROVIDER_SKILLS = {
     "nonai_planning": ("deterministic planning scheduling and constraint solving", "howto"),
     "nonai_calculators": ("exact arithmetic unit conversion and estimator formulas", "howto"),
     "provider_universe_dec21": ("documented capabilities of cataloged providers and free in-app equivalents", "howto"),
+    "provider_universe_dec21_wave2": ("documented capabilities of wave2 cataloged models tools and free in-app equivalents humanize transcribe face world 3d messaging editing", "howto"),
 }
 _KEYFORGE_ALIASES = {"gemini": "google_ai", "cloudflare": "cloudflare_workers_ai",
                      "youcom": "youcom", "zai": "zai", "gonka": "gonka"}

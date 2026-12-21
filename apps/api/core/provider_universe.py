@@ -21,7 +21,18 @@ HONESTY RULES (never break):
   Kept for completeness, never re-offered.
 - model_catalog: a model, not a provider; routed only via an already
   wired free lane that actually serves it, else catalog only.
-No signups, no spending, no scraping. Verify terms at signup."""
+- open_source_catalog: documented open-source toolkit/model; NOT
+  installed or run in the cloud app, license/host check before any use.
+Wave 2 (Dec 21, 2026, James's second 123-name list: Clever AI Detector,
+Airtop, fal.live, GLM/Qwen/Gemini/DeepSeek/Kimi/Mistral/Gemma model
+names, humanizers, transcribers, face-swap, world models, senders,
+editors, and more) follows the same rules in _ROWS_WAVE2. Generic
+capability names (image to 3d, transcribe video, video cutter...) are
+catalog cards pointing at the in-app free equivalent, not providers.
+Humanizer/detector entries never promise detector evasion; sender
+entries never do bulk/unsolicited messaging; face entries are
+consent-only (own/licensed faces). No signups, no spending, no
+scraping. Verify terms at signup."""
 from __future__ import annotations
 
 # status -> what the brain/app may do with it
@@ -33,6 +44,7 @@ STATUS_RULES = {
     "owner_skipped": "James said use something different; do not re-offer",
     "model_catalog": "model only; served only if a wired free lane actually offers it",
     "already_cataloged": "already in free_ai_sweep with its verified/honest label; see that row",
+    "open_source_catalog": "documented open source, not installed/run in cloud app; license + host check before any use, never claim integrated",
 }
 
 # Free equivalent surface already in Magic of AI, by category.
@@ -55,6 +67,56 @@ EQUIVALENTS = {
     "utility_tool": "Free-tools catalog (87 tools) + non-AI deterministic creator tools",
     "model": "Free model catalog (~274 models) routed through brain parallel",
     "directory": "Owner free-AI sweep catalog itself",
+    "three_d": "Image-to-3D + character/companion makers and 3D companions in-app; full rigging/persistent 3D rendering is a labeled paid gap",
+    "messaging": "Promo assistant approval-gated drafts + wa.me link-maker skill; no bulk/unsolicited sending, no unofficial WhatsApp automation",
+    "data_weather_finance": "Wired free data lanes: OpenWeather, CoinGecko, Alpha Vantage, NewsAPI in-app",
+    "forms_surveys": "In-app feedback/form maker surfaces + business marketplace quote forms",
+    "browser_agent": "Brain research/search fan-out + n8n automation; no logged-in scraping, consequential actions approval-gated",
+    "world_model": "Video studio + storyboard/world-builder makers; persistent simulated worlds are a labeled gap, not claimed",
+    "document_pdf": "Document makers + Universe Library reading/summary skills in-app",
+    "math": "Deterministic calculators + Gody step-by-step math solver skill over free lanes",
+    "translation": "Translation skills over wired free lanes (DeepL owner-skipped, never re-offered)",
+    "detection_humanize": "Writing makers rewrite-for-clarity + originality self-check skill; never promises detector evasion",
+    "face_swap": "Avatar/character makers with signature effects; consent-only, own/licensed faces, no impersonation",
+    "media_editing": "Video studio trim/cut/convert + audio cut skills in-app (deterministic creator tools)",
+    "maps_places": "Search/research fan-out + place lookup skills in-app; no Google Maps account access claimed",
+}
+
+# Distilled skill/feature brief per category (original work only): what
+# the brain learns to DO from the documented capability, via the free
+# equivalent — never the provider's code, weights, or service.
+SKILLS_BY_CATEGORY = {
+    "llm_chat": "chat/reasoning prompt patterns over wired free lanes",
+    "search_answer": "sourced search-answer synthesis with citations",
+    "writing": "rewrite, grammar, tone and structure editing skills",
+    "image": "image prompt craft + maker workflows on free image lanes",
+    "video": "storyboard, shot-list and video prompt workflows",
+    "voice_audio": "TTS/STT workflows on wired free voice lanes",
+    "music": "music prompt/structure craft; Music Studio generated WAV",
+    "meeting": "transcription + meeting summary workflows",
+    "coding": "spec-driven coding-agent workflows over free lanes",
+    "design_slides": "deck/design layout and slide-outline skills",
+    "automation": "approval-gated automation/agent workflow design",
+    "productivity": "planning, notes and agent-workforce workflows",
+    "learning": "study/flashcard/lesson maker skills",
+    "business": "business marketplace, promo (approval-gated) and quote skills",
+    "avatar_companion": "character/companion creation with signature effects",
+    "utility_tool": "deterministic creator-tool equivalents in free-tools catalog",
+    "model": "model routing knowledge: which wired free lane serves what, else catalog only",
+    "directory": "catalog/discovery knowledge with honest labels",
+    "three_d": "image-to-3D prompt/mesh workflow briefs for character makers",
+    "messaging": "consent-based message drafting + wa.me link making, approval-gated",
+    "data_weather_finance": "weather/crypto/market data lookup workflows on wired lanes",
+    "forms_surveys": "form/survey design skills for feedback and quotes",
+    "browser_agent": "browser-task planning with approval gates, no scraping",
+    "world_model": "world/scene prompt and storyboard continuity skills",
+    "document_pdf": "document read/summarize/convert skills",
+    "math": "step-by-step math solving + exact calculator checks",
+    "translation": "translation + localization skills over free lanes",
+    "detection_humanize": "clarity rewrite + originality self-check, no evasion claims",
+    "face_swap": "consent-only avatar/face styling workflows",
+    "media_editing": "trim/cut/convert media editing workflows",
+    "maps_places": "place lookup and directions-summary skills",
 }
 
 # (id, name, category, status, slot, terms) — James's order, deduped.
@@ -135,6 +197,136 @@ _ROWS = [
     ("dreambeans", "DreamBeans", "utility_tool", "unverified_name", "", "name as given Dec 21 2026; identify before any signup"),
 ]
 
+# Wave 2 — James's second Dec 21, 2026 list, his order (123 names).
+# Same honesty rules: model names are model_catalog (served only if a
+# wired free lane actually offers that exact model), unknown names are
+# unverified_name, generic capabilities point at the in-app equivalent.
+_ROWS_WAVE2 = [
+    ("clever_ai_detector", "Clever AI Detector", "detection_humanize", "unverified_name", "", "name as given Dec 21 2026; no public API verified, originality self-check in-app instead"),
+    ("airtop", "Airtop", "browser_agent", "api_key_pending", "AIRTOP_API_KEY", "browser-automation API; verify free/trial terms at signup, no signup in this pass, no logged-in scraping"),
+    ("rocket_sender", "Rocket Sender", "messaging", "unverified_name", "", "sender name as given; consent-based drafts only, never bulk/unsolicited sending"),
+    ("yue2", "YuE 2", "music", "model_catalog", "", "music model name as given; served only if a wired free lane offers it, Music Studio meanwhile"),
+    ("cocohumanizer", "CocoHumanizer", "detection_humanize", "unverified_name", "", "humanizer name as given; rewrite-for-clarity in-app, never detector-evasion claims"),
+    ("deepseek_v4_1_flash", "DeepSeek V4.1 Flash", "model", "model_catalog", "", "DeepSeek model; official API needs balance, served only via wired free lanes that offer it"),
+    ("mal_transcribe_2", "MAL Transcribe 2", "voice_audio", "model_catalog", "", "transcription model name as given; AssemblyAI/Speechmatics/Soniox already wired"),
+    ("muse_name", "Muse", "llm_chat", "unverified_name", "", "ambiguous name as given; not claimed as any specific product integration, Gody chat meanwhile"),
+    ("fal_live", "fal.live", "video", "already_cataloged", "FAL_API_KEY", "fal.ai trial credits already in free_ai_sweep (fal_trial); live variant not separately verified, trial only"),
+    ("weather_next3", "Weather Next 3", "data_weather_finance", "unverified_name", "", "weather model/tool name as given; OpenWeather already wired in-app"),
+    ("glm_5_3_flash", "GLM-5.3 Flash", "model", "model_catalog", "", "GLM model; free coding-glm-5.3-free verified via AIHubMix Dec 20 2026, Flash variant not proven free"),
+    ("claude_academy", "Claude Academy", "learning", "catalog_only_no_api", "", "Anthropic learning surface, no content API; study makers + Universe Library in-app"),
+    ("image_to_3d", "Image to 3D", "three_d", "catalog_only_no_api", "", "generic capability, not a provider; image-to-3D + character makers in-app, rigging labeled gap"),
+    ("glm_5_3", "GLM-5.3", "model", "model_catalog", "", "free route proven only as AIHubMix coding-glm-5.3-free (Dec 20 2026); base model catalog otherwise"),
+    ("how_to_draw", "How to Draw", "learning", "catalog_only_no_api", "", "generic learning capability; drawing-lesson + image makers in-app"),
+    ("spec_kit_github", "Spec Kit (GitHub)", "coding", "open_source_catalog", "", "GitHub spec-driven development toolkit documented; not installed/run, license check before use"),
+    ("cloudflare_os", "Cloudflare OS", "automation", "unverified_name", "", "name as given; Cloudflare Workers AI/R2 already wired separately, OS variant unverified"),
+    ("worldclaw", "WorldClaw", "world_model", "unverified_name", "", "world-model name as given; storyboard/world-builder makers in-app, persistent worlds labeled gap"),
+    ("humanize_max", "Humanize Max", "detection_humanize", "unverified_name", "", "humanizer name as given; rewrite-for-clarity in-app, never detector-evasion claims"),
+    ("qwen3_8_max", "Qwen3.8 Max", "model", "model_catalog", "", "Qwen model; served only if a wired free lane (SiliconFlow/OpenRouter/Qwen slot) offers it"),
+    ("gemini_3_7_flash", "Gemini 3.7 Flash", "model", "model_catalog", "", "Gemini provider already wired; this exact version only if the wired lane serves it"),
+    ("minimax_music3", "MiniMax Music 3", "music", "model_catalog", "", "MiniMax trial already in free_ai_sweep; Music 3 not proven on free/trial route, catalog only"),
+    ("ltx_2_5", "LTX 2.5", "video", "model_catalog", "", "video model name as given; served only via a wired/trial lane that offers it, storyboard makers meanwhile"),
+    ("wan_animate_2", "Wan Animate 2", "video", "model_catalog", "", "video/animation model name as given; catalog only until a free lane serves it"),
+    ("muse_glimmer", "Muse Glimmer", "model", "model_catalog", "", "model name as given; no wired free lane proven to serve it"),
+    ("whatsapp_sender", "WhatsApp Sender", "messaging", "unverified_name", "", "sender name as given; consent-based approval-gated drafts + wa.me links only, no unofficial automation or bulk sending"),
+    ("seedrealtime", "SeedRealtime", "voice_audio", "unverified_name", "", "realtime name as given; voice studio + talk-to-talk in-app meanwhile"),
+    ("flux3", "FLUX 3", "image", "model_catalog", "", "image model name as given; FLUX reachable only via wired/trial lanes that offer it (HF/fal trial)"),
+    ("visro", "Visro", "video", "unverified_name", "", "name as given Dec 21 2026; video studio + storyboard makers in-app meanwhile"),
+    ("gemini_3_6", "Gemini 3.6", "model", "model_catalog", "", "Gemini provider already wired; this exact version only if the wired lane serves it"),
+    ("inkling", "Inkling", "model", "model_catalog", "", "related to Cerebras inkling-2-small noted Dec 21 2026; base Inkling not routed until proven free"),
+    ("tally_forms", "Tally", "forms_surveys", "api_key_pending", "TALLY_API_KEY", "forms API exists; verify free-plan API access at signup, no signup in this pass"),
+    ("foneclaw", "FoneClaw", "messaging", "unverified_name", "", "name as given; consent-based messaging drafts in-app meanwhile"),
+    ("transcribe_video", "Transcribe Video", "meeting", "catalog_only_no_api", "", "generic capability, not a provider; transcription makers wired via AssemblyAI/Speechmatics"),
+    ("muse_image_meta", "Muse Image (Meta)", "image", "unverified_name", "", "name as given; Meta AI is catalog-only, image makers on free lanes in-app"),
+    ("vidmud", "VidMud", "video", "unverified_name", "", "name as given Dec 21 2026; video studio in-app meanwhile"),
+    ("lumo2", "Lumo 2", "llm_chat", "unverified_name", "", "name as given; no public API verified, Gody chat over free lanes meanwhile"),
+    ("brain2qwerty", "Brain2Qwerty", "utility_tool", "catalog_only_no_api", "", "BCI research name as given, no public API; dictation/voice input skills in-app instead"),
+    ("tuberepeat", "TubeRepeat", "video", "unverified_name", "", "name as given; no YouTube account actions, video makers in-app meanwhile"),
+    ("ezmaker", "EZMaker", "utility_tool", "unverified_name", "", "name as given Dec 21 2026; maker suite in-app meanwhile"),
+    ("chareverse", "CharReverse", "avatar_companion", "unverified_name", "", "name as given; character/avatar makers in-app meanwhile"),
+    ("glm_5_2", "GLM-5.2", "model", "model_catalog", "", "GLM model; served only if a wired free lane (Z.ai/AIHubMix/Gonka) offers this exact version"),
+    ("leadai", "LeadAI", "business", "unverified_name", "", "lead-gen name as given; consent-based promo/business skills in-app, no scraping or unsolicited outreach"),
+    ("audio_transcribe", "Audio Transcribe", "meeting", "catalog_only_no_api", "", "generic capability, not a provider; STT wired via AssemblyAI/Speechmatics/Soniox"),
+    ("shoomble", "Shoomble", "utility_tool", "unverified_name", "", "name as given Dec 21 2026; identify before any signup"),
+    ("faceai", "FaceAI", "face_swap", "unverified_name", "", "face tool name as given; consent-only avatar/character makers in-app, no impersonation"),
+    ("capafy", "Capafy", "utility_tool", "unverified_name", "", "name as given Dec 21 2026; identify before any signup"),
+    ("mai_thinking", "MAI Thinking", "model", "model_catalog", "", "model name as given; no wired free lane proven to serve it"),
+    ("grok_build", "Grok Build", "coding", "catalog_only_no_api", "", "xAI coding surface, no free API verified; xAI paid slot already cataloged as grok_xai, coding agents in-app"),
+    ("machineko", "Machineko", "utility_tool", "unverified_name", "", "name as given Dec 21 2026; identify before any signup"),
+    ("friend2chat", "Friend2Chat", "avatar_companion", "unverified_name", "", "companion-chat name as given; 3D companions in-app meanwhile"),
+    ("stable_audio3", "Stable Audio 3", "music", "model_catalog", "STABILITY_API_KEY", "Stability audio model; API is paid, slot only, Music Studio generated WAV meanwhile"),
+    ("hy_world2", "HY World 2", "world_model", "model_catalog", "", "world-model name as given; catalog only, storyboard/world-builder makers in-app"),
+    ("ernie_5_1", "ERNIE 5.1", "model", "model_catalog", "", "Baidu ERNIE model; served only if a wired free lane offers it"),
+    ("ai_math_solver", "AI Math Solver", "math", "catalog_only_no_api", "", "generic capability, not a provider; step-by-step math skill + exact calculators in-app"),
+    ("mistral_medium_3_5", "Mistral Medium 3.5", "model", "model_catalog", "MISTRAL_API_KEY", "Mistral Free mode has no API (verified Dec 20 2026); slot only, never routed"),
+    ("ai_video_translator", "AI Video Translator", "translation", "catalog_only_no_api", "", "generic capability, not a provider; transcription + translation skills over free lanes in-app"),
+    ("trellis2", "TRELLIS.2", "three_d", "open_source_catalog", "", "documented MIT 3D-asset model (repo INTELLIGENCE-SOURCES); not installed/run, GPU/host gap labeled"),
+    ("lingbot_map", "LingBot-Map", "three_d", "unverified_name", "", "name as given; 3D/character makers in-app meanwhile, identify before any use"),
+    ("easemate", "EaseMate", "utility_tool", "unverified_name", "", "name as given Dec 21 2026; identify before any signup"),
+    ("deepseek_v4", "DeepSeek V4", "model", "model_catalog", "", "DeepSeek model; official API needs balance, served only via wired free lanes that offer it"),
+    ("zawa", "Zawa", "utility_tool", "unverified_name", "", "name as given Dec 21 2026; identify before any signup"),
+    ("browser_harness", "Browser Harness", "browser_agent", "unverified_name", "", "name as given; brain research + approval-gated browser-task planning in-app, no scraping"),
+    ("kimi_k2_6", "Kimi K2.6", "model", "model_catalog", "", "Kimi model; only proven free Kimi route is GrexLabs kimi-k4:free, K2.6 catalog only"),
+    ("heygen_hyperframes", "HeyGen HyperFrames", "video", "paid_api_slot", "HEYGEN_API_KEY", "HeyGen is paid-only catalog in KeyForge; slot only, never routed, avatar video makers in-app"),
+    ("hermes_agent", "Hermes Agent", "automation", "unverified_name", "", "agent name as given; agent workforce in-app meanwhile, identify before any use"),
+    ("qwen3_6_35b", "Qwen3.6-35B", "model", "model_catalog", "", "Qwen model; served only if a wired free lane offers this exact size"),
+    ("lyra2_nvidia", "Lyra 2 (NVIDIA)", "three_d", "owner_skipped", "", "James skipped NVIDIA Dec 19 2026 (use something different); never re-offered, 3D makers in-app"),
+    ("gemini_tts", "Gemini TTS", "voice_audio", "model_catalog", "", "Gemini provider already wired; TTS only if the wired lane serves it within free quota, voice studio meanwhile"),
+    ("spark2", "Spark 2", "model", "model_catalog", "", "model name as given; no wired free lane proven to serve it"),
+    ("ai_video_summarize", "AI Video Summarize", "video", "catalog_only_no_api", "", "generic capability, not a provider; transcription + summary skills in-app"),
+    ("pascal_editor", "Pascal Editor", "three_d", "unverified_name", "", "editor name as given; design/3D makers in-app meanwhile"),
+    ("air_revolt", "Air Revolt", "utility_tool", "unverified_name", "", "name as given Dec 21 2026; identify before any signup"),
+    ("google_finance_ai", "Google Finance AI", "data_weather_finance", "catalog_only_no_api", "", "consumer finance surface, no public API; CoinGecko/Alpha Vantage wired in-app"),
+    ("glm_5_1", "GLM-5.1", "model", "model_catalog", "", "GLM model; served only if a wired free lane offers this exact version"),
+    ("shopify_toolkit", "Shopify Toolkit", "business", "catalog_only_no_api", "", "developer toolkit, no store connected; no selling/publishing/store actions without James approval, business makers in-app"),
+    ("happyhorse", "HappyHorse", "video", "unverified_name", "", "name as given; video studio + storyboard makers in-app meanwhile"),
+    ("muse_spark", "Muse Spark", "model", "model_catalog", "", "model name as given; no wired free lane proven to serve it, Gody chat meanwhile"),
+    ("present_utter", "Present Utter", "design_slides", "unverified_name", "", "name as given; presentation makers in-app meanwhile"),
+    ("adobe_acrobat_student", "Adobe Acrobat Student", "document_pdf", "catalog_only_no_api", "", "paid student plan, no API for our app; never buy without approval, document makers in-app"),
+    ("google_ai_edge_eloquent", "Google AI Edge Eloquent", "voice_audio", "catalog_only_no_api", "", "on-device dictation surface, no cloud API; cloud-only rule stands, voice studio in-app"),
+    ("atomic_bot", "Atomic Bot", "automation", "unverified_name", "", "bot name as given; agent workforce + n8n wiring in-app meanwhile"),
+    ("void_netflix", "VOID (Netflix)", "video", "unverified_name", "", "name as given; research/catalog only, video studio in-app meanwhile"),
+    ("pikasteam", "PikaSteam", "video", "unverified_name", "", "name as given; Pika already cataloged separately in free_ai_sweep, this variant unverified"),
+    ("trinity_large", "Trinity Large", "model", "model_catalog", "", "model name as given; served only if a wired free lane offers it"),
+    ("clico", "Clico", "utility_tool", "unverified_name", "", "name as given Dec 21 2026; identify before any signup"),
+    ("gemma4", "Gemma 4", "model", "model_catalog", "", "Google open-weights model family; served only via a wired free lane (HF/OpenRouter) that offers it"),
+    ("qwen3_6_plus", "Qwen3.6 Plus", "model", "model_catalog", "", "Qwen model; served only if a wired free lane offers the Plus variant"),
+    ("pixpark", "PixPark", "image", "unverified_name", "", "name as given; image makers on free lanes in-app meanwhile"),
+    ("saveto", "SaveTo", "utility_tool", "unverified_name", "", "name as given Dec 21 2026; identify before any signup"),
+    ("video_converter", "Video Converter", "media_editing", "catalog_only_no_api", "", "generic capability, not a provider; video studio convert/trim skills in-app"),
+    ("gemini_lite_browser", "Gemini Lite Browser", "browser_agent", "catalog_only_no_api", "", "consumer browser feature, no public API; brain research/search in-app"),
+    ("deerflow", "DeerFlow", "automation", "open_source_catalog", "", "documented open-source agent framework; not installed/run in cloud app, license/host check before use"),
+    ("eztrimmer", "EZTrimmer", "media_editing", "unverified_name", "", "name as given; video/audio trim skills in-app meanwhile"),
+    ("audio_cut", "Audio Cut", "media_editing", "catalog_only_no_api", "", "generic capability, not a provider; audio cut skills in voice/music studios in-app"),
+    ("video_cutter", "Video Cutter", "media_editing", "catalog_only_no_api", "", "generic capability, not a provider; video studio cut/trim skills in-app"),
+    ("team9", "Team9", "productivity", "unverified_name", "", "name as given; agent workforce + planning surfaces in-app meanwhile"),
+    ("rehumanize", "Rehumanize", "detection_humanize", "unverified_name", "", "humanizer name as given; rewrite-for-clarity in-app, never detector-evasion claims"),
+    ("ask_maps", "Ask Maps", "maps_places", "catalog_only_no_api", "", "consumer maps feature, no public API claimed; place lookup + research skills in-app"),
+    ("mistral_small4", "Mistral Small 4", "model", "model_catalog", "MISTRAL_API_KEY", "Mistral Free mode has no API (verified Dec 20 2026); slot only, never routed"),
+    ("deepswapface", "DeepSwapFace", "face_swap", "unverified_name", "", "face-swap name as given; consent-only avatar makers in-app, no impersonation"),
+    ("grok_4_20", "Grok 4.20", "model", "model_catalog", "XAI_API_KEY", "xAI model; API paid per token, slot only, never top up, free lanes meanwhile"),
+    ("qwen3_5", "Qwen3.5", "model", "model_catalog", "", "Qwen model; served only if a wired free lane offers it"),
+    ("live3d_face_swap", "Live 3D Face Swap", "face_swap", "unverified_name", "", "name as given; consent-only 3D companions/avatar makers in-app, no impersonation"),
+    ("findtube", "FindTube", "search_answer", "unverified_name", "", "name as given; search/research fan-out in-app meanwhile, no YouTube account actions"),
+    ("glm5", "GLM-5", "model", "model_catalog", "", "GLM model; served only if a wired free lane offers this exact version"),
+    ("gpt_5_3_codex", "GPT-5.3 Codex", "coding", "model_catalog", "OPENAI_API_KEY", "OpenAI coding model; API paid per token, slot only, coding agents over free lanes in-app"),
+    ("glm_ocr", "GLM-OCR", "utility_tool", "model_catalog", "", "OCR model name as given; document/vision skills over wired free lanes in-app meanwhile"),
+    ("agent_tars", "Agent TARS", "browser_agent", "open_source_catalog", "", "documented open-source GUI/browser agent; not installed/run, approval gates + license/host check before use"),
+    ("roblox_cube", "Roblox Cube", "three_d", "catalog_only_no_api", "", "platform 3D-generation surface, no API for our app; no Roblox publishing, 3D makers in-app"),
+    ("lingbot_world", "LingBot-World", "world_model", "unverified_name", "", "world-model name as given; storyboard/world-builder makers in-app, persistent worlds labeled gap"),
+    ("moltbook", "Moltbook", "productivity", "unverified_name", "", "name as given; catalog only, no posting or account actions, agent workforce in-app"),
+    ("qwen3_tts", "Qwen3-TTS", "voice_audio", "model_catalog", "", "Qwen TTS model; served only if a wired free lane offers it, voice studio meanwhile"),
+    ("project_genie", "Project Genie", "world_model", "catalog_only_no_api", "", "Google DeepMind world-model research, no public API; Genie 4 already cataloged wave 1"),
+    ("chatgpt_translate", "ChatGPT Translate", "translation", "catalog_only_no_api", "", "consumer translation surface; OpenAI paid slot already cataloged, translation over free lanes in-app"),
+    ("kimi_k2_5", "Kimi K2.5", "model", "model_catalog", "", "Kimi model; only proven free Kimi route is GrexLabs kimi-k4:free, K2.5 catalog only"),
+    ("prism_openai", "Prism (OpenAI)", "coding", "catalog_only_no_api", "", "OpenAI research/workspace surface, no public API verified; coding/research makers in-app"),
+    ("openclew", "OpenClew", "automation", "unverified_name", "", "name as given; agent workforce in-app meanwhile, identify before any use"),
+    ("waypoint_overworld", "Waypoint Overworld", "world_model", "unverified_name", "", "world name as given; storyboard/world-builder makers in-app meanwhile"),
+    ("createwalink", "CreateWaLink", "messaging", "catalog_only_no_api", "", "generic wa.me link-maker capability; built as in-app link-maker skill, no sending"),
+    ("glm_4_7_flash", "GLM-4.7 Flash", "model", "model_catalog", "", "GLM Flash family; Z.ai free Flash wired, this exact version only if that lane serves it"),
+    ("translategemma", "TranslateGemma", "translation", "model_catalog", "", "Gemma translation model; served only via a wired free lane that offers it"),
+    ("gemini_personal_intelligence", "Gemini Personal Intelligence", "llm_chat", "catalog_only_no_api", "", "consumer personal-data feature, no public API; no personal-data access claimed, brain memory is owner-controlled in-app"),
+]
+
 # Key queue: James's prior six first (Dec 21 ~1:57 AM EST), then this
 # list's api_key_pending entries in his order. Paid/catalog entries are
 # never queued for signup.
@@ -142,15 +334,20 @@ PRIOR_QUEUE = ["Monday.com", "HubSpot", "Wrike", "GoDaddy", "Lovable", "Krisp"]
 
 def entries():
     out = []
-    for i, (pid, name, cat, status, slot, terms) in enumerate(_ROWS):
+    rows = [(r, "james_list_dec21_2026") for r in _ROWS] + \
+           [(r, "james_list_dec21_2026_wave2") for r in _ROWS_WAVE2]
+    for i, ((pid, name, cat, status, slot, terms), source) in enumerate(rows):
+        equivalent = EQUIVALENTS.get(cat, EQUIVALENTS["utility_tool"])
         out.append({
             "id": pid, "name": name, "category": cat, "free_kind": status,
             "status": status, "free_terms": terms, "slot": slot, "base_url": "",
             "caution": STATUS_RULES[status],
             "adapter": "catalog_slot", "configured": False,
-            "free_equivalent": EQUIVALENTS.get(cat, EQUIVALENTS["utility_tool"]),
-            "skill": f"{name} documented capability ({cat}) — distilled original brief only, not the provider",
-            "queue_order": i + 1, "source": "james_list_dec21_2026",
+            "free_equivalent": equivalent, "feature": equivalent,
+            "skill": (f"{name} documented capability ({cat}): "
+                      f"{SKILLS_BY_CATEGORY.get(cat, SKILLS_BY_CATEGORY['utility_tool'])}"
+                      " — distilled original brief only, not the provider"),
+            "queue_order": i + 1, "source": source,
         })
     return out
 
@@ -163,4 +360,6 @@ def counts():
     from collections import Counter
     es = entries()
     return {"count": len(es), "by_status": dict(Counter(e["status"] for e in es)),
-            "by_category": dict(Counter(e["category"] for e in es))}
+            "by_category": dict(Counter(e["category"] for e in es)),
+            "wave1_count": len(_ROWS), "wave2_count": len(_ROWS_WAVE2),
+            "wave2_by_status": dict(Counter(r[3] for r in _ROWS_WAVE2))}

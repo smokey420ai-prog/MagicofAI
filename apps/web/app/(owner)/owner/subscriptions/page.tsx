@@ -45,7 +45,7 @@ export default async function OwnerSubscriptionsPage() {
             ))}
           </ul>
         </Card>
-        {(["starter", "creator", "pro", "studio"] as const).map((id) => (
+        {(["starter", "creator", "pro", "studio", "universe"] as const).map((id) => (
           <Card key={id} title={TIERS[id].name} sub={TIERS[id].priceLabel}>
             <ul className="space-y-2 text-sm text-slate-300">
               {TIERS[id].features.slice(0, 5).map((f) => (

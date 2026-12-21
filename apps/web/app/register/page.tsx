@@ -8,7 +8,7 @@ import { safeNext } from "@/lib/safeNext";
 import { TIERS, TRIAL } from "@/lib/tiers";
 
 /** Plans the pricing page can preselect via /register?plan=… (owner/free are never selectable). */
-const PLAN_IDS = ["trial", "starter", "creator", "pro", "studio"] as const;
+const PLAN_IDS = ["trial", "starter", "creator", "pro", "studio", "universe"] as const;
 type PlanId = (typeof PLAN_IDS)[number];
 
 function parsePlan(raw: string | undefined): PlanId | null {
@@ -42,7 +42,7 @@ export default function RegisterPage({ searchParams }: { searchParams?: { next?:
             <Logo size="md" withWordmark={false} animated={false} />
             <h1 className="mt-4 text-2xl font-bold text-white">Create your account</h1>
             <p className="mt-1 text-sm text-slate-400">
-              7-day free trial with full Creator access · no card required · then Starter $5, Creator $10, Pro $20 or Studio $50/mo (Studio = everything).
+              7-day free trial with full Creator access · no card required · then Starter $5, Creator $10, Pro $20, Studio $50 or Universe $70/mo (Universe = everything).
               Gody the wizard guides you from your first creation.
             </p>
             {plan && planLabel && (

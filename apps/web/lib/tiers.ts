@@ -1,14 +1,17 @@
 /* ============================================================
    Subscription tiers (Dec 19, 2026: $20 Pro + $50 Studio added,
-   $5/$10 kept). Everything runs in the cloud network — no device
+   $5/$10 kept; Dec 21, 2026: $70 Universe = everything added).
+   Everything runs in the cloud network — no device
    needs to be connected to the app.
 
-   - trial:   free, 7 days, full Creator access
-   - starter: $5/mo, partial features
-   - creator: $10/mo, Creator features (Studio $50 = everything)
-   - pro:     $20/mo, Creator + much higher caps/priority/early access
-   - studio:  $50/mo, Pro + studio-scale caps/team/API entitlements
-   - owner:   designated owner account only, free forever, everything
+   - trial:    free, 7 days, full Creator access
+   - starter:  $5/mo, partial features
+   - creator:  $10/mo, Creator features
+   - pro:      $20/mo, Creator + much higher caps/priority/early access
+   - studio:   $50/mo, Pro + studio-scale caps/team/API entitlements
+   - universe: $70/mo, EVERYTHING in the app + website, highest caps
+               (owner-only internals stay owner-only)
+   - owner:    designated owner account only, free forever, everything
    Agent workforce is owner-only — never included on trial or paid tiers.
 
    Enforcement is driven by GET /subscriptions/entitlements
@@ -16,7 +19,7 @@
    split; they are NOT a substitute for the server check.
    ============================================================ */
 
-export type TierId = "trial" | "starter" | "creator" | "pro" | "studio" | "owner" | "free";
+export type TierId = "trial" | "starter" | "creator" | "pro" | "studio" | "universe" | "owner" | "free";
 
 export const TRIAL_DAYS = 7;
 
@@ -30,6 +33,9 @@ export interface TierDef {
       owner: null = unlimited). Mirrors MONTHLY_CREDITS in core/credits.py. */
   monthlyCredits: number | null;
   features: string[];
+  /** Tier ladder split (Dec 21, 2026): more money, more designs/features/skills.
+      Mirrors TIER_LADDER in core/plans.py; Universe ($70) = everything. */
+  ladder: { designs: string; features: string; skills: string };
 }
 
 export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
@@ -40,6 +46,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     priceLabel: "$5/mo",
     monthlyCredits: 500,
     blurb: "Partial features — the essentials for everyday creating.",
+    ladder: { designs: "Core designs — Galaxy themes, basic avatar, core effects, backgrounds (capped)", features: "Essentials — command center, Character Forge (5), core studios (capped), talk-to-talk", skills: "Core skills — 153 makers in core styles (capped), basic RAG/search/planning" },
     features: [
       "500 free credits every month (text makers 1 credit, image makers 5)",
       "Home + AI command center (GOD AI, standard tier, daily task cap)",
@@ -83,12 +90,13 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     price: 10,
     priceLabel: "$10/mo",
     monthlyCredits: 1500,
-    blurb: "Creator studios, uncapped (fair use), priority queue. Studio ($50) is the everything tier at the highest caps.",
+    blurb: "Creator studios, uncapped (fair use), priority queue. Universe ($70) is the everything tier at the highest caps.",
+    ladder: { designs: "Creator designs — full 14-effect library, all maker styles, full Avatar Universe", features: "Starter uncapped + companions, TV/Movie/Cartoon/Video/CGI/Game/App Builder, crypto agents (paper)", skills: "Creator skills — voice cloning, priority queue, full RAG/search/analytics, 20 agents" },
     features: [
       "1,500 free credits every month (text makers 1 credit, image makers 5)",
       "All Starter features, uncapped (fair use)",
       "Full Avatar Universe — 21 characters, advanced customization, rigging & animation",
-      "Commercial-use license for your generated assets (Creator, Pro & Studio)",
+      "Commercial-use license for your generated assets (Creator, Pro, Studio & Universe)",
       "RAG memory search — full (up to 10 results)",
       "Proof pipeline — uncapped (fair use)",
       "Voice cloning + full TTS",
@@ -129,6 +137,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     priceLabel: "$20/mo",
     monthlyCredits: 4000,
     blurb: "Creator plus much higher caps, priority cloud queue and early access.",
+    ladder: { designs: "Pro design pack — Creator designs + early-access designs/styles", features: "Creator with much higher caps + priority ahead of Creator", skills: "Pro skill pack — early/future makers day one, commercial license, 50 agents" },
     features: [
       "4,000 free credits every month (text makers 1 credit, image makers 5)",
       "All Creator features, with much higher caps",
@@ -136,7 +145,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
       "AI 2D & 3D Companions + Crypto Investment & Trading Agents (paper trading only) — higher caps",
       "Priority cloud queue ahead of Creator",
       "Early access to new makers + all future makers day one",
-      "Commercial-use license for your generated assets (Creator, Pro & Studio)",
+      "Commercial-use license for your generated assets (Creator, Pro, Studio & Universe)",
       "AI backgrounds/wallpapers — 150 generations/day",
       "Personal memory — 5,000 items",
     ],
@@ -147,23 +156,49 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     price: 50,
     priceLabel: "$50/mo",
     monthlyCredits: 10000,
-    blurb: "Everything included — the whole app & website, highest caps, team workspace and API access.",
+    blurb: "Everything in Pro at studio-scale caps, team workspace and API access.",
+    ladder: { designs: "Studio design pack — Pro designs + team/bulk/API design workflows", features: "Pro at studio-scale caps + team workspace, bulk generation, API access", skills: "Studio skill pack — team/API/bulk skills, 200 agents, priority ahead of Pro" },
     features: [
       "10,000 free credits every month (text makers 1 credit, image makers 5)",
-      "Everything included — every maker, studio, companion & feature in Magic of AI, highest caps",
+      "Everything included — every maker, studio, companion & feature in Magic of AI, studio-scale caps",
       "AI 3D Companions — interactive 3D companions with memory, chat & voice",
       "AI 2D Characters & Companions — realistic, cartoon & anime companions with chat & talk-to-talk voice",
-      "Crypto Investment & Trading Agents — live prices, agent signals & paper trading only (no real money), highest caps",
+      "Crypto Investment & Trading Agents — live prices, agent signals & paper trading only (no real money), studio-scale caps",
       "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
       "TV Show Maker — seasons, episodes, script, storyboard, voiceover & trailer",
       "Movie Maker — acts, scenes, script, storyboard, voiceover & trailer — highest caps",
       "All 153 AI Makers — 500 image + 1,000 text generations/day",
-      "Commercial-use license for your generated assets (Creator, Pro & Studio)",
-      "Highest priority cloud queue",
+      "Commercial-use license for your generated assets (Creator, Pro, Studio & Universe)",
+      "Priority cloud queue ahead of Pro",
       "Team workspace + bulk generation",
       "API access for your own apps",
       "AI backgrounds/wallpapers — 500 generations/day",
       "Personal memory — 20,000 items",
+    ],
+  },
+  universe: {
+    id: "universe",
+    name: "Universe",
+    price: 70,
+    priceLabel: "$70/mo",
+    monthlyCredits: 15000,
+    blurb: "EVERYTHING in Magic of AI — the whole app & website, highest caps, team workspace and API access.",
+    ladder: { designs: "EVERY design — all design packs incl. future designs day one", features: "EVERYTHING in the app + website — every maker, studio, companion & feature, highest caps", skills: "EVERY skill — all skill packs incl. future skills day one, 500 agents, highest priority" },
+    features: [
+      "15,000 free credits every month (text makers 1 credit, image makers 5)",
+      "EVERYTHING included — every maker, studio, companion & feature in the app and on the website, highest caps",
+      "AI 3D + 2D Characters & Companions — realistic, cartoon & anime companions with chat & talk-to-talk voice",
+      "Crypto Investment & Trading Agents — live prices, agent signals & paper trading only (no real money), highest caps",
+      "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
+      "TV Show Maker + Movie Maker — seasons, episodes, acts, scenes, scripts, storyboards, voiceover & trailers, highest caps",
+      "All 153 AI Makers — 1,000 image + 2,000 text generations/day",
+      "Commercial-use license for your generated assets",
+      "Highest priority cloud queue — ahead of Studio",
+      "Team workspace + bulk generation",
+      "API access for your own apps",
+      "AI backgrounds/wallpapers — 1,000 generations/day",
+      "Personal memory — 50,000 items",
+      "Every future maker & feature included day one (owner-only internals stay owner-only)",
     ],
   },
   owner: {
@@ -173,8 +208,9 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free">, TierDef> = {
     priceLabel: "Free forever",
     monthlyCredits: null,
     blurb: "Platform owner account — everything unlocked, no payment method required.",
+    ladder: { designs: "Everything, free forever", features: "Everything, free forever, uncapped", skills: "Everything, free forever" },
     features: [
-      "Everything in Studio, free forever",
+      "Everything in Universe, free forever",
       "Agent workforce — owner-only, never on a trial or paid plan",
       "Owner Control Center (§47 modules)",
       "No payment method required",
@@ -188,12 +224,13 @@ export const TRIAL: TierDef = {
   price: 0,
   priceLabel: "$0 · 7 days",
   monthlyCredits: 10000,
-  blurb: "7 days of full Creator access. When the trial ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo) or Studio ($50/mo).",
+  blurb: "7 days of full Creator access. When the trial ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo) or Universe ($70/mo — everything).",
+  ladder: { designs: "Creator designs for 7 days", features: "Full Creator access for 7 days, then pick $5/$10/$20/$50/$70", skills: "Creator skills for 7 days" },
   features: [
     "10,000 free credits for the trial (same as Studio)",
     "Full Creator access for 7 days — including all 153 AI Makers, AI 2D Companions and Crypto Agents (paper trading only) at Creator caps",
     "No credit card required",
-    "Pick $5, $10, $20 or $50 when the trial ends",
+    "Pick $5, $10, $20, $50 or $70 when the trial ends",
   ],
 };
 
@@ -241,6 +278,7 @@ export const INTELLIGENCE_LIMITS = {
   creator: { ragTopK: 10, agentRunsPerDay: 0, pipelineRunsPerDay: 50, voiceTtsPerDay: 200, searchTopK: 20, recommendationsLimit: 10, plansLimit: null },
   pro: { ragTopK: 20, agentRunsPerDay: 0, pipelineRunsPerDay: 100, voiceTtsPerDay: 500, searchTopK: 50, recommendationsLimit: 20, plansLimit: null },
   studio: { ragTopK: 50, agentRunsPerDay: 0, pipelineRunsPerDay: 300, voiceTtsPerDay: 1500, searchTopK: 100, recommendationsLimit: 50, plansLimit: null },
+  universe: { ragTopK: 100, agentRunsPerDay: 0, pipelineRunsPerDay: 600, voiceTtsPerDay: 3000, searchTopK: 200, recommendationsLimit: 100, plansLimit: null },
   trial: { ragTopK: 10, agentRunsPerDay: 0, pipelineRunsPerDay: 50, voiceTtsPerDay: 200, searchTopK: 20, recommendationsLimit: 10, plansLimit: null },
   owner: { ragTopK: null, agentRunsPerDay: null, pipelineRunsPerDay: null, voiceTtsPerDay: null, searchTopK: null, recommendationsLimit: null, plansLimit: null },
 } as const;
@@ -251,6 +289,8 @@ export type FeatureKey = (typeof CREATOR_ONLY_FEATURES)[number] | string;
 export function tierRank(tier: TierId): number {
   switch (tier) {
     case "owner":
+      return 6;
+    case "universe":
       return 5;
     case "studio":
       return 4;
@@ -267,12 +307,13 @@ export function tierRank(tier: TierId): number {
 }
 
 /** Does this tier unlock a feature? Creator-only features need rank ≥ 2; owner-only
- * features (incl. agent workforce) need the owner rank (5) — no paid tier unlocks them.
+ * features (incl. agent workforce) need the owner rank (6) — no paid tier unlocks them,
+ * Universe ($70, everything else) included.
  * Standing owner rule (Dec 7, 2026): the owner gets everything free forever — present AND
  * future. Owner rank short-circuits to true for ANY feature key, including flags added later,
  * so a newly added feature is automatically included for the owner and never paywalled. */
 export function tierCanAccess(tier: TierId, feature: FeatureKey): boolean {
-  if (tierRank(tier) >= 5) return true;
+  if (tier === "owner") return true;
   if ((OWNER_ONLY_FEATURES as readonly string[]).includes(feature)) {
     return false;
   }
@@ -293,6 +334,8 @@ export function tierLabel(tier: string | null | undefined): string {
       return "Pro — $20/mo";
     case "studio":
       return "Studio — $50/mo";
+    case "universe":
+      return "Universe — $70/mo";
     case "owner":
       return "Owner — free forever";
     case "trial":
@@ -302,14 +345,15 @@ export function tierLabel(tier: string | null | undefined): string {
   }
 }
 
-/** Feature-gating matrix (Dec 19, 2026): Studio $50 gets everything,
- * highest caps; trial = full Creator; owner unlimited. */
+/** Feature-gating matrix (Dec 21, 2026): Universe $70 gets everything,
+ * highest caps; Studio $50 everything at studio-scale caps;
+ * trial = full Creator; owner unlimited. */
 export const FEATURE_GATING_MATRIX = {
-  "ai-3d-companions": ["trial", "creator", "pro", "studio", "owner"],
-  "ai-2d-companions": ["trial", "creator", "pro", "studio", "owner"],
-  "crypto-agents": ["trial", "creator", "pro", "studio", "owner"],
+  "ai-3d-companions": ["trial", "creator", "pro", "studio", "universe", "owner"],
+  "ai-2d-companions": ["trial", "creator", "pro", "studio", "universe", "owner"],
+  "crypto-agents": ["trial", "creator", "pro", "studio", "universe", "owner"],
   "agent-workforce": ["owner"],
-  "talk-to-talk": ["starter", "trial", "creator", "pro", "studio", "owner"],
-  "tv-show-maker": ["trial", "creator", "pro", "studio", "owner"],
-  "movie-maker": ["trial", "creator", "pro", "studio", "owner"],
+  "talk-to-talk": ["starter", "trial", "creator", "pro", "studio", "universe", "owner"],
+  "tv-show-maker": ["trial", "creator", "pro", "studio", "universe", "owner"],
+  "movie-maker": ["trial", "creator", "pro", "studio", "universe", "owner"],
 } as const;
