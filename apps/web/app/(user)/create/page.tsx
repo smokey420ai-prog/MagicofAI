@@ -79,28 +79,28 @@ const GROUPS: { heading: string; items: { href: string; icon: string; name: stri
   {
     heading: "Quick AI makers",
     items: [
-      { href: "/makers", icon: "✦", name: "AI Logo Maker", blurb: "A logo for your brand or channel (Starter: 5 image generations/day)" },
-      { href: "/makers", icon: "🏷️", name: "AI Sticker Maker", blurb: "Sticker-style art for chats and laptops" },
-      { href: "/makers", icon: "🪐", name: "AI Profile Picture Maker", blurb: "A profile picture that pops — set it with one tap" },
-      { href: "/makers", icon: "😂", name: "AI Meme Maker", blurb: "Meme image with your caption baked in — or let AI write it" },
-      { href: "/makers", icon: "#️⃣", name: "AI Caption + Hashtag Generator", blurb: "Post-ready captions and hashtags in your tone (Starter: 10/day)" },
-      { href: "/makers", icon: "💡", name: "AI Story Idea Generator", blurb: "Fresh story ideas you can start writing with one tap" },
-      { href: "/makers", icon: "▶️", name: "AI Thumbnail Maker", blurb: "16:9 video thumbnails with your title baked in" },
-      { href: "/makers", icon: "📖", name: "AI Book Cover Maker", blurb: "Portrait book covers with title + author baked in" },
-      { href: "/makers", icon: "🔔", name: "AI Ringtone Maker", blurb: "Your phrase in a real AI voice — MP3 for your phone" },
-      { href: "/makers", icon: "🔤", name: "AI Name Generator", blurb: "Business, character, world & band names with meanings" },
-      { href: "/makers", icon: "🪄", name: "AI Prompt Enhancer", blurb: "Turn a rough idea into stronger prompts" },
-      { href: "/makers", icon: "🖍️", name: "AI Coloring Page Maker", blurb: "Printable coloring pages for kids and grown-ups" },
-      { href: "/makers", icon: "🎉", name: "AI Flyer + Invitation Maker", blurb: "Party and event flyers with your headline baked in" },
-      { href: "/makers", icon: "💼", name: "AI Business Card Maker", blurb: "Business card designs with your name and contact baked in" },
-      { href: "/makers", icon: "🪶", name: "AI Poem + Song Lyrics Maker", blurb: "Poems and lyrics in the form and mood you pick" },
-      { href: "/makers", icon: "🍳", name: "AI Recipe Maker", blurb: "A full recipe from the ingredients you have" },
-      { href: "/makers", icon: "💌", name: "AI Greeting Card Maker", blurb: "Greeting cards with your message baked in" },
-      { href: "/makers", icon: "🐉", name: "AI Tattoo Design Maker", blurb: "Tattoo flash designs to take to your artist" },
-      { href: "/makers", icon: "🛋️", name: "AI Interior Design Visualizer", blurb: "See a room redesigned in the style you pick" },
-      { href: "/makers", icon: "🐾", name: "AI Pet Portrait Maker", blurb: "A portrait of your pet from your description" },
-      { href: "/makers", icon: "🏋️", name: "AI Workout Plan Maker", blurb: "A weekly plan for your goal, level, and equipment" },
-      { href: "/makers", icon: "📄", name: "AI Resume Helper", blurb: "Your experience turned into a polished resume" },
+      { href: "/makers?maker=logo", icon: "✦", name: "AI Logo Maker", blurb: "A logo for your brand or channel (Starter: 5 image generations/day)" },
+      { href: "/makers?maker=sticker", icon: "🏷️", name: "AI Sticker Maker", blurb: "Sticker-style art for chats and laptops" },
+      { href: "/makers?maker=profile_pic", icon: "🪐", name: "AI Profile Picture Maker", blurb: "A profile picture that pops — set it with one tap" },
+      { href: "/makers?maker=meme", icon: "😂", name: "AI Meme Maker", blurb: "Meme image with your caption baked in — or let AI write it" },
+      { href: "/makers?maker=caption", icon: "#️⃣", name: "AI Caption + Hashtag Generator", blurb: "Post-ready captions and hashtags in your tone (Starter: 10/day)" },
+      { href: "/makers?maker=story_idea", icon: "💡", name: "AI Story Idea Generator", blurb: "Fresh story ideas you can start writing with one tap" },
+      { href: "/makers?maker=thumbnail", icon: "▶️", name: "AI Thumbnail Maker", blurb: "16:9 video thumbnails with your title baked in" },
+      { href: "/makers?maker=book_cover", icon: "📖", name: "AI Book Cover Maker", blurb: "Portrait book covers with title + author baked in" },
+      { href: "/makers?maker=ringtone", icon: "🔔", name: "AI Ringtone Maker", blurb: "Your phrase in a real AI voice — MP3 for your phone" },
+      { href: "/makers?maker=name_gen", icon: "🔤", name: "AI Name Generator", blurb: "Business, character, world & band names with meanings" },
+      { href: "/makers?maker=prompt_enhance", icon: "🪄", name: "AI Prompt Enhancer", blurb: "Turn a rough idea into stronger prompts" },
+      { href: "/makers?maker=coloring_page", icon: "🖍️", name: "AI Coloring Page Maker", blurb: "Printable coloring pages for kids and grown-ups" },
+      { href: "/makers?maker=flyer", icon: "🎉", name: "AI Flyer + Invitation Maker", blurb: "Party and event flyers with your headline baked in" },
+      { href: "/makers?maker=business_card", icon: "💼", name: "AI Business Card Maker", blurb: "Business card designs with your name and contact baked in" },
+      { href: "/makers?maker=poem", icon: "🪶", name: "AI Poem + Song Lyrics Maker", blurb: "Poems and lyrics in the form and mood you pick" },
+      { href: "/makers?maker=recipe", icon: "🍳", name: "AI Recipe Maker", blurb: "A full recipe from the ingredients you have" },
+      { href: "/makers?maker=greeting_card", icon: "💌", name: "AI Greeting Card Maker", blurb: "Greeting cards with your message baked in" },
+      { href: "/makers?maker=tattoo_design", icon: "🐉", name: "AI Tattoo Design Maker", blurb: "Tattoo flash designs to take to your artist" },
+      { href: "/makers?maker=interior_design", icon: "🛋️", name: "AI Interior Design Visualizer", blurb: "See a room redesigned in the style you pick" },
+      { href: "/makers?maker=pet_portrait", icon: "🐾", name: "AI Pet Portrait Maker", blurb: "A portrait of your pet from your description" },
+      { href: "/makers?maker=workout_plan", icon: "🏋️", name: "AI Workout Plan Maker", blurb: "A weekly plan for your goal, level, and equipment" },
+      { href: "/makers?maker=resume", icon: "📄", name: "AI Resume Helper", blurb: "Your experience turned into a polished resume" },
     ],
   },
   {
@@ -146,7 +146,7 @@ export default function CreatePage() {
       {/* Six glow tiles */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         {HUB_TILES.map((t) => (
-          <Link key={t.label} href={t.href} className={`neon-tile ${t.tone}`}>
+          <Link key={`${t.href}-${t.label}`} href={t.href} className={`neon-tile ${t.tone}`}>
             <span className="flex flex-col items-center gap-3 py-2">
               <HubIcon d={t.icon} />
               <span className="text-base font-black uppercase tracking-wide text-white">{t.label}</span>
@@ -167,7 +167,7 @@ export default function CreatePage() {
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-500">{g.heading}</h2>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {g.items.map((it) => (
-              <Link key={it.href} href={it.href}>
+              <Link key={`${it.href}-${it.name}`} href={it.href}>
                 <Card className="h-full transition-[border-color] hover:border-fuchsia-500/40">
                   <p className="text-lg">
                     {it.icon} <span className="font-semibold text-white">{it.name}</span>

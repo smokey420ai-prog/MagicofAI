@@ -8,16 +8,16 @@ import InstallAppButton from "@/components/InstallAppButton";
 
 export const metadata = {
   alternates: { canonical: "/" },
-  description: "Magic of AI — 153 AI makers, 3D companions, TV & movie makers, crypto agents (paper trading) and Gody, your AI wizard. 7-day free trial, plans $5/$10/$20/$50. All sales final — no refunds.",
+  description: "Magic of AI — 24 studios, 153 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody, your realistic wizard. 7-day free trial, plans $5/$10/$20/$50. All sales final — no refunds.",
 };
 
 const FEATURES = [
   { icon: "✨", title: "Gody, your realistic wizard assistant", text: "A realistic cinematic wizard who remembers your projects and helps across every studio by text or voice — talk to him anywhere." },
-  { icon: "🎨", title: "153 AI Makers + creator studios", text: "Logos, stickers, memes, wallpapers, poems, recipes, resumes and 140+ more makers — plus text, image, music, voice and avatar studios from a single prompt." },
-  { icon: "🧑‍🚀", title: "AI 3D Companions + talk-to-talk", text: "Interactive 3D companions with memory, chat and voice — and speech-to-speech talk with Gody everywhere." },
+  { icon: "🎨", title: "24 studios + 153 AI Makers", text: "Logos, stickers, memes, wallpapers, poems, recipes, resumes and 140+ more makers — plus 24 creator studios for stories, images, music, voice, comics, games and more, from a single prompt." },
+  { icon: "🧑‍🚀", title: "Companions + talk-to-talk", text: "Interactive 3D and 2D companions with memory, chat and voice — and speech-to-speech talk-to-talk with Gody everywhere." },
   { icon: "🎬", title: "TV Show & Movie Makers", text: "Seasons, episodes, acts and scenes with scripts, storyboards, voiceover and trailers." },
   { icon: "🪙", title: "Crypto agents (paper only)", text: "Investment & trading agent team on live CoinGecko prices with simulated $100,000 paper trading — no real money, ever." },
-  { icon: "🛍️", title: "Marketplace", text: "Owner-published characters, voices, avatar packs, backgrounds and templates with instant delivery." },
+  { icon: "🛍️", title: "Digital Marketplace", text: "Characters, voices, avatar packs, backgrounds and templates with instant delivery." },
   { icon: "🌌", title: "Social feed", text: "Publish, like, comment and discover what the galaxy of creators is making right now." },
   { icon: "💳", title: "Four simple plans", text: "7-day free trial with 10,000 credits, then Starter $5, Creator $10, Pro $20 or Studio $50/month (Studio = everything included) — each with monthly free credits. All sales final, no refunds." },
   { icon: "🕸️", title: "AI Network", text: "Connected AIs, smart routing and agent collaboration — plus your own personal agents from 18 templates." },
@@ -26,7 +26,7 @@ const FEATURES = [
 
 const STATS = [
   { value: "153", label: "AI makers" },
-  { value: "54", label: "AI cores in the brain" },
+  { value: "24", label: "creator studios" },
   { value: "7 days", label: "free trial" },
   { value: "$5", label: "starting price / month" },
 ];
@@ -37,7 +37,7 @@ const JSON_LD = {
   name: "Magic of AI",
   applicationCategory: "MultimediaApplication",
   operatingSystem: "Web, Android, iOS (PWA)",
-  description: "153 AI makers, Gody the realistic wizard assistant, 3D companions, music, TV & movie makers and a marketplace in one galaxy-themed platform.",
+  description: "24 studios, 153 AI makers, Gody the realistic wizard assistant, companions, music, TV & movie makers, crypto agents (paper trading) and a digital marketplace in one galaxy-themed platform.",
   offers: [
     { "@type": "Offer", name: "Starter", price: "5.00", priceCurrency: "USD" },
     { "@type": "Offer", name: "Creator", price: "10.00", priceCurrency: "USD" },
@@ -61,7 +61,7 @@ export default function LandingPage() {
           <div className="epic-wizard-halo epic-rise mb-8 flex justify-center">
             <Logo variant="lockup" size="lg" />
           </div>
-          <p className="badge badge-violet epic-rise epic-rise-1 mb-6">✨ 153 AI makers · 3D companions · TV &amp; movie makers · crypto agents</p>
+          <p className="badge badge-violet epic-rise epic-rise-1 mb-6">✨ 24 studios · 153 AI makers · companions · TV &amp; movie makers · crypto agents · talk-to-talk</p>
           <h1 className="epic-hero-title epic-rise epic-rise-1 mx-auto max-w-4xl font-extrabold text-white">
             Create entire worlds with <span className="text-glow">your AI companion</span>
           </h1>
@@ -69,9 +69,9 @@ export default function LandingPage() {
             Wish Upon a Galaxy Star and watch your dreams come true.
           </p>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-400">
-            Magic of AI unifies 153 AI makers, 3D companions, TV &amp; movie makers,
-            crypto agents, a social feed, Gody the realistic wizard assistant and a marketplace
-            in one galaxy-themed platform.
+            Magic of AI unifies 24 studios, 153 AI makers, companions, TV &amp; movie makers,
+            crypto agents (paper trading), a social feed, talk-to-talk Gody the realistic wizard
+            assistant and a digital marketplace in one galaxy-themed platform.
           </p>
           <div className="epic-rise epic-rise-2 mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/register" className="btn-primary px-8 py-3 text-base">
@@ -118,17 +118,18 @@ export default function LandingPage() {
           <div className="galaxy-panel overflow-hidden p-8 sm:p-12">
             <div className="grid items-center gap-8 md:grid-cols-2">
               <div>
-                <h2 className="text-3xl font-bold text-white">Six studios. One prompt away.</h2>
+                <h2 className="text-3xl font-bold text-white">24 studios. 153 makers. One prompt away.</h2>
                 <p className="mt-3 text-slate-400">
-                  Draft a story, render poster art, compose a score, voice it over and narrate the
-                  audiobook — without leaving the platform.
+                  Draft a story, make a TV episode or movie, render poster art, compose a score,
+                  voice it over, talk to your companions and narrate the audiobook — without
+                  leaving the platform.
                 </p>
                 <Link href="/pricing" className="btn-primary mt-6">
                   See the plan
                 </Link>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                {["📝 Text", "🖼️ Image", "🎵 Music", "🎙️ Voice", "📚 Audiobook", "🧑‍🚀 Avatar"].map((s) => (
+                {["📺 TV Show", "🎬 Movie", "📝 Story", "🖼️ Image", "🎵 Music", "🎙️ Voice", "🧙 Companions", "🪙 Crypto Agents"].map((s) => (
                   <div key={s} className="glass epic-card p-4 text-center text-sm font-medium text-slate-200">
                     {s}
                   </div>

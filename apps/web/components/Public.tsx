@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import ShareButton from "@/components/ShareButton";
@@ -10,13 +13,15 @@ const LINKS = [
 ];
 
 export function PublicHeader({ animatedLogo = true }: { animatedLogo?: boolean } = {}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[var(--acol-bg)]/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
         <Link href="/" className="flex min-w-0 items-center gap-2">
           <Logo size="sm" animated={animatedLogo} />
         </Link>
-        <nav className="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex">
+        <nav className="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex" aria-label="Public">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="transition hover:text-white">
               {l.label}
@@ -31,8 +36,48 @@ export function PublicHeader({ animatedLogo = true }: { animatedLogo?: boolean }
           <Link href="/register" className="btn-primary btn-sm">
             Start free trial
           </Link>
+          <button
+            type="button"
+            className="btn-ghost btn-sm min-h-[48px] min-w-[48px] md:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="public-mobile-menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? "✕" : "☰"}
+          </button>
         </div>
       </div>
+      {menuOpen && (
+        <nav
+          id="public-mobile-menu"
+          aria-label="Public mobile"
+          className="border-t border-white/10 px-4 pb-4 pt-2 md:hidden"
+        >
+          <ul className="space-y-1">
+            {LINKS.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  className="flex min-h-[48px] items-center rounded-xl px-3 text-base font-medium text-slate-200 hover:bg-white/5 hover:text-white"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                href="/sign-in"
+                className="flex min-h-[48px] items-center rounded-xl px-3 text-base font-medium text-slate-200 hover:bg-white/5 hover:text-white"
+                onClick={() => setMenuOpen(false)}
+              >
+                Sign in
+              </Link>
+            </li>
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }
@@ -44,7 +89,8 @@ export function PublicFooter() {
         <div>
           <Logo size="sm" animated={false} />
           <p className="mt-2 text-sm text-slate-400">
-            One platform for AI-powered creation — social, studios, marketplace and your avatar companion.
+            24 studios, 153 AI makers, companions, TV &amp; movie makers, crypto agents
+            (paper trading) and talk-to-talk Gody — one galaxy-themed platform.
           </p>
           <div className="mt-4">
             <ShareButton menuAlign="left" />
@@ -76,7 +122,7 @@ export function PublicFooter() {
         </div>
       </div>
       <div className="border-t divider py-5 text-center text-xs text-slate-500">
-        © 2026 Magic of AI · One platform, one codebase, two role-based experiences.
+        © 2026 Magic of AI · 24 studios · 153 AI makers · companions · TV &amp; movie makers · talk-to-talk
       </div>
     </footer>
   );

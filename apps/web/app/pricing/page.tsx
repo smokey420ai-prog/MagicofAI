@@ -32,7 +32,7 @@ export default function PricingPage() {
                 <li key={f} className="flex gap-2"><span className="text-fuchsia-300">✦</span> {f}</li>
               ))}
             </ul>
-            <Link href="/register" className="btn-ghost mt-6 w-full">Start free trial</Link>
+            <Link href="/register?plan=trial" className="btn-ghost mt-6 w-full">Start free trial</Link>
           </Card>
 
           <Card title={TIERS.starter.name} sub="Partial features · cancel anytime" className="epic-card">
@@ -48,14 +48,14 @@ export default function PricingPage() {
                 <li key={f} className="flex gap-2"><span className="text-fuchsia-300">✦</span> {f}</li>
               ))}
             </ul>
-            <Link href="/register" className="btn-ghost mt-6 w-full">Choose Starter</Link>
+            <Link href="/register?plan=starter" className="btn-ghost mt-6 w-full">Choose Starter</Link>
           </Card>
 
           <div className="relative">
             <div className="absolute -top-3 left-1/2 z-10 -translate-x-1/2">
               <span className="badge badge-violet !bg-fuchsia-600 !text-white">Best value</span>
             </div>
-            <Card title={TIERS.creator.name} sub="Everything · cancel anytime" className="epic-card !border-fuchsia-500/40 shadow-glow">
+            <Card title={TIERS.creator.name} sub="Creator studios · cancel anytime" className="epic-card !border-fuchsia-500/40 shadow-glow">
               <p className="text-4xl font-bold text-white">
                 ${TIERS.creator.price}
                 <span className="text-base font-normal text-slate-400">/mo</span>
@@ -68,7 +68,7 @@ export default function PricingPage() {
                   <li key={f} className="flex gap-2"><span className="text-fuchsia-300">✦</span> {f}</li>
                 ))}
               </ul>
-              <Link href="/register" className="btn-primary mt-6 w-full">Choose Creator</Link>
+              <Link href="/register?plan=creator" className="btn-primary mt-6 w-full">Choose Creator</Link>
             </Card>
           </div>
 
@@ -86,7 +86,7 @@ export default function PricingPage() {
                   <li key={f} className="flex gap-2"><span className="text-fuchsia-300">✦</span> {f}</li>
                 ))}
               </ul>
-              <Link href="/register" className="btn-primary mt-6 w-full">Choose {TIERS[id].name}</Link>
+              <Link href={`/register?plan=${id}`} className="btn-primary mt-6 w-full">Choose {TIERS[id].name}</Link>
             </Card>
           ))}
         </div>

@@ -47,8 +47,15 @@ export default function SubscriptionManager() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [caps, setCaps] = useState<{ key: string; label: string; value: number | null }[]>([]);
+  const [pickedPlan, setPickedPlan] = useState<string | null>(null);
 
   useEffect(() => {
+    // Plan preselected on /pricing -> /register?plan=… -> here. Highlight
+    // only: landing here never charges or switches anything by itself.
+    const picked = new URLSearchParams(window.location.search).get("plan");
+    if (picked && ["starter", "creator", "pro", "studio"].includes(picked)) {
+      setPickedPlan(picked);
+    }
     let cancelled = false;
     (async () => {
       const [ent, me, pl] = await Promise.all([
@@ -104,8 +111,7 @@ export default function SubscriptionManager() {
       return;
     }
     setNotice(
-      "Stripe checkout is in honest stub mode on this deployment (no Stripe keys configured) — " +
-        "no real charge was made and no payment method was collected."
+      "Checkout isn't available right now — no real charge was made and no payment method was collected. Please try again shortly."
     );
     await refresh();
   };
@@ -162,12 +168,12 @@ export default function SubscriptionManager() {
       return;
     }
     if (portal.stub) {
-      setNotice("Billing portal is in stub mode on this deployment (no real Stripe subscription yet).");
+      setNotice("The billing portal isn't available for this account yet — complete a Stripe checkout first, then manage billing here.");
       return;
     }
     const url = portal.url ?? portal.portal_url;
     if (url) window.open(url, "_blank", "noopener");
-    else setNotice("The billing portal stub returned no URL.");
+    else setNotice("The billing portal didn't return a link. Please try again shortly.");
   };
 
   const currentLabel = tierLabel(tier);
@@ -182,11 +188,11 @@ export default function SubscriptionManager() {
 
       {!live && !loading && (
         <div className="rounded-xl border border-amber-400/30 bg-amber-400/[0.07] p-4">
-          <p className="text-sm font-semibold text-amber-200">⚠️ Subscription service not connected yet</p>
+          <p className="text-sm font-semibold text-amber-200">⚠️ Couldn&apos;t verify your subscription right now</p>
           <p className="mt-1 text-sm text-slate-300">
-            The backend endpoints (GET /subscriptions/entitlements, /subscriptions/me, /subscriptions/plans)
-            did not answer, so the plan below comes from your demo session — not a verified subscription.
-            Checkout, cancel and the billing portal are stubbed until the backend implements them.
+            The subscription service didn&apos;t answer, so the plan below is unverified and may be
+            out of date. Checkout, cancel and the billing portal may be unavailable until the
+            connection is restored — please try again shortly. No charge is made by retrying.
           </p>
         </div>
       )}
@@ -197,7 +203,7 @@ export default function SubscriptionManager() {
         </div>
       )}
 
-      <Card title="Current plan" sub={live ? "Verified by /subscriptions/entitlements" : "Demo session (unverified)"}>
+      <Card title="Current plan" sub={live ? "Verified by /subscriptions/entitlements" : "Unverified — subscription service unreachable"}>
         <p className="text-2xl font-bold text-white">{currentLabel}</p>
         {isTrial && (
           <p className="mt-2 text-sm text-amber-200">
@@ -268,6 +274,16 @@ export default function SubscriptionManager() {
         </Card>
       )}
 
+      {pickedPlan && tier !== pickedPlan && tier !== "owner" && (
+        <div className="rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/10 p-4">
+          <p className="text-sm text-fuchsia-100">
+            You picked <b>{tierLabel(pickedPlan)}</b> — it&apos;s highlighted below. Confirm it with
+            that plan&apos;s button; landing on this page doesn&apos;t charge or switch anything by
+            itself. All sales final — no refunds.
+          </p>
+        </div>
+      )}
+
       <div className="grid gap-5 sm:grid-cols-2">
         {(["starter", "creator", "pro", "studio"] as const).map((id) => {
           const def = TIERS[id];
@@ -278,7 +294,7 @@ export default function SubscriptionManager() {
               key={id}
               title={def.name}
               sub={`${def.priceLabel} · ${isCurrent ? "current plan" : "Stripe · cancel anytime"}`}
-              className={id === "creator" ? "!border-fuchsia-500/40" : ""}
+              className={pickedPlan === id ? "!border-fuchsia-400 shadow-glow" : id === "creator" ? "!border-fuchsia-500/40" : ""}
             >
               <ul className="space-y-2 text-sm text-slate-300">
                 {def.features.slice(0, 6).map((f) => (

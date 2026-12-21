@@ -16,7 +16,7 @@ export default function TermsPage() {
           </section>
           <section>
             <h2 className="font-semibold text-white">2. Your content</h2>
-            <p className="mt-2">You own what you create. Creator plan includes a commercial license on everything you generate. Don&apos;t upload content you don&apos;t have rights to, and don&apos;t clone voices without verified consent.</p>
+            <p className="mt-2">You own what you create. Creator, Pro and Studio plans include a commercial license on everything you generate. Don&apos;t upload content you don&apos;t have rights to, and don&apos;t clone voices without verified consent.</p>
           </section>
           <section>
             <h2 className="font-semibold text-white">3. Billing</h2>

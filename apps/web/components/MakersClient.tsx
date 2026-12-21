@@ -16,7 +16,8 @@
    everything free.
    ============================================================ */
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Card from "@/components/Card";
 import {
@@ -497,9 +498,21 @@ const PROMPT_HINTS: Record<string, string> = {
   secret_code: "e.g. the Galaxy Explorers secret code",
 };
 
-export default function MakersClient() {
+function isMakerKind(value: string | null): value is MakerKind {
+  return value !== null && Object.prototype.hasOwnProperty.call(TAB_ICONS, value);
+}
+
+function MakersClientInner() {
+  // Deep link: /makers?maker=<kind> (e.g. from Create tiles) opens
+  // that maker directly. Unknown kinds fall back to the logo maker.
+  const searchParams = useSearchParams();
+  const requestedMaker = searchParams.get("maker");
+  const initialKind: MakerKind = isMakerKind(requestedMaker) ? requestedMaker : "logo";
+  const appliedMakerParam = useRef<string | null>(requestedMaker);
+  const initialKindRef = useRef<MakerKind>(initialKind);
   const [catalog, setCatalog] = useState<MakerCatalog | null>(null);
-  const [tab, setTab] = useState<MakerKind>("logo");
+  const [tab, setTab] = useState<MakerKind>(initialKind);
+  const [makerSearch, setMakerSearch] = useState("");
   const [gallery, setGallery] = useState<MakerCreation[]>([]);
   const [profilePicId, setProfilePicId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -913,15 +926,20 @@ export default function MakersClient() {
 
   const load = useCallback(async () => {
     const [c, p] = await Promise.all([fetchMakerCatalog(), fetchProfilePicture()]);
+    let startKind = initialKindRef.current;
     if (c.live && c.data) {
       setCatalog(c.data);
-      const first = c.data.makers[0];
-      if (first?.default_style) setStyle(first.default_style);
+      const start = c.data.makers.find((mk) => mk.kind === initialKindRef.current) ?? c.data.makers[0];
+      if (start) {
+        startKind = start.kind;
+        setTab(start.kind);
+        if (start.default_style) setStyle(start.default_style);
+      }
     } else {
       setBackendDown(true);
     }
     if (p.live && p.data?.profile_picture) setProfilePicId(p.data.profile_picture.id);
-    await loadGallery("logo");
+    await loadGallery(startKind);
     setLoaded(true);
   }, [loadGallery]);
 
@@ -929,11 +947,36 @@ export default function MakersClient() {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    if (requestedMaker === appliedMakerParam.current) return;
+    appliedMakerParam.current = requestedMaker;
+    if (isMakerKind(requestedMaker)) {
+      initialKindRef.current = requestedMaker;
+      if (!catalog?.makers.some((mk) => mk.kind === requestedMaker)) return;
+      setTab(requestedMaker);
+      setError(null);
+      setNotice(null);
+      const def = catalog.makers.find((mk) => mk.kind === requestedMaker);
+      if (def?.default_style) setStyle(def.default_style);
+      void loadGallery(requestedMaker);
+    }
+  }, [requestedMaker, catalog, loadGallery]);
+
   const maker = catalog?.makers.find((mk) => mk.kind === tab);
+  const makerQuery = makerSearch.trim().toLowerCase();
+  const visibleMakers = (catalog?.makers ?? []).filter((mk) => {
+    if (!makerQuery) return true;
+    const haystack = `${mk.label} ${mk.blurb} ${mk.kind.replace(/_/g, " ")}`.toLowerCase();
+    return makerQuery.split(/\s+/).every((word) => haystack.includes(word));
+  });
   const usage = catalog?.usage;
   const tier = catalog?.tier ?? "free";
 
   function switchTab(kind: MakerKind) {
+    appliedMakerParam.current = kind;
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `/makers?maker=${kind}`);
+    }
     setTab(kind);
     setError(null);
     setNotice(null);
@@ -2332,9 +2375,30 @@ export default function MakersClient() {
         <span className="font-bold text-white">🎨 AI 2D Character &amp; Companion Maker</span>
         <span className="block text-sm text-slate-300">Realistic, cartoon, anime, chibi, comic, painterly or pixel — generate art in style, chat &amp; talk, saved to Universe. Creator/trial/Studio.</span>
       </a>
+      {/* Maker search — filters the maker tabs below by name or job */}
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor="mk-search">Search makers</label>
+        <input
+          id="mk-search"
+          type="search"
+          className="input min-w-0 flex-1"
+          placeholder="Search makers… e.g. logo, comic, resume, birthday"
+          value={makerSearch}
+          onChange={(e) => setMakerSearch(e.target.value)}
+        />
+        {makerSearch && (
+          <button type="button" className="btn-ghost btn-sm min-h-[48px]" onClick={() => setMakerSearch("")}>
+            Clear
+          </button>
+        )}
+        <span className="text-xs text-slate-500" aria-live="polite">
+          {catalog ? `${visibleMakers.length} of ${catalog.makers.length} makers` : "Loading makers…"}
+        </span>
+      </div>
+
       {/* Maker tabs */}
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="AI makers">
-        {(catalog?.makers ?? []).map((mk) => (
+        {visibleMakers.map((mk) => (
           <button
             key={mk.kind}
             type="button"
@@ -2352,6 +2416,12 @@ export default function MakersClient() {
           </button>
         ))}
       </div>
+
+      {catalog && visibleMakers.length === 0 && (
+        <p className="rounded-xl border border-dashed border-violet-400/30 bg-violet-500/[0.06] px-4 py-3 text-sm text-slate-300">
+          No maker matches “{makerSearch.trim()}” — try a shorter word, or clear the search to see every maker.
+        </p>
+      )}
 
       <Card title={maker?.label ?? "AI Makers"} sub={`${maker?.blurb ?? ""} ${usageLine}`}>
         {!maker?.unlocked ? (
@@ -8054,5 +8124,19 @@ export default function MakersClient() {
         )}
       </Card>
     </div>
+  );
+}
+
+export default function MakersClient() {
+  return (
+    <Suspense
+      fallback={
+        <Card title="AI Makers">
+          <p className="text-sm text-slate-400">Loading makers…</p>
+        </Card>
+      }
+    >
+      <MakersClientInner />
+    </Suspense>
   );
 }

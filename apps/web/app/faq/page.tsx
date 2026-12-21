@@ -1,13 +1,13 @@
 import { PublicHeader, PublicFooter } from "@/components/Public";
 
-export const metadata = { title: "FAQ", description: "Magic of AI trial, plans ($5/$10/$20/$50), Gody, marketplace and voice-cloning answers.", alternates: { canonical: "/faq" } };
+export const metadata = { title: "FAQ", description: "Magic of AI trial, plans ($5/$10/$20/$50), 24 studios, 153 AI makers, companions, TV & movie makers, crypto agents, talk-to-talk Gody and voice-cloning answers.", alternates: { canonical: "/faq" } };
 
 const FAQS = [
-  { q: "What is Magic of AI?", a: "One platform that combines a social feed, Gody, the realistic wizard assistant, six creator studios, a marketplace, and an owner control center — all under one login and one codebase." },
+  { q: "What is Magic of AI?", a: "One galaxy-themed platform with 24 creator studios, 153 AI makers, companions, TV & movie makers, crypto agents (paper trading only), a social feed, a digital marketplace, and Gody, the realistic wizard assistant you can talk to by text or talk-to-talk voice — all under one login." },
   { q: "How does the trial work?", a: "You get 7 days of full Creator access with no credit card required. After the trial, pick Starter ($5/month), Creator ($10/month), Pro ($20/month) or Studio ($50/month — everything included, highest caps). Cancel anytime." },
   { q: "What can Gody do?", a: "Gody remembers your projects across sessions, chats by text or voice, drafts stories and scripts, routes work to the right studio, and explains billing and marketplace items." },
-  { q: "Can I sell my own assets on the Marketplace?", a: "Not yet — the Marketplace currently features owner-published assets only. User seller accounts are deferred to a later phase per the launch plan." },
-  { q: "When is the Video Studio coming?", a: "Full video generation enters production in Phase 3. Today you can generate storyboards and animatics in the Image Studio and script scenes in the Text Studio." },
+  { q: "Can I sell my own assets on the Digital Marketplace?", a: "Not yet — the Digital Marketplace currently features curated published assets only. User seller accounts are not open yet." },
+  { q: "What can I make in the studios?", a: "All 24 studios are live: TV Show and Movie Makers, Video Studio storyboards and scripts, Story, Image, Music, Voice, Audiobook, Comic, Cartoon & Anime, CGI & 3D, Game Maker, Learning, App Builder, Wallpaper and Phone studios — plus 153 AI makers, 3D and 2D companions with talk-to-talk, and crypto agents with paper trading only (no real money)." },
   { q: "Is voice cloning safe?", a: "Voice cloning is consent-gated and fully audit-trailed: you verify ownership before cloning any voice, and every clone is logged." },
   { q: "How do I sign in?", a: "With your Magic of AI email and password — create an account on the register page, then sign in. New accounts get a 7-day free trial with full Creator access, no card required." },
 ];

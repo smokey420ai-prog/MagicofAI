@@ -16,6 +16,8 @@ function demoTierFromCookie(): TierId {
     if (user.role === "owner") return "owner";
     if (user.plan === "trial") return "trial";
     if (user.plan === "creator") return "creator";
+    if (user.plan === "pro") return "pro";
+    if (user.plan === "studio") return "studio";
     if (user.plan === "starter") return "starter";
     return "starter";
   } catch {
@@ -34,7 +36,7 @@ export interface EntitlementState {
  * Tier state for the signed-in user.
  * 1. Try the live endpoint GET /subscriptions/entitlements.
  * 2. Fall back to the demo session cookie (trial = full Creator
- *    access while the 3-day trial is active; owner = everything).
+ *    access while the 7-day trial is active; owner = everything).
  * When the backend is not connected, `live` is false and the UI
  * says so instead of pretending the tier was verified.
  */

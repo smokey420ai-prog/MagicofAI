@@ -1,16 +1,17 @@
 "use client";
 
 /**
- * Companion Maker — the 21-avatar roster (V4 §5/§39) + consent records.
+ * Companion Maker — the 20-avatar public roster (V4 §5/§39) + consent records.
+ * The owner-only assistant is not part of this public roster.
  * ORIGINAL designs only — no copyrighted characters, no
  * Rick Sanchez / Jon Snow / Michonne references.
  *
  * SOURCE OF TRUTH: the server. "Your characters" below is
  * GET /characters (user-scoped rows, via the signed-in /api/backend
- * proxy). The 21 starter companions are SEED DEFINITIONS only — they
+ * proxy). The 20 starter companions are SEED DEFINITIONS only — they
  * are not live data and are never presented as your characters until
  * you add one, which POSTs a real row to /characters (the backend
- * seed that creates all 21 automatically has not landed yet).
+ * seed that creates all 20 automatically has not landed yet).
  * A card shows a playable preview only when a preview asset exists
  * (none do yet — the buttons open the customizer / character forge
  * instead of faking a preview).
@@ -62,7 +63,7 @@ const STARTER_COMPANIONS: StarterPersona[] = [
   { id: "byte", name: "Byte", role: "Tech Helper", tagline: "Small bug, big fix.", style: "Circuit sprite, glowing seams, tool belt", voice: "Chipper, exact, fast", voicePreset: "playful-scout", effect: "Lightning sparks", effectId: "lightning", effectCreatorOnly: true, design: "Original: a pocket-sized engineer sprite." },
   { id: "aurora", name: "Aurora", role: "Calm Guide", tagline: "Breathe. Begin again.", style: "Dawn-keeper, pastel aurora veil", voice: "Soft, slow, steady", voicePreset: "soft-storyteller", effect: "Aurora shimmer", effectId: "aurora", effectCreatorOnly: true, design: "Original: a keeper of quiet mornings." },
   { id: "rivet", name: "Rivet", role: "Inventor", tagline: "What if we bolted it to the other thing?", style: "Tinker-smith, goggles, brass apron", voice: "Eager, practical, hands-on", voicePreset: "playful-scout", effect: "Gear sparks", effectId: "lightning", effectCreatorOnly: true, design: "Original: a workshop inventor." },
-  { id: "lyra", name: "Gody", role: "Creative Guide", tagline: "The wizard's first apprentice — your everyday co-creator.", style: "Star-apprentice, violet hood, rune notebook", voice: "Warm, curious, clear", voicePreset: "warm-narrator", effect: "Violet runes", effectId: "arcane", effectCreatorOnly: false, design: "Original: the wizard's apprentice and the face of the assistant." },
+  { id: "lyra", name: "Gody", role: "Realistic Wizard Assistant", tagline: "The realistic cinematic wizard — your everyday co-creator, by text or talk-to-talk voice.", style: "Realistic cinematic adult wizard, glowing orb staff, galaxy robes", voice: "Warm, curious, clear", voicePreset: "warm-narrator", effect: "Violet runes", effectId: "arcane", effectCreatorOnly: false, design: "Original: Gody, the realistic wizard assistant and the face of Magic of AI." },
   { id: "phoenix", name: "Phoenix", role: "Guardian", tagline: "Burn it down, build it better.", style: "Ash-and-flame warden, ember wings", voice: "Fierce, hopeful, direct", voicePreset: "bright-hero", effect: "Phoenix flame", effectId: "fire", effectCreatorOnly: false, design: "Original: a rebirth warden." },
   { id: "mako", name: "Mako", role: "Explorer", tagline: "Deep water, clear eyes.", style: "Sea-ranger, wave-blue coat, harpoon staff", voice: "Even, observant, dry", voicePreset: "warm-narrator", effect: "Water ripple", effectId: "water", effectCreatorOnly: true, design: "Original: a deep-sea ranger." },
   { id: "hex", name: "Hex", role: "Problem Solver", tagline: "Six sides to every problem.", style: "Puzzle-mage, hexagonal sigils", voice: "Analytical, playful", voicePreset: "playful-scout", effect: "Hex glyphs", effectId: "arcane", effectCreatorOnly: false, design: "Original: a geometry puzzle-mage." },
@@ -72,7 +73,6 @@ const STARTER_COMPANIONS: StarterPersona[] = [
   { id: "mira", name: "Mira", role: "Support Assistant", tagline: "I've got the details.", style: "Kind quartermaster, ledger, warm shawl", voice: "Patient, clear, reassuring", voicePreset: "soft-storyteller", effect: "Warm glow", effectId: "holy", effectCreatorOnly: true, design: "Original: a careful quartermaster." },
   { id: "cosmos", name: "Cosmos", role: "All-Purpose Companion", tagline: "One companion, every sky.", style: "Galaxy wanderer, starfield cloak", voice: "Even, wise, welcoming", voicePreset: "warm-narrator", effect: "Galaxy swirl", effectId: "cosmic", effectCreatorOnly: false, design: "Original: a wandering keeper of many skies." },
   { id: "onyx", name: "Onyx", role: "Cyber Guardian", tagline: "Locked down. Checked twice.", style: "Shadow-warden, obsidian armour, cyan visor", voice: "Quiet, precise, watchful", voicePreset: "deep-commander", effect: "Shadow veil", effectId: "shadow", effectCreatorOnly: true, design: "Original: a night-shift security warden." },
-  { id: "atlas", name: "Atlas", role: "Owner AI Assistant", tagline: "The owner's science-minded mentor — original design.", style: "Scholar-mentor, starry robes, orrery of small worlds", voice: "Thoughtful, rigorous, encouraging", voicePreset: "warm-narrator", effect: "Cosmic sparkle", effectId: "cosmic", effectCreatorOnly: false, design: "Original science-minded mentor. Owner-gated: only the owner sees this assistant's controls." },
 ];
 
 /* ---------- server character row (GET /characters) ---------- */
@@ -151,7 +151,12 @@ export default function AvatarRosterClient() {
     });
   }, []);
 
-  const addedNames = new Set(characters.map((c) => c.name.toLowerCase()));
+  // Owner-only seeded rows (the owner's assistant) never appear in
+  // this public roster, even if the server returns one.
+  const visibleCharacters = characters.filter(
+    (c) => !c.appearance?.owner_only && c.appearance?.roster_id !== "atlas"
+  );
+  const addedNames = new Set(visibleCharacters.map((c) => c.name.toLowerCase()));
 
   /** A revoked consent pauses likeness/voice use of its subject: an
    *  exact name match, a "my own" record covering your own rows, or a
@@ -248,7 +253,7 @@ export default function AvatarRosterClient() {
     <div className="space-y-6">
       <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
         <p className="text-sm text-slate-300">
-          21 original companions — each with a role, voice profile and signature effect (one of the
+          20 original companions — each with a role, voice profile and signature effect (one of the
           14 effects from the avatar customizer). No copyrighted characters: every design here is
           original. A companion never claims to be human, and likeness or voice use needs a consent
           record below — revocable at any time. Revoking pauses future use of that subject.
@@ -266,7 +271,7 @@ export default function AvatarRosterClient() {
 
       <section>
         <h2 className="text-lg font-bold text-white">Your characters</h2>
-        {characters.length === 0 ? (
+        {visibleCharacters.length === 0 ? (
           <p className="mt-2 text-sm text-slate-400">
             {rosterLive === false
               ? "Not loaded — the characters backend did not answer."
@@ -274,7 +279,7 @@ export default function AvatarRosterClient() {
           </p>
         ) : (
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {characters.map((c) => {
+            {visibleCharacters.map((c) => {
               const revoked = revokedFor(c.name);
               const persona = c.appearance?.persona;
               return (
@@ -292,7 +297,6 @@ export default function AvatarRosterClient() {
                   <p className="mt-1 text-xs text-slate-500">Saved {new Date(c.created_at).toLocaleDateString()} · {c.style_preset}</p>
                   <p className="mt-1 flex flex-wrap gap-1">
                     {c.appearance?.roster_id && <span className="badge">Starter roster</span>}
-                    {c.appearance?.owner_only && <span className="badge badge-amber">Owner-only</span>}
                   </p>
                   {revoked && (
                     <p className="mt-2 badge badge-red">{revoked.kind} use paused — consent{revoked.subject ? ` for “${revoked.subject}”` : ""} revoked {revoked.revoked_at ? new Date(revoked.revoked_at).toLocaleDateString() : ""}. Casting and voice cloning are blocked server-side until consent is granted again.</p>
@@ -311,7 +315,7 @@ export default function AvatarRosterClient() {
       <section>
         <h2 className="text-lg font-bold text-white">Starter companions — seed definitions</h2>
         <p className="mt-1 text-sm text-slate-400">
-          These 21 are the V4 starter roster as seed definitions. They become real characters on
+          These 20 are the V4 starter roster as seed definitions. They become real characters on
           your account only when you add them (or when the backend seed lands). Adding one saves a
           real row — it is not a local copy.
         </p>

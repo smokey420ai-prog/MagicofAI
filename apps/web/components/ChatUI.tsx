@@ -69,8 +69,14 @@ function BrainPanel({ brain, isOwner }: { brain: AssistantBrain; isOwner: boolea
         <div className="mt-3 space-y-3">
           {brain.fast_mode && (
             <p className="text-amber-200/90">
-              ⚡ Fast mode {brain.fast_available ? "ready" : "requested but not connected"} —{" "}
-              {brain.fast_note ?? ""}
+              ⚡ Fast mode {brain.fast_available ? "ready" : "requested but not connected"}
+              {isOwner
+                ? brain.fast_note
+                  ? ` — ${brain.fast_note}`
+                  : ""
+                : brain.fast_available
+                  ? ""
+                  : " — answers still come from the normal route."}
             </p>
           )}
           <div>
@@ -342,7 +348,9 @@ export default function ChatUI({
                 ? "Fast mode — checking availability…"
                 : fastAvailable
                   ? "Fast mode on — Gemini first (gemini-2.5-flash)"
-                  : "Fast mode — needs a Gemini key"
+                  : isOwner
+                    ? "Fast mode — needs a Gemini key"
+                    : "Fast mode — not available right now"
             }
           >
             ⚡ {fastMode ? "Fast on" : "Fast"}
@@ -364,7 +372,7 @@ export default function ChatUI({
               add a free one in <a href="/owner/keyforge" className="underline">KeyForge</a> and Fast mode will use Gemini first.
             </>
           ) : (
-            "ask the owner to add a free Gemini key in KeyForge. Answers still come from the normal route."
+            "Fast mode isn't available right now. Answers still come from the normal route."
           )}
         </div>
       )}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
 
-export const metadata = { title: "Features", description: "Gody the AI wizard, creator studios, social feed, marketplace and AI makers in one galaxy-themed platform.", alternates: { canonical: "/features" } };
+export const metadata = { title: "Features", description: "24 studios, 153 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
 
 const GROUPS = [
   {
@@ -12,13 +12,23 @@ const GROUPS = [
   },
   {
     icon: "🎨",
-    title: "Creator studios",
-    points: ["Text: stories, scripts, posts & prompts", "Image: art, posters & thumbnails", "Music, Voice (consent-gated) & Audiobook", "Video arrives in Phase 3 — storyboards today"],
+    title: "24 studios + 153 AI makers",
+    points: ["153 makers: logos, stickers, memes, wallpapers, poems, recipes, resumes & more", "Story, Image, Music, Voice, Audiobook, Comic, CGI & 3D, Game and App Builder studios", "Video Studio storyboards & scripts, Cartoon & Anime, Phone Studio and Universe Library", "Every studio saves to your Universe — talk to Gody to control it by voice"],
+  },
+  {
+    icon: "🧙",
+    title: "Companions + talk-to-talk",
+    points: ["AI 3D Companions and 2D characters with memory, chat and voice", "Speech-to-speech talk-to-talk with Gody and your companions", "Character Forge, Avatar Maker, World Maker and signature effects"],
+  },
+  {
+    icon: "🎬",
+    title: "TV, movie & crypto agents",
+    points: ["TV Show Maker: seasons, episodes, acts, scenes & storyboards", "Movie Maker and Action Clips with scripts, voiceover & trailers", "Crypto investment & trading agents on live prices — paper trading only, no real money"],
   },
   {
     icon: "🛍️",
-    title: "Marketplace",
-    points: ["Owner-published characters, voices & avatar packs", "Backgrounds, templates & LUTs with commercial license", "Instant delivery + personal library"],
+    title: "Digital Marketplace",
+    points: ["Characters, voices & avatar packs", "Backgrounds, templates & LUTs with commercial license", "Instant delivery + personal library"],
   },
   {
     icon: "🌌",
@@ -28,12 +38,7 @@ const GROUPS = [
   {
     icon: "🛡️",
     title: "Trust & safety",
-    points: ["Consent-gated voice cloning with audit trails", "AI-assisted moderation queue", "Transparent billing, cancel anytime"],
-  },
-  {
-    icon: "🛰️",
-    title: "Owner Control Center",
-    points: ["Revenue, withdrawals & analytics dashboards", "Agent operations with named roles", "Approval-gated deploys and feature flags"],
+    points: ["Consent-gated voice cloning with audit trails", "Report, block, saves & collections in the social feed", "Transparent billing, cancel anytime"],
   },
 ];
 
@@ -44,7 +49,8 @@ export default function FeaturesPage() {
       <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <h1 className="page-title text-center">Features</h1>
         <p className="mx-auto mt-2 max-w-2xl text-center text-slate-400">
-          One platform, one codebase, two role-based experiences — the User App and the Owner Control Center.
+          24 studios, 153 AI makers, companions, TV &amp; movie makers, crypto agents
+          (paper trading) and talk-to-talk Gody — all in one galaxy-themed platform.
         </p>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {GROUPS.map((g) => (

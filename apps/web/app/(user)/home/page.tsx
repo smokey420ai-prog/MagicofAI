@@ -32,13 +32,13 @@ const CATEGORIES: {
   icon: string;
   creatorOnly?: boolean;
 }[] = [
-  { href: "/tv", label: "Movie", gradient: "linear-gradient(150deg,#4c1d95 0%,#7c3aed 55%,#0f0a2e 100%)", icon: "M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm0 5h16M8 4v16M16 4v16", creatorOnly: true },
-  { href: "/videos", label: "Trailer", gradient: "linear-gradient(150deg,#831843 0%,#d946ef 55%,#1e0a2e 100%)", icon: "M6 4.5v15l13-7.5-13-7.5Z", creatorOnly: true },
+  { href: "/movies", label: "Movie", gradient: "linear-gradient(150deg,#4c1d95 0%,#7c3aed 55%,#0f0a2e 100%)", icon: "M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm0 5h16M8 4v16M16 4v16", creatorOnly: true },
+  { href: "/movies", label: "Trailer", gradient: "linear-gradient(150deg,#831843 0%,#d946ef 55%,#1e0a2e 100%)", icon: "M6 4.5v15l13-7.5-13-7.5Z", creatorOnly: true },
   { href: "/stories", label: "Story", gradient: "linear-gradient(150deg,#1e3a8a 0%,#3b82f6 50%,#22d3ee 100%)", icon: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Zm0 15V18m16 0v2.5" },
   { href: "/audiobooks", label: "Audio story", gradient: "linear-gradient(150deg,#581c87 0%,#a855f7 55%,#0f0a2e 100%)", icon: "M4 13a8 8 0 0 1 16 0M4 13v4a2 2 0 0 0 2 2h1v-7H6a2 2 0 0 0-2 1Zm16 0v4a2 2 0 0 1-2 2h-1v-7h1a2 2 0 0 1 2 1Z", creatorOnly: true },
-  { href: "/music", label: "Music video", gradient: "linear-gradient(150deg,#701a75 0%,#d946ef 50%,#312e81 100%)", icon: "M9 18V6l10-2v11.5M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm14-2.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z" },
+  { href: "/videos", label: "Music video", gradient: "linear-gradient(150deg,#701a75 0%,#d946ef 50%,#312e81 100%)", icon: "M9 18V6l10-2v11.5M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm14-2.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z", creatorOnly: true },
   { href: "/social-maker", label: "Ad video", gradient: "linear-gradient(150deg,#155e75 0%,#22d3ee 55%,#1e1b4b 100%)", icon: "M3 11v3l4 1 2 5h2l-1-5 8 3V6L8 9H3v2Zm15-4a4 4 0 0 1 0 8", creatorOnly: true },
-  { href: "/comics", label: "Comic", gradient: "linear-gradient(150deg,#9d174d 0%,#f472b6 50%,#4c1d95 100%)", icon: "M4 5h16v10H9l-5 4V5Zm4 4h8M8 9.5h8" },
+  { href: "/makers?maker=comic_page", label: "Comic", gradient: "linear-gradient(150deg,#9d174d 0%,#f472b6 50%,#4c1d95 100%)", icon: "M4 5h16v10H9l-5 4V5Zm4 4h8M8 9.5h8" },
   { href: "/learning", label: "Kids lesson", gradient: "linear-gradient(150deg,#0e7490 0%,#818cf8 55%,#7c3aed 100%)", icon: "M12 3.5 14.3 9l6 0.6-4.4 4 1.2 5.9L12 16.4l-5.1 3.1 1.2-5.9-4.4-4 6-.6L12 3.5Z" },
 ];
 
@@ -111,7 +111,7 @@ export default function HomePage() {
       if (res.conversation_id) setGodyConversationId(res.conversation_id);
       setReply(res.reply);
     } catch {
-      setReplyError("Gody couldn't be reached — try again, or open the AI Command Center.");
+      setReplyError("Gody couldn't be reached — try again, or open the Command Center below.");
     } finally {
       setSending(false);
     }
@@ -162,13 +162,30 @@ export default function HomePage() {
           </button>
         </form>
 
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link href="/command-center" className="btn-ghost btn-sm min-h-[48px]">
+            🧭 Open Command Center
+          </Link>
+          <Link href="/assistant" className="btn-ghost btn-sm min-h-[48px]">
+            🧙 Chat with Gody
+          </Link>
+          <Link href="/create" className="btn-ghost btn-sm min-h-[48px]">
+            ✨ Create anything
+          </Link>
+        </div>
+
         {reply && (
           <div className="galaxy-panel mt-4 p-5">
             <p className="text-xs font-semibold uppercase tracking-widest text-fuchsia-300">Gody</p>
             <p className="mt-2 text-sm leading-relaxed text-slate-200">{reply}</p>
-            <Link href="/assistant" className="mt-3 inline-block text-sm font-medium text-cyan-300 hover:text-cyan-200">
-              Continue in the AI Command Center →
-            </Link>
+            <span className="mt-3 flex flex-wrap gap-4">
+              <Link href="/assistant" className="text-sm font-medium text-cyan-300 hover:text-cyan-200">
+                Continue with Gody →
+              </Link>
+              <Link href="/command-center" className="text-sm font-medium text-cyan-300 hover:text-cyan-200">
+                Open Command Center →
+              </Link>
+            </span>
           </div>
         )}
         {replyError && (
@@ -190,7 +207,7 @@ export default function HomePage() {
       <section>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {CATEGORIES.map((c) => (
-            <Link key={c.label} href={c.href} className="category-tile group">
+            <Link key={`${c.href}-${c.label}`} href={c.href} className="category-tile group">
               <div className="relative flex h-32 flex-col items-start justify-between p-3.5 sm:h-36" style={{ background: c.gradient }}>
                 <span className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(255,255,255,0.28),transparent_55%)]" aria-hidden="true" />
                 <span className="relative text-white/95 drop-shadow transition-transform group-hover:scale-110">

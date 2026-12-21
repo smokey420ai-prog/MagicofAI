@@ -31,6 +31,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/assistant", label: "Assistant (Gody)", icon: "✨" },
       { href: "/agents", label: "AI Agents", icon: "🤖", creatorOnly: true, ownerOnly: true },
       { href: "/projects", label: "Project Library", icon: "📁" },
+      { href: "/universe", label: "Universe Library", icon: "🌌" },
       { href: "/analytics", label: "Analytics", icon: "📈" },
       { href: "/planning", label: "Planning", icon: "🗓️" },
       { href: "/tools", label: "Creator Tools", icon: "🧰" },
@@ -53,7 +54,10 @@ const USER_SECTIONS: NavSection[] = [
   {
     heading: "Studios",
     items: [
-      { href: "/studios", label: "All Studios", icon: "🎨" },
+      { href: "/studios", label: "All Studios (24)", icon: "🎨" },
+      { href: "/makers", label: "AI Makers (153)", icon: "✨" },
+      { href: "/wallpapers", label: "Wallpaper Maker", icon: "🌌" },
+      { href: "/phone", label: "Phone Studio", icon: "📱" },
       { href: "/stories", label: "Story Studio", icon: "📝" },
       { href: "/tv", label: "TV Show Maker", icon: "📺", creatorOnly: true },
       { href: "/tv/action-clips", label: "Action Clips", icon: "🥋", creatorOnly: true },
@@ -87,7 +91,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/trading", label: "Trading Intelligence", icon: "📈", creatorOnly: true },
       { href: "/cloudmine", label: "CloudMine", icon: "⛏️", creatorOnly: true },
       { href: "/mining", label: "Mining Center", icon: "⛏️", creatorOnly: true },
-      { href: "/marketplace", label: "Hardware Marketplace", icon: "🛍️" },
+      { href: "/marketplace", label: "Digital Marketplace", icon: "🛍️" },
       { href: "/pool", label: "Mining Pool", icon: "🏊", creatorOnly: true },
       { href: "/rig-builder", label: "Rig Builder", icon: "🔧", creatorOnly: true },
       { href: "/wallet", label: "Wallet", icon: "👛" },
@@ -118,6 +122,13 @@ const OWNER_NAV: NavItem[] = [
   { href: "/owner/keyforge", label: "KeyForge", icon: "🔑" },
   { href: "/owner/provider-keys", label: "Provider Keys (13)", icon: "🗝️" },
   { href: "/owner/free-ai", label: "Free AI", icon: "🆓" },
+  { href: "/owner/cerebras", label: "Cerebras", icon: "⚡" },
+  { href: "/owner/kimi", label: "Kimi", icon: "🌙" },
+  { href: "/owner/qwen", label: "Qwen", icon: "🐉" },
+  { href: "/owner/mcp", label: "MCP Servers", icon: "🔌" },
+  { href: "/owner/n8n", label: "n8n", icon: "🧠" },
+  { href: "/owner/sap", label: "SAP", icon: "🏢" },
+  { href: "/owner/storage", label: "Storage Manager", icon: "💾" },
   { href: "/owner/revenue", label: "Revenue", icon: "💰" },
   { href: "/owner/earnings", label: "Owner Earnings", icon: "🏆" },
   { href: "/owner/withdrawals", label: "Withdrawals", icon: "🏦" },
@@ -157,7 +168,7 @@ export default function Sidebar({
   if (section === "owner") {
     return (
       <aside className="hidden w-60 shrink-0 lg:block">
-        <nav className="glass sticky top-20 space-y-1 p-3">
+        <nav className="glass sticky top-20 max-h-[calc(100vh-7rem)] space-y-1 overflow-y-auto p-3">
           <p className="px-3.5 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
             Control Center
           </p>
