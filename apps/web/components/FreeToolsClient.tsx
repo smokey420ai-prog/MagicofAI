@@ -44,6 +44,28 @@ const QUICK: { tool: string; label: string; placeholder: string;
   { tool: "frankfurter_fx", label: "FX rates (USD)",
     placeholder: "Currencies e.g. EUR,GBP",
     params: (q) => ({ base: "USD", symbols: q || "EUR,GBP,JPY" }) },
+  { tool: "datamuse_words", label: "Rhymes / synonyms (Datamuse)",
+    placeholder: "Word…", params: (q) => ({ word: q, mode: "rhyme" }) },
+  { tool: "gutendex_books", label: "Free public-domain books",
+    placeholder: "Book or author…", params: (q) => ({ query: q }) },
+  { tool: "europe_pmc", label: "Europe PMC papers",
+    placeholder: "Research topic…", params: (q) => ({ query: q }) },
+  { tool: "itunes_search", label: "Music / apps (Apple)",
+    placeholder: "Artist, song or app…", params: (q) => ({ query: q }) },
+  { tool: "anilist_search", label: "Anime / manga (AniList)",
+    placeholder: "Title…", params: (q) => ({ query: q }) },
+  { tool: "github_repos", label: "GitHub repositories",
+    placeholder: "Repo search…", params: (q) => ({ query: q }) },
+  { tool: "crates_search", label: "Rust crates",
+    placeholder: "Crate search…", params: (q) => ({ query: q }) },
+  { tool: "census_geocoder", label: "US address → coordinates",
+    placeholder: "Street address, city, state…",
+    params: (q) => ({ address: q }) },
+  { tool: "open_trivia", label: "Trivia questions",
+    placeholder: "Leave blank, run for 5 questions",
+    params: () => ({ amount: "5" }) },
+  { tool: "mathjs_eval", label: "Math evaluator",
+    placeholder: "e.g. 2*(3+4)^2", params: (q) => ({ expression: q }) },
 ];
 
 export default function FreeToolsClient() {
@@ -84,7 +106,7 @@ export default function FreeToolsClient() {
       <h2 className="font-bold text-white">🆓 Free AI tools — connected</h2>
       <p className="mt-0.5 text-xs text-slate-400">
         {live.length} keyless tools live now (translate, grammar, Wikipedia,
-        dictionary, books, papers, maps, QR, CC media, FX and more), wired into Gody, the brain,
+        dictionary, books, papers, maps, weather, music, anime, code packages, QR, CC media, FX and more), wired into Gody, the brain,
         studios and the workforce. {pending.length} more unlock with free
         signups — keys go in Vercel env, never chat.
       </p>

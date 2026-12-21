@@ -293,6 +293,38 @@ TOOLS = [
      "small commercial use — conflicting",
      "Not routed until RAWG confirms commercial use in writing.",
      "https://rawg.io/tos_api", []),
+    # --- Dec 20 late: more keyless AI/data tools, brain-routed -------
+    ("datamuse_words", "Datamuse Word Finder (rhymes/synonyms)", "language", "keyless", "", "Free, no key until 2027, 100k req/day", "Word data from the Datamuse API; describe customer-facing use to Datamuse, add free key before 2027.", "https://www.datamuse.com/api/", ["gody", "studios", "tools", "brain"]),
+    ("gutendex_books", "Gutendex Project Gutenberg Books", "knowledge", "keyless", "", "Free, no key, public-domain catalogue", "Community-run, no SLA; books public domain in the US.", "https://gutendex.com/", ["studios", "research", "tools", "gody"]),
+    ("poetrydb_poems", "PoetryDB Public-Domain Poems", "knowledge", "keyless", "", "Free, no key", "Mostly public-domain poets; check author dates before reuse.", "https://poetrydb.org/", ["studios", "tools", "gody"]),
+    ("europe_pmc", "Europe PMC Life-Science Search", "research", "keyless", "", "Free public REST API, no key", "Abstracts keep publisher rights; cite originals.", "https://dev.europepmc.org/RestfulWebService", ["brain", "research", "gody", "tools"]),
+    ("clinical_trials", "ClinicalTrials.gov Study Search", "health", "keyless", "", "Free US NLM API, no key", "Reference only, not medical advice; never send personal health details.", "https://clinicaltrials.gov/data-api/api", ["research", "gody", "tools"]),
+    ("nws_weather", "National Weather Service Forecast + Alerts", "data", "keyless", "", "Free US government open data, no key, US only", "Descriptive User-Agent required; reasonable rate limits.", "https://www.weather.gov/documentation/services-web-API", ["gody", "tools", "brain", "promo"]),
+    ("census_geocoder", "US Census Address Geocoder", "maps", "keyless", "", "Free, no key, US addresses only", "Street addresses only; pair with NWS for US forecasts.", "https://geocoding.geo.census.gov/geocoder/", ["gody", "tools", "promo"]),
+    ("itunes_search", "Apple iTunes/App Store Search", "media", "keyless", "", "Free, no key, about 20 calls/min", "Catalogue metadata only; artwork rights stay with rights holders.", "https://affiliate.itunes.apple.com/resources/documentation/itunes-store-web-service-search-api/", ["studios", "music", "tools", "promo"]),
+    ("anilist_search", "AniList Anime/Manga Search", "media", "keyless", "", "Free public GraphQL, no key, about 30-90 req/min", "Metadata only; cover art rights stay with rights holders.", "https://docs.anilist.co/", ["studios", "tools", "gody"]),
+    ("crates_search", "crates.io Rust Package Search", "code", "keyless", "", "Free, no key", "Each crate keeps its own license.", "https://crates.io/data-access", ["workforce", "coding", "tools"]),
+    ("rubygems_search", "RubyGems Package Search", "code", "keyless", "", "Free, no key", "Each gem keeps its own license.", "https://guides.rubygems.org/rubygems-org-api/", ["workforce", "coding", "tools"]),
+    ("packagist_search", "Packagist PHP Package Search", "code", "keyless", "", "Free, no key", "Each package keeps its own license.", "https://packagist.org/apidoc", ["workforce", "coding", "tools"]),
+    ("maven_search", "Maven Central Java Package Search", "code", "keyless", "", "Free, no key", "Each artifact keeps its own license.", "https://central.sonatype.org/search/rest-api-guide/", ["workforce", "coding", "tools"]),
+    ("nuget_search", "NuGet .NET Package Search", "code", "keyless", "", "Free, no key", "Each package keeps its own license.", "https://learn.microsoft.com/en-us/nuget/api/search-query-service-resource", ["workforce", "coding", "tools"]),
+    ("dockerhub_search", "Docker Hub Image Search", "code", "keyless", "", "Free public search, no key", "Each image keeps its own license; verify before pulling.", "https://docs.docker.com/docker-hub/api/latest/", ["workforce", "coding", "tools"]),
+    ("gitlab_projects", "GitLab Public Project Search", "code", "keyless", "", "Free public API, no key, rate-limited", "Each project keeps its own license.", "https://docs.gitlab.com/ee/api/projects.html", ["workforce", "coding", "research", "tools"]),
+    ("github_repos", "GitHub Public Repository Search", "code", "keyless", "", "Free unauthenticated, search about 10 req/min per IP", "Each repo keeps its own license. Not GitHub Models (retired).", "https://docs.github.com/en/rest/search/search", ["workforce", "coding", "research", "tools"]),
+    ("orcid_search", "ORCID Researcher Search", "research", "keyless", "", "Free public API, no key", "Public profile data only; respect ORCID terms.", "https://info.orcid.org/documentation/features/public-api/", ["brain", "research", "tools"]),
+    ("ror_orgs", "ROR Research Organization Search", "research", "keyless", "", "Free, no key, CC0 data", "Credit ROR.", "https://ror.readme.io/docs/rest-api", ["brain", "research", "tools"]),
+    ("datacite_search", "DataCite DOI Search", "research", "keyless", "", "Free, no key", "Metadata CC0; datasets keep own terms.", "https://support.datacite.org/docs/api", ["brain", "research", "tools"]),
+    ("doaj_search", "DOAJ Open-Access Journal Search", "research", "keyless", "", "Free, no key", "Articles keep CC licenses; keep attribution.", "https://doaj.org/api/docs", ["brain", "research", "tools"]),
+    ("inaturalist_taxa", "iNaturalist Species Search", "data", "keyless", "", "Free, no key, fair use about 60 req/min", "Taxon data CC-licensed; credit iNaturalist.", "https://api.inaturalist.org/v1/docs/", ["gody", "tools", "research", "studios"]),
+    ("wikimedia_commons", "Wikimedia Commons Media Search", "media", "keyless", "", "Free, no key", "Per-file license; keep attribution/share-alike where required.", "https://commons.wikimedia.org/wiki/Commons:API", ["studios", "promo", "tools"]),
+    ("conceptnet_lookup", "ConceptNet Commonsense Lookup", "knowledge", "keyless", "", "Free, no key", "Data CC BY-SA: attribution + share-alike.", "https://conceptnet.io/", ["gody", "brain", "tools"]),
+    ("dbpedia_lookup", "DBpedia Entity Lookup", "knowledge", "keyless", "", "Free, no key", "Data CC BY-SA: attribution + share-alike.", "https://lookup.dbpedia.org/", ["brain", "research", "tools"]),
+    ("open_trivia", "Open Trivia Database Questions", "media", "keyless", "", "Free, no key", "Questions CC BY-SA 4.0: attribution + share-alike.", "https://opentdb.com/api_config.php", ["studios", "tools", "gody"]),
+    ("mathjs_eval", "math.js Expression Evaluator", "utilities", "keyless", "", "Free public API, no key", "Arithmetic only; allowlisted characters, capped.", "https://api.mathjs.org/", ["tools", "gody", "workforce"]),
+    ("dicebear_avatar", "DiceBear Avatar Generator (URL)", "design", "keyless", "", "Free API, no key", "Each avatar style keeps its own license; check before shipping.", "https://www.dicebear.com/how-to-use/http-api/", ["avatar", "studios", "tools"]),
+    ("picsum_photos", "Lorem Picsum Placeholder Photos", "media", "keyless", "", "Free, no key", "Placeholder photos; check photo rights before commercial hero use.", "https://picsum.photos/", ["studios", "tools", "promo"]),
+    ("chesscom_player", "Chess.com Public Player Lookup", "media", "keyless", "", "Free public API, no key, serial requests only", "Public profile data; respect fair-use.", "https://www.chess.com/news/view/published-data-api", ["tools", "gody"]),
+    ("lichess_player", "Lichess Public Player Lookup", "media", "keyless", "", "Free, no key, rate-limited", "Public profile data; respect fair-use.", "https://lichess.org/api", ["tools", "gody"]),
 ]
 
 TOOL_IDS = [t[0] for t in TOOLS]
@@ -1027,6 +1059,437 @@ def _usda(p):
             "note": "USDA public-domain reference data."}
 
 
+# --- Dec 20 late adapters: fixed endpoints only, capped results ---
+def _rows(rows, keys, limit=8):
+    return [{k: r.get(k) for k in keys} for r in (rows or [])[:limit]
+            if isinstance(r, dict)]
+
+
+def _datamuse(p):
+    word = _q(p, "word", "query", "q")
+    mode = str(p.get("mode") or "rhyme").lower()
+    param = {"rhyme": "rel_rhy", "synonym": "rel_syn",
+             "antonym": "rel_ant", "related": "ml",
+             "sounds": "sl", "spelled": "sp"}.get(mode, "rel_rhy")
+    data = _get("https://api.datamuse.com/words",
+                {param: word, "max": 12}).json()
+    return {"word": word, "mode": mode,
+            "words": _rows(data, ("word", "score"), 12),
+            "attribution": "Word data from the Datamuse API "
+                           "(https://www.datamuse.com/api/)"}
+
+
+def _gutendex(p):
+    q = _q(p, "query", "q")
+    data = _get("https://gutendex.com/books/",
+                {"search": q, "copyright": "false"}).json()
+    return {"books": [{"id": b.get("id"), "title": b.get("title"),
+                       "authors": [a.get("name") for a in
+                                   b.get("authors", [])],
+                       "languages": b.get("languages"),
+                       "download_count": b.get("download_count"),
+                       "formats": {k: v for k, v in
+                                   (b.get("formats") or {}).items()
+                                   if "text/plain" in k or "epub" in k}}
+                      for b in data.get("results", [])[:8]],
+            "note": "Project Gutenberg public-domain catalogue via Gutendex."}
+
+
+def _poetrydb(p):
+    q = _q(p, "query", "q", "title")
+    field = "author" if str(p.get("by") or "") == "author" else "title"
+    data = _get(f"https://poetrydb.org/{field}/"
+                f"{httpx.URL(q).path}").json()
+    if isinstance(data, dict):
+        return {"poems": [], "note": data.get("reason", "not found")}
+    return {"poems": [{"title": x.get("title"), "author": x.get("author"),
+                       "lines": (x.get("lines") or [])[:12],
+                       "linecount": x.get("linecount")}
+                      for x in data[:5]]}
+
+
+def _europe_pmc(p):
+    q = _q(p, "query", "q")
+    data = _get("https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+                {"query": q, "format": "json", "pageSize": 8,
+                 "resultType": "lite"}).json()
+    rows = ((data.get("resultList") or {}).get("result") or [])
+    return {"papers": _rows(rows, ("id", "title", "authorString",
+                                   "journalTitle", "pubYear", "doi",
+                                   "pmid", "isOpenAccess")),
+            "hit_count": data.get("hitCount")}
+
+
+def _clinical_trials(p):
+    q = _q(p, "query", "q", "condition")
+    data = _get("https://clinicaltrials.gov/api/v2/studies",
+                {"query.cond": q, "pageSize": 8, "format": "json",
+                 "fields": "NCTId,BriefTitle,OverallStatus,Phase,"
+                           "LeadSponsorName,StartDate"}).json()
+    out = []
+    for s in data.get("studies", [])[:8]:
+        proto = s.get("protocolSection") or {}
+        ident = proto.get("identificationModule") or {}
+        status = proto.get("statusModule") or {}
+        design = proto.get("designModule") or {}
+        sponsor = proto.get("sponsorCollaboratorsModule") or {}
+        out.append({"nct_id": ident.get("nctId"),
+                    "title": ident.get("briefTitle"),
+                    "status": status.get("overallStatus"),
+                    "phases": design.get("phases"),
+                    "sponsor": (sponsor.get("leadSponsor") or {}).get("name")})
+    return {"studies": out,
+            "note": "Reference only, not medical advice."}
+
+
+def _latlon(p):
+    lat, lon = _f(p, "lat", -90, 90), _f(p, "lon", -180, 180)
+    if lat is None or lon is None:
+        raise ValueError("lat and lon are required")
+    return lat, lon
+
+
+def _nws(p):
+    lat, lon = _latlon(p)
+    point = _get(f"https://api.weather.gov/points/{lat},{lon}").json()
+    props = point.get("properties") or {}
+    forecast_url = str(props.get("forecast") or "")
+    periods = []
+    # Only follow the forecast URL NWS itself returned on its own host.
+    if forecast_url.startswith("https://api.weather.gov/"):
+        fc = _get(forecast_url).json()
+        periods = _rows((fc.get("properties") or {}).get("periods"),
+                        ("name", "temperature", "temperatureUnit",
+                         "shortForecast", "windSpeed", "windDirection"), 6)
+    alerts = _get("https://api.weather.gov/alerts/active",
+                  {"point": f"{lat},{lon}"}).json()
+    return {"place": ((props.get("relativeLocation") or {})
+                      .get("properties") or {}),
+            "forecast": periods,
+            "alerts": [{"event": (f.get("properties") or {}).get("event"),
+                        "headline": (f.get("properties") or {}).get("headline"),
+                        "severity": (f.get("properties") or {}).get("severity")}
+                       for f in alerts.get("features", [])[:6]],
+            "attribution": "National Weather Service (weather.gov)"}
+
+
+def _census_geo(p):
+    address = _q(p, "address", "query", "q")
+    data = _get("https://geocoding.geo.census.gov/geocoder/locations/"
+                "onelineaddress",
+                {"address": address, "benchmark": "Public_AR_Current",
+                 "format": "json"}).json()
+    matches = ((data.get("result") or {}).get("addressMatches") or [])
+    return {"matches": [{"address": x.get("matchedAddress"),
+                         "lon": (x.get("coordinates") or {}).get("x"),
+                         "lat": (x.get("coordinates") or {}).get("y")}
+                        for x in matches[:5]],
+            "attribution": "US Census Bureau geocoder"}
+
+
+def _itunes(p):
+    q = _q(p, "query", "q", "term")
+    media = str(p.get("media") or "all")
+    if media not in ("all", "music", "movie", "podcast", "software",
+                     "ebook", "tvShow", "audiobook"):
+        media = "all"
+    data = _get("https://itunes.apple.com/search",
+                {"term": q, "media": media, "limit": 8}).json()
+    return {"results": _rows(data.get("results"),
+                             ("trackName", "collectionName", "artistName",
+                              "kind", "primaryGenreName", "releaseDate",
+                              "trackViewUrl", "artworkUrl100"))}
+
+
+def _anilist(p):
+    q = _q(p, "query", "q")
+    kind = "MANGA" if str(p.get("kind") or "").lower() == "manga" else "ANIME"
+    query = ("query($s:String,$t:MediaType){Page(perPage:8){"
+             "media(search:$s,type:$t){id title{romaji english} "
+             "format status episodes chapters averageScore genres "
+             "siteUrl}}}")
+    r = httpx.post("https://graphql.anilist.co",
+                   json={"query": query,
+                         "variables": {"s": q, "t": kind}},
+                   headers=_UA, timeout=20)
+    if r.status_code != 200:
+        raise RuntimeError(f"AniList HTTP {r.status_code}")
+    media = (((r.json().get("data") or {}).get("Page") or {})
+             .get("media") or [])
+    return {"results": [{"id": x.get("id"),
+                         "title": (x.get("title") or {}).get("english")
+                         or (x.get("title") or {}).get("romaji"),
+                         "format": x.get("format"),
+                         "status": x.get("status"),
+                         "episodes": x.get("episodes"),
+                         "chapters": x.get("chapters"),
+                         "score": x.get("averageScore"),
+                         "genres": x.get("genres"),
+                         "url": x.get("siteUrl")} for x in media]}
+
+
+def _crates(p):
+    q = _q(p, "query", "q")
+    data = _get("https://crates.io/api/v1/crates",
+                {"q": q, "per_page": 8}).json()
+    return {"crates": _rows(data.get("crates"),
+                            ("name", "description", "max_version",
+                             "downloads", "homepage", "repository"))}
+
+
+def _rubygems(p):
+    q = _q(p, "query", "q")
+    data = _get("https://rubygems.org/api/v1/search.json",
+                {"query": q}).json()
+    return {"gems": _rows(data, ("name", "version", "info", "downloads",
+                                 "homepage_uri", "source_code_uri"))}
+
+
+def _packagist(p):
+    q = _q(p, "query", "q")
+    data = _get("https://packagist.org/search.json",
+                {"q": q, "per_page": 8}).json()
+    return {"packages": _rows(data.get("results"),
+                              ("name", "description", "downloads",
+                               "favers", "repository", "url"))}
+
+
+def _maven(p):
+    q = _q(p, "query", "q")
+    data = _get("https://search.maven.org/solrsearch/select",
+                {"q": q, "rows": 8, "wt": "json"}).json()
+    docs = ((data.get("response") or {}).get("docs") or [])
+    return {"artifacts": _rows(docs, ("id", "g", "a", "latestVersion",
+                                      "repositoryId", "timestamp"))}
+
+
+def _nuget(p):
+    q = _q(p, "query", "q")
+    data = _get("https://azuresearch-usnc.nuget.org/query",
+                {"q": q, "take": 8}).json()
+    return {"packages": _rows(data.get("data"),
+                              ("id", "version", "description",
+                               "totalDownloads", "projectUrl"))}
+
+
+def _dockerhub(p):
+    q = _q(p, "query", "q")
+    data = _get("https://hub.docker.com/v2/search/repositories/",
+                {"query": q, "page_size": 8}).json()
+    return {"images": _rows(data.get("results"),
+                            ("repo_name", "short_description", "pull_count",
+                             "star_count", "is_official"))}
+
+
+def _gitlab(p):
+    q = _q(p, "query", "q")
+    data = _get("https://gitlab.com/api/v4/projects",
+                {"search": q, "per_page": 8, "visibility": "public",
+                 "order_by": "star_count", "sort": "desc"}).json()
+    return {"projects": _rows(data, ("name", "path_with_namespace",
+                                     "description", "star_count",
+                                     "forks_count", "web_url",
+                                     "last_activity_at"))}
+
+
+def _github_repos(p):
+    q = _q(p, "query", "q")
+    data = _get("https://api.github.com/search/repositories",
+                {"q": q, "per_page": 8, "sort": "stars"}).json()
+    return {"repositories": [{"name": x.get("full_name"),
+                              "description": x.get("description"),
+                              "stars": x.get("stargazers_count"),
+                              "language": x.get("language"),
+                              "license": (x.get("license") or {}).get("spdx_id"),
+                              "url": x.get("html_url")}
+                             for x in data.get("items", [])[:8]],
+            "total": data.get("total_count")}
+
+
+def _orcid(p):
+    q = _q(p, "query", "q", "name")
+    r = httpx.get("https://pub.orcid.org/v3.0/search/",
+                  params={"q": q, "rows": 8},
+                  headers={**_UA, "Accept": "application/json"},
+                  timeout=20)
+    if r.status_code != 200:
+        raise RuntimeError(f"ORCID HTTP {r.status_code}")
+    data = r.json()
+    return {"researchers": [{"orcid": x.get("orcid-identifier", {})
+                             .get("path") if isinstance(
+                                 x.get("orcid-identifier"), dict) else None}
+                            for x in data.get("result", [])[:8]],
+            "total": data.get("num-found")}
+
+
+def _ror(p):
+    q = _q(p, "query", "q")
+    data = _get("https://api.ror.org/organizations",
+                {"query": q}).json()
+    out = []
+    for x in data.get("items", [])[:8]:
+        names = x.get("names") or []
+        label = next((n.get("value") for n in names
+                      if "ror_display" in (n.get("types") or [])), None) \
+            or (names[0].get("value") if names else x.get("name"))
+        out.append({"id": x.get("id"), "name": label,
+                    "types": x.get("types"),
+                    "country": ((x.get("locations") or [{}])[0]
+                                .get("geonames_details") or {})
+                    .get("country_name")})
+    return {"organizations": out, "attribution": "ROR (CC0)"}
+
+
+def _datacite(p):
+    q = _q(p, "query", "q")
+    data = _get("https://api.datacite.org/dois",
+                {"query": q, "page[size]": 8}).json()
+    out = []
+    for x in data.get("data", [])[:8]:
+        a = x.get("attributes") or {}
+        titles = a.get("titles") or []
+        out.append({"doi": a.get("doi"),
+                    "title": titles[0].get("title") if titles else None,
+                    "publisher": a.get("publisher"),
+                    "year": a.get("publicationYear"),
+                    "url": a.get("url")})
+    return {"works": out}
+
+
+def _doaj(p):
+    q = _q(p, "query", "q")
+    data = _get(f"https://doaj.org/api/search/articles/"
+                f"{httpx.URL(q).path}", {"pageSize": 8}).json()
+    out = []
+    for x in data.get("results", [])[:8]:
+        b = x.get("bibjson") or {}
+        out.append({"title": b.get("title"), "year": b.get("year"),
+                    "journal": (b.get("journal") or {}).get("title"),
+                    "doi": next((i.get("id") for i in b.get("identifier", [])
+                                 if i.get("type") == "doi"), None)})
+    return {"articles": out}
+
+
+def _inaturalist(p):
+    q = _q(p, "query", "q")
+    data = _get("https://api.inaturalist.org/v1/taxa",
+                {"q": q, "per_page": 8}).json()
+    return {"species": _rows(data.get("results"),
+                             ("id", "name", "preferred_common_name", "rank",
+                              "iconic_taxon_name", "observations_count")),
+            "attribution": "iNaturalist"}
+
+
+def _commons(p):
+    q = _q(p, "query", "q")
+    data = _get("https://commons.wikimedia.org/w/api.php",
+                {"action": "query", "format": "json", "list": "search",
+                 "srnamespace": 6, "srsearch": q, "srlimit": 8}).json()
+    rows = ((data.get("query") or {}).get("search") or [])
+    return {"files": [{"title": x.get("title"),
+                       "url": "https://commons.wikimedia.org/wiki/"
+                              + str(x.get("title", "")).replace(" ", "_")}
+                      for x in rows],
+            "note": "Check each file license on its Commons page."}
+
+
+def _conceptnet(p):
+    term = re.sub(r"[^A-Za-z0-9 _-]", "", _q(p, "word", "query", "q"))
+    slug = term.strip().lower().replace(" ", "_")[:80]
+    data = _get(f"https://api.conceptnet.io/c/en/{slug}",
+                {"limit": 12}).json()
+    edges = []
+    for e in data.get("edges", [])[:12]:
+        edges.append({
+            "relation": (e.get("rel") or {}).get("label"),
+            "start": (e.get("start") or {}).get("label"),
+            "end": (e.get("end") or {}).get("label"),
+            "weight": e.get("weight")})
+    return {"term": term, "edges": edges,
+            "attribution": "ConceptNet, CC BY-SA"}
+
+
+def _dbpedia(p):
+    q = _q(p, "query", "q")
+    data = _get("https://lookup.dbpedia.org/api/search",
+                {"query": q, "maxResults": 8, "format": "JSON"}).json()
+    docs = data.get("docs") or data.get("results") or []
+    out = []
+    for x in docs[:8]:
+        def first(v):
+            return v[0] if isinstance(v, list) and v else v
+        out.append({"label": first(x.get("label")),
+                    "comment": str(first(x.get("comment")) or "")[:240],
+                    "resource": first(x.get("resource"))})
+    return {"entities": out, "attribution": "DBpedia, CC BY-SA"}
+
+
+def _trivia(p):
+    amount = int(_f(p, "amount", 1, 10, 5) or 5)
+    data = _get("https://opentdb.com/api.php",
+                {"amount": amount, "type": "multiple"}).json()
+    return {"questions": _rows(data.get("results"),
+                               ("category", "difficulty", "question",
+                                "correct_answer", "incorrect_answers"), 10),
+            "attribution": "Open Trivia Database, CC BY-SA 4.0"}
+
+
+def _mathjs(p):
+    expr = _q(p, "expression", "expr", "query", "q")[:160]
+    if not re.fullmatch(r"[0-9+\-*/().,%^ sqrtabsincoetanlogexpPIe]+", expr):
+        raise ValueError("expression has characters outside the "
+                         "arithmetic allowlist")
+    data = _get("https://api.mathjs.org/v4/", {"expr": expr}).text
+    return {"expression": expr, "result": data.strip()[:200]}
+
+
+def _dicebear(p):
+    seed = re.sub(r"[^A-Za-z0-9 _-]", "", str(p.get("seed") or "Gody"))[:40]
+    style = str(p.get("style") or "bottts-neutral")
+    if style not in ("bottts-neutral", "identicon", "initials",
+                     "shapes", "rings", "glass"):
+        style = "bottts-neutral"
+    from urllib.parse import quote
+    return {"seed": seed, "style": style,
+            "svg_url": f"https://api.dicebear.com/9.x/{style}/svg"
+                       f"?seed={quote(seed)}",
+            "note": "Check the style license before shipping."}
+
+
+def _picsum(p):
+    page = int(_f(p, "page", 1, 100, 1) or 1)
+    data = _get("https://picsum.photos/v2/list",
+                {"page": page, "limit": 8}).json()
+    return {"photos": _rows(data, ("id", "author", "width", "height",
+                                   "url", "download_url"))}
+
+
+def _chesscom(p):
+    user = re.sub(r"[^A-Za-z0-9_-]", "", _q(p, "username", "query", "q"))
+    data = _get(f"https://api.chess.com/pub/player/{user.lower()}").json()
+    stats = _get(f"https://api.chess.com/pub/player/{user.lower()}"
+                 "/stats").json()
+    return {"player": {k: data.get(k) for k in
+                       ("username", "name", "title", "country",
+                        "followers", "url", "joined", "last_online")},
+            "ratings": {k: (stats.get(k) or {}).get("last", {}).get("rating")
+                        for k in ("chess_rapid", "chess_blitz",
+                                  "chess_bullet", "chess_daily")}}
+
+
+def _lichess(p):
+    user = re.sub(r"[^A-Za-z0-9_-]", "", _q(p, "username", "query", "q"))
+    data = _get(f"https://lichess.org/api/user/{user}").json()
+    perfs = data.get("perfs") or {}
+    return {"player": {k: data.get(k) for k in
+                       ("id", "username", "title", "url", "createdAt",
+                        "seenAt", "playTime")},
+            "ratings": {k: (perfs.get(k) or {}).get("rating")
+                        for k in ("rapid", "blitz", "bullet",
+                                  "classical", "puzzle")}}
+
+
+
 _IMPL = {
     "mymemory_translate": _mymemory,
     "languagetool_check": _languagetool,
@@ -1075,4 +1538,21 @@ _IMPL = {
     "nasa_apod": _nasa,
     "openaq_air": _openaq,
     "usda_fooddata": _usda,
+    # Dec 20 late keyless
+    "datamuse_words": _datamuse, "gutendex_books": _gutendex,
+    "poetrydb_poems": _poetrydb, "europe_pmc": _europe_pmc,
+    "clinical_trials": _clinical_trials, "nws_weather": _nws,
+    "census_geocoder": _census_geo, "itunes_search": _itunes,
+    "anilist_search": _anilist, "crates_search": _crates,
+    "rubygems_search": _rubygems, "packagist_search": _packagist,
+    "maven_search": _maven, "nuget_search": _nuget,
+    "dockerhub_search": _dockerhub, "gitlab_projects": _gitlab,
+    "github_repos": _github_repos, "orcid_search": _orcid,
+    "ror_orgs": _ror, "datacite_search": _datacite,
+    "doaj_search": _doaj, "inaturalist_taxa": _inaturalist,
+    "wikimedia_commons": _commons, "conceptnet_lookup": _conceptnet,
+    "dbpedia_lookup": _dbpedia, "open_trivia": _trivia,
+    "mathjs_eval": _mathjs, "dicebear_avatar": _dicebear,
+    "picsum_photos": _picsum, "chesscom_player": _chesscom,
+    "lichess_player": _lichess,
 }

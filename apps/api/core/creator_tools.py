@@ -267,3 +267,188 @@ def reference_data() -> dict:
         "reference_bitrates_mbps": REFERENCE_BITRATES_Mbps,
         "resolutions": {k: {"width": w, "height": h} for k, (w, h) in RESOLUTIONS.items()},
     }
+
+
+# ------------------------------------------- Dec 20 late non-AI tools
+import datetime as _dt
+import re as _re
+import unicodedata as _ud
+
+
+def slugify_text(text: str) -> dict:
+    """URL-safe slug from any title (deterministic, local)."""
+    norm = _ud.normalize("NFKD", str(text)).encode("ascii", "ignore")
+    slug = _re.sub(r"[^a-z0-9]+", "-", norm.decode().lower()).strip("-")
+    return {"slug": slug[:120] or "untitled"}
+
+
+def hashtag_builder(text: str, limit: int = 12) -> dict:
+    """Hashtags from keywords in a caption/title (local rules)."""
+    words = _re.findall(r"[A-Za-z][A-Za-z0-9]{2,}", str(text))
+    seen, tags = set(), []
+    for w in words:
+        tag = "#" + w[0].upper() + w[1:]
+        if tag.lower() not in seen:
+            seen.add(tag.lower()); tags.append(tag)
+        if len(tags) >= max(1, min(30, int(limit))):
+            break
+    return {"hashtags": tags, "joined": " ".join(tags)}
+
+
+def reading_time(text: str, words_per_minute: int = 200) -> dict:
+    words = len(_re.findall(r"\S+", str(text)))
+    wpm = max(50, min(600, int(words_per_minute)))
+    minutes = words / wpm
+    return {"words": words, "words_per_minute": wpm,
+            "minutes": round(minutes, 2),
+            "display": f"{max(1, round(minutes))} min read" if words else "0 min"}
+
+
+def text_case(text: str) -> dict:
+    t = str(text)[:2000]
+    return {"upper": t.upper(), "lower": t.lower(),
+            "title": t.title(), "sentence": t.capitalize(),
+            "slug": slugify_text(t)["slug"]}
+
+
+def password_strength(password: str) -> dict:
+    """Strength estimate only — the password is never echoed/stored."""
+    pw = str(password)
+    classes = sum(bool(_re.search(p, pw)) for p in
+                  (r"[a-z]", r"[A-Z]", r"\d", r"[^A-Za-z0-9]"))
+    score = min(4, (len(pw) >= 8) + (len(pw) >= 12)
+                + (classes >= 3) + (len(pw) >= 16 and classes == 4))
+    return {"length": len(pw), "character_classes": classes,
+            "score_0_4": int(score),
+            "label": ["very weak", "weak", "fair", "strong",
+                      "very strong"][int(score)],
+            "note": "Estimate only; use a password manager + unique "
+                    "passwords. Nothing was stored."}
+
+
+def aspect_ratio_calculator(width: float, height: float,
+                            target_width: float = 0) -> dict:
+    if width <= 0 or height <= 0:
+        raise ValueError("width and height must be positive")
+    g = math.gcd(int(width), int(height)) if float(width).is_integer() \
+        and float(height).is_integer() else 1
+    out = {"width": width, "height": height,
+           "ratio": f"{width / g:g}:{height / g:g}",
+           "decimal": round(width / height, 4),
+           "orientation": "landscape" if width > height else
+           "portrait" if height > width else "square"}
+    if target_width > 0:
+        out["target_width"] = target_width
+        out["target_height"] = round(target_width * height / width, 2)
+    return out
+
+
+def percentage_calculator(value: float, percent: float) -> dict:
+    return {"value": value, "percent": percent,
+            "percent_of_value": round(value * percent / 100, 4),
+            "value_plus_percent": round(value * (1 + percent / 100), 4),
+            "value_minus_percent": round(value * (1 - percent / 100), 4)}
+
+
+def loan_estimate(principal: float, annual_rate_percent: float,
+                  months: int) -> dict:
+    """Fixed-rate amortized payment estimate (not financial advice)."""
+    if principal <= 0 or months <= 0 or annual_rate_percent < 0:
+        raise ValueError("principal/months positive, rate >= 0")
+    r = annual_rate_percent / 100 / 12
+    pay = principal / months if r == 0 else \
+        principal * r / (1 - (1 + r) ** -months)
+    return {"principal": principal, "annual_rate_percent": annual_rate_percent,
+            "months": int(months), "monthly_payment": round(pay, 2),
+            "total_paid": round(pay * months, 2),
+            "total_interest": round(pay * months - principal, 2),
+            "note": "Estimate only, not financial advice."}
+
+
+def bmi_estimate(weight_kg: float, height_cm: float) -> dict:
+    if weight_kg <= 0 or height_cm <= 0:
+        raise ValueError("weight and height must be positive")
+    bmi = weight_kg / (height_cm / 100) ** 2
+    label = ("underweight" if bmi < 18.5 else "healthy range"
+             if bmi < 25 else "overweight" if bmi < 30 else "obese range")
+    return {"bmi": round(bmi, 1), "category": label,
+            "note": "Screening estimate only, not medical advice."}
+
+
+def _rgb(hex_color: str):
+    h = str(hex_color).strip().lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    if len(h) != 6 or any(c not in "0123456789abcdefABCDEF" for c in h):
+        raise ValueError("hex colors must be like '#7c3aed'")
+    return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+
+def color_contrast(foreground: str, background: str) -> dict:
+    """WCAG 2.x contrast ratio + AA/AAA pass flags."""
+    def lum(rgb):
+        vals = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+                for c in rgb]
+        return 0.2126 * vals[0] + 0.7152 * vals[1] + 0.0722 * vals[2]
+    l1, l2 = sorted((lum(_rgb(foreground)), lum(_rgb(background))),
+                    reverse=True)
+    ratio = (l1 + 0.05) / (l2 + 0.05)
+    return {"foreground": foreground, "background": background,
+            "contrast_ratio": round(ratio, 2),
+            "aa_normal_text": ratio >= 4.5, "aa_large_text": ratio >= 3,
+            "aaa_normal_text": ratio >= 7}
+
+
+def gradient_css(start_hex: str, end_hex: str, angle_degrees: int = 135) -> dict:
+    _rgb(start_hex); _rgb(end_hex)
+    angle = int(angle_degrees) % 360
+    css = (f"background: linear-gradient({angle}deg, "
+           f"{start_hex.lower()}, {end_hex.lower()});")
+    return {"css": css, "angle_degrees": angle}
+
+
+def timestamp_convert(unix_seconds: float) -> dict:
+    ts = float(unix_seconds)
+    if not -62135596800 <= ts <= 253402300799:
+        raise ValueError("timestamp out of supported range")
+    dt = _dt.datetime.fromtimestamp(ts, tz=_dt.timezone.utc)
+    return {"unix_seconds": ts, "utc_iso": dt.isoformat(),
+            "utc_display": dt.strftime("%Y-%m-%d %H:%M:%S UTC")}
+
+
+_ROMAN = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
+          (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
+          (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+
+
+def roman_numeral(number: int) -> dict:
+    n = int(number)
+    if not 1 <= n <= 3999:
+        raise ValueError("number must be 1..3999")
+    out, rest = "", n
+    for value, glyph in _ROMAN:
+        while rest >= value:
+            out += glyph; rest -= value
+    return {"number": n, "roman": out}
+
+
+def social_length_check(text: str) -> dict:
+    n = len(str(text))
+    limits = {"x_post": 280, "instagram_caption": 2200,
+              "tiktok_caption": 2200, "youtube_title": 100,
+              "youtube_description": 5000, "linkedin_post": 3000}
+    return {"characters": n,
+            "fits": {k: n <= v for k, v in limits.items()},
+            "limits": limits,
+            "note": "Platform limits change; verify before posting."}
+
+
+def username_ideas(seed: str, limit: int = 10) -> dict:
+    base = slugify_text(seed)["slug"].replace("-", "")
+    if not base:
+        raise ValueError("seed needs letters or numbers")
+    suffixes = ["", "ai", "creates", "studio", "magic", "official",
+                "daily", "lab", "world", "hq"]
+    ideas = [(base + s)[:30] for s in suffixes]
+    return {"ideas": ideas[:max(1, min(10, int(limit)))],
+            "note": "Availability not checked; verify on each platform."}

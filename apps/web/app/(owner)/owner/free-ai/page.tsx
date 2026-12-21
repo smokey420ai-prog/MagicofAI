@@ -11,7 +11,7 @@ export default function FreeAiPage(){
   <p className="page-sub">Models, tools, automation, SAP/n8n free paths. Trial credits labeled fallback-only; paid excluded.</p></div>
   <section className="galaxy-panel p-5"><h2 className="font-bold text-white">🗝️ 13 provider keys verified Dec 20, 2026 — paste pending</h2>
   <p className="text-sm text-amber-300">Resend, Exa, SiliconFlow, Z.ai, Gonka, Agnes, TinyFish, Diffbot, Linkup, You.com, Speechmatics, Requesty, and Soniox were all proven working through their connectors, but none is in the app until its env name is pasted into Vercel magic-of-ai-api (Production).</p>
-  <p className="mt-2 text-sm"><Link href="/owner/provider-keys" className="text-fuchsia-300 underline">Open Provider Keys — env names, spend guards, and paste state for all 13 →</Link></p></section>
+  <p className="mt-2 text-sm"><Link href="/owner/provider-keys" className="text-fuchsia-300 underline">Open Provider Keys — env names, spend guards, and paste state for all 14 →</Link></p></section>
   {c && <><section className="galaxy-panel p-5"><h2 className="font-bold text-white">{c.count} free entries in this sweep</h2>
   <p className="text-sm text-amber-300">{c.honest}</p>
   <p className="text-sm text-slate-400">Excluded paid: {c.excluded_paid.join(" · ")}</p></section>

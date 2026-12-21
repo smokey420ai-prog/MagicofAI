@@ -70,7 +70,10 @@ CAPABILITIES: dict[str, tuple[str, str]] = {
 # in the gateway; these run simultaneously through the brain.
 SEARCH_TOOLS = ("wikipedia", "duckduckgo_answers", "wikidata",
                 "crossref", "semantic_scholar", "arxiv",
-                "openlibrary", "dictionary")
+                "openlibrary", "dictionary", "europe_pmc",
+                "gutendex_books", "conceptnet_lookup",
+                "dbpedia_lookup", "hackernews_search",
+                "openalex_works", "pubmed_search")
 
 NONAI_TOOLS = {
     "video_bitrate": creator_tools.video_bitrate_estimator,
@@ -82,6 +85,22 @@ NONAI_TOOLS = {
     "music_scale": creator_tools.music_scale,
     "music_chord": creator_tools.music_chord,
     "reference": creator_tools.reference_data,
+    # Dec 20 late non-AI tools (local, deterministic, $0)
+    "slugify": creator_tools.slugify_text,
+    "hashtags": creator_tools.hashtag_builder,
+    "reading_time": creator_tools.reading_time,
+    "text_case": creator_tools.text_case,
+    "password_strength": creator_tools.password_strength,
+    "aspect_ratio": creator_tools.aspect_ratio_calculator,
+    "percentage": creator_tools.percentage_calculator,
+    "loan_estimate": creator_tools.loan_estimate,
+    "bmi_estimate": creator_tools.bmi_estimate,
+    "color_contrast": creator_tools.color_contrast,
+    "gradient_css": creator_tools.gradient_css,
+    "timestamp_convert": creator_tools.timestamp_convert,
+    "roman_numeral": creator_tools.roman_numeral,
+    "social_length": creator_tools.social_length_check,
+    "username_ideas": creator_tools.username_ideas,
 }
 
 
