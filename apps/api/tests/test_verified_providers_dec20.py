@@ -183,3 +183,35 @@ def test_voice_status_soniox_guard(monkeypatch):
     assert status["stt_provider"] != "soniox"  # key alone never routes
     env["SPEECHMATICS_API_KEY"] = "k"
     assert voice.voice_status()["stt_provider"] == "speechmatics"
+
+
+def test_aihubmix_verified_and_slots_never_routed():
+    from core.free_lanes import LANES, SLOTS
+    from core import kimi_k2
+    lane = next(l for l in LANES if l[0] == "aihubmix")
+    assert [m for m, _ in lane[7]] == ["coding-glm-5.3-free"]
+    assert "VERIFIED Dec 20, 2026" in lane[5]
+    catalog = {(m["provider"], m["model"]) for m in free_models.FREE_MODELS}
+    assert ("aihubmix", "coding-glm-5.3-free") in catalog
+    assert not any(m == "coding-kimi-k3-free" for _, m in catalog)
+    assert all(r["provider"] != "aihubmix" for r in kimi_k2.FREE_ROUTES)
+    # Mistral/Novita: slots only, never lanes/adapters/models
+    slot_names = {s[0] for s in SLOTS}
+    assert {"mistral", "novita"} <= slot_names
+    assert not ({"mistral", "novita"} & {l[0] for l in LANES})
+    assert not ({"mistral", "novita"} & {m["provider"] for m in free_models.FREE_MODELS})
+    # KeyForge/registry/health complete for all three
+    covered = set(credential_env_vars())
+    assert {"AIHUBMIX_API_KEY", "MISTRAL_API_KEY", "NOVITA_API_KEY"} <= covered
+    cat = {c["provider"] for c in CATALOG}
+    assert {"aihubmix", "mistral", "novita"} <= cat
+    assert {"aihubmix", "mistral", "novita"} <= set(REGISTRY)
+    assert "aihubmix" in _TESTERS and "aihubmix" in key_health.BRAIN_KEYS
+    # GitHub Models retired: catalog history only, never a lane/model
+    from core.free_ai_sweep import _ROWS, chat as sweep_chat
+    gh = next(s for s in _ROWS if s[0] == "github_models")
+    assert sweep_chat("github_models", "x", "hi")["state"] == "retired"
+    assert sweep_chat("novita", "x", "hi")["state"] == "paid_no_free"
+    assert sweep_chat("mistral", "x", "hi")["state"] == "paid_no_free"
+    assert gh[3] == "retired" and "do not paste" in gh[7]
+    assert "github_models" not in {l[0] for l in LANES}

@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = { title: "Provider Keys — Verified Dec 20" };
 
 /**
- * Owner-only ledger for the 13 provider keys verified through secure-entry
+ * Owner-only ledger for the 14 provider keys verified through secure-entry
  * connectors on Dec 20, 2026 (evening key session).
  *
  * Honest state, as of that session: every key below was proven working
@@ -136,22 +136,30 @@ const PROVIDERS: Provider[] = [
     spendGuard: "Metered, so fallback only behind the established STT routes. Cap usage to the free/metered allowance; no top-up, no paid plan.",
     wiring: "Wired in API (config, KeyForge, STT chain) under SONIOX_API_KEY; metered guard: never routes unless SONIOX_METERED_ENABLED=true is set after spending approval.",
   },
+  {
+    name: "AIHubMix",
+    env: "AIHUBMIX_API_KEY",
+    use: "Model lane — verified free GLM, fallback only",
+    verified: "Verified Dec 20, 2026 — 444 models listed, coding-glm-5.3-free chat OK, no top-up. coding-kimi-k3-free is NOT in the live catalog (403) and was removed.",
+    spendGuard: "Fallback only; free quota depth unproven (trial vs $1-unlock sources conflict). Only coding-glm-5.3-free is routed; never top up.",
+    wiring: "Wired in API (lane adapter, KeyForge, registry, key-health).",
+  },
 ];
 
 export default function ProviderKeysPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">🗝️ Provider Keys — 13 Verified Dec 20</h1>
+        <h1 className="page-title">🗝️ Provider Keys — 14 Verified Dec 20</h1>
         <p className="page-sub">
-          The 13 keys proven working in the Dec 20, 2026 evening key session:
+          The 14 keys proven working in the Dec 20, 2026 evening key session:
           env names, what each one proved, its spend guard, and its paste state.
           Owner-only. No key values here, ever — names and status only.
         </p>
       </div>
 
       <section className="galaxy-panel p-5">
-        <h2 className="font-bold text-white">⏳ All 13 are paste-pending — verified ≠ in the app</h2>
+        <h2 className="font-bold text-white">⏳ All 14 are paste-pending — verified ≠ in the app</h2>
         <p className="mt-2 text-sm text-amber-300">
           Each key below was verified through its secure-entry connector on
           Dec 20, 2026, but a Dec 20 evening audit found none of them in
@@ -181,7 +189,7 @@ export default function ProviderKeysPage() {
         <p className="mt-2 text-sm text-slate-400">
           Not in this list on purpose: Deepgram and Gladia keys were still
           rejected (401) after fresh keys on Dec 20 — do not paste them.
-          Rev AI was skipped (email not accepted). See also{" "}
+          Rev AI was skipped (email not accepted). Also do not paste: Mistral (402, no free API), Novita ($0 balance), GitHub Models (retired Jul 30, 2026) — all slot/catalog only in KeyForge, never routed. See also{" "}
           <Link href="/owner/free-ai" className="text-fuchsia-300 underline">
             Free AI
           </Link>{" "}

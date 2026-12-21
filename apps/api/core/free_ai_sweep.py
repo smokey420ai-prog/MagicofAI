@@ -16,7 +16,7 @@ from core.config import env_or_setting as env
 _ROWS = [
  # LLM / model APIs (OpenAI-compatible adapter wired, key-pending)
  ("deepinfra","DeepInfra","llm_api","trial_credits","signup credits, then pay-per-token","DEEPINFRA_API_KEY","https://api.deepinfra.com/v1/openai","trial fallback only"),
- ("novita","Novita AI","llm_api","trial_credits","signup credits for LLM/image/video APIs","NOVITA_API_KEY","https://api.novita.ai/v3/openai","trial fallback only"),
+ ("novita","Novita AI","llm_api","paid_no_free","REJECTED Dec 20, 2026: $0 balance, no trial credit, chat 403","NOVITA_API_KEY","https://api.novita.ai/v3/openai","slot only, never routed, do not paste/top up"),
  ("hyperbolic","Hyperbolic","llm_api","trial_credits","free credits on signup","HYPERBOLIC_API_KEY","https://api.hyperbolic.xyz/v1","trial fallback only"),
  ("nebius","Nebius AI Studio","llm_api","trial_credits","trial credits for open models","NEBIUS_API_KEY","https://api.studio.nebius.com/v1","trial fallback only"),
  ("together","Together AI","llm_api","trial_credits","signup credits (card may be required)","TOGETHER_API_KEY","https://api.together.xyz/v1","James decides on card gate"),
@@ -24,14 +24,14 @@ _ROWS = [
  ("featherless","Featherless AI","llm_api","trial_credits","trial access to open models","FEATHERLESS_API_KEY","https://api.featherless.ai/v1","trial fallback only"),
  ("stepfun","StepFun (Step models)","llm_api","free_tier_limited","free quota tiers on StepFun platform","STEPFUN_API_KEY","https://api.stepfun.com/v1","verify region/terms"),
  ("minimax","MiniMax","llm_api","trial_credits","trial credits; text/voice/video models","MINIMAX_API_KEY","https://api.minimax.io/v1","trial fallback only"),
- ("moonshot","Moonshot AI (Kimi K2)","llm_api","paid_no_free","NO free tier Dec 20 2026: $1 min recharge; K2 retiring late Dec 2026","MOONSHOT_API_KEY","https://api.moonshot.ai/v1","spend-guarded slot, never routed without James approving spending; free Kimi via grexlabs kimi-k4:free + aihubmix coding-kimi-k3-free"),
+ ("moonshot","Moonshot AI (Kimi K2)","llm_api","paid_no_free","NO free tier Dec 20 2026: $1 min recharge; K2 retiring late Dec 2026","MOONSHOT_API_KEY","https://api.moonshot.ai/v1","spend-guarded slot, never routed without James approving spending; free Kimi via grexlabs kimi-k4:free only (AIHubMix coding-kimi-k3-free absent/403 Dec 20)"),
  ("atlascloud","Atlas Cloud","llm_api","trial_credits","signup credits, many models","ATLASCLOUD_API_KEY","https://api.atlascloud.ai/v1","trial fallback only"),
  ("gmicloud","GMI Cloud","llm_api","trial_credits","signup credits","GMI_CLOUD_API_KEY","https://api.gmi-serving.com/v1","trial fallback only"),
  ("parasail","Parasail","llm_api","trial_credits","trial inference credits","PARASAIL_API_KEY","https://api.parasail.io/v1","trial fallback only"),
  ("ionet","io.net IO Intelligence","llm_api","free_tier_limited","free tier models/API","IONET_API_KEY","https://api.intelligence.io.solutions/api/v1","verify limits"),
  ("akashml","AkashML","llm_api","trial_credits","trial credits, decentralized inference","AKASHML_API_KEY","https://api.akashml.com/v1","trial fallback only"),
  ("spheron","Spheron AI","llm_api","trial_credits","trial credits","SPHERON_API_KEY","","trial fallback only"),
- ("mistral","Mistral La Plateforme","llm_api","free_tier_limited","free Experiment tier (data training opt-out check)","MISTRAL_API_KEY","https://api.mistral.ai/v1","check training/commercial terms"),
+ ("mistral","Mistral La Plateforme","llm_api","paid_no_free","REJECTED Dec 20, 2026: Free mode has no API access, chat 402 without prepaid credits","MISTRAL_API_KEY","https://api.mistral.ai/v1","slot only, never routed, do not paste"),
  ("upstage","Upstage Solar","llm_api","trial_credits","trial credits","UPSTAGE_API_KEY","https://api.upstage.ai/v1","trial fallback only"),
  # Automation / agent builders (n8n already wired separately)
  ("n8n_ai_nodes","n8n AI nodes + templates","automation","self_host_free","Community Edition self-host free; AI Agent/LLM nodes + community templates","N8N_BASE_URL","","already wired: /owner/n8n"),
@@ -78,7 +78,7 @@ _ROWS = [
  ("resend","Resend","automation","free_tier_limited","3,000 emails/mo, verified Dec 20 2026","RESEND_API_KEY","","wired: password-reset fallback behind Brevo"),
  ("tavily_free","Tavily","search","free_tier_limited","1,000 free credits/mo (connected)","","","already connected"),
  ("firecrawl","Firecrawl","search","free_tier_limited","free credits (license caution in audit)","FIRECRAWL_API_KEY","","production caution"),
- ("github_models","GitHub Models","dev_ai","free_tier_limited","free model playground/API with GitHub account limits","GITHUB_MODELS_TOKEN","","rate limits, prototyping terms"),
+ ("github_models","GitHub Models","dev_ai","retired","RETIRED Jul 30, 2026: playground, catalog, inference API and BYOK unavailable; Dec 20, 2026 catalog/chat tests returned plain-text OK with no models or completion","GITHUB_MODELS_TOKEN","","do not paste token or route traffic; catalog history only"),
  ("huggingface_inference","HF Inference Providers","dev_ai","free_tier_limited","free monthly credits (connected)","","","already connected"),
  ("replicate_trial","Replicate","dev_ai","trial_credits","trial credits for image/video/audio models","REPLICATE_API_TOKEN","","trial only"),
  ("fal_trial","fal.ai","dev_ai","trial_credits","trial credits media models","FAL_API_KEY","","trial only"),
@@ -107,7 +107,7 @@ _ROWS = [
 CATALOG=[{"id":r[0],"name":r[1],"category":r[2],"free_kind":r[3],"free_terms":r[4],
           "slot":r[5],"base_url":r[6],"caution":r[7],
           "adapter":"openai_compat_chat" if r[6] else "catalog_slot",
-          "configured":bool(r[5] and env(r[5]))} for r in _ROWS]
+          "configured":bool(r[3] not in ("retired","paid_no_free") and r[5] and env(r[5]))} for r in _ROWS]
 SLOTS=sorted({r[5] for r in _ROWS if r[5]})
 
 def catalog():
@@ -123,6 +123,8 @@ def chat(provider_id, model, prompt, max_tokens=512):
     """OpenAI-compatible adapter; honest not_configured without key."""
     e=next((c for c in CATALOG if c["id"]==provider_id),None)
     if not e: return {"ok":False,"state":"unknown_provider"}
+    if e["free_kind"]=="retired": return {"ok":False,"state":"retired","detail":"Provider retired; do not paste a key or route traffic."}
+    if e["free_kind"]=="paid_no_free": return {"ok":False,"state":"paid_no_free","detail":"No free route (verified Dec 20, 2026); slot only, never routed, do not paste/top up."}
     if not e["base_url"]: return {"ok":False,"state":"catalog_only","detail":"No chat adapter; catalog/slot only."}
     key=env(e["slot"]) if e["slot"] else ""
     if not key: return {"ok":False,"state":"not_configured","missing_slot":e["slot"],

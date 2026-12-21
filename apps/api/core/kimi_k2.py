@@ -11,8 +11,8 @@ Honest free status, checked live Dec 20, 2026:
   moonshotai/Kimi-K2.5/K2.6/K2.7-Code but intl is $1 starter credit,
   not free — catalogued, never defaulted.
 - Free Kimi-family routes ALREADY in routing: GrexLabs keyless
-  moonshotai/kimi-k4:free (fallback), AIHubMix coding-kimi-k3-free
-  (key-pending, 5 RPM). K2 weights are open (Modified MIT) but
+  moonshotai/kimi-k4:free (fallback) only. AIHubMix coding-kimi-k3-free
+  was checked Dec 20, 2026: NOT in live catalog, chat 403 — removed. K2 weights are open (Modified MIT) but
   self-hosting needs hardware — cloud-only rule, catalog only.
 """
 from __future__ import annotations
@@ -29,8 +29,6 @@ K2_MODELS = [
 FREE_ROUTES = [
     {"provider": "grexlabs", "model": "moonshotai/kimi-k4:free",
      "role": "keyless Kimi fallback in routing", "access": "keyless_opt_in"},
-    {"provider": "aihubmix", "model": "coding-kimi-k3-free",
-     "role": "free coding Kimi, 5 RPM", "access": "key_pending"},
 ]
 
 def catalog() -> dict:
@@ -44,5 +42,5 @@ def catalog() -> dict:
         "openrouter": {"free_models_live_checked_2026_12_20": [],
                        "note": "All Kimi rows paid Dec 20, 2026; kimi-k2:free gone. Drift check watches for a return."},
         "free_routes": FREE_ROUTES,
-        "honest": "K2 itself has no free hosted route today. Free Kimi K3/K4 routes above are in the app; K2 turns on only if a :free route returns or James approves the $1 Moonshot recharge.",
+        "honest": "K2 itself has no free hosted route today. Free Kimi K4 route above are in the app; K2 turns on only if a :free route returns or James approves the $1 Moonshot recharge.",
     }
