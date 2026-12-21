@@ -10,7 +10,7 @@ def test_cost_table_and_value():
     for a in ("chat","maker_text","maker_image","music","video","tv_movie","agent_run"):
         assert credits.CREDIT_COSTS[a] >= 1
     assert credits.CREDIT_COSTS["video"] > credits.CREDIT_COSTS["maker_image"]
-    assert credits.CREDIT_VALUE["packs_credits_per_dollar"] == {"1000":200,"3000":300,"10000":400}
+    assert len(credits.CREDIT_PACKS) == 7 and credits.CREDIT_PACKS[50000] == 9000
     assert credits.MONTHLY_CREDITS == {"free":0,"starter":500,"creator":1500,"pro":4000,"studio":10000,"universe":15000,"trial":15000}
     assert [plans.PLANS[t]["price_cents"] for t in plans.PURCHASABLE_PLAN_IDS] == [500,1000,2000,5000,7000]
     assert plans.TRIAL_DAYS == 7

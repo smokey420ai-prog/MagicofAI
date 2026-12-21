@@ -48,7 +48,7 @@ MONTHLY_CREDITS: dict[str, int] = {
 
 #: Purchasable packs: credits -> price cents (Stripe one-time Prices
 #: created Dec 19, 2026; env STRIPE_PRICE_CREDITS_<credits>).
-CREDIT_PACKS: dict[int, int] = {1000: 500, 3000: 1000, 10000: 2500}
+CREDIT_PACKS: dict[int, int] = {500: 300, 1000: 500, 3000: 1000, 5000: 1500, 10000: 2500, 25000: 5000, 50000: 9000}  # seven packs, bigger = better value; earnings settle to owner pile, withdrawal owner-approved
 
 #: Credit cost per action (Dec 21, 2026 upgrade): EVERYTHING that
 #: generates/runs costs a set amount of credits for non-owners.
@@ -71,8 +71,10 @@ TIER_CREDIT_RATE = {"free": 1.0, "locked": 1.0, "starter": 1.0, "trial": 0.25,
 #: What credits are worth: pack value + subscription value per dollar.
 CREDIT_VALUE = {
     "packs_credits_per_dollar": {str(c): round(c / (p / 100)) for c, p in CREDIT_PACKS.items()},
-    "note": ("1,000 credits = $5 pack (200/$1), 3,000 = $10 (300/$1), "
-             "10,000 = $25 (400/$1) — bigger packs, better value. "
+    "note": ("Seven packs: 500/$3, 1,000/$5, 3,000/$10, 5,000/$15, "
+             "10,000/$25, 25,000/$50, 50,000/$90 — bigger packs, better value. "
+             "Pack earnings settle to the owner earnings pile; withdrawals "
+             "need owner approval. "
              "Subscriptions grant 500-15,000 credits monthly and higher "
              "tiers also pay fewer credits per action (Universe pays "
              "25% of base cost). Owner: unlimited, free forever."),

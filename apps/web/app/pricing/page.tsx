@@ -129,8 +129,7 @@ export default function PricingPage() {
             Everything that generates or runs costs credits: chat/text 1, voice 2, image 5,
             music 10, video 25, TV/movie 50 (base costs). Higher plans pay fewer credits
             per action — Creator 90%, Pro 75%, Studio 50%, Universe only 25%.
-            Buy more anytime: 1,000 credits $5 (200 per $1), 3,000 for $10 (300 per $1),
-            10,000 for $25 (400 per $1). The owner gets unlimited credits, free forever.
+            Seven credit packs: 500/$3, 1,000/$5, 3,000/$10, 5,000/$15, 10,000/$25, 25,000/$50, 50,000/$90 — bigger packs, better value. The owner gets unlimited credits, free forever.
           </p>
         </div>
 

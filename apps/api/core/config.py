@@ -116,7 +116,11 @@ class Settings(BaseSettings):
     STRIPE_PRICE_STUDIO: str = ""
     STRIPE_PRICE_UNIVERSE: str = ""
     # Credit pack one-time Prices (Dec 19, 2026): 1,000/$5, 3,000/$10, 10,000/$25.
+    STRIPE_PRICE_CREDITS_500: str = ""
     STRIPE_PRICE_CREDITS_1000: str = ""
+    STRIPE_PRICE_CREDITS_5000: str = ""
+    STRIPE_PRICE_CREDITS_25000: str = ""
+    STRIPE_PRICE_CREDITS_50000: str = ""
     STRIPE_PRICE_CREDITS_3000: str = ""
     STRIPE_PRICE_CREDITS_10000: str = ""
     # Withdrawal passkey: salted scrypt hash only (scrypt$salt$hash),
