@@ -61,11 +61,11 @@ from core.config import env_or_setting
 LEARN_SOURCES = (
     "gemini", "openrouter", "tavily", "cloudflare", "pollinations",
     "elevenlabs", "cohere", "huggingface", "jina", "serper", "voyage",
-    "assemblyai", "ai_horde", "unsplash", "jamendo", "openweather",
+    "assemblyai", "ai_horde", "unsplash", "pixabay", "jamendo", "openweather",
     "coingecko", "alphavantage", "newsapi", "brevo",
     # 14 verified Dec 20 2026
     "resend", "exa", "siliconflow", "zai", "gonka", "agnes", "tinyfish",
-    "diffbot", "linkup", "youcom", "speechmatics", "requesty", "soniox",
+    "diffbot", "linkup", "brave", "youcom", "speechmatics", "requesty", "soniox",
     "aihubmix",
     # wired free lanes / fallbacks
     "kilo", "ovh", "grexlabs", "qwen", "cerebras", "kimi", "mistral",
@@ -76,6 +76,11 @@ LEARN_SOURCES = (
     # planning engines. Original code only, same rule as providers.
     "nonai_creator_tools", "nonai_data_tools", "nonai_rules",
     "nonai_planning", "nonai_calculators",
+    # Dec 21 2026 provider universe: documented-capability briefs for
+    # James's big list (Claude/ChatGPT/Perplexity/Canva/Runway/Suno/
+    # Cursor/DeepSeek/Grok/Gamma/Synthesia/Kling/Jasper + named tools).
+    # Cataloging is not integration; paid/catalog-only never routed.
+    "provider_universe_dec21",
     "web", "user", "eval",
 )
 
@@ -91,6 +96,7 @@ PROVIDER_SKILLS = {
     "tinyfish": ("web search and page fetch extraction", "howto"),
     "diffbot": ("structured web page analyze and extract", "howto"),
     "linkup": ("sourced web search answers", "howto"),
+    "brave": ("independent index web search results ranking", "howto"),
     "youcom": ("web search API results ranking", "howto"),
     "speechmatics": ("speech to text transcription jobs", "howto"),
     "requesty": ("multi model router free model selection", "howto"),
@@ -111,6 +117,7 @@ PROVIDER_SKILLS = {
     # Wired providers previously on the generic fallback topic:
     "voyage": ("embeddings and reranking for retrieval", "howto"),
     "unsplash": ("stock photo search and attribution", "howto"),
+    "pixabay": ("stock photo video search and licensing terms", "howto"),
     "jamendo": ("music catalog search and licensing terms", "howto"),
     "openweather": ("weather forecast and geocoding data", "howto"),
     "coingecko": ("crypto prices market data and coin metadata", "howto"),
@@ -134,6 +141,7 @@ PROVIDER_SKILLS = {
     "nonai_rules": ("deterministic rules engine decisions and guardrails", "howto"),
     "nonai_planning": ("deterministic planning scheduling and constraint solving", "howto"),
     "nonai_calculators": ("exact arithmetic unit conversion and estimator formulas", "howto"),
+    "provider_universe_dec21": ("documented capabilities of cataloged providers and free in-app equivalents", "howto"),
 }
 _KEYFORGE_ALIASES = {"gemini": "google_ai", "cloudflare": "cloudflare_workers_ai",
                      "youcom": "youcom", "zai": "zai", "gonka": "gonka"}

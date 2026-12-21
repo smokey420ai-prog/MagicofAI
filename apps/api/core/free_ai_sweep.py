@@ -15,9 +15,9 @@ from core.config import env_or_setting as env
 # id, name, category, free_kind, free_terms, slot(or ""), base_url(openai-compat or ""), caution
 _ROWS = [
  # LLM / model APIs (OpenAI-compatible adapter wired, key-pending)
- ("deepinfra","DeepInfra","llm_api","trial_credits","signup credits, then pay-per-token","DEEPINFRA_API_KEY","https://api.deepinfra.com/v1/openai","trial fallback only"),
+ ("deepinfra","DeepInfra","llm_api","paid_no_free","REJECTED Dec 21, 2026: no trial credit, chat 402 positive balance required","DEEPINFRA_API_KEY","https://api.deepinfra.com/v1/openai","slot only, never routed, do not paste/top up"),
  ("novita","Novita AI","llm_api","paid_no_free","REJECTED Dec 20, 2026: $0 balance, no trial credit, chat 403","NOVITA_API_KEY","https://api.novita.ai/v3/openai","slot only, never routed, do not paste/top up"),
- ("hyperbolic","Hyperbolic","llm_api","trial_credits","free credits on signup","HYPERBOLIC_API_KEY","https://api.hyperbolic.xyz/v1","trial fallback only"),
+ ("hyperbolic","Hyperbolic","llm_api","paid_no_free","REJECTED Dec 21, 2026: new host api.hyperbolic.ai/inference/v1 models+chat 403 Inference is not included in the Free Tier, upgrade required","HYPERBOLIC_API_KEY","https://api.hyperbolic.ai/inference/v1","slot only, never routed, do not paste/top up/upgrade"),
  ("nebius","Nebius AI Studio","llm_api","trial_credits","trial credits for open models","NEBIUS_API_KEY","https://api.studio.nebius.com/v1","trial fallback only"),
  ("together","Together AI","llm_api","trial_credits","signup credits (card may be required)","TOGETHER_API_KEY","https://api.together.xyz/v1","James decides on card gate"),
  ("ai21","AI21 Studio (Jamba)","llm_api","trial_credits","trial credits","AI21_API_KEY","https://api.ai21.com/studio/v1","trial fallback only"),
@@ -67,7 +67,7 @@ _ROWS = [
  ("speechify","Speechify API","voice","free_tier_limited","free tier TTS (commercial path in license audit)","SPEECHIFY_API_KEY","","preferred ElevenLabs-free alternative"),
  ("rime","Rime","voice","trial_credits","trial TTS credits","RIME_API_KEY","","trial only"),
  # Search / data / dev free
- ("brave_search","Brave Search API","search","free_tier_limited","free monthly queries tier","BRAVE_SEARCH_API_KEY","","already slot in free tools"),
+ ("brave_search","Brave Search API","search","trial_credits","no free plan: $5/mo credit (~1,000 searches), card required, verified Dec 21 2026","BRAVE_SEARCH_API_KEY","","wired: search fallback; keep prepay $0, never top up"),
  ("exa","Exa","search","free_tier_limited","$10/mo credit resets, verified Dec 20 2026","EXA_API_KEY","","wired: research fallback"),
  ("tinyfish","TinyFish","search","free_tier_limited","free search/fetch, verified Dec 20 2026","TINYFISH_API_KEY","","wired: search+fetch fallback"),
  ("linkup","Linkup","search","free_tier_limited","$20/mo credit, verified Dec 20 2026","LINKUP_API_KEY","","wired: fast depth only"),
@@ -122,20 +122,26 @@ SLOTS=sorted({r[5] for r in _ROWS if r[5]})
 
 def catalog():
     from collections import Counter
-    CATALOG=_catalog()
+    from core import provider_universe as pu
+    base=_catalog(); seen={c["id"] for c in base}
+    universe=[e for e in pu.entries() if e["id"] not in seen]
+    CATALOG=base+universe
     return {"entries":CATALOG,"count":len(CATALOG),
       "by_category":dict(Counter(c["category"] for c in CATALOG)),
       "by_free_kind":dict(Counter(c["free_kind"] for c in CATALOG)),
       "configured":[c["id"] for c in CATALOG if c["configured"]],
       "excluded_paid":["SAP Joule/Business AI production (enterprise paid)","n8n Cloud paid plans (trial only)","Groq/SambaNova/NVIDIA/Pexels/Freesound/DeepL (owner direction)"],
-      "honest":"Free means free tier/trial credits/self-host/sandbox as labeled — trial credits run out and are fallback-only. Nothing signed up or bought; keys go in Vercel env by James, never chat. Verify commercial terms at signup."}
+      "provider_universe":pu.counts(),"key_queue":pu.key_queue(),
+      "honest":"Free means free tier/trial credits/self-host/sandbox as labeled — trial credits run out and are fallback-only. Dec 21 2026 provider universe: cataloging is NOT integration; paid_api_slot never routed, catalog_only_no_api has no API to call (free equivalent in-app), api_key_pending queued after Monday/HubSpot/Wrike/GoDaddy/Lovable/Krisp. Nothing signed up or bought; keys go in Vercel env by James, never chat. Verify commercial terms at signup."}
 
 def chat(provider_id, model, prompt, max_tokens=512):
     """OpenAI-compatible adapter; honest not_configured without key."""
-    e=next((c for c in _catalog() if c["id"]==provider_id),None)
+    e=next((c for c in catalog()["entries"] if c["id"]==provider_id),None)
     if not e: return {"ok":False,"state":"unknown_provider"}
     if e["free_kind"]=="retired": return {"ok":False,"state":"retired","detail":"Provider retired; do not paste a key or route traffic."}
     if e["free_kind"]=="paid_no_free": return {"ok":False,"state":"paid_no_free","detail":"No free route (verified Dec 20, 2026); slot only, never routed, do not paste/top up."}
+    if e["free_kind"] in ("paid_api_slot","catalog_only_no_api","unverified_name","owner_skipped","model_catalog","already_cataloged"):
+        return {"ok":False,"state":e["free_kind"],"detail":e["caution"],"free_equivalent":e.get("free_equivalent","")}
     if not e["base_url"]: return {"ok":False,"state":"catalog_only","detail":"No chat adapter; catalog/slot only."}
     key=env(e["slot"]) if e["slot"] else ""
     if not key: return {"ok":False,"state":"not_configured","missing_slot":e["slot"],
