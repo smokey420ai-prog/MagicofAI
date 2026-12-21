@@ -418,6 +418,22 @@ def approve_low_risk_approvals(
     return approvals_core.approve_low_risk_pending(db, owner, dry_run=dry_run)
 
 
+@router.post("/evolution/run")
+def owner_evolution_run(dry_run: bool = Query(default=False),
+                        owner: m.User = Depends(require_owner),
+                        db: Session = Depends(get_db)):
+    """Dec 21, 2026: audit connectivity, approve low-risk, evolve."""
+    from core import owner_evolution
+    return owner_evolution.run_owner_evolution(db, owner, dry_run=dry_run)
+
+
+@router.get("/evolution/audit")
+def owner_evolution_audit(owner: m.User = Depends(require_owner),
+                          db: Session = Depends(get_db)):
+    from core import owner_evolution
+    return owner_evolution.connectivity_audit(db, owner)
+
+
 @router.patch("/approvals/{approval_id}", response_model=s.ApprovalOut)
 def decide_approval(
     approval_id: str,

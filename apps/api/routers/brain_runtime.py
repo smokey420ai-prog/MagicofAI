@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 import db_models as m
-from core import activity_learning, brain_runtime, gateway, plans
+from core import activity_learning, brain_runtime, gateway, nova_director, plans
 from core.deps import get_db
 from core.security import get_current_user
 
@@ -133,3 +133,25 @@ def learning_summary(user: m.User = Depends(get_current_user),
     if not plans.is_owner(user):
         raise HTTPException(status_code=403, detail="owner only")
     return activity_learning.aggregate_summary(db, user)
+
+class NovaIn(BaseModel):
+    tasks: list[dict] = []
+    facts: list[dict] = []
+    text: str = ""
+    scenes: list[dict] = []
+    target_minutes: float = 15.0
+
+
+@router.post("/nova/timeline")
+def nova_timeline(body: NovaIn, user: m.User = Depends(get_current_user)):
+    return nova_director.project_timeline(body.tasks)
+
+
+@router.post("/nova/continuity")
+def nova_continuity(body: NovaIn, user: m.User = Depends(get_current_user)):
+    return nova_director.continuity_guardian(body.facts, body.text)
+
+
+@router.post("/nova/runtime")
+def nova_runtime(body: NovaIn, user: m.User = Depends(get_current_user)):
+    return nova_director.runtime_director(body.scenes, body.target_minutes)
