@@ -13,7 +13,7 @@ export const metadata = {
 
 const FEATURES = [
   { icon: "✨", title: "Gody, your realistic wizard assistant", text: "A realistic cinematic wizard who remembers your projects and helps across every studio by text or voice — talk to him anywhere." },
-  { icon: "🎨", title: "24 studios + 153 AI Makers", text: "Logos, stickers, memes, wallpapers, poems, recipes, resumes and 140+ more makers — plus 24 creator studios for stories, images, music, voice, comics, games and more, from a single prompt." },
+  { icon: "🎨", title: "24 studios + 154 AI Makers", text: "Logos, stickers, memes, wallpapers, poems, recipes, resumes and 140+ more makers — plus 24 creator studios for stories, images, music, voice, comics, games and more, from a single prompt." },
   { icon: "🧑‍🚀", title: "Companions + talk-to-talk", text: "Interactive 3D and 2D companions with memory, chat and voice — and speech-to-speech talk-to-talk with Gody everywhere." },
   { icon: "🎬", title: "TV Show & Movie Makers", text: "Seasons, episodes, acts and scenes with scripts, storyboards, voiceover and trailers." },
   { icon: "🪙", title: "Crypto agents (paper only)", text: "Investment & trading agent team on live CoinGecko prices with simulated $100,000 paper trading — no real money, ever." },
@@ -21,11 +21,13 @@ const FEATURES = [
   { icon: "🌌", title: "Social feed", text: "Publish, like, comment and discover what the galaxy of creators is making right now." },
   { icon: "💳", title: "Five simple plans", text: "7-day free trial with 15,000 credits, then Starter $5, Creator $10, Pro $20, Studio $50 or Universe $70/month (Universe = everything included) — each with monthly free credits. All sales final, no refunds." },
   { icon: "🕸️", title: "AI Network", text: "Connected AIs, smart routing and agent collaboration — plus your own personal agents from 18 templates." },
+  { icon: "🎆", title: "New Year makers", text: "Goodbye 2026 and Welcome 2027 greeting cards and transition clips with downloads — in the makers, ready for the countdown." },
+  { icon: "🐉", title: "20 backgrounds + 16 theme packs", text: "Dragon Sky, Wizard Orb, Eclipse Gold, Candy Cosmos and more galaxy backgrounds and matching theme packs — plus AI-generate your own background." },
   { icon: "🛡️", title: "Consent-gated AI", text: "Voice cloning and publishing run through consent checks and audit trails by design." },
 ];
 
 const STATS = [
-  { value: "153", label: "AI makers" },
+  { value: "154", label: "AI makers" },
   { value: "24", label: "creator studios" },
   { value: "7 days", label: "free trial" },
   { value: "$5", label: "starting price / month" },

@@ -20,7 +20,7 @@ def test_cycle_a_skill_gate_and_model_selection():
       {"provider":"TrainCo","model_id":"t","modalities":["text"],"context":100000,"trains_on_data":True},
     ],{"modality":"text","min_context":1000,"privacy":"private"})
     assert r["selected"]["model_id"]=="gem" and len(r["rejected"])==3
-    assert bc.core_health()["core_count"]==56
+    assert bc.core_health()["core_count"]==65
 
 def test_cycle_b_creative():
     m=bc.creative_manifest({"brief":{},"characters":[1],"assets":[{"id":1,"owner":"u","type":"image","source":"gen"}]})

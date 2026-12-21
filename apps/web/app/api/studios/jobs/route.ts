@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 /**
  * RETIRED Dec 20, 2026 (NO DEMOS): this route used to simulate studio
  * generation in-memory. Real generation lives in the backend makers /
- * studios (153 AI Makers, Music Studio, TV & Movie makers) via the
+ * studios (154 AI Makers, Music Studio, TV & Movie makers) via the
  * /api/backend proxy. It now answers honestly instead of faking a job.
  */
 export const dynamic = "force-dynamic";

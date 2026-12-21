@@ -82,13 +82,13 @@ def test_owner_internals_gated_for_users_and_anon():
         assert client.get(path, headers=user).status_code in (401, 403), path
 
 
-def test_workforce_roster_eleven_incl_nova():
+def test_workforce_roster_twenty_incl_nova():
     r = client.get("/v1/owner/workforce", headers=owner())
     assert r.status_code == 200, r.text
     body = r.json()
     agents = body.get("agents") or body.get("workforce") or []
     names = " ".join(str(a) for a in agents).lower()
-    assert len(agents) == 11, body
+    assert len(agents) == 20, body
     assert "nova" in names
 
 
@@ -100,15 +100,15 @@ def test_promo_team_five_agents():
         assert name in text, name
 
 
-def test_brain_56_cores_and_motherboard():
+def test_brain_65_cores_and_motherboard():
     h = owner()
     r = client.get("/v1/brain/cores", headers=h)
     assert r.status_code == 200, r.text
     cores = r.json().get("cores") or r.json()
-    assert len(cores) == 52  # cores #5-56; #1 brain + #2-4 engines in overview
-    assert sorted(c["number"] for c in cores) == list(range(5, 57))
+    assert len(cores) == 61  # cores #5-65; #1 brain + #2-4 engines in overview
+    assert sorted(c["number"] for c in cores) == list(range(5, 66))
     mb = client.get("/v1/brain/motherboard", headers=h)
-    assert mb.status_code == 200 and mb.json().get("plugged_in") == 56
+    assert mb.status_code == 200 and mb.json().get("plugged_in") == 65
     ov = client.get("/v1/brain/overview", headers=h)
     assert ov.status_code == 200, ov.text
 
@@ -155,7 +155,7 @@ def test_linkedin_tools_hardwired():
     assert r.status_code == 200 and "workforce-idea" in r.text
     r = client.post("/v1/owner/workforce/agents.yaml/import", headers=owner(),
                     json={"yaml_text": r.text})
-    assert r.status_code == 200 and len(r.json()["confirmed"]) == 11
+    assert r.status_code == 200 and len(r.json()["confirmed"]) == 20
     # Marimo export of a saved lesson.
     r = client.post("/v1/learning/lessons", headers=h,
                     json={"title": "T", "level": "beginner",

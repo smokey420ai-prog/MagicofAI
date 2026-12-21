@@ -89,7 +89,7 @@ export function PublicFooter() {
         <div>
           <Logo size="sm" animated={false} />
           <p className="mt-2 text-sm text-slate-400">
-            24 studios, 153 AI makers, companions, TV &amp; movie makers, crypto agents
+            24 studios, 154 AI makers, companions, TV &amp; movie makers, crypto agents
             (paper trading) and talk-to-talk Gody — one galaxy-themed platform.
           </p>
           <div className="mt-4">
@@ -122,7 +122,7 @@ export function PublicFooter() {
         </div>
       </div>
       <div className="border-t divider py-5 text-center text-xs text-slate-500">
-        © 2026 Magic of AI · 24 studios · 153 AI makers · companions · TV &amp; movie makers · talk-to-talk
+        © 2026 Magic of AI · 24 studios · 154 AI makers · companions · TV &amp; movie makers · talk-to-talk
       </div>
     </footer>
   );

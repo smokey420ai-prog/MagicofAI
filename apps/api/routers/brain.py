@@ -13,7 +13,7 @@ Contract (the web worker builds against this — keep it exact):
 - GET    /v1/brain/engines                    -> {engines: [...]}
 - GET    /v1/brain/cores                      -> {cores: [...]} (50 cores, ids 5-54)
 - GET    /v1/brain/overview                   -> {brain, engines, cores} (all 54 numbered 1-54)
-- GET    /v1/brain/motherboard                -> {plugged_in: 56, live, cores, providers, missing_keys, technologies, substrate}
+- GET    /v1/brain/motherboard                -> {plugged_in: 65, live, cores, providers, missing_keys, technologies, substrate}
 - POST   /v1/brain/tasks/{id}/approve         -> {id, status}
 - POST   /v1/brain/tasks/{id}/cancel          -> {id, status}
 - POST   /v1/brain/engines/{engine}/build     -> same 201 shape as POST /v1/brain/tasks

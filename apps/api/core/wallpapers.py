@@ -240,6 +240,88 @@ PRESETS: list[dict[str, str]] = [
             "linear-gradient(180deg, #041014 0%, #03080d 100%)"
         ),
     },
+    {
+        "id": "dragon-sky",
+        "name": "Dragon Sky",
+        "description": "Wizard-and-dragon sky — ember orange over violet storm clouds.",
+        "css": (
+            "radial-gradient(ellipse 70% 45% at 75% 0%, rgba(249,115,22,0.34), transparent),"
+            "radial-gradient(ellipse 60% 45% at 15% 100%, rgba(124,58,237,0.38), transparent),"
+            "linear-gradient(180deg, #140a18 0%, #07070f 100%)"
+        ),
+    },
+    {
+        "id": "wizard-orb",
+        "name": "Wizard Orb",
+        "description": "Gody's glowing orb — a bright magical core in deep space.",
+        "css": (
+            "radial-gradient(circle at 50% 28%, rgba(165,243,252,0.5), rgba(124,58,237,0.25) 32%, transparent 58%),"
+            "radial-gradient(ellipse 80% 45% at 50% 115%, rgba(217,70,239,0.22), transparent),"
+            "linear-gradient(180deg, #090818 0%, #05050f 100%)"
+        ),
+    },
+    {
+        "id": "eclipse-gold",
+        "name": "Eclipse Gold",
+        "description": "A golden eclipse ring over a black-violet sky.",
+        "css": (
+            "radial-gradient(circle at 50% 22%, transparent 18%, rgba(245,197,66,0.45) 24%, transparent 38%),"
+            "radial-gradient(ellipse 75% 45% at 50% 110%, rgba(88,28,135,0.4), transparent),"
+            "linear-gradient(180deg, #0a0712 0%, #04040a 100%)"
+        ),
+    },
+    {
+        "id": "nebula-reef",
+        "name": "Nebula Reef",
+        "description": "Coral and teal reef colors drifting through a nebula sea.",
+        "css": (
+            "radial-gradient(ellipse 60% 40% at 15% 10%, rgba(251,113,133,0.3), transparent),"
+            "radial-gradient(ellipse 65% 45% at 85% 95%, rgba(45,212,191,0.32), transparent),"
+            "linear-gradient(180deg, #07101a 0%, #04070f 100%)"
+        ),
+    },
+    {
+        "id": "candy-cosmos",
+        "name": "Candy Cosmos",
+        "description": "Playful candy pink, blue and mint cosmic swirls.",
+        "css": (
+            "radial-gradient(ellipse 55% 40% at 20% 0%, rgba(244,114,182,0.38), transparent),"
+            "radial-gradient(ellipse 55% 40% at 85% 45%, rgba(96,165,250,0.34), transparent),"
+            "radial-gradient(ellipse 55% 40% at 40% 110%, rgba(110,231,183,0.26), transparent),"
+            "linear-gradient(180deg, #120a1e 0%, #07070f 100%)"
+        ),
+    },
+    {
+        "id": "forest-galaxy",
+        "name": "Forest Galaxy",
+        "description": "Emerald forest glow under a starry violet canopy.",
+        "css": (
+            "linear-gradient(180deg, transparent 45%, rgba(22,101,52,0.35) 100%),"
+            "radial-gradient(ellipse 75% 45% at 50% -10%, rgba(52,211,153,0.3), transparent),"
+            "radial-gradient(ellipse 50% 35% at 90% 20%, rgba(124,58,237,0.28), transparent),"
+            "linear-gradient(180deg, #06120c 0%, #040a07 100%)"
+        ),
+    },
+    {
+        "id": "lava-planet",
+        "name": "Lava Planet",
+        "description": "Molten lava rivers on a dark volcanic world.",
+        "css": (
+            "radial-gradient(ellipse 65% 40% at 50% 112%, rgba(234,88,12,0.45), transparent),"
+            "radial-gradient(ellipse 45% 30% at 85% 85%, rgba(220,38,38,0.3), transparent),"
+            "linear-gradient(180deg, #140806 0%, #070405 100%)"
+        ),
+    },
+    {
+        "id": "ice-crystal",
+        "name": "Ice Crystal",
+        "description": "Pale ice crystals sparkling in frozen blue space.",
+        "css": (
+            "radial-gradient(ellipse 60% 40% at 25% 5%, rgba(224,242,254,0.36), transparent),"
+            "radial-gradient(ellipse 55% 40% at 85% 100%, rgba(56,189,248,0.3), transparent),"
+            "linear-gradient(180deg, #071422 0%, #030912 100%)"
+        ),
+    },
 ]
 PRESETS_BY_ID: dict[str, dict[str, str]] = {p["id"]: p for p in PRESETS}
 

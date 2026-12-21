@@ -62,7 +62,7 @@ const USER_SECTIONS: NavSection[] = [
     heading: "Studios",
     items: [
       { href: "/studios", label: "All Studios (24)", icon: "🎨" },
-      { href: "/makers", label: "AI Makers (153)", icon: "✨" },
+      { href: "/makers", label: "AI Makers (154)", icon: "✨" },
       { href: "/wallpapers", label: "Wallpaper Maker", icon: "🌌" },
       { href: "/phone", label: "Phone Studio", icon: "📱" },
       { href: "/stories", label: "Story Studio", icon: "📝" },

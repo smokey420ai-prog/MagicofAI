@@ -936,6 +936,23 @@ THEME_PACKS = [
      "description": "Regal amethyst with a gold crown glow.", "accent": "#a855f7"},
     {"id": "ocean-of-stars", "name": "Ocean of Stars", "preset_id": "ocean-of-stars",
      "description": "A starry ocean horizon under teal nebula waves.", "accent": "#2dd4bf"},
+    # Evolution cycle Dec 21, 2026: 8 more packs on the new presets.
+    {"id": "dragon-sky", "name": "Dragon Sky", "preset_id": "dragon-sky",
+     "description": "Ember-orange dragon sky over violet storm clouds.", "accent": "#f97316"},
+    {"id": "wizard-orb", "name": "Wizard Orb", "preset_id": "wizard-orb",
+     "description": "Gody's glowing orb at the heart of deep space.", "accent": "#a5f3fc"},
+    {"id": "eclipse-gold", "name": "Eclipse Gold", "preset_id": "eclipse-gold",
+     "description": "Golden eclipse ring over a black-violet sky.", "accent": "#f5c542"},
+    {"id": "nebula-reef", "name": "Nebula Reef", "preset_id": "nebula-reef",
+     "description": "Coral and teal reef colors in a nebula sea.", "accent": "#fb7185"},
+    {"id": "candy-cosmos", "name": "Candy Cosmos", "preset_id": "candy-cosmos",
+     "description": "Candy pink, blue and mint cosmic swirls.", "accent": "#f472b6"},
+    {"id": "forest-galaxy", "name": "Forest Galaxy", "preset_id": "forest-galaxy",
+     "description": "Emerald forest glow under a starry canopy.", "accent": "#34d399"},
+    {"id": "lava-planet", "name": "Lava Planet", "preset_id": "lava-planet",
+     "description": "Molten lava rivers on a volcanic world.", "accent": "#ea580c"},
+    {"id": "ice-crystal", "name": "Ice Crystal", "preset_id": "ice-crystal",
+     "description": "Pale ice crystals in frozen blue space.", "accent": "#38bdf8"},
 ]
 
 
