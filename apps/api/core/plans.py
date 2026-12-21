@@ -67,31 +67,31 @@ TIER_LADDER: dict[str, dict] = {
         "rank": 1,
         "designs": "Core designs — Galaxy themes, basic avatar, core signature effects, preset + custom backgrounds (capped)",
         "features": "Essentials — home/command center, Character Forge (5), Story/Image/Music/Voice/Comic studios (capped), talk-to-talk",
-        "skills": "Core skills — 154 AI makers in core styles (capped), learning companions, basic RAG/search/planning",
+        "skills": "Core skills — 154 AI makers in core styles (capped), learning companions, basic RAG/search/planning, Agent Maker (3 agents) + Assistant Maker (3 assistants)",
     },
     "creator": {
         "rank": 2,
         "designs": "Creator designs — full 14-effect signature library, all maker styles, full Avatar Universe, all wallpaper sizes",
         "features": "Everything in Starter uncapped (fair use) + 3D/2D companions, TV/Movie/Cartoon/Video/Audiobook/CGI/Game/App Builder, crypto agents (paper)",
-        "skills": "Creator skills — voice cloning, priority queue, full RAG/search/analytics, agent maker (20 agents)",
+        "skills": "Creator skills — voice cloning, priority queue, full RAG/search/analytics, Agent Maker (20 agents) + Assistant Maker (20 assistants)",
     },
     "pro": {
         "rank": 3,
         "designs": "Pro design pack — Creator designs + early-access designs/styles, 150 backgrounds/wallpapers a day",
         "features": "Everything in Creator with much higher caps + priority queue ahead of Creator",
-        "skills": "Pro skill pack — early access to new makers + all future makers day one, commercial-use license, 50 agents",
+        "skills": "Pro skill pack — early access to new makers + all future makers day one, commercial-use license, Agent Maker (50 agents) + Assistant Maker (50 assistants)",
     },
     "studio": {
         "rank": 4,
         "designs": "Studio design pack — Pro designs + team/bulk/API design workflows, 500 backgrounds/wallpapers a day",
         "features": "Everything in Pro at studio-scale caps + team workspace, bulk generation, API access",
-        "skills": "Studio skill pack — team/API/bulk skills, 200 agents · 2,000 runs/day, priority ahead of Pro",
+        "skills": "Studio skill pack — team/API/bulk skills, Agent Maker (200 agents) + Assistant Maker (200 assistants) · 2,000 personal agent runs/day, priority ahead of Pro",
     },
     "universe": {
         "rank": 5,
         "designs": "EVERY design — all design packs incl. future designs day one, 1,000 backgrounds/wallpapers a day",
         "features": "EVERYTHING in the app + website — every maker, studio, companion & feature, highest caps",
-        "skills": "EVERY skill — all skill packs incl. future skills day one, 500 agents · 5,000 runs/day, highest priority queue",
+        "skills": "EVERY skill — all skill packs incl. future skills day one, Agent Maker (500 agents) + Assistant Maker (500 assistants) · 5,000 personal agent runs/day, highest priority queue",
     },
     "trial": {
         "rank": 5,
@@ -145,7 +145,6 @@ PLANS: dict[str, dict] = {
             "Social Network (post / react / follow)",
             "Account, Settings & Support",
             "RAG memory search — basic (top 3 results)",
-            "Agent workforce — 5 runs/day",
             "Proof pipeline (story → character → image → project) — 3 runs/day",
             "Voice Studio (basic TTS, no cloning) — 10/day",
             "Full-text search — basic (top 5 results)",
@@ -199,7 +198,6 @@ PLANS: dict[str, dict] = {
             "CloudMine dashboard",
             "Full Avatar Universe (21 characters, advanced customization, rigging/animation)",
             "Full signature effects library (all 14 character effects)",
-            "Full agent workforce",
             "Priority generation queue",
             "RAG memory search — full (up to 10 results)",
             "Proof pipeline — uncapped (fair use)",
@@ -227,7 +225,8 @@ PLANS: dict[str, dict] = {
         "features": [
             "Everything in Creator, with much higher caps + Pro design & skill packs",
             "150 AI image + 300 AI text maker generations/day",
-            "50 personal AI agents · 500 agent runs/day",
+            "Agent Maker — up to 50 personal AI agents · 500 personal agent runs/day",
+            "Assistant Maker — up to 50 personal AI assistants",
             "Priority cloud queue ahead of Creator",
             "Early access to new makers + all future makers day one",
             "Commercial-use license for your generated assets",
@@ -246,7 +245,8 @@ PLANS: dict[str, dict] = {
             "Movie Maker — acts, scenes, script, storyboard, voiceover & trailer — studio-scale caps",
             "Crypto Investment & Trading Agents — live prices, signals, paper trading, watchlist & alerts (paper only)",
             "500 AI image + 1,000 AI text maker generations/day",
-            "200 personal AI agents · 2,000 agent runs/day",
+            "Agent Maker — up to 200 personal AI agents · 2,000 personal agent runs/day",
+            "Assistant Maker — up to 200 personal AI assistants",
             "Priority cloud queue ahead of Pro",
             "Team workspace + bulk generation",
             "API access for your own apps",
@@ -265,7 +265,8 @@ PLANS: dict[str, dict] = {
             "TV Show Maker + Movie Maker — seasons, episodes, acts, scenes, scripts, storyboards, voiceover & trailers, highest caps",
             "Crypto Investment & Trading Agents — live prices, signals, paper trading, watchlist & alerts (paper only), highest caps",
             "1,000 AI image + 2,000 AI text maker generations/day",
-            "500 personal AI agents · 5,000 agent runs/day",
+            "Agent Maker — up to 500 personal AI agents · 5,000 personal agent runs/day",
+            "Assistant Maker — up to 500 personal AI assistants",
             "Highest priority cloud queue — ahead of Studio",
             "Team workspace + bulk generation + API access for your own apps",
             "Commercial-use license for your generated assets",
@@ -299,7 +300,6 @@ STARTER_FEATURES: frozenset[str] = frozenset({
     "support",
     # --- intelligence (Dec 7 build): Starter gets capped/basic versions ---
     "rag_basic",  # local RAG search, top 3 results
-    "agent_runs_basic",  # agent workforce, capped runs/day
     "proof_pipeline_basic",  # story -> character sheet -> image -> project, capped runs/day
     "voice_tts_basic",  # basic TTS (same scope as voice_studio_basic)
     # --- non-AI intelligence (Dec 7 build): Starter gets capped/basic ---
@@ -522,7 +522,6 @@ CREATOR_ONLY_FEATURES: frozenset[str] = frozenset({
     "avatar_universe_full",  # 21 characters, advanced customization
     "avatar_effects_full",  # full 14-effect signature effects library
     "avatar_rigging_animation",
-    "agent_workforce",
     "priority_queue",
     "voice_cloning",
     "ai_3d_companions",  # AI 3D Companions full (Dec 19, 2026)
@@ -544,6 +543,8 @@ CREATOR_ONLY_FEATURES: frozenset[str] = frozenset({
 OWNER_ONLY_FEATURES: frozenset[str] = frozenset({
     "rules_engine",  # automation rules CRUD + evaluation (owner-configured)
     "analytics_platform",  # platform-wide analytics (all users)
+    "agent_workforce",  # owner-only Agent Workforce — never sold/invisible to users
+    "agent_runs_basic",  # owner-only workforce runs (legacy flag, owner-only)
 })
 
 CREATOR_FEATURES: frozenset[str] = STARTER_FEATURES | CREATOR_ONLY_FEATURES
@@ -618,7 +619,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "music_generations_per_day": 25,
         # --- intelligence caps (Dec 7 build) ---
         "rag_top_k": 3,
-        "agent_runs_per_day": 5,
+        "agent_runs_per_day": 0,  # owner-only workforce; 0 on every non-owner tier
         "pipeline_runs_per_day": 3,
         "voice_tts_per_day": 10,
         # --- non-AI intelligence caps (Dec 7 build) ---
@@ -644,7 +645,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "music_generations_per_day": 200,
         # --- intelligence caps (Dec 7 build) ---
         "rag_top_k": 10,
-        "agent_runs_per_day": 50,
+        "agent_runs_per_day": 0,  # owner-only workforce; 0 on every non-owner tier
         "pipeline_runs_per_day": 50,
         "voice_tts_per_day": 200,
         # --- non-AI intelligence caps (Dec 7 build) ---
@@ -664,7 +665,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "characters": 50, "worlds": None, "projects": None,
         "daily_jobs": 500, "daily_cost_cents": 2000,
         "image_generations_per_day": 500, "music_generations_per_day": 500,
-        "rag_top_k": 20, "agent_runs_per_day": 100, "pipeline_runs_per_day": 100,
+        "rag_top_k": 20, "agent_runs_per_day": 0, "pipeline_runs_per_day": 100,
         "voice_tts_per_day": 500, "search_top_k": 50, "recommendations_limit": 20,
         "plans_limit": None, "wallpaper_generations_per_day": 150,
         "maker_image_generations_per_day": 150, "maker_text_generations_per_day": 300,
@@ -676,7 +677,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "characters": 100, "worlds": None, "projects": None,
         "daily_jobs": 1500, "daily_cost_cents": 5000,
         "image_generations_per_day": 1500, "music_generations_per_day": 1500,
-        "rag_top_k": 50, "agent_runs_per_day": 300, "pipeline_runs_per_day": 300,
+        "rag_top_k": 50, "agent_runs_per_day": 0, "pipeline_runs_per_day": 300,
         "voice_tts_per_day": 1500, "search_top_k": 100, "recommendations_limit": 50,
         "plans_limit": None, "wallpaper_generations_per_day": 500,
         "maker_image_generations_per_day": 500, "maker_text_generations_per_day": 1000,
@@ -688,7 +689,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "characters": 200, "worlds": None, "projects": None,
         "daily_jobs": 3000, "daily_cost_cents": 7000,
         "image_generations_per_day": 3000, "music_generations_per_day": 3000,
-        "rag_top_k": 100, "agent_runs_per_day": 600, "pipeline_runs_per_day": 600,
+        "rag_top_k": 100, "agent_runs_per_day": 0, "pipeline_runs_per_day": 600,
         "voice_tts_per_day": 3000, "search_top_k": 200, "recommendations_limit": 100,
         "plans_limit": None, "wallpaper_generations_per_day": 1000,
         "maker_image_generations_per_day": 1000, "maker_text_generations_per_day": 2000,
@@ -833,7 +834,8 @@ def caps_summary(tier: str) -> list[dict]:
     """[{key,label,value}] caps for display; value None = unlimited."""
     limits = tier_definition(tier)["limits"]
     return [{"key": k, "label": label, "value": limits.get(k)}
-            for k, label in CAP_LABELS.items() if k in limits]
+            for k, label in CAP_LABELS.items()
+            if k in limits and (tier == "owner" or k != "agent_runs_per_day")]
 
 
 # ------------------------------------------------------------------- helpers
@@ -931,8 +933,10 @@ def entitlements_for(db: Session, user: m.User) -> dict:
             if (sub and sub.trial_ends_at) or user.trial_ends_at
             else None
         ),
-        "features": {name: name in allowed for name in ALL_FEATURES},
-        "limits": limits_for_tier(tier),
+        "features": {name: name in allowed for name in ALL_FEATURES
+                     if tier == "owner" or name not in OWNER_ONLY_FEATURES},
+        "limits": {k: v for k, v in limits_for_tier(tier).items()
+                   if tier == "owner" or k != "agent_runs_per_day"},
         "ladder": dict(TIER_LADDER.get(tier, {})),
     }
 

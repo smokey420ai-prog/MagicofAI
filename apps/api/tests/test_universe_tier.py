@@ -96,6 +96,10 @@ def test_universe_credits_and_caps_above_studio():
         "free": 0, "starter": 500, "creator": 1500, "pro": 4000,
         "studio": 10000, "universe": 15000, "trial": 15000}
     for key, studio_cap in plans.LIMITS["studio"].items():
+        if key == "agent_runs_per_day":
+            # Owner-only workforce: 0 on every non-owner tier (Dec 21, 2026).
+            assert studio_cap == 0 and plans.LIMITS["universe"][key] == 0
+            continue
         universe_cap = plans.LIMITS["universe"][key]
         if studio_cap is None:
             assert universe_cap is None, key
@@ -126,7 +130,7 @@ def test_universe_checkout_entitlements_and_credit_grant():
     assert ent["tier"] == "universe" and ent["tier_name"] == "Universe", ent
     assert ent["purchasable_tiers"] == [
         "starter", "creator", "pro", "studio", "universe"]
-    assert ent["limits"] == plans.limits_for_tier("universe")
+    assert ent["limits"] == {k: v for k, v in plans.limits_for_tier("universe").items() if k != "agent_runs_per_day"}
     # Feature map: everything true except owner-only internals.
     for name, allowed in ent["features"].items():
         assert allowed is (name not in plans.OWNER_ONLY_FEATURES), name
@@ -227,3 +231,20 @@ def test_tier_ladder_more_money_more_you_get():
     for tier in order:
         assert by_id[tier]["ladder"]["rank"] == ladder[tier]["rank"]
         assert by_id[tier]["ladder"]["designs"] == ladder[tier]["designs"]
+
+
+def test_public_plans_never_advertise_owner_workforce():
+    # Dec 21, 2026 pricing catch: workforce is owner-only/invisible;
+    # user Agent Maker + Assistant Maker caps show on every tier.
+    import json as _json
+    caps = {"starter": 3, "creator": 20, "pro": 50, "studio": 200, "universe": 500}
+    for pid, cap in caps.items():
+        out = plans.plan_out(pid)
+        txt = _json.dumps(out).lower()
+        assert "workforce" not in txt, pid
+        assert "agent maker" in txt and "assistant maker" in txt, pid
+        assert plans.LIMITS[pid]["member_agents_limit"] == cap
+        assert plans.LIMITS[pid]["member_assistants_limit"] == cap
+        assert plans.LIMITS[pid]["agent_runs_per_day"] == 0
+    assert "agent_workforce" in plans.OWNER_ONLY_FEATURES
+    assert "agent_runs_basic" in plans.OWNER_ONLY_FEATURES

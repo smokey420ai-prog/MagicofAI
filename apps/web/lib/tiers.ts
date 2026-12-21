@@ -46,7 +46,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     priceLabel: "$5/mo",
     monthlyCredits: 500,
     blurb: "Partial features — the essentials for everyday creating.",
-    ladder: { designs: "Core designs — Galaxy themes, basic avatar, core effects, backgrounds (capped)", features: "Essentials — command center, Character Forge (5), core studios (capped), talk-to-talk", skills: "Core skills — 154 makers in core styles (capped), basic RAG/search/planning" },
+    ladder: { designs: "Core designs — Galaxy themes, basic avatar, core effects, backgrounds (capped)", features: "Essentials — command center, Character Forge (5), core studios (capped), talk-to-talk", skills: "Core skills — 154 makers in core styles (capped), basic RAG/search/planning, Agent Maker (3) + Assistant Maker (3)" },
     features: [
       "500 free credits every month — everything costs credits (chat/text 1, image 5, music 10, video 25, TV/movie 50); you full base credit costs",
       "Home + AI command center (GOD AI, standard tier, daily task cap)",
@@ -82,6 +82,8 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
       "AI Greeting Card, Tattoo, Interior & Pet Portrait Makers — cards, flash designs, rooms, pets",
       "AI Workout Plan Maker & AI Resume Helper (10 generations/day)",
       "AI Phone Launcher Theme Maker — exportable home-screen theme pack",
+      "Agent Maker — build up to 3 of your own AI agents (10 credits to create, 5 per chat run)",
+      "Assistant Maker — build up to 3 of your own AI assistants (10 credits to create, 2 per chat)",
     ],
   },
   creator: {
@@ -91,7 +93,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     priceLabel: "$10/mo",
     monthlyCredits: 1500,
     blurb: "Creator studios, uncapped (fair use), priority queue. Universe ($70) is the everything tier at the highest caps.",
-    ladder: { designs: "Creator designs — full 14-effect library, all maker styles, full Avatar Universe", features: "Starter uncapped + companions, TV/Movie/Cartoon/Video/CGI/Game/App Builder, crypto agents (paper)", skills: "Creator skills — voice cloning, priority queue, full RAG/search/analytics, 20 agents" },
+    ladder: { designs: "Creator designs — full 14-effect library, all maker styles, full Avatar Universe", features: "Starter uncapped + companions, TV/Movie/Cartoon/Video/CGI/Game/App Builder, crypto agents (paper)", skills: "Creator skills — voice cloning, priority queue, full RAG/search/analytics, Agent Maker (20) + Assistant Maker (20)" },
     features: [
       "1,500 free credits every month — everything costs credits (chat/text 1, image 5, music 10, video 25, TV/movie 50); you pay 90% of base credit costs",
       "All Starter features, uncapped (fair use)",
@@ -128,6 +130,8 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
       "AI Poem + Song Lyrics & Recipe Makers — every form and diet, higher caps",
       "AI Greeting Card, Tattoo, Interior & Pet Portrait Makers — all styles, higher caps",
       "AI Workout Plan & Resume Makers — advanced plans, creative resumes, higher caps",
+      "Agent Maker — up to 20 personal AI agents",
+      "Assistant Maker — up to 20 personal AI assistants",
     ],
   },
   pro: {
@@ -137,7 +141,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     priceLabel: "$20/mo",
     monthlyCredits: 4000,
     blurb: "Creator plus much higher caps, priority cloud queue and early access.",
-    ladder: { designs: "Pro design pack — Creator designs + early-access designs/styles", features: "Creator with much higher caps + priority ahead of Creator", skills: "Pro skill pack — early/future makers day one, commercial license, 50 agents" },
+    ladder: { designs: "Pro design pack — Creator designs + early-access designs/styles", features: "Creator with much higher caps + priority ahead of Creator", skills: "Pro skill pack — early/future makers day one, commercial license, Agent Maker (50) + Assistant Maker (50)" },
     features: [
       "4,000 free credits every month — everything costs credits (chat/text 1, image 5, music 10, video 25, TV/movie 50); you pay 75% of base credit costs",
       "All Creator features, with much higher caps",
@@ -148,6 +152,8 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
       "Commercial-use license for your generated assets (Creator, Pro, Studio & Universe)",
       "AI backgrounds/wallpapers — 150 generations/day",
       "Personal memory — 5,000 items",
+      "Agent Maker — up to 50 personal AI agents",
+      "Assistant Maker — up to 50 personal AI assistants",
     ],
   },
   studio: {
@@ -157,10 +163,10 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     priceLabel: "$50/mo",
     monthlyCredits: 10000,
     blurb: "Everything in Pro at studio-scale caps, team workspace and API access.",
-    ladder: { designs: "Studio design pack — Pro designs + team/bulk/API design workflows", features: "Pro at studio-scale caps + team workspace, bulk generation, API access", skills: "Studio skill pack — team/API/bulk skills, 200 agents, priority ahead of Pro" },
+    ladder: { designs: "Studio design pack — Pro designs + team/bulk/API design workflows", features: "Pro at studio-scale caps + team workspace, bulk generation, API access", skills: "Studio skill pack — team/API/bulk skills, Agent Maker (200) + Assistant Maker (200), priority ahead of Pro" },
     features: [
       "10,000 free credits every month — everything costs credits (chat/text 1, image 5, music 10, video 25, TV/movie 50); you pay 50% of base credit costs",
-      "Everything included — every maker, studio, companion & feature in Magic of AI, studio-scale caps",
+      "Everything in Pro at studio-scale caps, plus team workspace, bulk generation, and API access",
       "AI 3D Companions — interactive 3D companions with memory, chat & voice",
       "AI 2D Characters & Companions — realistic, cartoon & anime companions with chat & talk-to-talk voice",
       "Crypto Investment & Trading Agents — live prices, agent signals & paper trading only (no real money), studio-scale caps",
@@ -174,6 +180,8 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
       "API access for your own apps",
       "AI backgrounds/wallpapers — 500 generations/day",
       "Personal memory — 20,000 items",
+      "Agent Maker — up to 200 personal AI agents",
+      "Assistant Maker — up to 200 personal AI assistants",
     ],
   },
   universe: {
@@ -183,7 +191,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     priceLabel: "$70/mo",
     monthlyCredits: 15000,
     blurb: "EVERYTHING in Magic of AI — the whole app & website, highest caps, team workspace and API access.",
-    ladder: { designs: "EVERY design — all design packs incl. future designs day one", features: "EVERYTHING in the app + website — every maker, studio, companion & feature, highest caps", skills: "EVERY skill — all skill packs incl. future skills day one, 500 agents, highest priority" },
+    ladder: { designs: "EVERY design — all design packs incl. future designs day one", features: "EVERYTHING in the app + website — every maker, studio, companion & feature, highest caps", skills: "EVERY skill — all skill packs incl. future skills day one, Agent Maker (500) + Assistant Maker (500), highest priority" },
     features: [
       "15,000 free credits every month — everything costs credits (chat/text 1, image 5, music 10, video 25, TV/movie 50); you pay only 25% of base credit costs",
       "EVERYTHING included — every maker, studio, companion & feature in the app and on the website, highest caps",
@@ -198,6 +206,8 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
       "API access for your own apps",
       "AI backgrounds/wallpapers — 1,000 generations/day",
       "Personal memory — 50,000 items",
+      "Agent Maker — up to 500 personal AI agents",
+      "Assistant Maker — up to 500 personal AI assistants",
       "Every future maker & feature included day one (owner-only internals stay owner-only)",
     ],
   },
@@ -211,6 +221,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     ladder: { designs: "Everything, free forever", features: "Everything, free forever, uncapped", skills: "Everything, free forever" },
     features: [
       "Everything in Universe, free forever — unlimited credits, everything costs you 0",
+      "Agent Maker + Assistant Maker — unlimited, free (0 credits)",
       "Agent workforce — owner-only, never on a trial or paid plan",
       "Owner Control Center (§47 modules)",
       "No payment method required",
@@ -230,6 +241,8 @@ export const TRIAL: TierDef = {
     "15,000 free credits for the trial (same as Universe $70)",
     "EVERYTHING (same as Universe $70) for 7 days — including all 154 AI Makers, AI 2D Companions and Crypto Agents (paper trading only) at Universe caps",
     "No credit card required",
+    "Agent Maker — up to 500 personal AI agents (same as Universe $70)",
+    "Assistant Maker — up to 500 personal AI assistants (same as Universe $70)",
     "Pick $5, $10, $20, $50 or $70 when the trial ends",
   ],
 };
