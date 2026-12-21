@@ -27,6 +27,15 @@ import { BACKGROUND_CHANGED_EVENT, fetchBackground } from "@/lib/wallpapers";
    faint star overlay remains.
    ================================================================ */
 
+export type GalaxyQuality="low"|"medium"|"high"|"ultra";
+export interface GalaxyProfile{quality:GalaxyQuality;dpr:number;field:number;spiral:number;dust:number;nebulae:number;planetSegments:number;fpsCap:number}
+export function galaxyProfile(nav:any=typeof navigator!=="undefined"?navigator:{},win:any=typeof window!=="undefined"?window:{innerWidth:390,innerHeight:844,devicePixelRatio:2}):GalaxyProfile{
+ const cores=nav.hardwareConcurrency||4, mem=nav.deviceMemory||4, save=Boolean(nav.connection?.saveData), mobile=Math.min(win.innerWidth,win.innerHeight)<640;
+ let score=(cores>=8?2:cores>=6?1:0)+(mem>=8?2:mem>=6?1:mem<=3?-2:0)+(mobile?0:2)-(save?3:0);
+ const quality:GalaxyQuality=score>=5?"ultra":score>=3?"high":score>=1?"medium":"low";
+ const t={low:{dpr:1,field:650,spiral:1100,dust:180,nebulae:2,planetSegments:20,fpsCap:30},medium:{dpr:1.25,field:1400,spiral:2600,dust:500,nebulae:3,planetSegments:28,fpsCap:60},high:{dpr:1.5,field:2200,spiral:4200,dust:800,nebulae:4,planetSegments:36,fpsCap:60},ultra:{dpr:2,field:3200,spiral:6500,dust:1200,nebulae:4,planetSegments:48,fpsCap:60}}[quality];
+ return {quality,...t,dpr:Math.min(win.devicePixelRatio||1,t.dpr)};
+}
 interface Star {
   x: number; y: number; r: number; depth: number;
   tw: number; twSpeed: number; base: number; color: string;
@@ -89,7 +98,7 @@ function run2D(canvas: HTMLCanvasElement): () => void {
     let nextMeteor = 4 + Math.random() * 7;
 
     const build = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const profile=galaxyProfile(); const dpr=profile.dpr; canvas.dataset.galaxyQuality=profile.quality;
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.round(w * dpr);
@@ -99,7 +108,7 @@ function run2D(canvas: HTMLCanvasElement): () => void {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const area = w * h;
-      const count = Math.min(420, Math.max(140, Math.round(area / 5200)));
+      const count = Math.min(profile.field/4, Math.max(90, Math.round(area / 5200 * (profile.quality==="low"?.45:profile.quality==="medium"?.75:1))));
       stars = Array.from({ length: count }, () => {
         const depth = Math.pow(Math.random(), 1.6); // most stars far away
         return {
@@ -117,7 +126,7 @@ function run2D(canvas: HTMLCanvasElement): () => void {
       // Spiral galaxy: two logarithmic arms + core bulge + halo.
       spiral = [];
       const arms = 2;
-      const spiralCount = Math.min(900, Math.max(380, Math.round(area / 2600)));
+      const spiralCount = Math.min(profile.spiral/3, Math.max(220, Math.round(area / 2600 * (profile.quality==="low"?.4:profile.quality==="medium"?.7:1))));
       for (let i = 0; i < spiralCount; i++) {
         const kind = Math.random();
         let angle: number;
@@ -151,7 +160,7 @@ function run2D(canvas: HTMLCanvasElement): () => void {
         { x: 0.88, y: 0.88, r: 0.65, hue: 195, drift: 0.004, alpha: 0.32 },  // cyan
         { x: 0.3, y: 0.1, r: 0.55, hue: 230, drift: -0.004, alpha: 0.3 },    // blue
       ];
-      sprites = nebulae.map((n) => makeNebulaSprite(n.hue));
+      nebulae=nebulae.slice(0,profile.nebulae); sprites = nebulae.map((n) => makeNebulaSprite(n.hue));
     };
 
     const draw = (dt: number) => {
@@ -363,13 +372,13 @@ async function run3D(
   const renderer = new THREE.WebGLRenderer({
     canvas, alpha: true, antialias: false, powerPreference: "low-power",
   });
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const profile=galaxyProfile(); const dpr=profile.dpr; canvas.dataset.galaxyQuality=profile.quality;
   renderer.setPixelRatio(dpr);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 400);
   camera.position.set(0, 0, 60);
 
-  const mobile = Math.min(window.innerWidth, window.innerHeight) < 640;
+  const mobile = Math.min(window.innerWidth, window.innerHeight) < 640; void mobile;
   const tex = new THREE.CanvasTexture(starSprite());
   const rand = (a: number, b: number) => a + Math.random() * (b - a);
   const stellar = () => {
@@ -381,7 +390,7 @@ async function run3D(
   };
 
   // --- Field stars in a deep 3D volume around the camera path ---
-  const fieldCount = mobile ? 1400 : 2600;
+  const fieldCount = profile.field;
   const fPos = new Float32Array(fieldCount * 3);
   const fCol = new Float32Array(fieldCount * 3);
   const fSize = new Float32Array(fieldCount);
@@ -407,7 +416,7 @@ async function run3D(
 
   // --- Spiral galaxy: core bulge + arms + dust lanes + halo ---
   const galaxy = new THREE.Group();
-  const spiralCount = mobile ? 2600 : 5200;
+  const spiralCount = profile.spiral;
   const sPos = new Float32Array(spiralCount * 3);
   const sCol = new Float32Array(spiralCount * 3);
   for (let i = 0; i < spiralCount; i++) {
@@ -455,7 +464,7 @@ async function run3D(
   galaxy.add(spiral);
 
   // Dust lanes: dark, soft points hugging the inner arm edges.
-  const dustCount = mobile ? 500 : 1000;
+  const dustCount = profile.dust;
   const dPos = new Float32Array(dustCount * 3);
   for (let i = 0; i < dustCount; i++) {
     const arm = Math.floor(Math.random() * 2);
@@ -535,7 +544,7 @@ async function run3D(
   solar.add(sunLight);
   solar.add(new THREE.AmbientLight(0x334, 0.35));
   const sunCore = new THREE.Mesh(
-    new THREE.SphereGeometry(2.6, 32, 32),
+    new THREE.SphereGeometry(2.6, profile.planetSegments, profile.planetSegments),
     new THREE.MeshBasicMaterial({ color: 0xffdf9e })
   );
   solar.add(sunCore);
@@ -567,7 +576,7 @@ async function run3D(
   ];
   for (const d of planetDefs) {
     const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(d.size, 36, 36),
+      new THREE.SphereGeometry(d.size, profile.planetSegments, profile.planetSegments),
       new THREE.MeshStandardMaterial({
         map: planetTexture(d.kind), roughness: 0.92, metalness: 0.02,
       })
@@ -612,7 +621,7 @@ async function run3D(
     { hue: 195, pos: [58, -30, -125], scale: 115, opacity: 0.34 },
     { hue: 230, pos: [8, 44, -140], scale: 105, opacity: 0.3 },
   ] as const;
-  const nebulaSprites = nebulaDefs.map((d, i) => {
+  const nebulaSprites = nebulaDefs.slice(0,profile.nebulae).map((d, i) => {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({
       map: new THREE.CanvasTexture(makeNebulaSprite(d.hue)),
       transparent: true, opacity: d.opacity, depthWrite: false,
@@ -724,10 +733,15 @@ async function run3D(
   let raf = 0;
   let running = false;
   let last = performance.now();
+  let slowFrames=0;
   const frame = (now: number) => {
     if (!running) return;
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const raw=(now-last)/1000;
+    if(raw < 1/profile.fpsCap - 0.001){raf=requestAnimationFrame(frame);return;}
+    const dt = Math.min(0.05, raw);
     last = now;
+    // Adaptive: sustained slow frames -> lower render resolution (scene stays complete)
+    if(raw>0.034 && profile.dpr>0.75){ if(++slowFrames>45){profile.dpr=Math.max(0.75,profile.dpr-0.25);renderer.setPixelRatio(profile.dpr);resize();slowFrames=0;canvas.dataset.galaxyQuality=profile.quality+"-adaptive";} } else slowFrames=Math.max(0,slowFrames-1);
     render(dt);
     raf = requestAnimationFrame(frame);
   };
