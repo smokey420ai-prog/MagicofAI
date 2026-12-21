@@ -20,7 +20,7 @@ const GROUPS: { title: string; items: [string, string, string][] }[] = [
     ["/cgi", "🧊 CGI & 3D", "CGI frames + 3D companions"],
     ["/wallpapers", "📱 Wallpaper Maker", "Phone sizes + download"],
     ["/phone", "📲 Phone Studio", "Themes and backgrounds"],
-    ["/makers", "✨ AI Makers", "153 makers, real generation"],
+    ["/makers", "✨ AI Makers", "154 makers, real generation"],
   ]},
   { title: "🎵 Sound & Voice", items: [
     ["/music", "🎵 Music Studio", "Generated tracks + Jamendo stock"],

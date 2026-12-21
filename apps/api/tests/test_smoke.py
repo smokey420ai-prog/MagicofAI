@@ -5478,7 +5478,7 @@ def test_launcher_theme_maker_pack_and_gody():
         # Catalog lists maker #24.
         r = client.get("/v1/makers/catalog", headers=h)
         kinds = {mk["kind"] for mk in r.json()["makers"]}
-        assert "launcher_theme" in kinds and len(kinds) == 153, kinds  # build 33: 153 makers
+        assert "launcher_theme" in kinds and len(kinds) == 154, kinds  # build 33: 153 makers
         # Generate: real (mocked-provider) art, pack meta derived.
         r = client.post("/v1/makers/launcher_theme/generate",
                         json={"prompt": "violet galaxy wizard castle", "style": "galaxy"},
@@ -5599,7 +5599,7 @@ def test_outfit_and_brand_kit_makers():
         r = client.get("/v1/makers/catalog", headers=h)
         kinds = {mk["kind"] for mk in r.json()["makers"]}
         assert {"outfit", "translate", "brand_kit", "daily_idea"} <= kinds, kinds
-        assert len(kinds) == 153, kinds  # build 33: 153 makers
+        assert len(kinds) == 154, kinds  # build 33: 153 makers
         assert len(r.json()["translate_languages"]) == 16, r.json()
         # Outfit: portrait design.
         r = client.post("/v1/makers/outfit/generate",
@@ -5806,7 +5806,7 @@ def test_dream_and_presentation_makers():
         kinds = {mk["kind"] for mk in r.json()["makers"]}
         assert {"dream_journal", "presentation", "social_calendar",
                 "comic_page"} <= kinds, kinds
-        assert len(kinds) == 153, kinds  # build 33: 153 makers
+        assert len(kinds) == 154, kinds  # build 33: 153 makers
         assert r.json()["presentation_starter_max_slides"] == 8, r.json()
         assert r.json()["social_starter_max_days"] == 7, r.json()
         # Dream journal: interpretation + honest note + .txt download.
@@ -6015,7 +6015,7 @@ def test_meal_and_travel_makers():
         kinds = {mk["kind"] for mk in r.json()["makers"]}
         assert {"meal_planner", "travel_plan", "gift_ideas",
                 "bedtime_story"} <= kinds, kinds
-        assert len(kinds) == 153, kinds  # build 33: 153 makers
+        assert len(kinds) == 154, kinds  # build 33: 153 makers
         assert r.json()["meal_starter_max_days"] == 3, r.json()
         assert r.json()["travel_starter_max_days"] == 3, r.json()
         r = client.post("/v1/makers/meal_planner/generate",
@@ -6219,7 +6219,7 @@ def test_affirmation_joke_cosmic_makers():
         kinds = {mk["kind"] for mk in r.json()["makers"]}
         assert {"affirmation", "joke", "cosmic_reading",
                 "movie_poster", "album_cover"} <= kinds, kinds
-        assert len(kinds) == 153, kinds  # build 33: 153 makers
+        assert len(kinds) == 154, kinds  # build 33: 153 makers
         assert r.json()["affirmation_starter_max"] == 10, r.json()
         assert r.json()["joke_starter_max"] == 5, r.json()
         assert len(r.json()["cosmic_signs"]) == 12, r.json()
@@ -6435,7 +6435,7 @@ def test_quiz_riddle_speech_makers():
         kinds = {mk["kind"] for mk in r.json()["makers"]}
         assert {"quiz_trivia", "riddle", "speech_writer",
                 "product_description", "voice_lines"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["quiz_starter_max"] == 5, r.json()
         assert r.json()["voice_line_starter_max"] == 5, r.json()
         r = client.post("/v1/makers/quiz_trivia/generate",
@@ -6710,7 +6710,7 @@ def test_cover_letter_and_email_makers():
         kinds = {mk["kind"] for mk in r.json()["makers"]}
         assert {"cover_letter", "email_writer", "story_blurb",
                 "workout_playlist", "trading_card"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["blurb_starter_max"] == 5, r.json()
         assert r.json()["playlist_starter_max"] == 10, r.json()
         r = client.post("/v1/makers/cover_letter/generate",
@@ -6973,7 +6973,7 @@ def test_thank_you_and_invitation_makers():
         assert {"thank_you_note", "invitation", "social_bio",
                 "username_gen", "chapter_outline",
                 "dialogue_scene"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["invite_starter_max"] == 3, r.json()
         assert r.json()["username_starter_max"] == 10, r.json()
         assert r.json()["outline_starter_max"] == 8, r.json()
@@ -7268,7 +7268,7 @@ def test_apology_and_congrats_makers():
         assert {"apology_letter", "congrats_message",
                 "welcome_message", "event_description",
                 "character_backstory", "world_lore"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["congrats_starter_max"] == 3, r.json()
         assert r.json()["welcome_starter_max"] == 3, r.json()
         r = client.post("/v1/makers/apology_letter/generate",
@@ -7557,7 +7557,7 @@ def test_farewell_and_get_well_makers():
         assert {"farewell_message", "get_well_message",
                 "holiday_greeting", "review_helper",
                 "faq_generator", "mission_statement"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["get_well_starter_max"] == 3, r.json()
         assert r.json()["faq_starter_max"] == 5, r.json()
         r = client.post("/v1/makers/farewell_message/generate",
@@ -7856,7 +7856,7 @@ def test_slogan_and_birthday_makers():
         assert {"slogan_tagline", "birthday_message",
                 "study_flashcards", "packing_list",
                 "habit_plan", "newsletter_draft"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["slogan_starter_max"] == 5, r.json()
         assert r.json()["flashcard_starter_max"] == 5, r.json()
         assert r.json()["packing_starter_max_days"] == 7, r.json()
@@ -8160,7 +8160,7 @@ def test_interview_and_pros_cons_makers():
         assert {"interview_prep", "pros_cons", "movie_picker",
                 "meeting_agenda", "elevator_pitch",
                 "icebreaker"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["interview_starter_max"] == 5, r.json()
         assert r.json()["pros_cons_starter_max"] == 3, r.json()
         assert r.json()["agenda_starter_max"] == 5, r.json()
@@ -8460,7 +8460,7 @@ def test_book_picker_and_study_plan_makers():
         assert {"book_picker", "study_plan", "date_ideas",
                 "scavenger_hunt", "magic_spell",
                 "ad_copy"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["book_starter_max"] == 3, r.json()
         assert r.json()["study_starter_max"] == 5, r.json()
         assert r.json()["hunt_starter_max"] == 5, r.json()
@@ -8758,7 +8758,7 @@ def test_magic_item_and_video_script_makers():
         assert {"magic_item", "video_script", "podcast_outline",
                 "journal_prompts", "lesson_plan",
                 "quest_maker"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["item_starter_max"] == 3, r.json()
         assert r.json()["video_starter_max"] == 5, r.json()
         assert r.json()["lesson_starter_max"] == 5, r.json()
@@ -9060,7 +9060,7 @@ def test_press_release_and_debate_prep_makers():
         assert {"press_release", "debate_prep", "wedding_vows",
                 "garden_plan", "comic_script",
                 "vocabulary_builder"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["press_starter_max"] == 3, r.json()
         assert r.json()["garden_starter_max"] == 5, r.json()
         assert r.json()["vocab_starter_max"] == 5, r.json()
@@ -9359,7 +9359,7 @@ def test_grant_proposal_and_book_club_makers():
         assert {"grant_proposal", "book_club", "pet_care_plan",
                 "puzzle_maker", "tongue_twister",
                 "time_capsule"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["grant_starter_max"] == 3, r.json()
         assert r.json()["pet_care_starter_max"] == 5, r.json()
         assert r.json()["capsule_starter_max"] == 5, r.json()
@@ -9654,7 +9654,7 @@ def test_bucket_list_and_meditation_makers():
         assert {"bucket_list", "meditation", "magic_trick",
                 "board_game", "hashtag_gen",
                 "fundraiser"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["bucket_starter_max"] == 5, r.json()
         assert r.json()["trick_starter_max"] == 5, r.json()
         assert r.json()["fundraiser_starter_max"] == 5, r.json()
@@ -9947,7 +9947,7 @@ def test_business_plan_and_coding_challenge_makers():
                 "phrasebook", "science_experiment",
                 "art_challenge",
                 "dance_routine"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["business_plan_starter_max"] == 5, r.json()
         assert r.json()["science_experiment_starter_max"] == 5, r.json()
         assert r.json()["dance_routine_starter_max"] == 5, r.json()
@@ -10218,7 +10218,7 @@ def test_craft_project_and_superhero_makers():
                 "mocktail", "fortune_cookie",
                 "camping_guide",
                 "compliment"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["craft_project_starter_max"] == 5, r.json()
         assert r.json()["fortune_cookie_starter_max"] == 5, r.json()
         assert r.json()["compliment_starter_max"] == 5, r.json()
@@ -10494,7 +10494,7 @@ def test_picnic_plan_and_stargazing_makers():
                 "photo_challenge", "kindness_challenge",
                 "karaoke_night",
                 "puppet_show"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["picnic_plan_starter_max"] == 5, r.json()
         assert r.json()["photo_challenge_starter_max"] == 5, r.json()
         assert r.json()["puppet_show_starter_max"] == 5, r.json()
@@ -10771,7 +10771,7 @@ def test_party_plan_and_campfire_story_makers():
                 "treasure_map", "robot_design",
                 "game_night",
                 "lullaby"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["party_plan_starter_max"] == 5, r.json()
         assert r.json()["treasure_map_starter_max"] == 5, r.json()
         assert r.json()["lullaby_starter_max"] == 5, r.json()
@@ -11028,7 +11028,7 @@ def test_talent_show_and_sleepover_plan_makers():
                 "snow_day_plan", "treehouse_design",
                 "secret_handshake",
                 "parade_plan"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["talent_show_starter_max"] == 5, r.json()
         assert r.json()["treehouse_design_starter_max"] == 5, r.json()
         assert r.json()["parade_plan_starter_max"] == 5, r.json()
@@ -11285,7 +11285,7 @@ def test_beach_day_plan_and_blanket_fort_makers():
                 "lemonade_stand", "kite_design",
                 "rain_day_plan",
                 "club_rules"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["beach_day_plan_starter_max"] == 5, r.json()
         assert r.json()["kite_design_starter_max"] == 5, r.json()
         assert r.json()["club_rules_starter_max"] == 5, r.json()
@@ -11543,7 +11543,7 @@ def test_snow_globe_and_paper_airplane_makers():
                 "fortune_teller", "magic_potion",
                 "dragon_egg",
                 "secret_code"} <= kinds, kinds
-        assert len(kinds) == 153, kinds
+        assert len(kinds) == 154, kinds
         assert r.json()["snow_globe_starter_max"] == 5, r.json()
         assert r.json()["magic_potion_starter_max"] == 5, r.json()
         assert r.json()["secret_code_starter_max"] == 5, r.json()

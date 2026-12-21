@@ -131,6 +131,7 @@ MAKER_KINDS = (
     # Continue-build 33 (Dec 16, 2026):
     "snow_globe", "paper_airplane", "fortune_teller",
     "magic_potion", "dragon_egg", "secret_code",
+    "new_year_transition",  # Dec 21, 2026 New Year makers
 )
 MAKER_IMAGE_KINDS = (
     "logo", "sticker", "profile_pic", "meme", "thumbnail", "book_cover",
@@ -144,7 +145,7 @@ MAKER_IMAGE_KINDS = (
     # Continue-build 14 (Dec 15, 2026):
     "movie_poster", "album_cover",
     # Continue-build 16 (Dec 15, 2026):
-    "trading_card",
+    "trading_card", "new_year_transition",
 )
 MAKER_TEXT_KINDS = (
     "caption", "story_idea", "name_gen", "prompt_enhance", "poem", "recipe",

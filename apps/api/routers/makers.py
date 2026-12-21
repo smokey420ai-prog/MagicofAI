@@ -410,6 +410,15 @@ class GetWellMessageIn(BaseModel):
     count: int = Field(default=3, ge=1, le=5)
 
 
+class NewYearTransitionIn(BaseModel):
+    option: str = "welcome_2027"
+    output: str = "card"
+    recipient: str = Field(default="", max_length=200)
+    message: str = Field(default="", max_length=200)
+    photo_base64: str | None = Field(default=None, max_length=8000000)
+    likeness_consent: bool = False
+
+
 class HolidayGreetingIn(BaseModel):
     context: str = Field(min_length=1, max_length=400)
     recipient: str = Field(default="", max_length=200)
@@ -1681,6 +1690,25 @@ def generate_holiday_greeting(payload: HolidayGreetingIn,
     return _created(db, user, row)
 
 
+@router.post("/new_year_transition/generate", status_code=status.HTTP_201_CREATED)
+def generate_new_year_transition(payload: NewYearTransitionIn,
+                                 user: m.User = Depends(get_current_user),
+                                 db: Session = Depends(get_db)):
+    """New Year makers (live Dec 21, 2026, same tier as Christmas)."""
+    import base64 as _b64
+    photo = None
+    if payload.photo_base64:
+        try:
+            photo = _b64.b64decode(payload.photo_base64.split(",", 1)[-1], validate=True)
+        except Exception:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="photo_base64 is not valid base64")
+    row = mk.generate_new_year_transition(
+        db, user, option=payload.option, output=payload.output,
+        recipient=payload.recipient, message=payload.message,
+        photo_bytes=photo, likeness_consent=payload.likeness_consent)
+    return _created(db, user, row)
+
+
 @router.post("/review_helper/generate", status_code=status.HTTP_201_CREATED)
 def generate_review_helper(payload: ReviewHelperIn,
                            user: m.User = Depends(get_current_user),
@@ -2809,6 +2837,8 @@ def creation_download(creation_id: str, user: m.User = Depends(get_current_user)
         )
     if row.content_type and "audio" in row.content_type:
         ext = "mp3"
+    elif row.content_type and "gif" in row.content_type:
+        ext = "gif"
     elif row.content_type and "png" in row.content_type:
         ext = "png"
     else:

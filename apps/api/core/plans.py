@@ -67,7 +67,7 @@ TIER_LADDER: dict[str, dict] = {
         "rank": 1,
         "designs": "Core designs — Galaxy themes, basic avatar, core signature effects, preset + custom backgrounds (capped)",
         "features": "Essentials — home/command center, Character Forge (5), Story/Image/Music/Voice/Comic studios (capped), talk-to-talk",
-        "skills": "Core skills — 153 AI makers in core styles (capped), learning companions, basic RAG/search/planning",
+        "skills": "Core skills — 154 AI makers in core styles (capped), learning companions, basic RAG/search/planning",
     },
     "creator": {
         "rank": 2,

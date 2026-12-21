@@ -166,7 +166,8 @@ export type MakerKind =
   | "fortune_teller"
   | "magic_potion"
   | "dragon_egg"
-  | "secret_code";
+  | "secret_code"
+  | "new_year_transition";
 
 export interface MakerCreation {
   id: string;
@@ -1313,6 +1314,13 @@ export function generateHolidayGreeting(input: {
   count: number;
 }): Promise<ApiResult<{ creation: MakerCreation; usage: MakerUsage }>> {
   return godPost("v1/makers/holiday_greeting/generate", input, true);
+}
+
+export function generateNewYearTransition(input: {
+  option: string; output: string; recipient: string; message: string;
+  photo_base64?: string | null; likeness_consent?: boolean;
+}): Promise<ApiResult<{ creation: MakerCreation; usage: MakerUsage }>> {
+  return godPost("v1/makers/new_year_transition/generate", input, true);
 }
 
 export function generateReviewHelper(input: {

@@ -692,6 +692,12 @@ MAKERS: dict[str, dict] = {
         "media": "text",
         "blurb": "Holiday greeting options for cards and messages — drafts only, nothing sent.",
     },
+    "new_year_transition": {
+        "label": "New Year Transition Maker",
+        "feature": "holiday_greeting_maker",
+        "media": "image",
+        "blurb": "Goodbye 2026 and Welcome 2027 galaxy cards and clips — download every result.",
+    },
     "review_helper": {
         "label": "AI Review Writer Helper",
         "feature": "review_helper_maker",
@@ -2482,6 +2488,8 @@ def _catalog_static(tier: str) -> dict:
         "holiday_tones": list(HOLIDAY_TONES),
         "holiday_starter_max": HOLIDAY_STARTER_MAX,
         "holiday_max": HOLIDAY_MAX,
+        "new_year_options": ["goodbye_2026", "welcome_2027"],
+        "new_year_outputs": ["card", "clip"],
         "review_tones": list(REVIEW_TONES),
         "review_creator_tones": list(REVIEW_CREATOR_TONES),
         "review_lengths": list(REVIEW_LENGTHS),
@@ -6168,6 +6176,39 @@ def generate_holiday_greeting(db, user, *, context, recipient="",
               "note": "Draft holiday greetings only — nothing was sent; add a personal detail and send your favorite yourself."},
     )
 
+
+
+def generate_new_year_transition(db, user, *, option="welcome_2027",
+                                 output="card", recipient="", message="",
+                                 photo_bytes=None, likeness_consent=False):
+    """Goodbye 2026 / Welcome 2027 card PNG or clip GIF.
+
+    Same tier feature as the Christmas/holiday makers
+    (holiday_greeting_maker), owner-approved Dec 21, 2026.
+    Likeness consent enforced before any photo is used.
+    """
+    from . import new_year
+    maker = maker_or_422("new_year_transition")
+    plans.require_feature(db, user, maker["feature"])
+    require_budget(db, user, "image")
+    try:
+        data, ctype, w, h = new_year.render_bytes(
+            option=option, output=output, recipient=recipient[:200],
+            message=message[:200], photo_bytes=photo_bytes,
+            likeness_consent=likeness_consent)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+    row = m.AiCreation(
+        user_id=user.id, kind="new_year_transition",
+        title=new_year.TITLES[option], prompt=message or new_year.SUBTITLES[option],
+        style=option, aspect="4:5", width=w, height=h,
+        provider="magic_of_ai", license="Rendered in Magic of AI (free, original galaxy art).",
+        content_type=ctype, image_bytes=data,
+        meta={"option": option, "output": output, "recipient": recipient[:200],
+              "download": True, "consent_required_for_likeness": True,
+              "likeness_consent": bool(likeness_consent and photo_bytes)})
+    db.add(row); db.commit(); db.refresh(row)
+    return row
 
 def generate_review_helper(db, user, *, subject, experience="",
                            stars=5, tone="friendly", length="short"):

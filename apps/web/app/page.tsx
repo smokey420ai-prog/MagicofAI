@@ -8,7 +8,7 @@ import InstallAppButton from "@/components/InstallAppButton";
 
 export const metadata = {
   alternates: { canonical: "/" },
-  description: "Magic of AI — 24 studios, 153 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody, your realistic wizard. 7-day free trial, plans $5/$10/$20/$50/$70. All sales final — no refunds.",
+  description: "Magic of AI — 24 studios, 154 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody, your realistic wizard. 7-day free trial, plans $5/$10/$20/$50/$70. All sales final — no refunds.",
 };
 
 const FEATURES = [
@@ -37,7 +37,7 @@ const JSON_LD = {
   name: "Magic of AI",
   applicationCategory: "MultimediaApplication",
   operatingSystem: "Web, Android, iOS (PWA)",
-  description: "24 studios, 153 AI makers, Gody the realistic wizard assistant, companions, music, TV & movie makers, crypto agents (paper trading) and a digital marketplace in one galaxy-themed platform.",
+  description: "24 studios, 154 AI makers, Gody the realistic wizard assistant, companions, music, TV & movie makers, crypto agents (paper trading) and a digital marketplace in one galaxy-themed platform.",
   offers: [
     { "@type": "Offer", name: "Starter", price: "5.00", priceCurrency: "USD" },
     { "@type": "Offer", name: "Creator", price: "10.00", priceCurrency: "USD" },
@@ -62,7 +62,7 @@ export default function LandingPage() {
           <div className="epic-wizard-halo epic-rise mb-8 flex justify-center">
             <Logo variant="lockup" size="lg" />
           </div>
-          <p className="badge badge-violet epic-rise epic-rise-1 mb-6">✨ 24 studios · 153 AI makers · companions · TV &amp; movie makers · crypto agents · talk-to-talk</p>
+          <p className="badge badge-violet epic-rise epic-rise-1 mb-6">✨ 24 studios · 154 AI makers · companions · TV &amp; movie makers · crypto agents · talk-to-talk</p>
           <h1 className="epic-hero-title epic-rise epic-rise-1 mx-auto max-w-4xl font-extrabold text-white">
             Create entire worlds with <span className="text-glow">your AI companion</span>
           </h1>
@@ -70,7 +70,7 @@ export default function LandingPage() {
             Wish Upon a Galaxy Star and watch your dreams come true.
           </p>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-400">
-            Magic of AI unifies 24 studios, 153 AI makers, companions, TV &amp; movie makers,
+            Magic of AI unifies 24 studios, 154 AI makers, companions, TV &amp; movie makers,
             crypto agents (paper trading), a social feed, talk-to-talk Gody the realistic wizard
             assistant and a digital marketplace in one galaxy-themed platform.
           </p>
@@ -119,7 +119,7 @@ export default function LandingPage() {
           <div className="galaxy-panel overflow-hidden p-8 sm:p-12">
             <div className="grid items-center gap-8 md:grid-cols-2">
               <div>
-                <h2 className="text-3xl font-bold text-white">24 studios. 153 makers. One prompt away.</h2>
+                <h2 className="text-3xl font-bold text-white">24 studios. 154 makers. One prompt away.</h2>
                 <p className="mt-3 text-slate-400">
                   Draft a story, make a TV episode or movie, render poster art, compose a score,
                   voice it over, talk to your companions and narrate the audiobook — without

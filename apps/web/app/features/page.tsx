@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
 
-export const metadata = { title: "Features", description: "24 studios, 153 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
+export const metadata = { title: "Features", description: "24 studios, 154 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
 
 const GROUPS = [
   {
@@ -12,8 +12,8 @@ const GROUPS = [
   },
   {
     icon: "🎨",
-    title: "24 studios + 153 AI makers",
-    points: ["153 makers: logos, stickers, memes, wallpapers, poems, recipes, resumes & more", "Story, Image, Music, Voice, Audiobook, Comic, CGI & 3D, Game and App Builder studios", "Video Studio storyboards & scripts, Cartoon & Anime, Phone Studio and Universe Library", "Every studio saves to your Universe — talk to Gody to control it by voice"],
+    title: "24 studios + 154 AI makers",
+    points: ["154 makers: logos, stickers, memes, wallpapers, poems, recipes, resumes & more", "Story, Image, Music, Voice, Audiobook, Comic, CGI & 3D, Game and App Builder studios", "Video Studio storyboards & scripts, Cartoon & Anime, Phone Studio and Universe Library", "Every studio saves to your Universe — talk to Gody to control it by voice"],
   },
   {
     icon: "🧙",
@@ -49,7 +49,7 @@ export default function FeaturesPage() {
       <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <h1 className="page-title text-center">Features</h1>
         <p className="mx-auto mt-2 max-w-2xl text-center text-slate-400">
-          24 studios, 153 AI makers, companions, TV &amp; movie makers, crypto agents
+          24 studios, 154 AI makers, companions, TV &amp; movie makers, crypto agents
           (paper trading) and talk-to-talk Gody — all in one galaxy-themed platform.
         </p>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

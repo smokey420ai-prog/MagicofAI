@@ -70,6 +70,7 @@ import {
   generateFarewellMessage,
   generateGetWellMessage,
   generateHolidayGreeting,
+  generateNewYearTransition,
   generateReviewHelper,
   generateFaqGenerator,
   generateMissionStatement,
@@ -255,6 +256,7 @@ const TAB_ICONS: Record<MakerKind, string> = {
   farewell_message: "🌅",
   get_well_message: "💐",
   holiday_greeting: "🎄",
+  new_year_transition: "🎆",
   review_helper: "⭐",
   faq_generator: "🙋",
   mission_statement: "🧭",
@@ -409,6 +411,7 @@ const PROMPT_HINTS: Record<string, string> = {
   farewell_message: "e.g. leaving my job of five years to start my own studio",
   get_well_message: "e.g. my aunt is recovering from knee surgery at home",
   holiday_greeting: "e.g. my customers at my galaxy art shop, thanking them for the year",
+  new_year_transition: "Your New Year message (optional)",
   review_helper: "e.g. the Starlight Bakery on Main Street",
   faq_generator: "e.g. my galaxy art commissions — how ordering works",
   mission_statement: "e.g. Magic of AI, an app where anyone can create with AI",
@@ -654,6 +657,9 @@ function MakersClientInner() {
   const [holidayKind, setHolidayKind] = useState("christmas");
   const [holidayTone, setHolidayTone] = useState("warm");
   const [holidayCount, setHolidayCount] = useState(3);
+  const [newYearOption, setNewYearOption] = useState("welcome_2027");
+  const [newYearOutput, setNewYearOutput] = useState("card");
+  const [newYearRecipient, setNewYearRecipient] = useState("");
   const [reviewExperience, setReviewExperience] = useState("");
   const [reviewStars, setReviewStars] = useState(5);
   const [reviewTone, setReviewTone] = useState("friendly");
@@ -1515,6 +1521,14 @@ function MakersClientInner() {
         });
         if (res.live && res.data) {
           await afterGenerate(res.data.creation, "Holiday greeting options ready below — drafts only, nothing was sent.");
+        } else setError(res.error ?? "Generation failed — nothing was made or faked.");
+      } else if (tab === "new_year_transition") {
+        const res = await generateNewYearTransition({
+          option: newYearOption, output: newYearOutput,
+          recipient: newYearRecipient.trim(), message: prompt.trim(),
+        });
+        if (res.live && res.data) {
+          await afterGenerate(res.data.creation, "New Year result ready below — download it anytime.");
         } else setError(res.error ?? "Generation failed — nothing was made or faked.");
       } else if (tab === "review_helper") {
         if (!prompt.trim()) return setError("What product or place are you reviewing?");
@@ -4446,6 +4460,27 @@ function MakersClientInner() {
                   Drafts only — nothing is sent. Add a personal
                   detail and send your favorite yourself.
                 </p>
+              </div>
+            )}
+
+            {tab === "new_year_transition" && (
+              <div className="space-y-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div><label className="label" htmlFor="mk-newyear-option">Celebration</label>
+                    <select id="mk-newyear-option" className="input" value={newYearOption} onChange={(e) => setNewYearOption(e.target.value)}>
+                      <option value="goodbye_2026">Goodbye 2026</option>
+                      <option value="welcome_2027">Welcome 2027</option>
+                    </select></div>
+                  <div><label className="label" htmlFor="mk-newyear-output">Make a</label>
+                    <select id="mk-newyear-output" className="input" value={newYearOutput} onChange={(e) => setNewYearOutput(e.target.value)}>
+                      <option value="card">Greeting card (PNG)</option>
+                      <option value="clip">Transition clip (GIF)</option>
+                    </select></div>
+                </div>
+                <div><label className="label" htmlFor="mk-newyear-recipient">Who is it for? (optional)</label>
+                  <input id="mk-newyear-recipient" className="input" maxLength={200} value={newYearRecipient}
+                         onChange={(e) => setNewYearRecipient(e.target.value)} placeholder="e.g. my family" /></div>
+                <p className="text-xs text-slate-500">Galaxy fireworks card or clip — every result downloads. A photo of a person needs their consent first.</p>
               </div>
             )}
 
