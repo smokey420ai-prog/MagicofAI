@@ -155,7 +155,9 @@ def music_chord(
 # Catalog + invoke for core/free_tools.py: keyless tools live now,
 # key-pending tools honest-stub until James adds the free key in
 # Vercel env, catalog-only/rejected never routed. Same creator_tools
-# tier guard as the rest of this router; no credits charged (free).
+# Tier-gated by subscription (Dec 21, 2026): each tool has a min tier
+# (Starter basics -> Studio model/crypto); trial/owner get everything.
+# Invoke costs 1 credit (search) for non-owners, charged on success.
 from pydantic import BaseModel as _BaseModel  # noqa: E402
 
 from core import free_tools as _free_tools  # noqa: E402
@@ -170,8 +172,10 @@ class FreeToolInvoke(_BaseModel):
 def free_tools_catalog(user: m.User = Depends(get_current_user),
                        db: Session = Depends(get_db)):
     _guard(db, user)
-    rows = _free_tools.catalog()
-    return {"tools": rows, "count": len(rows),
+    tier = plans.get_user_tier(db, user)
+    rows = _free_tools.catalog(user_tier=tier)
+    return {"tools": rows, "count": len(rows), "your_tier": tier,
+            "unlocked": sum(1 for r in rows if r["unlocked"] and r["routed"]),
             "keyless_live": sum(1 for r in rows
                                 if r["access"] == "keyless"),
             "key_pending": sum(1 for r in rows
@@ -184,12 +188,21 @@ def free_tools_invoke(body: FreeToolInvoke,
                       user: m.User = Depends(get_current_user),
                       db: Session = Depends(get_db)):
     _guard(db, user)
+    min_tier = _free_tools.tool_min_tier(body.tool)
+    if min_tier is None:
+        raise HTTPException(status_code=422, detail=f"unknown free tool: {body.tool}")
+    plans.require_min_tier(db, user, min_tier, what=f"AI tool '{body.tool}'")
+    from core import credits as _credits
+    _credits.precheck(db, user, "search")  # owner 0, locked/insufficient honest
     try:
-        return _free_tools.invoke(body.tool, body.params)
+        result = _free_tools.invoke(body.tool, body.params)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     except RuntimeError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
+    if result.get("configured") and not result.get("stub"):
+        result = {**result, "credits_charged": _credits.spend(db, user, "search")}
+    return result
 
 
 # --- Creator Launch Kit (Cycle 5 new feature) ------------------------

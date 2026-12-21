@@ -39,7 +39,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from . import gateway, plans, providers
+from . import credits, gateway, plans, providers
 from .config import settings
 from .wallpapers import PRESETS_BY_ID, set_background_choice
 
@@ -57,10 +57,10 @@ def _day_start() -> dt.datetime:
     return now.replace(hour=0, minute=0, second=0, microsecond=0)
 
 
-def real_text(db: Session, user: m.User, prompt: str) -> tuple[str, str, str]:
+def real_text(db: Session, user: m.User, prompt: str, charge_credits: bool = True) -> tuple[str, str, str]:
     """Real text-model call through the gateway; honest 503 on stub."""
     try:
-        result = gateway.route_job(db, user, job_type="draft", tier="standard", prompt=prompt)
+        result = gateway.route_job(db, user, job_type="draft", tier="standard", prompt=prompt, charge_credits=charge_credits)
     except gateway.GatewayError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -540,10 +540,35 @@ AGENT_TEMPLATES: dict[str, dict] = {
     "support_assistant": ("Support Assistant", "Answers customer questions kindly and clearly."),
 }
 
+#: Assistant Maker (Dec 21, 2026): users build their OWN assistants
+#: (name/personality/skills/instructions) and chat with them. Stored as
+#: member_agents rows with an ``asst_`` template prefix so agents and
+#: assistants stay separate lists/caps without a schema migration.
+ASSISTANT_TEMPLATES: dict[str, tuple[str, str]] = {
+    "daily_helper": ("Daily Helper", "Plans your day, reminders and to-dos."),
+    "study_buddy": ("Study Buddy", "Explains, quizzes and motivates you."),
+    "writing_coach": ("Writing Coach", "Improves drafts in your voice."),
+    "business_assistant": ("Business Assistant", "Emails, offers and operations help."),
+    "creator_assistant": ("Creator Assistant", "Content ideas, scripts and captions."),
+    "fitness_coach": ("Fitness Coach", "Workout and habit plans (not medical advice)."),
+    "money_helper": ("Money Helper", "Budgets and saving ideas (not financial advice)."),
+    "travel_planner": ("Travel Planner", "Trips, packing and itineraries."),
+    "home_organizer": ("Home Organizer", "Routines, lists and home projects."),
+    "language_tutor": ("Language Tutor", "Practice conversation and vocabulary."),
+    "idea_partner": ("Idea Partner", "Brainstorms and pressure-tests ideas."),
+    "calm_companion": ("Calm Companion", "Supportive chat and journaling prompts."),
+}
+ASSISTANT_PREFIX = "asst_"
+
+
+def is_assistant(a: m.MemberAgent) -> bool:
+    return (a.template or "").startswith(ASSISTANT_PREFIX)
+
 
 def agent_out(a: m.MemberAgent) -> dict:
     return {
-        "id": str(a.id), "name": a.name, "template": a.template, "role": a.role,
+        "id": str(a.id), "name": a.name, "kind": "assistant" if is_assistant(a) else "agent",
+        "template": a.template.removeprefix(ASSISTANT_PREFIX), "role": a.role,
         "description": a.description, "personality": a.personality,
         "instructions": a.instructions, "skills": a.skills or [],
         "memory_scope": a.memory_scope, "autonomy_mode": a.autonomy_mode,
@@ -553,23 +578,40 @@ def agent_out(a: m.MemberAgent) -> dict:
 
 
 def my_agents(db: Session, user: m.User) -> list[m.MemberAgent]:
-    return (db.query(m.MemberAgent).filter(m.MemberAgent.user_id == user.id)
+    return [a for a in (db.query(m.MemberAgent)
+            .filter(m.MemberAgent.user_id == user.id)
             .order_by(m.MemberAgent.created_at.desc()).all())
+            if not is_assistant(a)]
 
 
-def create_member_agent(db: Session, user: m.User, payload: dict) -> dict:
-    template = payload.get("template") or "researcher"
-    if template not in AGENT_TEMPLATES:
+def my_assistants(db: Session, user: m.User) -> list[m.MemberAgent]:
+    return [a for a in (db.query(m.MemberAgent)
+            .filter(m.MemberAgent.user_id == user.id)
+            .order_by(m.MemberAgent.created_at.desc()).all())
+            if is_assistant(a)]
+
+
+def create_member_agent(db: Session, user: m.User, payload: dict, kind: str = "agent") -> dict:
+    templates = ASSISTANT_TEMPLATES if kind == "assistant" else AGENT_TEMPLATES
+    template = payload.get("template") or next(iter(templates))
+    template = template.removeprefix(ASSISTANT_PREFIX)
+    if template not in templates:
         raise HTTPException(status_code=422,
-                            detail=f"template must be one of {sorted(AGENT_TEMPLATES)}")
-    cap = _limit(db, user, "member_agents_limit")
-    if cap is not None and len(my_agents(db, user)) >= cap:
+                            detail=f"template must be one of {sorted(templates)}")
+    existing = my_assistants(db, user) if kind == "assistant" else my_agents(db, user)
+    cap = _limit(db, user, "member_assistants_limit" if kind == "assistant"
+                 else "member_agents_limit")
+    if cap is not None and len(existing) >= cap:
         raise HTTPException(status_code=429,
-                            detail=f"Your plan includes up to {cap} personal agents. "
+                            detail=f"Your plan includes up to {cap} personal {kind}s. "
                                    "Creator ($10/mo) raises the cap to 20.")
-    label, desc = AGENT_TEMPLATES[template]
+    # Credits (Dec 21): creating costs credits; owner free/unlimited.
+    # Pre-check only — final charge after the row is saved (no refunds).
+    credits.precheck(db, user, "assistant_create" if kind == "assistant" else "agent_create")
+    label, desc = templates[template]
     agent = m.MemberAgent(
-        user_id=user.id, name=payload["name"].strip()[:120], template=template,
+        user_id=user.id, name=payload["name"].strip()[:120],
+        template=(ASSISTANT_PREFIX + template) if kind == "assistant" else template,
         role=(payload.get("role") or label)[:200],
         description=(payload.get("description") or desc)[:1000],
         personality=(payload.get("personality") or "")[:200] or None,
@@ -588,18 +630,26 @@ def create_member_agent(db: Session, user: m.User, payload: dict) -> dict:
         modalities=["text"], visibility="members", user_id=user.id,
         description=agent.description, credential_status="not_required",
         health_status="healthy", trust_tier="member",
-        meta={"member_agent_id": str(agent.id), "template": template})
+        meta={"member_agent_id": str(agent.id), "template": template, "kind": kind})
     db.add(node)
     db.commit()
-    return agent_out(agent)
+    charged = credits.spend(db, user, "assistant_create" if kind == "assistant" else "agent_create")
+    return {**agent_out(agent), "credits_charged": charged}
 
 
-def own_agent(db: Session, user: m.User, agent_id: str) -> m.MemberAgent:
-    return _own(db, m.MemberAgent, user, agent_id, "Agent")
+def own_agent(db: Session, user: m.User, agent_id: str, kind: str = "agent") -> m.MemberAgent:
+    row = _own(db, m.MemberAgent, user, agent_id, kind.capitalize())
+    if is_assistant(row) != (kind == "assistant"):
+        raise HTTPException(status_code=404, detail=f"{kind.capitalize()} not found")
+    return row
 
 
-def update_member_agent(db: Session, user: m.User, agent_id: str, payload: dict) -> dict:
-    agent = own_agent(db, user, agent_id)
+def create_member_assistant(db: Session, user: m.User, payload: dict) -> dict:
+    return create_member_agent(db, user, payload, kind="assistant")
+
+
+def update_member_agent(db: Session, user: m.User, agent_id: str, payload: dict, kind: str = "agent") -> dict:
+    agent = own_agent(db, user, agent_id, kind)
     for field in ("name", "role", "description", "personality", "instructions",
                   "memory_scope", "autonomy_mode"):
         if payload.get(field) is not None:
@@ -611,17 +661,17 @@ def update_member_agent(db: Session, user: m.User, agent_id: str, payload: dict)
     return agent_out(agent)
 
 
-def set_agent_status(db: Session, user: m.User, agent_id: str, status_value: str) -> dict:
+def set_agent_status(db: Session, user: m.User, agent_id: str, status_value: str, kind: str = "agent") -> dict:
     if status_value not in ("active", "paused", "stopped"):
         raise HTTPException(status_code=422, detail="status must be active, paused or stopped")
-    agent = own_agent(db, user, agent_id)
+    agent = own_agent(db, user, agent_id, kind)
     agent.status = status_value
     db.commit()
     return agent_out(agent)
 
 
-def delete_member_agent(db: Session, user: m.User, agent_id: str) -> dict:
-    agent = own_agent(db, user, agent_id)
+def delete_member_agent(db: Session, user: m.User, agent_id: str, kind: str = "agent") -> dict:
+    agent = own_agent(db, user, agent_id, kind)
     db.query(m.AiNetworkNode).filter(
         m.AiNetworkNode.user_id == user.id,
         m.AiNetworkNode.slug == f"member-agent-{agent.id.hex[:16]}").delete()
@@ -637,11 +687,13 @@ def agent_runs_today(db: Session, user: m.User) -> int:
                     m.MemberAgentMessage.created_at >= _day_start()).count())
 
 
-def chat_with_agent(db: Session, user: m.User, agent_id: str, message: str) -> dict:
-    agent = own_agent(db, user, agent_id)
+def chat_with_agent(db: Session, user: m.User, agent_id: str, message: str, kind: str = "agent") -> dict:
+    agent = own_agent(db, user, agent_id, kind)
     if agent.status != "active":
         raise HTTPException(status_code=409,
                             detail=f"This agent is {agent.status}. Resume it to chat.")
+    action = "assistant_chat" if kind == "assistant" else "agent_run"
+    credits.precheck(db, user, action)  # owner 0; locked/insufficient honest errors
     cap = _limit(db, user, "member_agent_runs_per_day")
     if cap is not None and agent_runs_today(db, user) >= cap:
         raise HTTPException(status_code=429,
@@ -685,18 +737,20 @@ def chat_with_agent(db: Session, user: m.User, agent_id: str, message: str) -> d
               f"You are an AI agent, never claim to be human.\n"
               f"{('Conversation so far:\n' + convo + chr(10)) if convo else ''}"
               f"Owner: {message.strip()[:2000]}\n{agent.name}:")
-    text, provider, model = real_text(db, user, prompt)
+    text, provider, model = real_text(db, user, prompt, charge_credits=False)
     db.add(m.MemberAgentMessage(agent_id=agent.id, user_id=user.id, role="user",
                                 content=message.strip()[:4000]))
     db.add(m.MemberAgentMessage(agent_id=agent.id, user_id=user.id, role="agent",
                                 content=text, provider=provider, model=model))
     agent.run_count += 1
     db.commit()
-    return {"agent": agent_out(agent), "reply": text, "provider": provider, "model": model}
+    charged = credits.spend(db, user, action)
+    return {"agent": agent_out(agent), "reply": text, "provider": provider,
+            "model": model, "credits_charged": charged}
 
 
-def agent_history(db: Session, user: m.User, agent_id: str, limit: int = 50) -> list[dict]:
-    agent = own_agent(db, user, agent_id)
+def agent_history(db: Session, user: m.User, agent_id: str, limit: int = 50, kind: str = "agent") -> list[dict]:
+    agent = own_agent(db, user, agent_id, kind)
     rows = (db.query(m.MemberAgentMessage)
             .filter(m.MemberAgentMessage.agent_id == agent.id)
             .order_by(m.MemberAgentMessage.created_at.desc()).limit(limit).all())[::-1]

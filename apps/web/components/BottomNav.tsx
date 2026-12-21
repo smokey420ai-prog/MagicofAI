@@ -130,6 +130,7 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
       { href: "/owner/ai-network", label: "AI Network Control", icon: "🕸️", ownerOnly: true },
       { href: "/ai-network", label: "AI Network", icon: "🕸️" },
       { href: "/my-agents", label: "Agent Maker", icon: "🤖" },
+      { href: "/assistant-maker", label: "Assistant Maker", icon: "🧑‍🤝‍🧑" },
       { href: "/my-memory", label: "Personal Memory", icon: "💭" },
       { href: "/assistant", label: "Assistant (Gody)", icon: "✨" },
       { href: "/projects", label: "Project Library", icon: "📁" },

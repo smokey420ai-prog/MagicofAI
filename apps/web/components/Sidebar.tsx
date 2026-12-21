@@ -39,6 +39,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/mcp", label: "MCP / AI Servers", icon: "🔌" },
       { href: "/ai-network", label: "AI Network", icon: "🕸️" },
       { href: "/my-agents", label: "Agent Maker", icon: "🤖" },
+      { href: "/assistant-maker", label: "Assistant Maker", icon: "🧑‍🤝‍🧑" },
       { href: "/my-memory", label: "Personal Memory", icon: "💭" },
       { href: "/search", label: "Search", icon: "🔎" },
       { href: "/rag", label: "Memory Search (RAG)", icon: "🧠" },

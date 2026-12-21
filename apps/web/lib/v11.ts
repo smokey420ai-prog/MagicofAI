@@ -75,6 +75,27 @@ export const agentHistory = (id: string) =>
   godGet<{ messages: { role: string; content: string }[] }>(
     `v1/my-agents/${id}/history`, true);
 
+/* Assistant Maker (Dec 21, 2026): your own assistants, separate from
+   Agent Maker and from Gody. Credits: create 10, chat 2; owner free. */
+export const getAssistantTemplates = () =>
+  godGet<{ templates: { id: string; label: string; description: string }[] }>(
+    "v1/my-assistants/templates", true);
+export const getMyAssistants = () =>
+  godGet<{ assistants: MemberAgent[]; limit: number | null; runs_today: number }>(
+    "v1/my-assistants", true);
+export const createAssistant = (body: Record<string, unknown>) =>
+  godPost<MemberAgent>("v1/my-assistants", body, true);
+export const setAssistantStatus = (id: string, status: string) =>
+  godPost<MemberAgent>(`v1/my-assistants/${id}/status`, { status }, true);
+export const deleteAssistant = (id: string) =>
+  godDelete<{ deleted: boolean }>(`v1/my-assistants/${id}`, true);
+export const chatAssistant = (id: string, message: string) =>
+  godPost<{ reply: string; provider: string | null; model: string | null }>(
+    `v1/my-assistants/${id}/chat`, { message }, true);
+export const assistantHistory = (id: string) =>
+  godGet<{ messages: { role: string; content: string }[] }>(
+    `v1/my-assistants/${id}/history`, true);
+
 export interface MemoryItem {
   id: string; category: string; title: string; content: string;
   pinned: boolean; enabled: boolean; version: number;

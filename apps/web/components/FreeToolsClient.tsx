@@ -10,6 +10,7 @@ interface Tool {
   id: string; name: string; category: string; access: string;
   free_limits: string; caution: string; configured: boolean;
   routed: boolean; connected_to: string[];
+  min_tier?: string; unlocked?: boolean;
 }
 
 const QUICK: { tool: string; label: string; placeholder: string;
@@ -75,12 +76,13 @@ export default function FreeToolsClient() {
   const [result, setResult] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [tier, setTier] = useState("");
 
   useEffect(() => {
     void (async () => {
-      const r = await godGet<{ tools: Tool[] }>(
+      const r = await godGet<{ tools: Tool[]; your_tier?: string }>(
         "tools/free-tools/catalog", true);
-      if (r.live && r.data) setTools(r.data.tools);
+      if (r.live && r.data) { setTools(r.data.tools); setTier(r.data.your_tier ?? ""); }
     })();
   }, []);
 
@@ -103,12 +105,15 @@ export default function FreeToolsClient() {
 
   return (
     <section className="galaxy-panel p-5">
-      <h2 className="font-bold text-white">🆓 Free AI tools — connected</h2>
+      <h2 className="font-bold text-white">🛠️ AI tools — by subscription tier</h2>
       <p className="mt-0.5 text-xs text-slate-400">
         {live.length} keyless tools live now (translate, grammar, Wikipedia,
         dictionary, books, papers, maps, weather, music, anime, code packages, QR, CC media, FX and more), wired into Gody, the brain,
-        studios and the workforce. {pending.length} more unlock with free
-        signups — keys go in Vercel env, never chat.
+        studios and the workforce. Tools are tier-gated: Starter basics,
+        Creator research/media, Pro code/vision, Studio model/crypto,
+        Universe everything (trial included). 1 credit per run.
+        {tier ? ` Your tier: ${tier}.` : ""} {pending.length} key-pending
+        tools unlock when their free key is added.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <select className="input" value={quick.tool} aria-label="Free tool"
@@ -135,8 +140,9 @@ export default function FreeToolsClient() {
         <ul className="mt-3 grid gap-1 text-xs text-slate-400 sm:grid-cols-2">
           {tools.map((t) => (
             <li key={t.id}>
-              {t.access === "keyless" ? "✅" : t.routed ? "🔑" : "🚫"}{" "}
-              <span className="text-slate-200">{t.name}</span> —{" "}
+              {!t.routed ? "🚫" : t.unlocked === false ? "🔒" : t.access === "keyless" ? "✅" : "🔑"}{" "}
+              <span className="text-slate-200">{t.name}</span>
+              {t.min_tier ? <span className="text-violet-300"> [{t.min_tier}+]</span> : ""} —{" "}
               {t.free_limits}
               {t.caution ? ` (${t.caution})` : ""}
             </li>))}

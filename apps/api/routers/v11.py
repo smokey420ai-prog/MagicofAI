@@ -178,7 +178,8 @@ def my_agents_list(user: m.User = Depends(get_current_user),
     plans.require_feature(db, user, "member_agents")
     return {"agents": [v11.agent_out(a) for a in v11.my_agents(db, user)],
             "limit": plans.limits_for_tier(plans.get_user_tier(db, user)).get("member_agents_limit"),
-            "runs_today": v11.agent_runs_today(db, user)}
+            "runs_today": v11.agent_runs_today(db, user),
+            "credits": {"create": 10, "chat": 5}}
 
 
 @router.post("/v1/my-agents", status_code=201)
@@ -224,6 +225,75 @@ def my_agents_history(agent_id: str, user: m.User = Depends(get_current_user),
                       db: Session = Depends(get_db)):
     plans.require_feature(db, user, "member_agents")
     return {"messages": v11.agent_history(db, user, agent_id)}
+
+
+# --------------------------------------------------------- Assistant Maker
+# Users build their own assistants (Dec 21, 2026). Same private storage
+# as Agent Maker, separate templates/caps/feature. Credits: create 10,
+# chat 2 (tier rates apply); owner free/unlimited.
+@router.get("/v1/my-assistants/templates")
+def my_assistant_templates(user: m.User = Depends(get_current_user),
+                           db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "assistant_maker")
+    return {"templates": [{"id": k, "label": v[0], "description": v[1]}
+                          for k, v in v11.ASSISTANT_TEMPLATES.items()],
+            "credits": {"create": 10, "chat": 2}}
+
+
+@router.get("/v1/my-assistants")
+def my_assistants_list(user: m.User = Depends(get_current_user),
+                       db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "assistant_maker")
+    return {"assistants": [v11.agent_out(a) for a in v11.my_assistants(db, user)],
+            "limit": plans.limits_for_tier(plans.get_user_tier(db, user)).get("member_assistants_limit"),
+            "runs_today": v11.agent_runs_today(db, user),
+            "credits": {"create": 10, "chat": 2}}
+
+
+@router.post("/v1/my-assistants", status_code=201)
+def my_assistants_create(payload: AgentIn, user: m.User = Depends(get_current_user),
+                         db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "assistant_maker")
+    return v11.create_member_assistant(db, user, payload.model_dump())
+
+
+@router.patch("/v1/my-assistants/{agent_id}")
+def my_assistants_update(agent_id: str, payload: AgentPatchIn,
+                         user: m.User = Depends(get_current_user),
+                         db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "assistant_maker")
+    return v11.update_member_agent(db, user, agent_id,
+                                   payload.model_dump(exclude_none=True), kind="assistant")
+
+
+@router.post("/v1/my-assistants/{agent_id}/status")
+def my_assistants_status(agent_id: str, payload: AgentStatusIn,
+                         user: m.User = Depends(get_current_user),
+                         db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "assistant_maker")
+    return v11.set_agent_status(db, user, agent_id, payload.status, kind="assistant")
+
+
+@router.delete("/v1/my-assistants/{agent_id}")
+def my_assistants_delete(agent_id: str, user: m.User = Depends(get_current_user),
+                         db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "assistant_maker")
+    return v11.delete_member_agent(db, user, agent_id, kind="assistant")
+
+
+@router.post("/v1/my-assistants/{agent_id}/chat")
+def my_assistants_chat(agent_id: str, payload: AgentChatIn,
+                       user: m.User = Depends(get_current_user),
+                       db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "assistant_maker")
+    return v11.chat_with_agent(db, user, agent_id, payload.message, kind="assistant")
+
+
+@router.get("/v1/my-assistants/{agent_id}/history")
+def my_assistants_history(agent_id: str, user: m.User = Depends(get_current_user),
+                          db: Session = Depends(get_db)):
+    plans.require_feature(db, user, "assistant_maker")
+    return {"messages": v11.agent_history(db, user, agent_id, kind="assistant")}
 
 
 # ----------------------------------------------------------- Personal Memory

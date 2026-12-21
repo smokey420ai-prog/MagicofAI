@@ -59,6 +59,7 @@ CREDIT_COSTS = {
     "voice": 2, "learning": 2, "maker_image": 5, "wallpaper": 5,
     "character": 5, "avatar": 5, "companion_chat": 2, "companion_art": 5,
     "research": 5, "agent_run": 5, "crypto_agent_run": 5,
+    "agent_create": 10, "assistant_create": 10, "assistant_chat": 2,
     "music": 10, "comic": 10, "world": 10, "code": 10,
     "audiobook": 20, "cgi_3d": 20, "video": 25,
     "tv_movie": 50, "game": 50, "app_build": 50,

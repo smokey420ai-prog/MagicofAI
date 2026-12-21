@@ -165,7 +165,8 @@ PLANS: dict[str, dict] = {
             "AI Greeting Card, Tattoo, Interior & Pet Portrait Makers — cards, flash designs, rooms, pets",
             "AI Workout Plan Maker & AI Resume Helper (10 generations/day)",
             "AI Network — see connected AIs, smart routing & agent collaboration (capped)",
-            "Agent Maker — build up to 3 of your own AI agents from 18 templates",
+            "Agent Maker — build up to 3 of your own AI agents from 18 templates (10 credits to create, 5 per chat run)",
+            "Assistant Maker — build up to 3 of your own AI assistants from 12 templates (10 credits to create, 2 per chat)",
             "Personal Memory — pin, search, export & control what Gody remembers",
             "Learning Studio — AI flashcards & quizzes with scored practice",
             "Phone Studio — Galaxy theme packs + AI icon pack maker",
@@ -216,6 +217,7 @@ PLANS: dict[str, dict] = {
             "AI Workout Plan & Resume Makers — advanced plans, creative resumes, higher caps",
             "AI Network — full collaboration patterns, higher caps",
             "Agent Maker — up to 20 personal agents, higher run caps",
+            "Assistant Maker — up to 20 personal assistants, higher run caps",
             "Learning Studio — unlimited sets (fair use)",
         ],
     },
@@ -340,6 +342,7 @@ STARTER_FEATURES: frozenset[str] = frozenset({
     # --- V11.0 systems (Dec 13 continue-build 9) ---
     "ai_network",  # AI Network registry/routing/broker/collaboration (capped)
     "member_agents",  # Agent Maker: own personal agents (tier cap)
+    "assistant_maker",  # Assistant Maker: own personal assistants (tier cap)
     "personal_memory",  # personal memory controls (pin/search/export/delete)
     "learning_sets",  # AI flashcards + quizzes (daily cap)
     "phone_themes",  # Phone Studio theme packs (all packs, no extra charge)
@@ -625,7 +628,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "wallpaper_generations_per_day": 5,  # AI background + wallpaper generations (Dec 11 build)
         "maker_image_generations_per_day": 5,  # AI Makers image generations (Dec 11 build 5)
         "maker_text_generations_per_day": 10,  # AI Makers text generations (Dec 11 build 5)
-        "member_agents_limit": 3,  # V11 Agent Maker cap
+        "member_agents_limit": 3, "member_assistants_limit": 3,  # V11 Agent Maker cap
         "member_agent_runs_per_day": 20,
         "ai_network_collaborations_per_day": 5,
         "learning_sets_per_day": 5,
@@ -651,7 +654,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "wallpaper_generations_per_day": 50,  # AI background + wallpaper generations (Dec 11 build)
         "maker_image_generations_per_day": 50,  # AI Makers image generations (Dec 11 build 5)
         "maker_text_generations_per_day": 100,  # AI Makers text generations (Dec 11 build 5)
-        "member_agents_limit": 20,  # V11 Agent Maker cap
+        "member_agents_limit": 20, "member_assistants_limit": 20,  # V11 Agent Maker cap
         "member_agent_runs_per_day": 200,
         "ai_network_collaborations_per_day": 50,
         "learning_sets_per_day": 50,
@@ -665,7 +668,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "voice_tts_per_day": 500, "search_top_k": 50, "recommendations_limit": 20,
         "plans_limit": None, "wallpaper_generations_per_day": 150,
         "maker_image_generations_per_day": 150, "maker_text_generations_per_day": 300,
-        "member_agents_limit": 50, "member_agent_runs_per_day": 500,
+        "member_agents_limit": 50, "member_assistants_limit": 50, "member_agent_runs_per_day": 500,
         "ai_network_collaborations_per_day": 150, "learning_sets_per_day": 150,
         "memory_items_limit": 5000,
     },
@@ -677,7 +680,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "voice_tts_per_day": 1500, "search_top_k": 100, "recommendations_limit": 50,
         "plans_limit": None, "wallpaper_generations_per_day": 500,
         "maker_image_generations_per_day": 500, "maker_text_generations_per_day": 1000,
-        "member_agents_limit": 200, "member_agent_runs_per_day": 2000,
+        "member_agents_limit": 200, "member_assistants_limit": 200, "member_agent_runs_per_day": 2000,
         "ai_network_collaborations_per_day": 500, "learning_sets_per_day": 500,
         "memory_items_limit": 20000,
     },
@@ -689,7 +692,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "voice_tts_per_day": 3000, "search_top_k": 200, "recommendations_limit": 100,
         "plans_limit": None, "wallpaper_generations_per_day": 1000,
         "maker_image_generations_per_day": 1000, "maker_text_generations_per_day": 2000,
-        "member_agents_limit": 500, "member_agent_runs_per_day": 5000,
+        "member_agents_limit": 500, "member_assistants_limit": 500, "member_agent_runs_per_day": 5000,
         "ai_network_collaborations_per_day": 1000, "learning_sets_per_day": 1000,
         "memory_items_limit": 50000,
     },
@@ -715,7 +718,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "wallpaper_generations_per_day": None,  # AI background + wallpaper generations (Dec 11 build)
         "maker_image_generations_per_day": None,  # AI Makers image generations (Dec 11 build 5)
         "maker_text_generations_per_day": None,  # AI Makers text generations (Dec 11 build 5)
-        "member_agents_limit": None,  # V11 Agent Maker cap
+        "member_agents_limit": None, "member_assistants_limit": None,  # V11 Agent Maker cap
         "member_agent_runs_per_day": None,
         "ai_network_collaborations_per_day": None,
         "learning_sets_per_day": None,
@@ -741,7 +744,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "wallpaper_generations_per_day": 1,  # free AI background generation (build 10; paid tiers 5/50)
         "maker_image_generations_per_day": 0,  # AI Makers image generations (Dec 11 build 5)
         "maker_text_generations_per_day": 0,  # AI Makers text generations (Dec 11 build 5)
-        "member_agents_limit": 0,  # V11 Agent Maker cap
+        "member_agents_limit": 0, "member_assistants_limit": 0,  # V11 Agent Maker cap
         "member_agent_runs_per_day": 0,
         "ai_network_collaborations_per_day": 0,
         "learning_sets_per_day": 0,
@@ -816,6 +819,7 @@ CAP_LABELS: dict[str, str] = {
     "worlds": "Worlds",
     "projects": "Projects",
     "member_agents_limit": "Personal AI agents",
+    "member_assistants_limit": "Personal AI assistants",
     "member_agent_runs_per_day": "Personal agent runs/day",
     "ai_network_collaborations_per_day": "AI Network collaborations/day",
     "learning_sets_per_day": "Learning sets/day",
@@ -945,6 +949,39 @@ def has_feature(db: Session, user: m.User, feature: str) -> bool:
     if is_owner(user):
         return True
     return feature in features_for_tier(get_user_tier(db, user))
+
+
+#: Subscription rank for tier-gating AI tools (Dec 21, 2026):
+#: more money, more tools. Trial = Universe (everything, 7 days),
+#: owner above all (everything free forever), locked/free = none.
+TIER_RANK: dict[str, int] = {"locked": 0, "free": 0, "starter": 1,
+                             "creator": 2, "pro": 3, "studio": 4,
+                             "universe": 5, "trial": 5, "owner": 6}
+TIER_PRICE_LABEL = {"starter": "Starter ($5/mo)", "creator": "Creator ($10/mo)",
+                    "pro": "Pro ($20/mo)", "studio": "Studio ($50/mo)",
+                    "universe": "Universe ($70/mo)"}
+
+
+def tier_rank(tier: str) -> int:
+    return TIER_RANK.get(tier, 0)
+
+
+def require_min_tier(db: Session, user: m.User, min_tier: str,
+                     what: str = "This AI tool") -> None:
+    """403 unless the user's subscription rank reaches ``min_tier``."""
+    tier = get_user_tier(db, user)
+    if tier_rank(tier) >= tier_rank(min_tier):
+        return
+    if tier == "locked":
+        detail = ("Your 7-day free trial ended and your account is locked. "
+                  "Subscribe ($5-$70/mo) to unlock — it unlocks immediately "
+                  "when payment succeeds.")
+    else:
+        detail = (f"{what} requires the {TIER_PRICE_LABEL.get(min_tier, min_tier)} "
+                  f"plan or higher (or the 7-day free trial, which includes "
+                  f"everything). Your current plan: {tier}. Upgrade in "
+                  f"Subscriptions — more money, more tools.")
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
 
 
 def require_feature(db: Session, user: m.User, feature: str) -> None:

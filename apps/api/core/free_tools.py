@@ -96,8 +96,8 @@ TOOLS = [
      "https://www.voicerss.org/api/",
      ["voice", "companions", "tools"]),
     ("brave_search", "Brave Search API", "research", "key_pending",
-     "BRAVE_SEARCH_API_KEY", "Free tier monthly query allowance, no card",
-     "Verify current free allowance at signup; finite queries last.",
+     "BRAVE_SEARCH_API_KEY", "No free plan: $5/mo credit (~1,000 searches), card required, verified Dec 21, 2026",
+     "Prepaid credits: keep prepay at $0 to use only monthly credit, never top up; fallback only.",
      "https://brave.com/search/api/",
      ["brain", "research", "workforce"]),
     ("llamaparse", "LlamaParse Document Parsing", "documents",
@@ -332,15 +332,52 @@ _BY_ID = {t[0]: t for t in TOOLS}
 _UA = {"User-Agent": "MagicOfAI/1.0 (free-tools; contact owner)"}
 
 
-def catalog() -> list[dict]:
+#: Subscription tier-gating (Dec 21, 2026): AI tools split by tier —
+#: more money, more tools. Starter basics, Creator research/media,
+#: Pro code/vision/documents, Studio model/crypto/moderation.
+#: Key-pending tools are at least Pro; catalog-only/rejected are never
+#: routed at any tier. Trial = Universe (everything), owner = all.
+CATEGORY_MIN_TIER = {
+    "language": "starter", "knowledge": "starter", "utilities": "starter",
+    "calendar": "starter", "maps": "starter", "data": "starter",
+    "research": "creator", "media": "creator", "design": "creator",
+    "music": "creator", "voice": "creator",
+    "code": "pro", "documents": "pro", "vision": "pro", "health": "pro",
+    "model": "studio", "crypto": "studio", "moderation": "studio",
+}
+_TIER_RANK = {"locked": 0, "free": 0, "starter": 1, "creator": 2,
+              "pro": 3, "studio": 4, "universe": 5, "trial": 5, "owner": 6}
+
+
+def min_tier_for(entry) -> str:
+    _id, _name, cat, access = entry[0], entry[1], entry[2], entry[3]
+    if access in ("catalog_only", "rejected"):
+        return "universe"  # label only — never routed at any tier
+    tier = CATEGORY_MIN_TIER.get(cat, "creator")
+    if access == "key_pending" and _TIER_RANK[tier] < _TIER_RANK["pro"]:
+        tier = "pro"
+    return tier
+
+
+def tool_min_tier(tool_id: str) -> str | None:
+    entry = _BY_ID.get(tool_id)
+    return min_tier_for(entry) if entry else None
+
+
+def catalog(user_tier: str | None = None) -> list[dict]:
     out = []
-    for tid, name, cat, access, env, limits, caution, docs, wired in TOOLS:
+    for entry in TOOLS:
+        tid, name, cat, access, env, limits, caution, docs, wired = entry
         configured = access == "keyless" or bool(env and env_or_setting(env))
+        min_tier = min_tier_for(entry)
+        unlocked = (user_tier is None or
+                    _TIER_RANK.get(user_tier, 0) >= _TIER_RANK[min_tier])
         out.append({"id": tid, "name": name, "category": cat,
                     "access": access, "env_var": env or None,
                     "free_limits": limits, "caution": caution,
                     "docs_url": docs, "connected_to": wired,
                     "configured": configured,
+                    "min_tier": min_tier, "unlocked": unlocked,
                     "routed": access in ("keyless", "key_pending")})
     return out
 

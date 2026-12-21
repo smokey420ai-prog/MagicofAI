@@ -7,11 +7,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  agentHistory, applyTheme, attemptQuiz, chatAgent, collaborate,
-  createAgent, createLearningSet, createMemory, deleteAgent,
-  deleteMemory, getLearningSets, getMemory, getMyAgents, getNetwork,
-  getTemplates, getThemes, ownerKillSwitch, ownerNodeStatus,
-  patchMemory, playSpeech, routeCapability, setAgentStatus, speakText,
+  agentHistory, applyTheme, assistantHistory, attemptQuiz, chatAgent,
+  chatAssistant, collaborate, createAgent, createAssistant, createLearningSet,
+  createMemory, deleteAgent, deleteAssistant,
+  deleteMemory, getAssistantTemplates, getLearningSets, getMemory,
+  getMyAgents, getMyAssistants, getNetwork, getTemplates, getThemes,
+  ownerKillSwitch, ownerNodeStatus, patchMemory, playSpeech,
+  routeCapability, setAgentStatus, setAssistantStatus, speakText,
   type LearningSet, type MemberAgent, type MemoryItem,
   type NetworkNode, type NetworkOverview, type ThemePack,
 } from "@/lib/v11";
@@ -254,7 +256,7 @@ export function MyAgentsClient() {
         <p className="text-sm text-slate-400">
           18 templates — researcher, writer, tutor, coder and more. Your agents
           are private to you{limit !== null ? ` (your plan: up to ${limit})` : ""}.
-          Or ask Gody: “make me an agent named Nova Scout, a researcher”.
+          Or ask Gody: “make me an agent named Nova Scout, a researcher”. Credits: 10 to create, 5 per chat run (higher tiers pay less; owner free).
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
@@ -342,6 +344,151 @@ export function MyAgentsClient() {
     </div>
   );
 }
+
+export function MyAssistantsClient() {
+  const [agents, setAgents] = useState<MemberAgent[]>([]);
+  const [templates, setTemplates] = useState<{ id: string; label: string; description: string }[]>([]);
+  const [limit, setLimit] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [template, setTemplate] = useState("daily_helper");
+  const [instructions, setInstructions] = useState("");
+  const [chatId, setChatId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<{ role: string; content: string }[]>([]);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const [a, t] = await Promise.all([getMyAssistants(), getAssistantTemplates()]);
+    if (a.live && a.data) { setAgents(a.data.assistants); setLimit(a.data.limit); }
+    else setError(a.error || "Assistant Maker is not reachable right now.");
+    if (t.live && t.data) setTemplates(t.data.templates);
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  async function create() {
+    setBusy(true); setError(null);
+    const r = await createAssistant({ name, template, instructions });
+    setBusy(false);
+    if (r.live) { setName(""); setInstructions(""); void load(); }
+    else setError(r.error || "Could not create the assistant.");
+  }
+
+  async function openChat(id: string) {
+    setChatId(id);
+    const r = await assistantHistory(id);
+    if (r.live && r.data) setMessages(r.data.messages);
+  }
+
+  async function send() {
+    if (!chatId || !draft.trim()) return;
+    setBusy(true); setError(null);
+    const text = draft.trim(); setDraft("");
+    setMessages((prev) => [...prev, { role: "user", content: text }]);
+    const r = await chatAssistant(chatId, text);
+    setBusy(false);
+    if (r.live && r.data) {
+      setMessages((prev) => [...prev, { role: "agent", content: r.data!.reply }]);
+      void load();
+    } else setError(r.error || "Your assistant could not reply — nothing was faked.");
+  }
+
+  return (
+    <div className="space-y-8">
+      <section className="space-y-3 rounded-2xl border border-white/10 bg-black/30 p-4">
+        <h2 className="text-lg font-bold text-white">Create your assistant</h2>
+        <p className="text-sm text-slate-400">
+          12 templates — daily helper, study buddy, writing coach and more. Your assistants
+          are private to you{limit !== null ? ` (your plan: up to ${limit})` : ""}.
+          Or ask Gody: “make me an agent named Nova Helper, a researcher”. Credits: 10 to create, 2 per chat (higher tiers pay less; owner free).
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="label">Name</label>
+            <input className="input" value={name} placeholder="Nova Helper"
+                   onChange={(e) => setName(e.target.value)} />
+          </div>
+          <div>
+            <label className="label">Template</label>
+            <select className="input" value={template}
+                    onChange={(e) => setTemplate(e.target.value)}>
+              {templates.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label className="label">Instructions</label>
+          <textarea className="input" rows={3} value={instructions}
+                    placeholder="How should this assistant help you, and in what style?"
+                    onChange={(e) => setInstructions(e.target.value)} />
+        </div>
+        <button className="btn-primary btn-sm" disabled={busy || !name.trim() || !instructions.trim()}
+                onClick={create}>Create assistant</button>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-bold text-white">Your assistants ({agents.length})</h2>
+        {agents.length === 0 && <p className="text-sm text-slate-400">No assistants yet — create your first one above.</p>}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {agents.map((a) => (
+            <div key={a.id} className="rounded-2xl border border-white/10 bg-black/30 p-4">
+              <p className="font-semibold text-white">{a.name}</p>
+              <p className="text-xs uppercase tracking-wide text-slate-500">
+                {a.template.replace(/_/g, " ")} · {a.status} · v{a.version} · {a.run_count} runs
+              </p>
+              <p className="mt-2 text-sm text-slate-400">{a.description}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button className="btn-primary btn-sm" onClick={() => void openChat(a.id)}>Chat</button>
+                {a.status === "active"
+                  ? <button className="btn-ghost btn-sm" onClick={async () => { await setAssistantStatus(a.id, "paused"); void load(); }}>Pause</button>
+                  : <button className="btn-ghost btn-sm" onClick={async () => { await setAssistantStatus(a.id, "active"); void load(); }}>Resume</button>}
+                <button className="btn-ghost btn-sm !border-red-400/30 !text-red-300"
+                        onClick={async () => { await deleteAssistant(a.id); if (chatId === a.id) setChatId(null); void load(); }}>
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {chatId && (
+        <section className="space-y-3 rounded-2xl border border-violet-400/30 bg-violet-400/5 p-4">
+          <h2 className="text-lg font-bold text-white">
+            Chat with {agents.find((a) => a.id === chatId)?.name || "your assistant"}
+          </h2>
+          <div className="space-y-2">
+            {messages.map((msg, i) => (
+              <div key={i} className={msg.role === "user" ? "text-right" : ""}>
+                <span className={`inline-block max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${
+                  msg.role === "user" ? "bg-violet-600/40 text-white" : "bg-black/40 text-slate-200"}`}>
+                  {msg.content}
+                  {msg.role !== "user" && chatId && (
+                    <button className="ml-2 text-xs text-violet-300" title="Hear your assistant"
+                      onClick={async () => {
+                        const r = await speakText(`member-agent:${chatId}`, msg.content);
+                        if (r.live && r.data) playSpeech(r.data);
+                      }}>🔊</button>
+                  )}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <input className="input" value={draft} placeholder="Ask your assistant…"
+                   onChange={(e) => setDraft(e.target.value)}
+                   onKeyDown={(e) => { if (e.key === "Enter") void send(); }} />
+            <button className="btn-primary btn-sm" disabled={busy || !draft.trim()} onClick={send}>
+              {busy ? "Thinking…" : "Send"}
+            </button>
+          </div>
+        </section>
+      )}
+      <ErrorBox error={error} />
+    </div>
+  );
+}
+
 
 export function MyMemoryClient() {
   const [items, setItems] = useState<MemoryItem[]>([]);

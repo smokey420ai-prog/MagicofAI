@@ -5021,7 +5021,7 @@ def test_gody_build8_intents():
 def _mock_v11_text(text):
     import core.v11 as v11_core
     original = v11_core.real_text
-    v11_core.real_text = lambda db, user, prompt: (text, "openrouter", "test-model")
+    v11_core.real_text = lambda db, user, prompt, **kw: (text, "openrouter", "test-model")
     return lambda: setattr(v11_core, "real_text", original)
 
 
