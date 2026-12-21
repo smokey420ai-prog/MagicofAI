@@ -165,7 +165,6 @@ REASONING_MODELS = {
     "gemini": "gemini-3.8-flash",
     "openrouter": "z-ai/glm-5.3:free",  # nemotron upstream degraded Dec 20, 2026; glm verified via openrouter/free fallback
     "cloudflare_workers_ai": "@cf/openai/gpt-oss-120b",
-    "cohere": "command-a-03-2025",
     "siliconflow": "Qwen/Qwen3-8B",
     "kilo": "kilo-auto/free",
     "zai": "glm-4.7-flash",
@@ -182,7 +181,6 @@ CODE_MODELS = {
     "cloudflare_workers_ai": "@cf/qwen/qwen2.5-coder-32b-instruct",
     "openrouter": "recursive/flint-v1.1:free",
     "gemini": "gemini-helium",
-    "cohere": "north-mini-code-1.0",
     "gonka": "deepseek-ai/DeepSeek-V4-Flash-0731",
     "aihubmix": "coding-glm-5.3-free", "grexlabs": "recursive/flint-v1.0:free",
     "hanzo": "zen-coder", "qwen_dashscope": "qwen3-coder-plus",

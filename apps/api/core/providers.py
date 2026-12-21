@@ -202,6 +202,11 @@ class BaseProvider:
     #: True when the provider has NO usable free tier (OpenAI, fal.ai, HF).
     #: Shown in provider status; never present a paid-only provider as free.
     paid_only: bool = False
+    #: False = commercial guard (P0 Dec 20, 2026): free/trial terms do
+    #: not allow serving regular (paying) users — gateway routes this
+    #: adapter for the owner only, never for user jobs. Direct callers
+    #: (voice/studios) must apply the same owner check.
+    user_routable: bool = True
     #: Human-readable free-tier terms when one exists (None = no free tier).
     free_tier: str | None = None
 
@@ -421,15 +426,17 @@ class CustomOpenAIAdapter(OpenAICompatibleAdapter):
 
     Adding a new provider stays open-ended: set CUSTOM_PROVIDER_BASE_URL
     + CUSTOM_PROVIDER_API_KEY + CUSTOM_PROVIDER_MODEL (env or KeyForge)
-    and the gateway routes text jobs to it and the brain can learn from
-    it — no code change and no connected device. Text only; cost is
-    unknown until the provider's pricing is recorded, so it is never
-    presented as free.
+    and the brain can learn from it — no code change and no connected
+    device. Text only; cost is unknown until the provider's pricing is
+    recorded, so it is ``paid_only`` (P0 Dec 20, 2026): the gateway
+    never auto-routes it to anyone, because an unknown-cost endpoint
+    must not spend by default. Owner health/status still see it.
     """
 
     name = "custom"
     capabilities = frozenset({"text"})
-    paid_only = False
+    paid_only = True
+    user_routable = False
     not_configured_note = ("Custom provider slot empty — set CUSTOM_PROVIDER_BASE_URL, "
                            "CUSTOM_PROVIDER_API_KEY and CUSTOM_PROVIDER_MODEL to add any "
                            "OpenAI-compatible cloud provider.")
@@ -602,7 +609,11 @@ class NvidiaNimAdapter(OpenAICompatibleAdapter):
     display_name = "NVIDIA NIM"
     capabilities = frozenset({"text"})
     default_models = {"text": "nvidia/nemotron-3.5-lightning-30b-a3b"}
-    paid_only = False
+    # P0 Dec 20, 2026: prototyping-only terms bar production/user use,
+    # so it is paid_only for routing — the gateway excludes it entirely
+    # (owner skipped NVIDIA; never a user route).
+    paid_only = True
+    user_routable = False
     free_tier = ("Free for prototyping/testing only (NOT production), no card: "
                  "up to 40 RPM, 10,000 req/day; phone verification required")
     not_configured_note = ("Free prototyping tier available (no card). "
@@ -640,6 +651,10 @@ class CohereAdapter(OpenAICompatibleAdapter):
     capabilities = frozenset({"text"})
     default_models = {"text": "command-a-03-2025"}
     paid_only = False
+    # Commercial guard (P0 Dec 20, 2026): trial-key terms are not a
+    # commercial production licence — owner-only routing, never served
+    # to regular users, and not a FREE_TEXT_PROVIDERS route.
+    user_routable = False
     free_tier = ("Free trial key: rate-limited (~20 req/min, 1,000 calls/mo), "
                  "no card; never billed by this build")
     not_configured_note = ("Free trial key available (no card). "
@@ -916,6 +931,10 @@ class ElevenLabsAdapter(BaseProvider):
     display_name = "ElevenLabs"
     capabilities = frozenset({"speech"})
     default_models = {"speech": ELEVENLABS_V4_TURBO}
+    # Commercial guard (P0 Dec 20, 2026): the free plan is
+    # non-commercial only — owner/demo routing only, never served to
+    # regular users until a commercial licence is in place.
+    user_routable = False
     free_tier = ("Free plan: 10,000 credits/mo (~10 min v4), non-commercial only, "
                  "no cloning — demo use only")
     _API = "https://api.elevenlabs.io/v1"
@@ -1426,19 +1445,25 @@ class RequestyAdapter(FreeModelsOnlyAdapter):
 # free/trial list; a key with no free allowance simply fails honestly
 # and the gateway falls through. GrexLabs is keyless opt-in
 # (GREXLABS_FREE_ENABLED=true, same rule as Kilo/Pollinations).
+# P0 Dec 20, 2026: every lane adapter is a FreeModelsOnlyAdapter with
+# FREE_MODELS = exactly its catalog models, so no caller (gateway
+# alternates, reasoning/code picks, or direct calls) can route a
+# non-catalog — possibly paid / trial-burning / card-charging — model
+# through a lane key.
 from .free_lanes import LANES as _FREE_LANES  # noqa: E402
 
 
 def _make_lane_adapter(lane):
     name, display, base_url, env_var, access, limits, _q, models, url, caution = lane
 
-    class _LaneAdapter(OpenAICompatibleAdapter):
+    class _LaneAdapter(FreeModelsOnlyAdapter):
         pass
 
     _LaneAdapter.name = name
     _LaneAdapter.display_name = display
     _LaneAdapter.capabilities = frozenset({"text"})
     _LaneAdapter.default_models = {"text": models[0][0]}
+    _LaneAdapter.FREE_MODELS = frozenset(model_id for model_id, _note in models)
     _LaneAdapter.paid_only = False
     _LaneAdapter.free_tier = limits + (f" {caution}" if caution else "")
     _LaneAdapter.not_configured_note = (

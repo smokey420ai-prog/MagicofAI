@@ -484,6 +484,7 @@ def overview(db: Session) -> dict:
                   "last_verification": brain_engines.last_verification(db, "core", "brain")},
         "engines": engines_status(db),
         "cores": core_status(db),
+        "parallel": __import__("core.brain_parallel", fromlist=["status"]).status(),
     }
 
 
@@ -783,9 +784,12 @@ def spawn_agent_for_core(db: Session, user: m.User, task: m.BrainTask, prompt: s
 
 def run_brain_task(db: Session, user: m.User, task_id: uuid.UUID) -> m.BrainTask:
     """Background worker: run one brain task through its chain, with
-    progress events + timings, then verify + report. Scope=app success
-    goes to ``awaiting_approval`` with a staged R&D proposal; scope=
-    project success goes straight to ``succeeded``."""
+    progress events + timings, then verify + report. Only
+    ``verified-green`` work succeeds: scope=app goes to
+    ``awaiting_approval`` with a staged R&D proposal, scope=project
+    goes straight to ``succeeded``. ``needs_setup`` / ``unverified``
+    (P0 Dec 20, 2026) keep that exact status — never ``succeeded`` —
+    so setup/verification gaps stay visible and re-runnable."""
     task = db.get(m.BrainTask, task_id)
     if task is None:
         raise ValueError(f"brain task not found: {task_id}")
@@ -827,14 +831,16 @@ def run_brain_task(db: Session, user: m.User, task_id: uuid.UUID) -> m.BrainTask
             if job is not None:
                 nexus.complete_task(db, job, outcome="cancelled", actor="brain")
         else:
-            worst = "verified-green"
+            # No stages / pending / unknown labels are unverified,
+            # never verified-green by default.
+            worst = "verified-green" if verifications else "unverified"
             for v in verifications:
                 if v == "failed-with-details":
                     worst = "failed-with-details"
                     break
                 if v == "needs_setup" and worst != "failed-with-details":
                     worst = "needs_setup"
-                elif v == "unverified" and worst == "verified-green":
+                elif v != "verified-green" and worst == "verified-green":
                     worst = "unverified"
             task.verification = worst
             task.report = {"summary": "; ".join(done) if done else "Brain task completed with no steps recorded.",
@@ -844,6 +850,24 @@ def run_brain_task(db: Session, user: m.User, task_id: uuid.UUID) -> m.BrainTask
                 task.error_detail = "; ".join(missing)[:2000]
                 if job is not None:
                     nexus.complete_task(db, job, outcome="failed", error_detail=task.error_detail, actor="brain")
+            elif worst in ("needs_setup", "unverified", "pending"):
+                # P0 Dec 20, 2026: not verified-green != succeeded.
+                # Status mirrors the verification label (pending is
+                # reported unverified); the nexus attempt is failed,
+                # and the brain task stays re-runnable after setup /
+                # verification instead of being closed as a success.
+                task.status = "unverified" if worst == "pending" else worst
+                task.verification = task.status
+                task.error_detail = ("; ".join(missing)[:2000]
+                                     or f"verification is {task.status}, not verified-green")
+                if job is not None:
+                    try:
+                        nexus.complete_task(db, job, outcome="failed",
+                                            error_detail=task.error_detail,
+                                            evidence={"verification": task.status},
+                                            actor="brain")
+                    except ValueError:
+                        pass  # nexus attempt already terminal (re-run)
             elif task.scope == "app":
                 # App code goes through Code Factory staging + owner approval.
                 _stage_app_proposal(db, user, task)

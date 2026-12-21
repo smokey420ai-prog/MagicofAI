@@ -225,8 +225,13 @@ def synthesize(
     )
     audio_b64: str | None = None
     provider = result["provider"]
+    # Commercial guard (P0 Dec 20, 2026): ElevenLabs free plan is
+    # non-commercial only — direct TTS here is owner/demo only, never
+    # regular-user audio. Non-owners use the free fallbacks / stub.
+    from core import plans as _plans
+    _eleven_ok = _plans.is_owner(user) and bool(_env("ELEVENLABS_API_KEY"))
     audio = _elevenlabs_tts(text, voice_id or DEFAULT_ELEVENLABS_VOICE_ID,
-                            voice_preset=voice_preset) if _env("ELEVENLABS_API_KEY") else None
+                            voice_preset=voice_preset) if _eleven_ok else None
     if audio:
         audio_b64 = base64.b64encode(audio).decode("ascii")
         provider = "elevenlabs"
@@ -253,9 +258,11 @@ def synthesize(
         "voice_clone": voice_clone,
         "sentences": split_sentences(text),
         "detail": (
-            "Voice output not connected yet — set ELEVENLABS_API_KEY to enable real "
-            "text-to-speech. No audio was generated; the text reply is real."
-            if audio_b64 is None else "Real ElevenLabs audio."
+            "Voice output not connected yet — no commercial-licensed TTS "
+            "route is available for this account (ElevenLabs free plan is "
+            "non-commercial, owner/demo only). No audio was generated; "
+            "the text reply is real."
+            if audio_b64 is None else f"Real {provider} audio."
         ),
     }
 

@@ -213,7 +213,11 @@ def _estimate_real_cost_cents(provider: str, model: str, capability: str, prompt
 #: Cloudflare Workers AI joined the free routes Dec 10, 2026 (live: token
 #: verifies 200, 52 models listed, real inference reply).
 from .free_lanes import LANE_NAMES as _LANE_NAMES  # Dec 20 addendum lanes
-FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations", "cohere", "siliconflow", "kilo", "zai", "agnes", "ovh", "gonka", "llm7", "requesty", *_LANE_NAMES})  # cloud only; agnes/kado/freeinference=caution fallback, trial lanes finite-credit fallback, grexlabs/ovh=keyless opt-in
+# P0 Dec 20, 2026: Cohere (trial/non-commercial), ElevenLabs
+# (non-commercial free plan), Custom (unknown cost) and NVIDIA NIM
+# (prototyping only) are NOT free user routes — see providers.py
+# paid_only / user_routable guards enforced in _build_candidates.
+FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations", "siliconflow", "kilo", "zai", "agnes", "ovh", "gonka", "llm7", "requesty", *_LANE_NAMES})  # cloud only; agnes/kado/freeinference=caution fallback, trial lanes finite-credit fallback (allowlisted models only), grexlabs/ovh=keyless opt-in
 
 # Interactive deadline budget (Round 2, Dec 19, 2026): one gateway job
 # gets ~45s total (inside the 60s serverless cap). Per-attempt timeout
@@ -255,8 +259,15 @@ def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
                 continue
             if getattr(adapter, "paid_only", False):
                 # No-spending rule (Dec 19, 2026): paid-only providers
-                # (Hugging Face inference, OpenAI, fal.ai) never join
-                # automatic routing — a configured key must not spend.
+                # (Hugging Face inference, OpenAI, fal.ai, plus Custom
+                # unknown-cost and NVIDIA prototyping-only, P0 Dec 20)
+                # never join automatic routing — a configured key
+                # must not spend or serve users off-licence.
+                continue
+            if not getattr(adapter, "user_routable", True) and plan_tier != "owner":
+                # Commercial guard (P0 Dec 20, 2026): ElevenLabs free
+                # plan + Cohere trial are non-commercial — owner/demo
+                # routing only, never regular-user jobs.
                 continue
             model = _real_model_for(name, job_type, tier)
             if not model:

@@ -2170,7 +2170,10 @@ def test_studio_rules_autofire_and_tts_cost():
 # Gate-triggering tests (upgrade, self-improvement) early-return when
 # RD_GATE_NESTED=1 so the Code Factory test gate cannot recurse.
 
-_BRAIN_TERMINAL = ("succeeded", "failed", "cancelled", "awaiting_approval")
+# P0 Dec 20, 2026: needs_setup/unverified runs finish with that status
+# (never succeeded), so they are terminal for waiting purposes.
+_BRAIN_TERMINAL = ("succeeded", "failed", "cancelled", "awaiting_approval",
+                   "needs_setup", "unverified")
 
 
 def _brain_owner():
@@ -2207,6 +2210,15 @@ def _brain_wait(task_id, headers, timeout_s=90):
     raise AssertionError(f"brain task {task_id} did not finish in {timeout_s}s; last={last}")
 
 
+def _assert_brain_done(detail):
+    """P0 Dec 20, 2026: only verified-green brain work is succeeded;
+    needs_setup/unverified finishes with that exact status."""
+    expected = ("succeeded" if detail["verification"] == "verified-green"
+                else detail["verification"])
+    assert detail["status"] == expected, detail
+    assert detail["status"] in ("succeeded", "needs_setup", "unverified"), detail
+
+
 def _seed_ledger(owner_email, cents):
     from decimal import Decimal  # noqa: F401  (kept for symmetry with other seed helpers)
     db = SessionLocal()
@@ -2230,7 +2242,7 @@ def _seed_snapshot(symbol, price_usd):
         db.close()
 
 
-def test_brain_overview_all_54():
+def test_brain_overview_all_54():  # 56 cores since Dec 20, 2026
     h = _brain_owner()
     r = client.get("/v1/brain/overview", headers=h)
     assert r.status_code == 200, r.text
@@ -2241,7 +2253,7 @@ def test_brain_overview_all_54():
     assert engines["template"]["number"] == 2 and engines["multiagent"]["number"] == 3
     assert engines["tdd_repair"]["number"] == 4
     cores = {c["id"]: c for c in data["cores"]}
-    assert len(cores) == 50, sorted(cores)
+    assert len(cores) == 52, sorted(cores)
     for cid, num in (("research", 5), ("upgrade", 7), ("crypto", 21), ("speed", 22),
                      ("automation_offline", 30), ("payment", 31), ("withdrawal", 32),
                      ("speech_to_speech", 33), ("avatar_maker", 34), ("character_maker", 35),
@@ -2251,22 +2263,23 @@ def test_brain_overview_all_54():
                      ("moving_picture_book_maker", 44), ("novel_builder", 45), ("api_maker", 46),
                      ("ui_maker", 47), ("companion_maker", 48), ("combiner", 49),
                      ("world_building", 50), ("security_copyright", 51), ("social_media", 52),
-                     ("publishing", 53), ("app_connector", 54)):
+                     ("publishing", 53), ("app_connector", 54),
+                     ("universal_creation", 55), ("gpu_cloud_catalog", 56)):
         assert cores[cid]["number"] == num, (cid, cores[cid])
     assert cores["speed"]["free_tier"] and "gemini" in cores["speed"]["free_tier"]["provider"]
     assert cores["openrouter"]["free_tier"] and "50 req/day" in cores["openrouter"]["free_tier"]["limit"]
     r = client.get("/v1/brain/cores", headers=h)
-    assert r.status_code == 200 and len(r.json()["cores"]) == 50, r.text
+    assert r.status_code == 200 and len(r.json()["cores"]) == 52, r.text
     r = client.get("/v1/brain/engines", headers=h)
     assert r.status_code == 200 and len(r.json()["engines"]) == 3, r.text
     assert [e for e in r.json()["engines"] if e["id"] == "multiagent"][0]["status"] == "needs_setup"
     assert [e for e in r.json()["engines"] if e["id"] == "multiagent"][0]["key_present"] is False
-    # Motherboard: all 54 plugged in.
+    # Motherboard: all 56 plugged in.
     r = client.get("/v1/brain/motherboard", headers=h)
     assert r.status_code == 200, r.text
     mb = r.json()
-    assert mb["plugged_in"] == 54, mb
-    assert len(mb["cores"]) == 50 and len(mb["engines"]) == 3 and mb["brain"]["number"] == 1
+    assert mb["plugged_in"] == 56, mb
+    assert len(mb["cores"]) == 52 and len(mb["engines"]) == 3 and mb["brain"]["number"] == 1
     assert mb["live"] >= 0 and isinstance(mb["live"], int)
     assert any(t["provider"] == "google_ai" for t in mb["technologies"])
     assert any(t["provider"] == "pollinations" for t in mb["technologies"])
@@ -2314,7 +2327,7 @@ def test_brain_maker_cores_33_47():
     for kind, prompt, section, check, timeout in cases:
         tid = _brain_create(h, prompt, kind=kind)
         detail = _brain_wait(tid, h, timeout_s=timeout)
-        assert detail["status"] == "succeeded", (kind, detail)
+        _assert_brain_done(detail)
         assert section in detail, (kind, detail.keys())
         assert check(detail[section]), (kind, detail[section])
 
@@ -2323,7 +2336,7 @@ def test_brain_cores_48_50():
     h = _brain_owner()
     tid = _brain_create(h, "Build a companion named Lyra who is friendly and curious", kind="companion_maker")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     comp = detail["companion_maker"]
     assert comp["companion"]["name"] == "Lyra"
     assert "friendly" in comp["personality"]["traits"] and "curious" in comp["personality"]["traits"]
@@ -2331,7 +2344,7 @@ def test_brain_cores_48_50():
 
     tid = _brain_create(h, "Combine a character with a voice and a story", kind="combiner")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     comb = detail["combiner"]
     assert set(comb["inputs"]) == {"character", "voice", "story"}
     assert len(comb["combined"]["parts"]) == 3
@@ -2341,7 +2354,7 @@ def test_brain_cores_48_50():
 
     tid = _brain_create(h, "Build a world called Aetheria", kind="world_building")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     world = detail["world_building"]
     assert world["world"]["name"] == "Aetheria"
     assert len(world["geography"]["regions"]) == 3
@@ -2354,7 +2367,7 @@ def test_brain_security_copyright_51():
     h = _brain_owner()
     tid = _brain_create(h, "Check security and copyright protection", kind="security_copyright")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     sec = detail["security_copyright"]
     assert isinstance(sec["access_log"], list)
     assert "denied_accesses_total" in sec["audit"]
@@ -2387,7 +2400,7 @@ def test_brain_social_publishing_52_53():
     h = _brain_owner()
     tid = _brain_create(h, "Post to social media: I just made a new character! Share to instagram", kind="social_media")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     sm = detail["social_media"]
     assert sm["post"]["id"] and sm["likes"] >= 1
     ig = [p for p in sm["platform_shares"] if p["platform"] == "instagram"]
@@ -2395,7 +2408,7 @@ def test_brain_social_publishing_52_53():
 
     tid = _brain_create(h, "Publish my story Starfall to my page", kind="publishing")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     pub = detail["publishing"]
     assert pub["pipeline"]["stage"] == "published"
     assert pub["published_to"] == ["in_app"]
@@ -2404,7 +2417,7 @@ def test_brain_social_publishing_52_53():
 
     tid = _brain_create(h, "Publish my story Starfall to instagram", kind="publishing")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     pub = detail["publishing"]
     assert pub["pipeline"]["stage"] == "blocked_pending_approval"
     assert pub["approval"]["required"] is True and pub["approval"]["status"] == "pending"
@@ -2415,7 +2428,7 @@ def test_brain_app_connector_54():
     h = _brain_owner()
     tid = _brain_create(h, "Discover and connect apps", kind="app_connector")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     ac = detail["app_connector"]
     assert len(ac["discovered"]) >= 20, len(ac["discovered"])
     assert all(d.get("provider") and d.get("display_name") for d in ac["discovered"])
@@ -2433,9 +2446,9 @@ def test_brain_motherboard():
     r = client.get("/v1/brain/motherboard", headers=h)
     assert r.status_code == 200, r.text
     mb = r.json()
-    assert mb["plugged_in"] == 54
+    assert mb["plugged_in"] == 56
     assert mb["brain"]["id"] == "brain" and mb["brain"]["module"] == "core/brain.py"
-    assert len(mb["engines"]) == 3 and len(mb["cores"]) == 50
+    assert len(mb["engines"]) == 3 and len(mb["cores"]) == 52
     assert all(c["module"].startswith("core/brain_cores/") for c in mb["cores"])
     assert any(p["provider"] == "google_ai" for p in mb["providers"])
     # "google_ai" is the KeyForge provider id for Gemini (Dec 10, 2026
@@ -2463,6 +2476,7 @@ def test_brain_core_modules_self_contained():
         "comic_audiobook_maker", "moving_picture_book_maker", "novel_builder", "api_maker",
         "ui_maker", "companion_maker", "combiner", "world_building", "security_copyright",
         "social_media", "publishing", "app_connector",
+        "universal_creation", "gpu_cloud_catalog",
     }
     assert set(MODULES) == expected, set(MODULES) ^ expected
     for cid, mod in sorted(MODULES.items()):
@@ -2520,6 +2534,8 @@ def test_brain_core_modules_self_contained():
         "social_media": "test_brain_social_publishing_52_53",
         "publishing": "test_brain_social_publishing_52_53",
         "app_connector": "test_brain_app_connector_54",
+        "universal_creation": "test_brain_overview_all_54",
+        "gpu_cloud_catalog": "test_brain_overview_all_54",
     }
     registered = {fn.__name__ for fn in TESTS}
     for cid, test_name in coverage.items():
@@ -2671,7 +2687,7 @@ def test_brain_template_engine_verified_green():
     h = _brain_owner()
     tid = _brain_create(h, "build an API route for brain-demo", kind="code", engine="template")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     assert detail["verification"] == "verified-green", detail
     assert detail["engine_runs"], detail
     run = detail["engine_runs"][0]
@@ -2685,7 +2701,7 @@ def test_brain_multiagent_needs_setup_fallback():
     h = _brain_owner()
     tid = _brain_create(h, "build an API route for multi-demo", kind="code", engine="multiagent")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     run = detail["engine_runs"][0]
     assert run["detail"].get("fallback_from") == "multiagent", run
     assert run["verification"] == "verified-green", run
@@ -2698,7 +2714,7 @@ def test_brain_tdd_repair_green_and_honest_fail():
               "Tests:\n```python:test\nfrom solution import greet\n\n\ndef test_greet():\n    assert greet('x') == 'hi x'\n```")
     tid = _brain_create(h, broken, kind="code", engine="tdd_repair")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     assert detail["verification"] == "verified-green", detail
     wrong = ("Repair this code:\n```python\ndef add(a, b):\n    return a - b\n```\n"
              "Tests:\n```python:test\nfrom solution import add\n\n\ndef test_add():\n    assert add(2, 3) == 5\n```")
@@ -2720,12 +2736,25 @@ def test_brain_task_e2e():
     assert detail["report"]["summary"] and detail["report"]["done"], detail
     r = client.get("/v1/brain/tasks", headers=h)
     assert r.status_code == 200 and any(t["id"] == tid for t in r.json()["tasks"]), r.text
-    # Approve + cancel flows.
+    # Approve + cancel flows. P0 Dec 20, 2026: unverified work (research
+    # without a Tavily key) is never awaiting_approval/succeeded and
+    # cannot be approved into succeeded; verified-green app work can.
     tid2 = _brain_create(h, "research free TTS options", kind="research", scope="app")
     detail2 = _brain_wait(tid2, h)
-    assert detail2["status"] == "awaiting_approval", detail2
-    r = client.post(f"/v1/brain/tasks/{tid2}/approve", headers=h)
-    assert r.status_code == 200 and r.json()["status"] == "succeeded", r.text
+    if detail2["verification"] == "verified-green":
+        assert detail2["status"] == "awaiting_approval", detail2
+        r = client.post(f"/v1/brain/tasks/{tid2}/approve", headers=h)
+        assert r.status_code == 200 and r.json()["status"] == "succeeded", r.text
+    else:
+        assert detail2["status"] == detail2["verification"], detail2
+        assert detail2["status"] in ("needs_setup", "unverified"), detail2
+        r = client.post(f"/v1/brain/tasks/{tid2}/approve", headers=h)
+        assert r.status_code == 422, r.text
+        tid2b = _brain_create(h, "build an API route for approve-demo", kind="code", scope="app")
+        detail2b = _brain_wait(tid2b, h)
+        assert detail2b["status"] == "awaiting_approval", detail2b
+        r = client.post(f"/v1/brain/tasks/{tid2b}/approve", headers=h)
+        assert r.status_code == 200 and r.json()["status"] == "succeeded", r.text
     tid3 = _brain_create(h, "build an API route for cancel-demo", kind="code", scope="app")
     detail3 = _brain_wait(tid3, h)
     assert detail3["status"] == "awaiting_approval", detail3
@@ -2738,7 +2767,7 @@ def test_brain_research_e2e():
     tid = _brain_create(h, "Research free TTS options and build an API route for tts-research-demo",
                         kind="research")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     cores = {c["core"]: c for c in detail["core_runs"]}
     assert "research" in cores, detail
     brief = cores["research"]["detail"]["research"]["brief"]
@@ -2752,7 +2781,7 @@ def test_brain_integration_cross_core():
     h = _brain_owner()
     tid = _brain_create(h, "build an API route for int-demo and integrate it", kind="integration")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     cores = {c["core"]: c for c in detail["core_runs"]}
     assert "integration" in cores, detail
     integ = cores["integration"]["detail"]["integration"]
@@ -2780,7 +2809,7 @@ def test_brain_upgrade_staged_not_applied():
     h = _brain_owner()
     tid = _brain_create(h, "upgrade the brain golden prompts", kind="upgrade")
     detail = _brain_wait(tid, h, timeout_s=300)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     cores = {c["core"]: c for c in detail["core_runs"]}
     assert "upgrade" in cores, detail
     upg = cores["upgrade"]["detail"]["upgrade"]
@@ -2800,7 +2829,7 @@ def test_brain_self_improvement_staged():
     h = _brain_owner()
     tid = _brain_create(h, "improve the brain routing prompts", kind="self_improvement")
     detail = _brain_wait(tid, h, timeout_s=300)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     cores = {c["core"]: c for c in detail["core_runs"]}
     assert "self_improvement" in cores, detail
     imp = cores["self_improvement"]["detail"]["self_improvement"]
@@ -2831,7 +2860,7 @@ def test_brain_healing_repairs_and_escalates():
         db.close()
     tid = _brain_create(h, "heal the broken jobs and incidents", kind="self_healing")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     db = SessionLocal()
     try:
         healed = db.get(m.NexusTask, uuid.UUID(job_id))
@@ -2851,7 +2880,7 @@ def test_brain_generation_real_and_key_gated():
     h = _brain_owner()
     tid = _brain_create(h, "generate code for an API route for gen-demo", kind="generation")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     cores = {c["core"]: c for c in detail["core_runs"]}
     gen = cores["universal_generation"]["detail"]["generation"]
     assert gen["generated"] is True and gen["artifacts"], gen
@@ -2867,7 +2896,7 @@ def test_brain_agent_factory_caps():
     h = _brain_owner()
     tid = _brain_create(h, "create 4 agents to help with testing", kind="build-agent")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     run = detail["engine_runs"][0]
     assert run["engine"] == "agent_factory", run
     assert len(run["detail"]["agents_created"]) == 3, run
@@ -2881,7 +2910,7 @@ def test_brain_chained_flow():
         h, "Research free TTS options, generate a short voice script, "
            "build an API route for tts-demo, and integrate it")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     core_ids = [c["core"] for c in detail["core_runs"]]
     assert core_ids == ["research", "universal_generation", "integration"], core_ids
     engine_ids = [r["engine"] for r in detail["engine_runs"]]
@@ -2891,7 +2920,7 @@ def test_brain_chained_flow():
 def _detector_detail(headers, kind):
     tid = _brain_create(headers, f"scan for {kind}", kind=kind)
     detail = _brain_wait(tid, headers)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     cores = {c["core"]: c for c in detail["core_runs"]}
     assert kind in cores, detail
     return cores[kind]["detail"]
@@ -2964,7 +2993,7 @@ def test_brain_financial_payout_queued():
     _seed_ledger(OWNER_EMAIL, 10000)
     tid = _brain_create(h, "payout $25 to my debit card", kind="financial")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     payout = detail["financial"]["payout_request"]
     assert payout["status"] == "queued" and payout["money_moved"] is False, payout
     assert payout["amount_cents"] == 2500, payout
@@ -2994,7 +3023,7 @@ def test_brain_business_order_e2e():
         db.close()
     tid = _brain_create(ho, f"fulfill order {oid}", kind="business")
     detail = _brain_wait(tid, ho)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     order = detail["business"]["order"]
     assert order["status"] == "queued" and order["nexus_job_id"], order
 
@@ -3003,7 +3032,7 @@ def test_brain_promoting_blocked():
     h = _brain_owner()
     tid = _brain_create(h, "draft a social post about the Magic of AI launch", kind="promoting")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     assert detail["promoting"]["draft"]["id"], detail
     assert detail["promoting"]["publishing"]["status"] == "blocked_pending_approval", detail
     assert detail["promoting"]["publishing"]["approval_item_id"], detail
@@ -3013,7 +3042,7 @@ def test_brain_tax_prepared_draft():
     h = _brain_owner()
     tid = _brain_create(h, "tax summary for 2026", kind="tax")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     tax = detail["tax"]
     assert tax["label"] == "prepared_draft" and tax["year"] == 2026, tax
     assert tax["status"] == "draft" and tax["draft_id"], tax
@@ -3024,7 +3053,7 @@ def test_brain_paperwork_signed_and_queued():
     h = _brain_owner()
     tid = _brain_create(h, "sign the weekly content summary sheet", kind="paperwork")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     sig = detail["paperwork"]["signature"]
     assert sig["signed"] is True and sig["audit_log_id"] and sig["document_ref"], sig
     db = SessionLocal()
@@ -3055,7 +3084,7 @@ def test_brain_crypto_prices_and_paper_trade():
     _seed_snapshot("TOSHI", "0.5")
     tid = _brain_create(h, "track BTC and TOSHI prices", kind="crypto")
     detail = _brain_wait(tid, h)
-    assert detail["status"] == "succeeded", detail
+    _assert_brain_done(detail)
     crypto = detail["crypto"]
     assert crypto["research_label"] == "research — not financial advice", crypto
     assert crypto["prices"] or crypto.get("errors") or crypto.get("prices_error") or crypto.get("error"), crypto
@@ -5273,7 +5302,7 @@ def test_intelligence_gateway_cascade_and_models():
     # Reasoning tier escalates to strongest free models (live-verified).
     assert gateway._real_model_for("gemini", "draft", "reasoning") == "gemini-3.8-flash"
     assert gateway._real_model_for("openrouter", "draft", "reasoning") == \
-        "nvidia/nemotron-3-ultra-550b-a55b:free"
+        "z-ai/glm-5.3:free"
     assert gateway._real_model_for("gemini", "draft", "standard") == "gemini-3.5-flash-lite"
     assert providers.get_adapter("gemini").default_models["text"] == "gemini-3.5-flash-lite"
     assert providers.get_adapter("cloudflare_workers_ai").default_models["text"] == \

@@ -1,15 +1,20 @@
-"""Expanded Master Blueprint endpoints: ledger (public info),
-GOD AI plan/QC/continuity, skills, business quote. Brain detail
-owner-only via /v1/brain; this surface is product information."""
+"""Expanded Master Blueprint endpoints: ledger, GOD AI plan/QC/
+continuity, skills, business quote, 3-cycle panels.
+
+OWNER-ONLY (P0 fix Dec 20, 2026): every endpoint here exposes brain /
+core / owner-metrics detail, so every route requires ``require_owner``
+server-side — no public or regular-user access to blueprint detail.
+"""
 from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 import db_models as m
 from core import blueprint as bp
 from core.deps import get_db
-from core.security import get_current_user
+from core.security import require_owner
 from sqlalchemy.orm import Session
-router=APIRouter(prefix="/blueprint",tags=["blueprint"])
+router=APIRouter(prefix="/blueprint",tags=["blueprint"],
+                 dependencies=[Depends(require_owner)])
 class PlanIn(BaseModel): request:str
 class QCIn(BaseModel): deliverable:dict
 class ContinuityIn(BaseModel): facts:list[dict]=[]; proposed:dict={}
@@ -19,39 +24,39 @@ def _wrap(fn,*a,**k):
     try: return fn(*a,**k)
     except ValueError as e: raise HTTPException(422,str(e))
 @router.get("")
-def all_blueprint(): return bp.blueprint_all()
+def all_blueprint(_owner:m.User=Depends(require_owner)): return bp.blueprint_all()
 @router.get("/ledger")
-def ledger(): return {"ledger":bp.ledger(),"canonical_overrides":bp.CANONICAL}
+def ledger(_owner:m.User=Depends(require_owner)): return {"ledger":bp.ledger(),"canonical_overrides":bp.CANONICAL}
 @router.get("/cores")
-def cores(): return {"count":len(bp.CORES),"cores":bp.CORES}
+def cores(_owner:m.User=Depends(require_owner)): return {"count":len(bp.CORES),"cores":bp.CORES}
 @router.get("/skills")
-def skills(): return {"count":len(bp.skills_library()),"skills":bp.skills_library(),"lifecycle":bp.SKILL_LIFECYCLE}
+def skills(_owner:m.User=Depends(require_owner)): return {"count":len(bp.skills_library()),"skills":bp.skills_library(),"lifecycle":bp.SKILL_LIFECYCLE}
 @router.get("/nexus")
-def nexus(): return bp.nexus_status()
+def nexus(_owner:m.User=Depends(require_owner)): return bp.nexus_status()
 @router.get("/models")
-def models(): return bp.model_ecosystem()
+def models(_owner:m.User=Depends(require_owner)): return bp.model_ecosystem()
 @router.post("/god-plan")
-def god_plan(body:PlanIn,user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
+def god_plan(body:PlanIn,user:m.User=Depends(require_owner),db:Session=Depends(get_db)):
     return _wrap(bp.god_plan,body.request)
 @router.post("/quality-check")
-def qc(body:QCIn,user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
+def qc(body:QCIn,user:m.User=Depends(require_owner),db:Session=Depends(get_db)):
     return bp.quality_check(body.deliverable)
 @router.post("/continuity")
-def continuity(body:ContinuityIn,user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
+def continuity(body:ContinuityIn,user:m.User=Depends(require_owner),db:Session=Depends(get_db)):
     return bp.continuity_check(body.facts,body.proposed)
 @router.post("/business-quote")
-def quote(body:QuoteIn,user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
+def quote(body:QuoteIn,user:m.User=Depends(require_owner),db:Session=Depends(get_db)):
     return _wrap(bp.business_quote,body.category,body.service,body.deliverables,body.revisions,body.complexity)
 
-# --- 3-cycle blueprint upgrade endpoints (A/B/C), auth required ---
+# --- 3-cycle blueprint upgrade endpoints (A/B/C), owner-only ---
 from core import blueprint_cycles as bc
 class DictIn(BaseModel): data:dict={}
 @router.get("/cycles")
-def cycles(): return bc.cycles_summary()
+def cycles(_owner:m.User=Depends(require_owner)): return bc.cycles_summary()
 @router.get("/cycles/core-health")
-def core_health(): return bc.core_health()
+def core_health(_owner:m.User=Depends(require_owner)): return bc.core_health()
 def _post(fn):
-    def handler(body:DictIn,user:m.User=Depends(get_current_user),db:Session=Depends(get_db)):
+    def handler(body:DictIn,user:m.User=Depends(require_owner),db:Session=Depends(get_db)):
         return _wrap(fn,**body.data)
     return handler
 router.post("/cycles/task-transition")(_post(bc.task_transition))

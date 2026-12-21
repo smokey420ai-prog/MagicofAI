@@ -112,8 +112,10 @@ def _ts() -> Any:
     return mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 
-# Task statuses: queued | running | awaiting_approval | succeeded | failed | cancelled
-BRAIN_TASK_STATUSES = ("queued", "running", "awaiting_approval", "succeeded", "failed", "cancelled")
+# Task statuses: queued | running | awaiting_approval | succeeded |
+# failed | cancelled | needs_setup | unverified (P0 Dec 20, 2026:
+# needs_setup/unverified verification is never reported succeeded)
+BRAIN_TASK_STATUSES = ("queued", "running", "awaiting_approval", "succeeded", "failed", "cancelled", "needs_setup", "unverified")
 # Verification labels (shared rule for all ten subsystems):
 # verified-green | unverified | failed-with-details | needs_setup | pending
 BRAIN_VERIFICATIONS = ("verified-green", "unverified", "failed-with-details", "needs_setup", "pending")
@@ -132,6 +134,7 @@ BRAIN_KINDS = (
     "moving_picture_book_maker", "novel_builder", "api_maker", "ui_maker",
     "companion_maker", "combiner", "world_building",
     "security_copyright", "social_media", "publishing", "app_connector",
+    "universal_creation", "gpu_cloud_catalog",
 )
 BRAIN_SCOPES = ("app", "project")
 BRAIN_ENGINES = ("auto", "template", "multiagent", "tdd_repair", "workforce", "agent_factory", "assistant")

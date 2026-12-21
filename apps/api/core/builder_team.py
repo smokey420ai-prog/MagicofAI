@@ -721,9 +721,15 @@ def run_task(db: Session, user: m.User, task_id: str,
     db.commit()
     try:
         result = _execute_kind(db, user, agent, task)
-        result = {**result, "risk": classification, "executed": True}
+        # P0 Dec 20, 2026: preserve an executor's executed=False
+        # (approval-kind work with no automated executor stays a
+        # manual owner step). Never overwrite it with executed=True
+        # or mark the task completed — status is "manual" and
+        # completed_at stays unset until the owner does the step.
+        executed = result.get("executed", True)
+        result = {**result, "risk": classification, "executed": executed}
         task.result = result
-        task.status = "completed"
+        task.status = "completed" if executed else "manual"
         task.error_message = None
     except HTTPException:
         task.status = "queued"
@@ -734,9 +740,10 @@ def run_task(db: Session, user: m.User, task_id: str,
         task.error_message = str(exc)[:500]
         task.result = {"risk": classification, "executed": False,
                        "error": str(exc)[:500]}
-    task.completed_at = dt.datetime.now(dt.timezone.utc)
+    if task.status != "manual":
+        task.completed_at = dt.datetime.now(dt.timezone.utc)
     if agent is not None:
-        agent.last_activity = task.completed_at
+        agent.last_activity = dt.datetime.now(dt.timezone.utc)
     db.commit()
     return _task_out(task)
 

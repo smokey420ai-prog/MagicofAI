@@ -144,6 +144,14 @@ def _run_voice_job(job_id: uuid.UUID) -> None:
         job = db.get(m.StudioJob, job_id)
         if job is None:
             return
+        # Commercial guard (P0 Dec 20, 2026): ElevenLabs free plan is
+        # non-commercial — real TTS only for the owner's own jobs;
+        # regular-user voice/audiobook jobs take the honest stub path
+        # until a commercial-licensed TTS route exists.
+        job_user = db.get(m.User, job.user_id)
+        if job_user is None or not plans.is_owner(job_user):
+            raise providers.ProviderUnavailableError(
+                "ElevenLabs free plan is non-commercial (owner/demo only)")
         adapter = providers.ElevenLabsAdapter()
         if not adapter.is_configured():
             raise providers.ProviderUnavailableError("ElevenLabs not configured")
