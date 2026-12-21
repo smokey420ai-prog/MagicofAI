@@ -13,7 +13,7 @@ export default function PricingPage() {
         <p className="hud-chip mx-auto flex w-fit">Galaxy plans</p>
         <h1 className="page-title mt-3 text-center">Simple pricing</h1>
         <p className="mx-auto mt-2 max-w-xl text-center text-slate-400">
-          Start with 7 days of full Creator access — free, no card required. Then pick the
+          Start with 7 days of EVERYTHING (same as Universe $70) — free, no card required. Then pick the
           plan that fits how you create: <b className="text-slate-200">more money, more you get</b> —
           designs, features and skills split by tier, and Universe ($70/mo) gets
           <b className="text-slate-200"> everything</b> in the app &amp; website. Everything runs in the cloud network —
@@ -124,6 +124,17 @@ export default function PricingPage() {
         </div>
 
         <div className="galaxy-panel mx-auto mt-8 max-w-3xl p-5 text-center">
+          <h2 className="text-xl font-bold text-white">What credits are worth</h2>
+          <p className="mt-2 text-sm text-slate-400">
+            Everything that generates or runs costs credits: chat/text 1, voice 2, image 5,
+            music 10, video 25, TV/movie 50 (base costs). Higher plans pay fewer credits
+            per action — Creator 90%, Pro 75%, Studio 50%, Universe only 25%.
+            Buy more anytime: 1,000 credits $5 (200 per $1), 3,000 for $10 (300 per $1),
+            10,000 for $25 (400 per $1). The owner gets unlimited credits, free forever.
+          </p>
+        </div>
+
+        <div className="galaxy-panel mx-auto mt-8 max-w-3xl p-5 text-center">
           <p className="text-sm font-semibold text-white">👑 Platform owner — free forever</p>
           <p className="mt-1 text-sm text-slate-400">
             The designated owner account gets everything unlocked with no payment method required. Owner access is provisioned
@@ -137,7 +148,7 @@ export default function PricingPage() {
           marketplace purchases, credits/packs, themes, and anything else paid in the app are
           not refunded. Cancel anytime to stop future billing; you keep access until the period
           ends. Pay for subscriptions with any card or Cash App Pay (Apple Pay, Google Pay and Link where available) — Stripe shows the methods you're eligible for at checkout. Buy-now-pay-later options such as Klarna, Affirm or Afterpay, when Stripe shows them, are for eligible one-time purchases (like credit packs), not subscriptions (any card: Visa, Mastercard, Amex, Discover and more), all inside the app and website through secure Stripe checkout. No charge is made during your
-          7-day free trial with 10,000 free credits (same as Studio). See the <Link href="/legal/refunds" className="underline">No-Refunds Policy</Link>.
+          7-day free trial with 15,000 free credits (same as Universe $70). See the <Link href="/legal/refunds" className="underline">No-Refunds Policy</Link>.
         </p>
       </main>
       <PublicFooter />

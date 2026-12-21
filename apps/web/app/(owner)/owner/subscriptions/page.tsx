@@ -38,7 +38,7 @@ export default async function OwnerSubscriptionsPage() {
       )}
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        <Card title={TRIAL.name} sub={`${TRIAL.priceLabel} · full Creator access`}>
+        <Card title={TRIAL.name} sub={`${TRIAL.priceLabel} · EVERYTHING (same as Universe $70)`}>
           <ul className="space-y-2 text-sm text-slate-300">
             {TRIAL.features.map((f) => (
               <li key={f} className="flex gap-2"><span className="text-fuchsia-300">✦</span> {f}</li>

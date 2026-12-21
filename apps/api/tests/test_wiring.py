@@ -130,7 +130,7 @@ def test_pricing_tiers_and_credits():
             ("starter", "creator", "pro", "studio", "universe")] == [500, 1000, 2000, 5000, 7000]
     assert [plans[k]["credits"]["monthly"] for k in
             ("starter", "creator", "pro", "studio", "universe")] == [500, 1500, 4000, 10000, 15000]
-    assert plans["starter"]["credits"]["trial"] == 10000
+    assert plans["starter"]["credits"]["trial"] == 15000
     assert plans["starter"]["trial_days"] == 7
 
 

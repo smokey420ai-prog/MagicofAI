@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import plans, providers, rules as rules_engine
+from core import credits, plans, providers, rules as rules_engine
 from core.deps import SessionLocal, get_db
 from core.ids import as_uuid
 from core.security import get_current_user
@@ -189,6 +189,7 @@ def create_job(
         raise HTTPException(status_code=422, detail=f"studio_type must be one of {STUDIO_TYPES}")
     # Server-side tier gate (canonical two-tier split).
     plans.require_feature(db, user, STUDIO_FEATURES[payload.studio_type])
+    credits.precheck(db, user, "studio_job")
     job = m.StudioJob(
         user_id=user.id,
         studio_type=payload.studio_type,
@@ -198,6 +199,7 @@ def create_job(
     )
     db.add(job)
     db.commit()
+    credits.spend(db, user, "studio_job")
     db.refresh(job)
     if payload.studio_type in ("voice", "audiobook"):
         background.add_task(_run_voice_job, job.id)

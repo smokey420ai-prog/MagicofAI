@@ -178,7 +178,7 @@ def run_eval_suite(db=None) -> dict:
         check("monthly_credits_exact",
               _cr.MONTHLY_CREDITS == {"free": 0, "starter": 500, "creator": 1500,
                                       "pro": 4000, "studio": 10000,
-                                      "universe": 15000, "trial": 10000},
+                                      "universe": 15000, "trial": 15000},
               f"credits {_cr.MONTHLY_CREDITS}")
         from routers.companions import CATALOG as _comp_cat
         _gody = next(c for c in _comp_cat if c["id"] == "gody")

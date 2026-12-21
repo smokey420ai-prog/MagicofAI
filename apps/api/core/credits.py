@@ -7,7 +7,7 @@ $50 Studio subscription; users can buy more credits in the menu.
 Allowances (per month while subscribed):
   Starter $5 -> 500 · Creator $10 -> 1,500 · Pro $20 -> 4,000 ·
   Studio $50 -> 10,000 · Universe $70 -> 15,000 (everything, Dec 21, 2026) ·
-  7-day trial -> 10,000 (same as Studio, for the 7 days) ·
+  7-day trial -> 15,000 (same as Universe $70, for the 7 days) ·
   Owner -> unlimited (free forever, no credit constraint).
 
 Mechanics (real, ledger-backed — no fake counter):
@@ -43,15 +43,49 @@ MONTHLY_CREDITS: dict[str, int] = {
     "pro": 4000,
     "studio": 10000,
     "universe": 15000,
-    "trial": 10000,
+    "trial": 15000,
 }
 
 #: Purchasable packs: credits -> price cents (Stripe one-time Prices
 #: created Dec 19, 2026; env STRIPE_PRICE_CREDITS_<credits>).
 CREDIT_PACKS: dict[int, int] = {1000: 500, 3000: 1000, 10000: 2500}
 
-#: Credit cost per action.
-CREDIT_COSTS = {"maker_image": 5, "maker_text": 1, "gateway_job": 1, "crypto_agent_run": 1}
+#: Credit cost per action (Dec 21, 2026 upgrade): EVERYTHING that
+#: generates/runs costs a set amount of credits for non-owners.
+#: Basics stay cheap; heavy media/agent work costs more. Owner = 0.
+CREDIT_COSTS = {
+    "chat": 1, "maker_text": 1, "search": 1, "gateway_job": 2,
+    "voice": 2, "learning": 2, "maker_image": 5, "wallpaper": 5,
+    "character": 5, "avatar": 5, "companion_chat": 2, "companion_art": 5,
+    "research": 5, "agent_run": 5, "crypto_agent_run": 5,
+    "music": 10, "comic": 10, "world": 10, "code": 10,
+    "audiobook": 20, "cgi_3d": 20, "video": 25,
+    "tv_movie": 50, "game": 50, "app_build": 50,
+    "studio_job": 10,
+}
+#: Higher tiers pay fewer credits per action (more money, more you get):
+#: fraction of base cost charged. Trial = Creator rate. Owner = 0.
+TIER_CREDIT_RATE = {"free": 1.0, "locked": 1.0, "starter": 1.0, "trial": 0.25,
+                    "creator": 0.9, "pro": 0.75, "studio": 0.5,
+                    "universe": 0.25, "owner": 0.0}
+#: What credits are worth: pack value + subscription value per dollar.
+CREDIT_VALUE = {
+    "packs_credits_per_dollar": {str(c): round(c / (p / 100)) for c, p in CREDIT_PACKS.items()},
+    "note": ("1,000 credits = $5 pack (200/$1), 3,000 = $10 (300/$1), "
+             "10,000 = $25 (400/$1) — bigger packs, better value. "
+             "Subscriptions grant 500-15,000 credits monthly and higher "
+             "tiers also pay fewer credits per action (Universe pays "
+             "25% of base cost). Owner: unlimited, free forever."),
+}
+
+def cost_for(db: Session, user: m.User, action: str) -> int:
+    """Effective credit cost for this user's tier (owner always 0)."""
+    if plans.is_owner(user):
+        return 0
+    import math
+    base = CREDIT_COSTS.get(action, 1)
+    rate = TIER_CREDIT_RATE.get(plans.get_user_tier(db, user), 1.0)
+    return max(1, math.ceil(base * rate))
 
 
 def _now() -> dt.datetime:
@@ -87,8 +121,13 @@ def ensure_grants(db: Session, user: m.User) -> dict:
                 "monthly_allowance": None}
     allowance = MONTHLY_CREDITS.get(tier, 0)
     if tier == "trial":
-        _grant_once(db, user, allowance, "trial_grant", f"trial:{user.id}",
-                    "7-day free trial credits (same amount as Studio $50/mo)")
+        granted = _grant_once(db, user, allowance, "trial_grant", f"trial:{user.id}",
+                    "7-day free trial credits (same amount as Universe $70/mo)")
+        if not granted:
+            # Existing trial users granted the old 10,000 get the
+            # 5,000 top-up to the new Universe amount, once.
+            _grant_once(db, user, 5000, "trial_topup", f"trial-topup:{user.id}",
+                        "Trial credits upgraded to Universe amount (15,000)")
     elif tier in plans.PURCHASABLE_PLAN_IDS:
         period = _now().strftime("%Y-%m")
         _grant_once(db, user, allowance, "subscription_grant",
@@ -118,7 +157,7 @@ def precheck(db: Session, user: m.User, action: str) -> int:
     first place, and a completed charge is final."""
     if plans.is_owner(user):
         return 0
-    cost = CREDIT_COSTS.get(action, 1)
+    cost = cost_for(db, user, action)
     ensure_grants(db, user)
     bal = balance(db, user)
     if bal < cost:
@@ -186,13 +225,19 @@ def status_for(db: Session, user: m.User) -> dict:
             .order_by(m.CreditLedgerEntry.created_at.desc()).limit(20).all())
     return {
         **st,
-        "packs": [{"credits": c, "price_cents": p} for c, p in sorted(CREDIT_PACKS.items())],
+        "packs": [{"credits": c, "price_cents": p,
+                   "credits_per_dollar": round(c / (p / 100))}
+                  for c, p in sorted(CREDIT_PACKS.items())],
         "costs": CREDIT_COSTS,
+        "your_costs": {a: (0 if st["unlimited"] else cost_for(db, user, a))
+                       for a in CREDIT_COSTS},
+        "tier_credit_rate": TIER_CREDIT_RATE.get(st["tier"], 1.0),
+        "credit_value": CREDIT_VALUE,
         "history": [{"amount": r.amount, "kind": r.kind, "note": r.note,
                      "created_at": r.created_at.isoformat() if r.created_at else None}
                     for r in rows],
         "note": ("Owner: unlimited credits, free forever." if st["unlimited"] else
                  "Monthly credits grant automatically while subscribed; "
-                 "the 7-day trial includes 10,000 credits (same as Studio). "
+                 "the 7-day trial includes 15,000 credits (same as Universe $70). "
                  "All sales are final (no-refunds policy)."),
     }

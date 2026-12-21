@@ -163,7 +163,7 @@ export const KIND_CHOICES: { value: TaskKind; label: string; hint: string }[] = 
   { value: "image_media", label: "Image + Media", hint: "Free media: Pollinations (free, no key) + AI Horde (free, anonymous) images; FFmpeg video assembly; ccMixter / Freesound / Openverse audio. Every artifact is labeled with its source and license." },
   { value: "search_knowledge", label: "Search + Knowledge", hint: "Free research: Tavily free credits + local search + local RAG / canon graph, with citations and staleness labels." },
   { value: "automation_offline", label: "Automation + Offline", hint: "Free non-AI intelligence, zero keys, no connection: rules, planning, calculators, converters, local RAG, offline PWA." },
-  { value: "payment", label: "Payment", hint: "Subscription checkout ($5 Starter / $10 Creator / $20 Pro / $50 Studio, 7-day free trial with full Creator access), billing, receipts, failed-payment retries, proration, cancellation. Stripe-only, credential-gated — until keys exist it is an honest stub: nothing is charged, no fake charge or receipt." },
+  { value: "payment", label: "Payment", hint: "Subscription checkout ($5 Starter / $10 Creator / $20 Pro / $50 Studio, 7-day free trial with EVERYTHING (same as Universe $70)), billing, receipts, failed-payment retries, proration, cancellation. Stripe-only, credential-gated — until keys exist it is an honest stub: nothing is charged, no fake charge or receipt." },
   { value: "withdrawal", label: "Withdrawal", hint: "Withdraw earnings via the Stripe business account or business debit card. Every withdrawal is an explicit owner action for that withdrawal — never automatic; requests stay queued until approved AND until real payout credentials exist." },
   { value: "speech_to_speech", label: "Speech-to-Speech", hint: "Real-time voice conversation (STT → brain → TTS) over /ws/assistant. faster-whisper STT + Kokoro/Edge TTS free; ElevenLabs cloning is paid-only and key-gated." },
   { value: "avatar_maker", label: "AI Avatar Maker", hint: "Full avatars — face, body, skin, hair, outfits, shoes, colors, accessories, voice presets. Images via Pollinations (free, no key) where a model key is absent." },
@@ -393,7 +393,7 @@ export interface BrainTaskDetail extends BrainTaskSummary {
     detail?: string | null;
   } | null;
   /** Payment Core tasks: subscription checkout ($5 Starter / $10 Creator / $20 Pro / $50 Studio,
-   *  7-day free trial with full Creator access), billing,
+   *  7-day free trial with EVERYTHING (same as Universe $70)), billing,
    *  receipts, failed-payment retries, proration, cancellation.
    *  Stripe-only, credential-gated. Until keys exist the
    *  core is an HONEST STUB (`stub: true`): nothing is charged, no
@@ -1120,7 +1120,7 @@ export const CORE_META: Record<string, { label: string; blurb: string }> = {
   },
   payment: {
     label: "Payment Core",
-    blurb: "Subscription checkout ($5 Starter / $10 Creator / $20 Pro / $50 Studio, 7-day free trial with full Creator access), billing, receipts, failed-payment retries, proration, cancellation. Stripe-only, credential-gated — until keys exist it is an honest stub: nothing is charged, no fake charge or receipt is ever shown.",
+    blurb: "Subscription checkout ($5 Starter / $10 Creator / $20 Pro / $50 Studio, 7-day free trial with EVERYTHING (same as Universe $70)), billing, receipts, failed-payment retries, proration, cancellation. Stripe-only, credential-gated — until keys exist it is an honest stub: nothing is charged, no fake charge or receipt is ever shown.",
   },
   withdrawal: {
     label: "Withdrawal Core",
@@ -1572,7 +1572,7 @@ export const KEY_CAPABILITIES: { key: string; match: RegExp; unlocks: string; ti
   { key: "FAL_API_KEY", match: /FAL/i, unlocks: "fal.ai — media generation (images, video) and fal.ai 3D for the 3D Model Maker Core (paid-only, key-gated; procedural Three.js models need no key)", tier: "paid" },
   { key: "ELEVENLABS_API_KEY", match: /ELEVENLABS/i, unlocks: "ElevenLabs — voice generation and cloning for the Voice Maker Core and the Speech-to-Speech Core (paid-only, key-gated; Kokoro/Edge TTS and Chatterbox cloning are the free paths)", tier: "paid" },
   { key: "OPENAI_API_KEY", match: /OPENAI/i, unlocks: "OpenAI — text, vision, and audio models", tier: "paid" },
-  { key: "STRIPE_API_KEY", match: /STRIPE/i, unlocks: "Stripe — real subscription checkout for the Payment Core ($5 Starter / $10 Creator / $20 Pro / $50 Studio, 7-day free trial with full Creator access). Until the key exists the Payment Core is an honest stub: nothing is charged, no fake charge or receipt.", tier: "paid" },
+  { key: "STRIPE_API_KEY", match: /STRIPE/i, unlocks: "Stripe — real subscription checkout for the Payment Core ($5 Starter / $10 Creator / $20 Pro / $50 Studio, 7-day free trial with EVERYTHING (same as Universe $70)). Until the key exists the Payment Core is an honest stub: nothing is charged, no fake charge or receipt.", tier: "paid" },
 ];
 
 export function keyCapability(keyRequired: string | null): { unlocks: string; tier: "free" | "paid" | "unknown" } | null {

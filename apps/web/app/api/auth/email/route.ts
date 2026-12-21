@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
   setRealSessionCookies(account, data.access_token);
   return NextResponse.json({
     ok: true,
-    redirect: safeNext(body.next) ?? (account.role === "owner" ? "/owner" : "/home"),
+    redirect: safeNext(body.next) ?? (account.role === "owner" ? "/owner" : "/choose-plan"),
     role: account.role,
   });
 }

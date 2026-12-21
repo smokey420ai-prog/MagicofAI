@@ -9,7 +9,7 @@ The two-tier split — implemented identically on the web side — is:
 - ``universe`` $70/mo (EVERYTHING in the app + website — every non-owner
   feature flag, highest caps; owner-only internals stay owner-only)
 - ``owner`` (``smokey420ai@gmail.com`` only): free forever, everything unlocked
-- trial: 7-day free trial with full Creator access, then pick $5/$10/$20/$50/$70
+- trial: 7-day free trial with EVERYTHING (same as Universe $70), then pick $5/$10/$20/$50/$70
   (owner direction Dec 19, 2026: add $20 + $50, keep $5/$10/trial/owner;
   Dec 21, 2026: add $70 Universe = everything, keep the rest unchanged)
 
@@ -94,10 +94,15 @@ TIER_LADDER: dict[str, dict] = {
         "skills": "EVERY skill — all skill packs incl. future skills day one, 500 agents · 5,000 runs/day, highest priority queue",
     },
     "trial": {
-        "rank": 2,
-        "designs": "Creator designs for 7 days (full Creator access)",
-        "features": "Full Creator access for 7 days, then pick $5/$10/$20/$50/$70",
-        "skills": "Creator skills for 7 days",
+        "rank": 5,
+        "designs": "EVERY design for 7 days (same as Universe $70)",
+        "features": "EVERYTHING for 7 days (same as Universe $70); after trial the account locks until a subscription is paid",
+        "skills": "EVERY skill for 7 days (same as Universe $70)",
+    },
+    "locked": {
+        "rank": 0, "designs": "Locked — trial ended",
+        "features": "Account locked until a subscription ($5-$70) is paid; unlocks immediately on payment",
+        "skills": "Locked — subscribe to unlock",
     },
     "owner": {
         "rank": 6,
@@ -688,7 +693,7 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "ai_network_collaborations_per_day": 1000, "learning_sets_per_day": 1000,
         "memory_items_limit": 50000,
     },
-    # Full Creator access during the 7-day trial: identical caps.
+    # EVERYTHING (same as Universe $70) during the 7-day trial: identical caps.
     "trial": None,  # filled from "creator" below
     "owner": {
         "characters": None,
@@ -744,7 +749,8 @@ LIMITS: dict[str, dict[str, int | None]] = {
     },
 }
 
-LIMITS["trial"] = dict(LIMITS["creator"])
+LIMITS["trial"] = dict(LIMITS["universe"])  # trial = Universe everything
+LIMITS["locked"] = {k: (0 if v is not None else 0) for k, v in LIMITS["free"].items()}
 
 #: Gateway job type -> required feature flag.
 JOB_FEATURES: dict[str, str] = {
@@ -777,7 +783,9 @@ TIER_DEFINITIONS: list[dict] = [
     {"id": "free", "name": "Free", "price_cents": 0, "purchasable": False,
      "features": FREE_FEATURES, "limits": LIMITS["free"]},
     {"id": "trial", "name": "Free trial", "price_cents": 0, "purchasable": False,
-     "features": CREATOR_FEATURES, "limits": LIMITS["trial"]},
+     "features": UNIVERSE_FEATURES, "limits": LIMITS["trial"]},
+    {"id": "locked", "name": "Locked", "price_cents": 0, "purchasable": False,
+     "features": frozenset({"account_settings", "support"}), "limits": LIMITS["locked"]},
     {"id": "starter", "name": "Starter", "price_cents": STARTER_PRICE_CENTS,
      "purchasable": True, "features": STARTER_FEATURES, "limits": LIMITS["starter"]},
     {"id": "creator", "name": "Creator", "price_cents": CREATOR_PRICE_CENTS,
@@ -882,7 +890,7 @@ def get_user_tier(db: Session, user: m.User) -> str:
         return "trial"
     if trial_active(db, user):
         return "trial"
-    return "free"
+    return "locked"  # trial ended, no paid sub: locked until payment (owner exempt above)
 
 
 def features_for_tier(tier: str) -> frozenset[str]:
@@ -904,6 +912,8 @@ def entitlements_for(db: Session, user: m.User) -> dict:
         "credits": {"balance": _c["balance"], "monthly_allowance": _c["monthly_allowance"],
                     "unlimited": _c["unlimited"]},
         "tier": tier,
+        "locked": tier == "locked",
+        "unlock": ("Subscribe ($5-$70/mo) to unlock — unlocks immediately on payment." if tier == "locked" else None),
         "tier_name": tier_definition(tier)["name"],
         "purchasable_tiers": [t["id"] for t in TIER_DEFINITIONS if t["purchasable"]],
         "caps": caps_summary(tier),
@@ -944,6 +954,11 @@ def require_feature(db: Session, user: m.User, feature: str) -> None:
     """
     if has_feature(db, user, feature):
         return
+    if get_user_tier(db, user) == "locked":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=(
+            "Your 7-day free trial ended and your account is locked. "
+            "Subscribe ($5-$70/mo) to unlock everything — it unlocks "
+            "immediately when payment succeeds."))
     if feature in OWNER_ONLY_FEATURES:
         detail = f"Feature '{feature}' is available only to the platform owner."
     elif feature in UNIVERSE_ONLY_FEATURES:

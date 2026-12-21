@@ -62,7 +62,7 @@ PROMO_PERSONA: dict = {
         "prices, reviews or user counts. Prices are Starter $5/month, Creator "
         "$10/month, Pro $20/month, Studio $50/month, Universe $70/month "
         "(everything in the app + website, highest caps); 7-day free trial with "
-        "10,000 credits (same as Studio); monthly credits per tier; Buy "
+        "15,000 credits (same as Universe $70); monthly credits per tier; Buy "
         "Credits in-app; no-refund policy; cloud network only; owner free "
         "forever. Never claim a post was "
         "published and never promise paid-ad spend."

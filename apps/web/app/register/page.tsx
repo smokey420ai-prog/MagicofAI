@@ -15,7 +15,7 @@ function parsePlan(raw: string | undefined): PlanId | null {
   return (PLAN_IDS as readonly string[]).includes(raw ?? "") ? (raw as PlanId) : null;
 }
 
-export const metadata = { title: "Create your account", description: "Start a 7-day free trial of Magic of AI — full Creator access, 10,000 credits, no card required.", alternates: { canonical: "/register" } };
+export const metadata = { title: "Create your account", description: "Start a 7-day free trial of Magic of AI — EVERYTHING (same as Universe $70), 15,000 credits, no card required.", alternates: { canonical: "/register" } };
 
 export default function RegisterPage({ searchParams }: { searchParams?: { next?: string; plan?: string } }) {
   const demoEnabled = demoSigninEnabled();
@@ -42,14 +42,14 @@ export default function RegisterPage({ searchParams }: { searchParams?: { next?:
             <Logo size="md" withWordmark={false} animated={false} />
             <h1 className="mt-4 text-2xl font-bold text-white">Create your account</h1>
             <p className="mt-1 text-sm text-slate-400">
-              7-day free trial with full Creator access · no card required · then Starter $5, Creator $10, Pro $20, Studio $50 or Universe $70/mo (Universe = everything).
+              7-day free trial with EVERYTHING (same as Universe $70) · no card required · then Starter $5, Creator $10, Pro $20, Studio $50 or Universe $70/mo (Universe = everything).
               Gody the wizard guides you from your first creation.
             </p>
             {plan && planLabel && (
               <p className="mt-3 rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/10 px-3 py-2 text-sm text-fuchsia-100">
                 You picked <b>{planLabel}</b>.{" "}
                 {plan === "trial"
-                  ? "Your 7-day free trial with full Creator access starts right away — no card required."
+                  ? "Your 7-day free trial with EVERYTHING (same as Universe $70) starts right away — no card required."
                   : "Your 7-day free trial starts first — no card and no charge today. After signup you’ll land on Subscription to confirm this plan; nothing is charged until you complete checkout (all sales final — no refunds)."}
               </p>
             )}

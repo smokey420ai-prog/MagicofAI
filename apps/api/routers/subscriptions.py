@@ -1,7 +1,7 @@
 """Subscriptions — canonical two tiers (Dec 7 override, §5.2).
 
 - ``starter`` $5/mo (partial) · ``creator`` $10/mo (everything)
-- trial: 7-day free trial with full Creator access, then pick $5 or $10
+- trial: 7-day free trial with EVERYTHING (same as Universe $70), then pick $5 or $10
 - ``owner`` (smokey420ai@gmail.com): free forever, everything unlocked,
   no payment method required, never passes through checkout.
 

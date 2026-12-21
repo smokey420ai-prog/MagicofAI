@@ -24,7 +24,7 @@ OAuth/env tokens. Standing hard bounds, enforced here:
   link, honestly labelled "not linked". No accounts are created for
   James and no passwords are ever asked for.
 - Copy is accurate: Starter $5 / Creator $10 / Pro $20 / Studio $50 / Universe $70 (everything),
-  7-day free trial with 10,000 credits (same as Studio), monthly
+  7-day free trial with 15,000 credits (same as Universe $70), monthly
   credits per tier, Buy Credits in-app, no-refund policy, cloud
   network only, owner free forever.
 
@@ -54,7 +54,7 @@ SHARE_TITLE = "Magic of AI — Wish Upon a Galaxy Star"
 SHARE_TEXT = (
     "Magic of AI: 150+ Galaxy AI makers, Gody your wizard assistant, "
     "movies, stories, music, comics and characters from one prompt. "
-    "7-day free trial with 10,000 credits, plans from $5/month. "
+    "7-day free trial with 15,000 credits, plans from $5/month. "
     "All in the cloud — no device needs to be connected."
 )
 
@@ -71,8 +71,8 @@ ANGLES: dict[str, dict] = {
         "hook": "One app. 150+ AI makers. ✨",
     },
     "credits_trial": {
-        "label": "7-day trial + 10,000 credits",
-        "topic": "7-day free trial with 10,000 credits — the same credits as the $50 Studio plan — to try every maker",
+        "label": "7-day trial + 15,000 credits",
+        "topic": "7-day free trial with 15,000 credits — the same credits as the $70 Universe plan — to try every maker",
         "hook": "7 days free + 10,000 credits 🎁",
     },
     "tiers": {
@@ -687,7 +687,7 @@ AD_FORMATS = ("image_post", "video_ad")
 def _ad_links_block() -> str:
     return (f"\n\n📱 App: {app_url()}"
             f"\n🌐 Website: {app_url()}"
-            "\n7-day free trial with 10,000 credits · Plans $5/$10/$20/$50/$70 · All sales final (no-refund policy)")
+            "\n7-day free trial with 15,000 credits · Plans $5/$10/$20/$50/$70 · All sales final (no-refund policy)")
 
 
 def _storyboard(angle: str) -> list[dict]:
@@ -705,7 +705,7 @@ def _storyboard(angle: str) -> list[dict]:
          "voiceover": "All in the cloud. No device needs to be connected, ever.",
          "on_screen_text": "Cloud network only"},
         {"scene": 5, "seconds": "18-25", "visual": "Wizard logo lockup over nebula, links appear",
-         "voiceover": "Start your 7-day free trial with 10,000 credits today.",
+         "voiceover": "Start your 7-day free trial with 15,000 credits today.",
          "on_screen_text": f"App + website: {app_url()}"},
     ]
 
@@ -731,7 +731,7 @@ def create_ad(db: Session, owner: m.User, ad_format: str = "image_post",
         raise HTTPException(status_code=422, detail=f"channel must be one of {list(PLATFORMS)}")
     topic = (f"{'video ad script with voiceover lines' if ad_format == 'video_ad' else 'ad post copy'} "
              f"for Magic of AI app and website: {ANGLES[angle]['topic']}. "
-             "Include the call to action: start the 7-day free trial with 10,000 credits.")
+             "Include the call to action: start the 7-day free trial with 15,000 credits.")
     draft = promo_agent.draft_promo(
         db, owner, kind="ad_idea", topic=topic,
         channel=channel if channel in promo_agent.CHANNELS else None,

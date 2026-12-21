@@ -1,6 +1,6 @@
 /** Tier ranking (Cycle 3): one source of truth so higher tiers are
  *  never locked out of lower-tier features. Universe = everything,
- *  owner = everything free forever, trial = full Creator access. */
+ *  owner = everything free forever, trial = EVERYTHING (same as Universe $70). */
 export const TIER_RANK: Record<string, number> = {
   free: 0, starter: 1, trial: 2, creator: 2, pro: 3, studio: 4, universe: 5, owner: 6,
 };

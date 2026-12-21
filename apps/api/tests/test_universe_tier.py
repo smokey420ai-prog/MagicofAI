@@ -83,16 +83,16 @@ def test_universe_plan_definition_and_pricing_ladder():
     out = plans.plan_out("universe")
     assert out["price_cents"] == 7000 and out["purchasable"] is True
     assert out["credits"]["monthly"] == 15000
-    assert out["credits"]["trial"] == 10000  # trial credits unchanged
+    assert out["credits"]["trial"] == 15000  # trial credits unchanged
     ids = [t["id"] for t in plans.TIER_DEFINITIONS]
-    assert ids == ["free", "trial", "starter", "creator", "pro",
+    assert ids == ["free", "trial", "locked", "starter", "creator", "pro",
                    "studio", "universe", "owner"], ids
 
 
 def test_universe_credits_and_caps_above_studio():
     assert credits.MONTHLY_CREDITS == {
         "free": 0, "starter": 500, "creator": 1500, "pro": 4000,
-        "studio": 10000, "universe": 15000, "trial": 10000}
+        "studio": 10000, "universe": 15000, "trial": 15000}
     for key, studio_cap in plans.LIMITS["studio"].items():
         universe_cap = plans.LIMITS["universe"][key]
         if studio_cap is None:
@@ -183,7 +183,7 @@ def test_trial_unchanged_full_creator_seven_days():
     h = fresh_user()
     ent = client.get("/subscriptions/entitlements", headers=h).json()
     assert ent["tier"] == "trial" and ent["trial_days"] == 7, ent
-    assert ent["credits"]["monthly_allowance"] == 10000, ent["credits"]
+    assert ent["credits"]["monthly_allowance"] == 15000, ent["credits"]
 
 
 def test_tier_ladder_more_money_more_you_get():

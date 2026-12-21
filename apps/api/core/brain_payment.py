@@ -1,7 +1,7 @@
 """Payment Core (id ``payment``, #31) — customers pay for subscriptions.
 
 Subscription checkout for Starter $5, Creator $10, Pro $20, Studio $50, Universe $70/month (everything), with
-the 7-day free trial with full Creator access; billing, receipts,
+the 7-day free trial with EVERYTHING (same as Universe $70); billing, receipts,
 failed-payment retries, proration, cancellation.
 
 Built on the EXISTING ``routers/subscriptions.py`` + ``routers/billing.py``
@@ -67,7 +67,7 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
     return {
         "payment": {
             "checkout": {"plan": plan["id"], "price_cents": plan["price_cents"],
-                         "trial_days": plan["trial_days"], "trial_access": "full Creator access",
+                         "trial_days": plan["trial_days"], "trial_access": "EVERYTHING (same as Universe $70)",
                          "stub": status["stub"], "stripe_configured": status["stripe_configured"],
                          "provider": "stripe"},
             "billing": {"mrr_cents": summary["subscriptions"]["mrr_cents"],

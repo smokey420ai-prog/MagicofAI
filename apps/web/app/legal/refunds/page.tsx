@@ -32,7 +32,7 @@ export default function RefundsPage() {
           <section>
             <h2 className="font-semibold text-white">Try before you pay</h2>
             <p className="mt-2">
-              Every new account starts with a 7-day free trial with full Creator access and no
+              Every new account starts with a 7-day free trial with EVERYTHING (same as Universe $70) and no
               card required, so you can evaluate Magic of AI before any charge. No charge is
               made during the free trial.
             </p>

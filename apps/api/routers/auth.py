@@ -203,7 +203,7 @@ def register(payload: s.RegisterIn, request: Request, response: Response, db: Se
         name=payload.name.strip() or email.split("@")[0],
         role=role,
         password_hash=hash_password(payload.password),
-        # 7-day free trial, full Creator access, no card required.
+        # 7-day free trial, EVERYTHING (same as Universe $70), no card required.
         # The owner never trials — free forever.
         trial_ends_at=None if role == "owner" else now + dt.timedelta(days=settings.TRIAL_DAYS),
     )
@@ -228,7 +228,7 @@ def register(payload: s.RegisterIn, request: Request, response: Response, db: Se
                 db, user.id, type="billing",
                 title="Your 7-day free trial has started",
                 body=(f"You have {settings.TRIAL_DAYS} days of full Creator "
-                      "access and 10,000 free credits (same as Studio) — "
+                      "access and 15,000 free credits (same as Universe $70) — "
                       "no card required. Text makers cost 1 credit, "
                       "image makers 5."))
     except Exception:  # noqa: BLE001 - registration never fails on this

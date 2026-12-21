@@ -113,7 +113,7 @@ export default function DiscoverPage() {
                     </button>
                     <ShareButton label="Share" className="btn-ghost btn-sm" url={`${APP_URL}/discover`}
                       title={`Magic of AI — post by ${author}`}
-                      text={`${p.body} — made with Magic of AI. 7-day free trial with 10,000 credits:`} />
+                      text={`${p.body} — made with Magic of AI. 7-day free trial with 15,000 credits:`} />
                   </div>
                 </Card>
               );

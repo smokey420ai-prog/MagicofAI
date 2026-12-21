@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import jamendo, plans
+from core import credits, jamendo, plans
 from core.deps import get_db
 from core.security import get_current_user
 
@@ -78,6 +78,7 @@ def generate_music(payload: MusicGenerateIn,
     prompt/genre/mood/lyrics -> WAV saved to Universe, playable and
     downloadable. Universe = everything; Starter+ capped by plan."""
     plans.require_feature(db, user, "music_studio")
+    credits.precheck(db, user, "music")
     from core import music_gen
     wav_bytes, meta = music_gen.compose(
         payload.prompt, payload.genre, payload.mood, payload.duration_s)
@@ -94,6 +95,7 @@ def generate_music(payload: MusicGenerateIn,
               if payload.lyrics else None})
     db.add(row)
     db.commit()
+    credits.spend(db, user, "music")  # final charge on success only
     db.refresh(row)
     return {"creation_id": str(row.id), "title": row.title, **meta,
             "audio_url": f"/v1/makers/creations/{row.id}/audio",

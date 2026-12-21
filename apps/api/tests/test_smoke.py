@@ -104,7 +104,7 @@ def test_subscription_plans():
     assert {pid: plans[pid]["credits"]["monthly"] for pid in plans} == {
         "starter": 500, "creator": 1500, "pro": 4000, "studio": 10000,
         "universe": 15000}, plans
-    assert all(plans[pid]["credits"]["trial"] == 10000 for pid in plans), plans
+    assert all(plans[pid]["credits"]["trial"] == 15000 for pid in plans), plans
 
 
 def test_member_notifications_and_single_maker_charge():
@@ -130,13 +130,13 @@ def test_member_notifications_and_single_maker_charge():
     r = client.post("/v1/notifications/read-all", headers=h)
     assert r.status_code == 200 and r.json()["marked_read"] == 1, r.text
     assert client.get("/v1/notifications", headers=h).json()["unread"] == 0
-    # single charge: trial balance 10,000 -> one joke maker -> 9,999.
+    # single charge: trial balance 15,000 -> one joke maker -> 14,999.
     # (No provider keys in tests, so generation may 503 on the stub;
     # no-refunds policy: a failed generation is never charged in the
     # first place, so 503 leaves the balance whole with no spend row,
     # 201 charges exactly 1 and that charge is final.)
     before = client.get("/v1/credits", headers=h).json()["balance"]
-    assert before == 10000, before
+    assert before == 15000, before
     r = client.post("/v1/makers/joke/generate",
                     json={"topic": "cats", "style": "dad", "count": 1},
                     headers=h)
@@ -170,7 +170,7 @@ def test_credits_trial_packs_and_passkey():
     from core import credits as _credits
     assert _credits.MONTHLY_CREDITS == {"free": 0, "starter": 500, "creator": 1500,
                                         "pro": 4000, "studio": 10000,
-                                        "universe": 15000, "trial": 10000}
+                                        "universe": 15000, "trial": 15000}
     assert _credits.CREDIT_PACKS == {1000: 500, 3000: 1000, 10000: 2500}
     import uuid as _uuid
     email = f"credits-{_uuid.uuid4().hex[:8]}@example.com"
@@ -184,18 +184,18 @@ def test_credits_trial_packs_and_passkey():
         h = {"Authorization": f"Bearer {tok}"}
     r = client.get("/v1/credits", headers=h)
     assert r.status_code == 200, r.text
-    assert r.json()["balance"] == 10000 and r.json()["monthly_allowance"] == 10000, r.json()
+    assert r.json()["balance"] == 15000 and r.json()["monthly_allowance"] == 15000, r.json()
     # idempotent: second read does not re-grant
     r = client.get("/v1/credits", headers=h)
-    assert r.json()["balance"] == 10000, r.json()
+    assert r.json()["balance"] == 15000, r.json()
     # entitlements expose credits
     r = client.get("/subscriptions/entitlements", headers=h)
-    assert r.json()["credits"]["balance"] == 10000, r.json()
+    assert r.json()["credits"]["balance"] == 15000, r.json()
     # pack checkout: honest (Stripe unconfigured in tests -> 400, no grant)
     r = client.post("/v1/credits/checkout", json={"credits": 1000}, headers=h)
     assert r.status_code in (200, 400, 502), r.text
     if r.status_code != 200:
-        assert client.get("/v1/credits", headers=h).json()["balance"] == 10000
+        assert client.get("/v1/credits", headers=h).json()["balance"] == 15000
     r = client.post("/v1/credits/checkout", json={"credits": 999}, headers=h)
     assert r.status_code == 422, r.text
     # owner unlimited + cannot buy

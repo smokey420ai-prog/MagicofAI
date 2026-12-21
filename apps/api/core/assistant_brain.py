@@ -854,7 +854,7 @@ def _stub_reply(message: str, intent: dict, citations: list[dict], history_len: 
             "Pro at $20/month (much higher caps, priority, early access), "
             "Studio at $50/month (studio-scale caps) and Universe at $70/month "
             "(everything in the app and website, highest caps, 15,000 credits), with a 7-day "
-            "free trial that unlocks full Creator access. Everything runs in "
+            "free trial that unlocks EVERYTHING (same as Universe $70). Everything runs in "
             "the cloud — no device needs to be connected. The owner account "
             "is free forever. "
             "You can manage it under Billing."

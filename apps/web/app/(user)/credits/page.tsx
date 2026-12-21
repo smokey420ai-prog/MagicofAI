@@ -6,7 +6,7 @@ import Card from "@/components/Card";
 import { buyCredits, getCredits, type CreditsStatus } from "@/lib/api";
 
 /** Buy Credits — in-app purchase, no Stripe dashboard visits.
- *  Monthly subscription credits + 7-day trial (10,000, same as Studio)
+ *  Monthly subscription credits + 7-day trial (15,000, same as Universe $70)
  *  + purchasable packs. Credits grant only on verified payment.
  *  All sales final (no-refunds policy). Owner unlimited. */
 export default function CreditsPage() {
@@ -32,7 +32,7 @@ export default function CreditsPage() {
         <p className="page-sub">
           Every subscription includes free credits every month — Starter 500 ·
           Creator 1,500 · Pro 4,000 · Studio 10,000. The 7-day free trial
-          includes 10,000 credits, the same as Studio. Need more this month?
+          includes 15,000 credits, the same as Universe ($70). Need more this month?
           Buy a pack right here in the app.
         </p>
       </div>
