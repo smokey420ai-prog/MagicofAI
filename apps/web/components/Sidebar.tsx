@@ -35,8 +35,15 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/analytics", label: "Analytics", icon: "📈" },
       { href: "/planning", label: "Planning", icon: "🗓️" },
       { href: "/tools", label: "Creator Tools", icon: "🧰" },
-      { href: "/blueprint", label: "Blueprint & Ledger", icon: "🌌" },
+      { href: "/blueprint", label: "Blueprint", icon: "🌌" },
       { href: "/mcp", label: "MCP / AI Servers", icon: "🔌" },
+      { href: "/ai-network", label: "AI Network", icon: "🕸️" },
+      { href: "/my-agents", label: "Agent Maker", icon: "🤖" },
+      { href: "/my-memory", label: "Personal Memory", icon: "💭" },
+      { href: "/search", label: "Search", icon: "🔎" },
+      { href: "/rag", label: "Memory Search (RAG)", icon: "🧠" },
+      { href: "/pipeline", label: "Creation Pipeline", icon: "🛤️" },
+      { href: "/rewards", label: "Rewards", icon: "🎁" },
     ],
   },
   {
@@ -72,6 +79,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/cgi", label: "CGI & 3D Studio", icon: "🧊", creatorOnly: true },
       { href: "/games", label: "Game Maker", icon: "🎮", creatorOnly: true },
       { href: "/learning", label: "Learning Companions", icon: "🎓" },
+      { href: "/learning-sets", label: "Flashcards & Quizzes", icon: "🃏" },
       { href: "/app-builder", label: "AI App Builder", icon: "🛠️", creatorOnly: true },
     ],
   },
@@ -101,6 +109,7 @@ const USER_SECTIONS: NavSection[] = [
     heading: "Account",
     items: [
       { href: "/subscription", label: "Subscription", icon: "💳" },
+      { href: "/billing", label: "Billing", icon: "🧾" },
       { href: "/credits", label: "Buy Credits", icon: "🪙" },
       { href: "/profile", label: "Profile", icon: "👤" },
       { href: "/notifications", label: "Notifications", icon: "🔔" },
@@ -120,7 +129,7 @@ const OWNER_NAV: NavItem[] = [
   { href: "/owner/builder-team", label: "Builder Team", icon: "🛠️" },
   { href: "/owner/workforce", label: "Agent Workforce", icon: "🤖" },
   { href: "/owner/keyforge", label: "KeyForge", icon: "🔑" },
-  { href: "/owner/provider-keys", label: "Provider Keys (13)", icon: "🗝️" },
+  { href: "/owner/provider-keys", label: "Provider Keys (14)", icon: "🗝️" },
   { href: "/owner/free-ai", label: "Free AI", icon: "🆓" },
   { href: "/owner/cerebras", label: "Cerebras", icon: "⚡" },
   { href: "/owner/kimi", label: "Kimi", icon: "🌙" },
@@ -151,7 +160,7 @@ const OWNER_NAV: NavItem[] = [
 
 export default function Sidebar({
   section,
-  isOwner = true,
+  isOwner = false,
 }: {
   section: "user" | "owner";
   /** Owner role (from the server session). Owner-only items (agents) are

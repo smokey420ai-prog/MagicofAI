@@ -676,16 +676,17 @@ def run_research(
             # Tavily, Jina, then Serper (finite free queries preserved
             # last); all honest, labelled by mode.
             live = []
+            from core import free_providers as _fp
+            # Dec 20, 2026 verified cheapest-first: TinyFish (free) ->
+            # Exa -> Linkup -> You.com, BEFORE finite Tavily/Jina/Serper
+            # credits so free search is never burned last.
+            live.extend(_fp.verified_search_chain())
             if tavily_configured():
                 live.append(("tavily", tavily_search))
             if jina_search.jina_configured():
                 live.append(("jina", jina_search.jina_search))
             if serper_search.serper_configured():
                 live.append(("serper", serper_search.serper_search))
-            from core import free_providers as _fp
-            # Dec 20, 2026 verified: TinyFish -> Exa -> Linkup -> You.com
-            # (finite credits preserved last; Diffbot is URL extract).
-            live.extend(_fp.verified_search_chain())
             if _fp.firecrawl_configured():
                 live.append(("firecrawl", _fp.firecrawl_search))
             # Cycle 4: keyless free knowledge fallback, always last so

@@ -52,3 +52,16 @@ key registry + brain learning: **24 passed** (mocked network).
 Live endpoint checks from this VM are proxy-blocked, so adapters are
 mock-verified here and prove live on the Dec 21 deploy; keyless tools
 need no paste. Web typecheck run separately before push.
+
+## Audit gap fixes (same night)
+Sidebar/owner count 13→14; free-AI sweep gained the 6 verified LLM
+providers with per-call configured state; Brain Runtime search fan-out
+now includes verified TinyFish/Exa/Linkup/You.com once pasted, plus a
+`fetch` capability routing TinyFish→Diffbot `fetch_url_chain`;
+research brief handles verified search modes; rd_agents burns free
+TinyFish before finite Tavily/Jina/Serper; Resend only counts as
+delivery-configured with RESEND_FROM (onboarding sender is owner-only);
+SiliconFlow Xing/Agnes media catalog-only (never dead alternates);
+verified set includes the 6 LLM providers; api .env.example completed.
+Tests: 40 passed across tools/runtime/providers/registry/health/sweep/
+models/learning/parallel; web tsc clean.

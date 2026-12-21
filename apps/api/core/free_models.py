@@ -129,9 +129,9 @@ FREE_MODELS: list[dict] = [
     {"provider": "requesty", "model": "nvidia/nemotron-3.5-lightning-30b-a3b", "capability": "text", "quality": 0.82, "note": "free plan, verified Dec 20 2026"},
     {"provider": "requesty", "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "capability": "text", "quality": 0.76, "note": "free plan omni, verified Dec 20 2026"},
     {"provider": "requesty", "model": "google/gemma-4-31b-it", "capability": "text", "quality": 0.78, "note": "free plan vision, verified Dec 20 2026"},
-    {"provider": "agnes", "model": "agnes-image-2.5-flash", "capability": "image", "quality": 0.70, "note": "$0 trial image, caution"},
-    {"provider": "agnes", "model": "agnes-video-2.5-flash", "capability": "video", "quality": 0.65, "note": "$0 trial video, caution"},
-    {"provider": "siliconflow", "model": "XingChenAGI/Xing4.0-29B", "capability": "text", "quality": 0.66, "note": "CN free only, real-name; intl $1 credit"},
+    {"provider": "agnes", "model": "agnes-image-2.5-flash", "capability": "catalog_only", "quality": 0.70, "note": "$0 trial image catalog only; adapter text-only, caution"},
+    {"provider": "agnes", "model": "agnes-video-2.5-flash", "capability": "catalog_only", "quality": 0.65, "note": "$0 trial video catalog only; adapter text-only, caution"},
+    {"provider": "siliconflow", "model": "XingChenAGI/Xing4.0-29B", "capability": "catalog_only", "quality": 0.66, "note": "CN free only, real-name; NOT in adapter allowlist, never proposed as alternate"},
     {"provider": "kilo", "model": "stealth/glyph-cluster", "capability": "text", "quality": 0.78, "note": "keyless reasoning, prompts retained"},
     {"provider": "ovh", "model": "laguna-xs-2.1", "capability": "text", "quality": 0.72, "note": "keyless verified, code"},
     {"provider": "ovh", "model": "Qwen3.8-27B", "capability": "text", "quality": 0.76, "note": "keyless 2rpm"},
@@ -235,7 +235,11 @@ _CONTEXT = {"gemini-helium": 1048576, "gemini-4-hydrogen": 1048576,
             "glm-4.7-flash": 200000, "glm-4.5-flash": 128000,
             "agnes-3.0-flash": 512000, "command-a-03-2025": 256000,
             "north-mini-code-1.0": 256000}
-_VERIFIED = {"openrouter", "kilo", "pollinations", "gemini", "cloudflare_workers_ai", "cohere", "grexlabs"}
+_VERIFIED = {"openrouter", "kilo", "pollinations", "gemini",
+             "cloudflare_workers_ai", "cohere", "grexlabs",
+             # Dec 20, 2026 connector-verified (Vercel paste pending)
+             "siliconflow", "zai", "gonka", "agnes", "requesty",
+             "aihubmix"}
 
 
 def _enrich(m: dict) -> dict:

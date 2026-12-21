@@ -317,12 +317,12 @@ def _email_delivery_configured() -> bool:
     if _smtp_configured():
         return True
     from core import free_providers as _fp
-    return _fp.resend_configured()
+    return _fp.resend_delivery_configured()
 
 
 def _send_reset_via_resend(email: str, token: str) -> bool:
     from core import free_providers as _fp
-    if not _fp.resend_configured():
+    if not _fp.resend_delivery_configured():
         return False
     link = f"{settings.WEB_BASE_URL.rstrip('/')}/reset-password?token={token}"
     return _fp.resend_send(

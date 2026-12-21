@@ -175,7 +175,15 @@ def cartesia_tts(text: str) -> bytes | None:
 
 # ------------------------------------------------------------------- Resend
 def resend_configured() -> bool:
+    """Key present (health/catalog)."""
     return bool(_key("RESEND_API_KEY"))
+
+
+def resend_delivery_configured() -> bool:
+    """Safe for regular-user email: key + verified-domain sender.
+    Onboarding sender only delivers to the account owner, so it must
+    never count as delivery-configured for password resets."""
+    return bool(_key("RESEND_API_KEY") and _key("RESEND_FROM"))
 
 
 def resend_send(to: str, subject: str, text: str, sender: str = "") -> bool:

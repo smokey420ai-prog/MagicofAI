@@ -44,6 +44,27 @@ def research_brief(db: Session, user: m.User, topic: str) -> dict:
                 findings.append({"text": (r.get("content") or "")[:500], "source": r.get("url")})
         except Exception as exc:  # noqa: BLE001 - honest fallback to queue/doc mode
             sources.append({"kind": "note", "text": f"Tavily search failed: {exc} — queue/doc mode used instead."})
+    elif mode in ("tinyfish", "exa", "linkup", "you", "jina",
+                  "serper", "firecrawl"):
+        try:
+            from core import free_providers
+            chain = dict(free_providers.verified_search_chain())
+            fn = chain.get(mode)
+            rows = fn(topic, max_results=5) if fn else []
+            for r in rows:
+                sources.append({"title": r.get("title"), "url": r.get("url"),
+                                "kind": "web", "source": mode})
+                findings.append({"text": (r.get("content") or
+                                          r.get("summary") or "")[:500],
+                                 "source": r.get("url")})
+            if not rows:
+                mode = "queue_doc"
+                sources.append({"kind": "note", "text":
+                                "Verified search returned nothing — queue/doc mode."})
+        except Exception as exc:  # noqa: BLE001
+            mode = "queue_doc"
+            sources.append({"kind": "note", "text":
+                            f"Verified search failed: {exc} — queue/doc mode."})
     elif mode == "wikipedia":
         # Cycle 4: keyless free knowledge (Wikipedia CC BY-SA +
         # DuckDuckGo instant answers) when no keyed search is set.
@@ -64,7 +85,7 @@ def research_brief(db: Session, user: m.User, topic: str) -> dict:
             mode = "queue_doc"
             sources.append({"kind": "note", "text": f"Keyless research failed: {exc} — queue/doc mode."})
     else:
-        sources.append({"kind": "note", "text": "Tavily is not configured — honest queue_doc mode: research from local docs and the knowledge base only. Add a free Tavily key in KeyForge for live web research."})
+        sources.append({"kind": "note", "text": "No live search provider configured — honest queue_doc mode: local docs and knowledge base only. Paste verified search keys into Vercel for live web research."})
     # Codebase research (RAG over the app's own docs/code).
     try:
         for d in rag_mod.search(db, user, topic, top_k=5):
@@ -84,8 +105,8 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
     brief = research_brief(db, user, prompt)
     done = [f"Researched '{prompt[:80]}' via {brief['mode']} mode: {len(brief['sources'])} sources, {len(brief['findings'])} findings."]
     missing: list[str] = []
-    if brief["mode"] != "tavily":
-        missing.append("Full live web research needs a free Tavily key in KeyForge (1,000 free credits/mo); keyless Wikipedia/DuckDuckGo already wired.")
+    if brief["mode"] == "queue_doc":
+        missing.append("Live web research needs a configured search provider (verified keys pasted into Vercel); keyless Wikipedia/DuckDuckGo already wired.")
     # Feed what was learned into the knowledge base with citations.
     ingested = None
     try:

@@ -124,3 +124,18 @@ def test_brain_routes_new_tools():
     src = br.skill_sources()
     assert "slugify" in src["nonai_models_tools"]["creator_tools"]
     assert "datamuse_words" in src["nonai_models_tools"]["free_data_tools"]
+
+
+def test_audit_gap_fixes(monkeypatch):
+    from core import free_ai_sweep as sweep
+    from core import free_models as fm
+    from core import free_providers as fp
+    ids = {e["id"] for e in sweep.catalog()["entries"]}
+    assert {"siliconflow", "zai", "gonka", "agnes", "requesty",
+            "aihubmix"} <= ids
+    assert "XingChenAGI/Xing4.0-29B" not in fm.alternates(
+        "siliconflow", "Qwen/Qwen3-8B")
+    monkeypatch.setattr(fp, "_key", lambda n: "k" if n == "RESEND_API_KEY" else "")
+    assert fp.resend_configured() is True
+    assert fp.resend_delivery_configured() is False  # no RESEND_FROM
+    assert "fetch" in br.CAPABILITIES

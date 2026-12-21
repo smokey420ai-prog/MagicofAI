@@ -164,7 +164,7 @@ def test_resend_fallback_on_smtp_failure(monkeypatch):
 
     monkeypatch.setattr(auth.smtplib, "SMTP", BoomSMTP)
     sent = {}
-    monkeypatch.setattr(fp, "resend_configured", lambda: True)
+    monkeypatch.setattr(fp, "resend_delivery_configured", lambda: True)
     monkeypatch.setattr(fp, "resend_send",
                         lambda to, subj, text: sent.update(to=to) or True)
     assert auth._email_delivery_configured() is True

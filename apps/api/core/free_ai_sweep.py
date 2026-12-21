@@ -75,6 +75,12 @@ _ROWS = [
  ("diffbot","Diffbot","search","free_tier_limited","10k extract calls/mo, verified Dec 20 2026","DIFFBOT_TOKEN","","wired: URL extract; DIFFBOT_API_KEY alias"),
  ("speechmatics","Speechmatics","voice","trial_credits","$100 credit/12mo, verified Dec 20 2026","SPEECHMATICS_API_KEY","","wired: STT fallback"),
  ("soniox","Soniox","voice","trial_credits","METERED, no recurring free tier, verified Dec 20 2026","SONIOX_API_KEY","","fallback only behind SONIOX_METERED_ENABLED opt-in; never auto-routed"),
+ ("siliconflow","SiliconFlow","llm_api","free_tier_limited","permanently free small models, verified Dec 20 2026","SILICONFLOW_API_KEY","https://api.siliconflow.com/v1","wired: free-allowlist adapter, Vercel paste pending"),
+ ("zai","Z.ai GLM Flash","llm_api","free_tier_limited","free GLM Flash models, verified Dec 20 2026","ZAI_API_KEY","https://api.z.ai/api/paas/v4","wired: free Flash only, paid GLM spend-guarded, paste pending"),
+ ("gonka","Gonka Broker","llm_api","free_tier_limited","about 1M free tokens/mo, verified Dec 20 2026","GONKA_BROKER_API_KEY","","wired: free-allowlist adapter, paste pending"),
+ ("agnes","Agnes AI","llm_api","trial_credits","$0 trial, verified Dec 20 2026","AGNES_API_KEY","","wired: text fallback only, commercial terms unstated, paste pending"),
+ ("requesty","Requesty","llm_api","free_tier_limited","free plan models cost 0, verified Dec 20 2026","REQUESTY_API_KEY","https://router.requesty.ai/v1","wired: free-allowlist adapter, paste pending"),
+ ("aihubmix","AIHubMix","llm_api","free_tier_limited","coding-glm-5.3-free verified Dec 20 2026, no top-up","AIHUBMIX_API_KEY","https://aihubmix.com/v1","wired: one proven free model only, paste pending"),
  ("resend","Resend","automation","free_tier_limited","3,000 emails/mo, verified Dec 20 2026","RESEND_API_KEY","","wired: password-reset fallback behind Brevo"),
  ("tavily_free","Tavily","search","free_tier_limited","1,000 free credits/mo (connected)","","","already connected"),
  ("firecrawl","Firecrawl","search","free_tier_limited","free credits (license caution in audit)","FIRECRAWL_API_KEY","","production caution"),
@@ -104,14 +110,19 @@ _ROWS = [
  ("ay_playbook","AI-First Company Playbook + guides","directory","permanent_free","free playbook, FDE roadmap, 52-day Claude Code challenge","","","reading/guides"),
 ]
 
-CATALOG=[{"id":r[0],"name":r[1],"category":r[2],"free_kind":r[3],"free_terms":r[4],
-          "slot":r[5],"base_url":r[6],"caution":r[7],
-          "adapter":"openai_compat_chat" if r[6] else "catalog_slot",
-          "configured":bool(r[3] not in ("retired","paid_no_free") and r[5] and env(r[5]))} for r in _ROWS]
+def _catalog():
+    # configured computed per call, never stale at import time
+    return [{"id":r[0],"name":r[1],"category":r[2],"free_kind":r[3],
+             "free_terms":r[4],"slot":r[5],"base_url":r[6],"caution":r[7],
+             "adapter":"openai_compat_chat" if r[6] else "catalog_slot",
+             "configured":bool(r[3] not in ("retired","paid_no_free")
+                               and r[5] and env(r[5]))} for r in _ROWS]
+CATALOG=_catalog()
 SLOTS=sorted({r[5] for r in _ROWS if r[5]})
 
 def catalog():
     from collections import Counter
+    CATALOG=_catalog()
     return {"entries":CATALOG,"count":len(CATALOG),
       "by_category":dict(Counter(c["category"] for c in CATALOG)),
       "by_free_kind":dict(Counter(c["free_kind"] for c in CATALOG)),
@@ -121,7 +132,7 @@ def catalog():
 
 def chat(provider_id, model, prompt, max_tokens=512):
     """OpenAI-compatible adapter; honest not_configured without key."""
-    e=next((c for c in CATALOG if c["id"]==provider_id),None)
+    e=next((c for c in _catalog() if c["id"]==provider_id),None)
     if not e: return {"ok":False,"state":"unknown_provider"}
     if e["free_kind"]=="retired": return {"ok":False,"state":"retired","detail":"Provider retired; do not paste a key or route traffic."}
     if e["free_kind"]=="paid_no_free": return {"ok":False,"state":"paid_no_free","detail":"No free route (verified Dec 20, 2026); slot only, never routed, do not paste/top up."}

@@ -61,6 +61,7 @@ CAPABILITIES: dict[str, tuple[str, str]] = {
     "image": ("image", "Image generation"),
     "voice": ("voice", "Voice / speech"),
     "search": ("search", "Parallel web + knowledge search"),
+    "fetch": ("fetch", "Fetch/extract a URL (TinyFish/Diffbot)"),
     "tool": ("tool", "Free AI/data tool (translate, grammar, papers…)"),
     "nonai": ("nonai", "Non-AI deterministic creator tool"),
 }
@@ -216,6 +217,23 @@ def execute(db: Session, user: m.User, capability: str,
 
     if kind == "search":
         return _search(db, user, prompt or str(params.get("q", "")))
+    if kind == "fetch":
+        plans.require_feature(db, user, "creator_tools")
+        from . import free_providers
+        url = str(params.get("url") or prompt or "")
+        if not url.startswith(("http://", "https://")):
+            raise ValueError("fetch needs an http(s) url")
+        try:
+            result = free_providers.fetch_url_chain(url)
+        except Exception as exc:
+            _learn(db, user, capability=capability, provider="fetch_chain",
+                   ok=False, ms=int((time.monotonic() - t0) * 1000),
+                   detail=str(exc)[:160])
+            raise
+        _learn(db, user, capability=capability,
+               provider=str(result.get("source") or "fetch_chain"), ok=True,
+               ms=int((time.monotonic() - t0) * 1000))
+        return {"capability": capability, "via": "brain", "result": result}
     if kind == "tool":
         plans.require_feature(db, user, "creator_tools")
         tool_id = str(params.get("tool", ""))
@@ -241,7 +259,10 @@ def execute(db: Session, user: m.User, capability: str,
                 f"must be one of {sorted(NONAI_TOOLS)}")
         args = {k: v for k, v in (params.get("params") or {}).items()
                 if k in fn.__code__.co_varnames}
-        result = fn(**args)
+        try:
+            result = fn(**args)
+        except TypeError as exc:  # missing/wrong params -> 422, not 500
+            raise ValueError(f"nonai tool {tool_id!r}: {exc}") from exc
         _learn(db, user, capability=capability, provider=f"nonai:{tool_id}",
                ok=True, ms=int((time.monotonic() - t0) * 1000))
         return {"capability": capability, "via": "brain",
@@ -279,11 +300,21 @@ def _search(db: Session, user: m.User, query: str) -> dict:
                       "word": query})))
         for tool_id in SEARCH_TOOLS
     ]
+    # Verified keyed search joins the same parallel fan-out once its
+    # key is pasted into Vercel (cheapest-first chain members).
+    from . import free_providers
+    for name, fn in free_providers.verified_search_chain():
+        jobs.append(brain_parallel.Job(
+            provider=name, model=name, kind="search",
+            run=(lambda f=fn: {"configured": True,
+                               "result": {"results": f(query,
+                                                       max_results=5)}})))
     results = asyncio.run(brain_parallel.collect(jobs, timeout=25))
     out = []
     for r in results:
         ok = r.ok and isinstance(r.value, dict) \
-            and bool(r.value.get("configured"))
+            and bool(r.value.get("configured")) \
+            and not r.value.get("stub")
         _learn(db, user, capability="search", provider=r.provider, ok=ok,
                ms=r.ms, detail="" if ok else (r.error or "stub")[:160])
         out.append({"tool": r.provider, "ok": ok, "ms": r.ms,
@@ -325,8 +356,9 @@ def execute_parallel(db: Session, user: m.User,
             labels.append(f"nonai:{tid}")
         else:
             raise ValueError(
-                "parallel batch supports tool/nonai/search; "
-                f"use execute for {cap!r} (exact credit accounting)")
+                "parallel batch supports tool/nonai; search and "
+                f"gateway capabilities use execute (got {cap!r}; "
+                "exact credit accounting)")
     results = asyncio.run(brain_parallel.collect(jobs, timeout=30))
     out: list[dict[str, Any]] = []
     for label, r in zip(labels, results):
