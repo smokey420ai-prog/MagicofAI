@@ -3,7 +3,7 @@ import { AiNetworkClient } from "@/components/V11Clients";
 export const metadata = { title: "AI Network Control Center" };
 
 /* V11.0 owner control center (continue-build 9): all nodes incl.
-   GOD AI + 54 cores, pause/quarantine, emergency kill switch.
+   GOD AI + 65 cores, pause/quarantine, emergency kill switch.
    Owner-only, enforced server-side. */
 export default function Page() {
   return (

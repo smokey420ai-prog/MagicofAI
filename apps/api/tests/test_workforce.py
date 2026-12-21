@@ -412,3 +412,42 @@ def test_run_now_full_workforce_cycle():
     finally:
         v11.real_text = original_text
         idea_agent.research_chain = original_chain
+
+
+def test_workforce_expansion_dec21():
+    """20 owner-only agents, distinct owner voices, low-risk audits run."""
+    from core.deps import SessionLocal
+    assert len(builder_team.TEAM) == 20
+    for spec in builder_team.TEAM:
+        assert spec["speaker"] in speech.VOICE_PROFILES
+        assert spec["speaker"] in speech.OWNER_ONLY_SPEAKERS
+        assert builder_team.AGENT_PROFILES[spec["role_key"]]["skills"]
+        assert spec["role_key"] in builder_team.ONGOING_TASKS
+    for kind in ("security_audit", "data_watch", "seo_audit", "voice_health",
+                 "media_health", "marketplace_watch", "community_watch",
+                 "docs_audit", "growth_report"):
+        assert risk_policy.classify_action(kind)["risk"] == "low"
+    assert risk_policy.classify_action("spending")["risk"] == "approval"
+    assert risk_policy.classify_action("refund")["risk"] == "blocked"
+    db = SessionLocal()
+    try:
+        owner = db.query(m.User).filter(m.User.email == OWNER_EMAIL).first()
+        for role, kind in (("workforce-security", "security_audit"),
+                           ("workforce-growth", "growth_report")):
+            task = builder_team.assign_task(db, role, f"test {kind}", kind=kind)
+            out = builder_team.run_task(db, owner, task["id"])
+            assert out["status"] == "completed", out
+    finally:
+        db.close()
+
+
+def test_brain_cores_57_to_65():
+    from core import blueprint
+    from core.brain_cores import META, MODULES
+    assert len(blueprint.CORES) == 65
+    assert all(c["version"] == "2.0" and c["owner_only"] for c in blueprint.CORES)
+    for cid in ("quality_assurance", "data_analytics", "seo_discovery",
+                "accessibility", "localization", "game_maker", "music_maker",
+                "knowledge_graph", "agent_orchestration"):
+        assert cid in MODULES and META[cid]["version"] == "2.0"
+        assert 57 <= META[cid]["number"] <= 65

@@ -41,7 +41,7 @@ VOICE_PROFILES: dict[str, dict] = {
     "gody": {"label": "Gody (wizard assistant)", "browser_voice": "Microsoft Christopher Online (Natural) - English (United States)",
              "rate": 0.92, "pitch": 0.8, "persona": "Gody, the wise wizard assistant of Magic of AI"},
     "brain": {"label": "AI Brain / Motherboard", "browser_voice": "Microsoft Eric Online (Natural) - English (United States)",
-              "rate": 0.95, "pitch": 0.6, "persona": "the Magic of AI brain, speaking for its 56 cores"},
+              "rate": 0.95, "pitch": 0.6, "persona": "the Magic of AI brain, speaking for its 65 cores"},
     "builder": {"label": "Builder Agent", "browser_voice": "Microsoft Guy Online (Natural) - English (United States)",
                 "rate": 1.0, "pitch": 0.9, "persona": "the Builder Agent who implements Magic of AI features"},
     "tester": {"label": "Tester / QA Agent", "browser_voice": "Microsoft Aria Online (Natural) - English (United States)",
@@ -64,6 +64,24 @@ VOICE_PROFILES: dict[str, dict] = {
                 "rate": 0.98, "pitch": 1.05, "persona": "the Support Agent who drafts Magic of AI support replies for owner review"},
     "nova": {"label": "Nova — Idea Agent", "browser_voice": "Microsoft Aria Online (Natural) - English (United States)",
              "rate": 1.02, "pitch": 1.15, "persona": "Nova, the Idea Agent who researches trends and pitches ranked ideas for Magic of AI"},
+    "security": {"label": "Security Agent", "browser_voice": "Microsoft Christopher Online (Natural) - English (United States)",
+                 "rate": 0.95, "pitch": 0.75, "persona": "the Security Agent who audits Magic of AI owner gating and approval bounds"},
+    "data": {"label": "Data Agent", "browser_voice": "Microsoft Eric Online (Natural) - English (United States)",
+             "rate": 0.98, "pitch": 0.9, "persona": "the Data Agent who watches Magic of AI database and backup health"},
+    "seo": {"label": "SEO Agent", "browser_voice": "Microsoft Jenny Online (Natural) - English (United States)",
+            "rate": 1.0, "pitch": 1.05, "persona": "the SEO Agent who audits Magic of AI discoverability"},
+    "voice_ops": {"label": "Voice Agent", "browser_voice": "Microsoft Ava Online (Natural) - English (United States)",
+                  "rate": 0.97, "pitch": 1.1, "persona": "the Voice Agent who checks Magic of AI speech health"},
+    "media": {"label": "Media Agent", "browser_voice": "Microsoft Emma Online (Natural) - English (United States)",
+              "rate": 1.0, "pitch": 1.05, "persona": "the Media Agent who checks Magic of AI image/video/music pipelines"},
+    "marketplace": {"label": "Marketplace Agent", "browser_voice": "Microsoft Andrew Online (Natural) - English (United States)",
+                    "rate": 0.98, "pitch": 0.9, "persona": "the Marketplace Agent who watches Magic of AI marketplace health read-only"},
+    "community": {"label": "Community Agent", "browser_voice": "Microsoft Sonia Online (Natural) - English (United States)",
+                  "rate": 0.99, "pitch": 1.05, "persona": "the Community Agent who watches Magic of AI social safety signals"},
+    "docs": {"label": "Docs Agent", "browser_voice": "Microsoft Michelle Online (Natural) - English (United States)",
+             "rate": 0.98, "pitch": 1.0, "persona": "the Docs Agent who keeps Magic of AI documentation current"},
+    "growth": {"label": "Growth Agent", "browser_voice": "Microsoft Brian Online (Natural) - English (United States)",
+               "rate": 1.0, "pitch": 0.9, "persona": "the Growth Agent who reports Magic of AI aggregate growth read-only"},
     "companion": {"label": "Companion (default)", "browser_voice": "Microsoft Ana Online (Natural) - English (United States)",
                   "rate": 1.0, "pitch": 1.15, "persona": "a friendly AI companion inside Magic of AI"},
     "member_agent": {"label": "My Agent (default)", "browser_voice": "Microsoft Davis Online (Natural) - English (United States)",
@@ -71,7 +89,9 @@ VOICE_PROFILES: dict[str, dict] = {
 }
 
 OWNER_ONLY_SPEAKERS = {"brain", "builder", "tester", "researcher", "designer", "release",
-                       "learning", "ops", "promo", "finance", "support", "nova"}
+                       "learning", "ops", "promo", "finance", "support", "nova",
+                       "security", "data", "seo", "voice_ops", "media",
+                       "marketplace", "community", "docs", "growth"}
 
 
 def _assignments(db: Session) -> dict:

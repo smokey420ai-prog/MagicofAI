@@ -196,10 +196,10 @@ def test_coding_agents_routing_review_debug():
     assert coding_agents.debug_plan("403 Forbidden")["approval_required"]
 
 
-def test_workforce_profiles_all_11_and_roster():
+def test_workforce_profiles_all_20_and_roster():
     from core import agent_yaml, builder_team
     from core.deps import SessionLocal
-    assert len(builder_team.TEAM) == 11
+    assert len(builder_team.TEAM) == 20
     for spec in builder_team.TEAM:
         profile = builder_team.AGENT_PROFILES[spec["role_key"]]
         for key in ("skills", "tools", "personality", "voice_style",
@@ -208,7 +208,7 @@ def test_workforce_profiles_all_11_and_roster():
     db = SessionLocal()
     try:
         overview = builder_team.workforce_overview(db)
-        assert len(overview["workforce"]) == 11
+        assert len(overview["workforce"]) == 20
         assert all(a["profile"].get("skills")
                    for a in overview["workforce"])
         yaml_text = agent_yaml.export_yaml(db)
@@ -216,7 +216,7 @@ def test_workforce_profiles_all_11_and_roster():
         # Roster run (local): each agent's next task executes or queues
         # honestly under the risk policy; one agent never breaks the cycle.
         cycle = builder_team.run_cycle(db, _owner(db))
-        assert cycle["agents"] == 11 and len(cycle["ran"]) == 11
+        assert cycle["agents"] == 20 and len(cycle["ran"]) == 20
         for entry in cycle["ran"]:
             assert "task" in entry or "error" in entry or "skipped" in entry
     finally:

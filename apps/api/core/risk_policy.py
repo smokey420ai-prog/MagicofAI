@@ -30,6 +30,10 @@ LOW_RISK_KINDS = frozenset({
     "idea_generation", "idea_research", "report", "audit", "checklist",
     "bug_sweep", "error_scan", "fix_proposal", "bug_fix_draft", "bug_fix",  # gated below
     "additive_feature",  # only when non-breaking + tests pass (checked below)
+    # Dec 21, 2026 workforce expansion: read-only audits/reports only.
+    "security_audit", "data_watch", "seo_audit", "voice_health",
+    "media_health", "marketplace_watch", "community_watch",
+    "docs_audit", "growth_report",
 })
 
 #: Explicit owner approval required, every time, pre-approval window or not.
@@ -84,6 +88,7 @@ LOW_RISK_AUTO_DO = [
     "support reply drafts (internal, never sent)",
     "finance-watch read-only summaries (never moving money)",
     "idea generation ranked for owner approval",
+    "read-only security/data/SEO/voice/media/marketplace/community/docs/growth audits (Dec 21, 2026 workforce expansion)",
 ]
 
 APPROVAL_REQUIRED = [

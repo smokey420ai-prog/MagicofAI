@@ -225,7 +225,7 @@ CYCLE_APPROVALS=[
 def cycles_summary():
     return {"cycles":{
       "A_foundations":{"engines":["task_transition","skill_gate","select_model","core_health"],
-        "blueprint":"GOD AI states/orchestration, skill lifecycle, model ecosystem, 56 cores"},
+        "blueprint":"GOD AI states/orchestration, skill lifecycle, model ecosystem, 65 cores"},
       "B_creative":{"engines":["creative_manifest","character_package","episode_runtime","storyboard","game_design_check","social_package"],
         "blueprint":"GENESIS, Character/Avatar/Companion, World, Story, Movie/TV, Cartoon, Music/Voice, CGI, Game, Social"},
       "C_business_owner":{"engines":["order_transition","owner_metrics","incident_step","learning_plan","notification_route"],

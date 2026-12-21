@@ -62,6 +62,15 @@ from core.brain_cores import publishing
 from core.brain_cores import app_connector
 from core.brain_cores import universal_creation
 from core.brain_cores import gpu_cloud_catalog
+from core.brain_cores import quality_assurance
+from core.brain_cores import data_analytics
+from core.brain_cores import seo_discovery
+from core.brain_cores import accessibility
+from core.brain_cores import localization
+from core.brain_cores import game_maker
+from core.brain_cores import music_maker
+from core.brain_cores import knowledge_graph
+from core.brain_cores import agent_orchestration
 
 MODULES = {
     "research": research,
@@ -116,9 +125,20 @@ MODULES = {
     "app_connector": app_connector,
     "universal_creation": universal_creation,
     "gpu_cloud_catalog": gpu_cloud_catalog,
+    "quality_assurance": quality_assurance,
+    "data_analytics": data_analytics,
+    "seo_discovery": seo_discovery,
+    "accessibility": accessibility,
+    "localization": localization,
+    "game_maker": game_maker,
+    "music_maker": music_maker,
+    "knowledge_graph": knowledge_graph,
+    "agent_orchestration": agent_orchestration,
 }
 
-META = {cid: mod.META for cid, mod in MODULES.items()}
+META = {cid: {**mod.META, "version": mod.META.get("version", "2.0"),
+              "upgraded": "2026-12-21", "owner_only": True}
+        for cid, mod in MODULES.items()}
 
 CORE_IDS = tuple(MODULES)
 

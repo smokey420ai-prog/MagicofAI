@@ -1,7 +1,7 @@
 """Wire-everything contract tests (Dec 20, 2026 final pass).
 
 Every named system must be reachable end-to-end: Gody, Promo team,
-companions, crypto agents, workforce (11 incl. Nova), brain (56 cores),
+companions, crypto agents, workforce (20 incl. Nova), brain (65 cores),
 motherboard, KeyForge/health, talk-to-talk, Approval Buttons,
 notifications, Universe — with owner-only internals gated server-side.
 

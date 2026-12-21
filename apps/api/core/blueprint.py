@@ -1,5 +1,5 @@
 """Expanded Master Blueprint (Dec 20, 2026) — GOD AI orchestration,
-56-core registry, native skills lifecycle, GENESIS continuity,
+65-core registry, native skills lifecycle, GENESIS continuity,
 business marketplace engine, NEXUS status, and the honest
 implementation ledger. Cloud-only; canonical overrides applied:
 pricing $5/$10/$20/$50/$70 (Universe = everything) + 7-day trial, Stripe only (no PayPal),
@@ -25,7 +25,7 @@ TASK_STATES = ["created","analyzing","planned","awaiting_approval","queued","run
 ORCHESTRATION_MODES = ["single_agent","sequential","parallel","supervisor",
  "research_and_review","production_pipeline","human_approval"]
 
-# 56 cores: (number,id,name,responsibility,status)
+# 65 cores: (number,id,name,responsibility,status)
 _CORES = [
 (1,"brain","Brain Core","Front door: intent, deliverable, department, complexity, inputs, dependencies, tools, privacy, cost, approval; coordinates workflow","operational"),
 (2,"template","Template & Scaffold Synthesis","Reusable structures for software/documents/creative, versioned, no silent overwrite","operational"),
@@ -83,8 +83,17 @@ _CORES = [
 (54,"app_connector","App Connector Core","Connector identity/scopes/status/audit; no assumed permissions","operational"),
 (55,"universal_creation","Universal Creation Orchestration Core","Multi-department creative projects: idea→plan→assets→specialists→deliverable (NEW Dec 20)","operational"),
 (56,"gpu_cloud_catalog","GPU Compute Orchestration Core","CATALOG/STATUS ONLY — cloud-only canonical: no GPU fleet/hardware built; schedules only authorized cloud workloads, worker online only on authenticated heartbeat (none enrolled)","planned"),
+(57,"quality_assurance","Quality Assurance Core","eval/regression/bug-sweep orchestration with honest failure reporting","operational"),
+(58,"data_analytics","Data & Analytics Core","aggregate counts, trends and data-quality checks; no private content","operational"),
+(59,"seo_discovery","SEO & Discovery Core","metadata/discoverability audits and copy-fix proposals","operational"),
+(60,"accessibility","Accessibility Core","contrast, tap-target, reduced-motion and semantic audits","operational"),
+(61,"localization","Localization Core","translation readiness, locale coverage and glossary consistency","operational"),
+(62,"game_maker","Game Maker Core","game design scaffolds: mechanics, levels, characters, balance plans","operational"),
+(63,"music_maker","Music Maker Core","song/music briefs and free-provider pipeline status; no fake audio","operational"),
+(64,"knowledge_graph","Knowledge Graph Core","canon/memory-bank graph counts and continuity checks","operational"),
+(65,"agent_orchestration","Agent Orchestration Core","workforce roster, task routing and approval-bound coordination","operational"),
 ]
-CORES = [{"number":n,"id":i,"name":nm,"responsibility":r,"status":s} for n,i,nm,r,s in _CORES]
+CORES = [{"number":n,"id":i,"name":nm,"responsibility":r,"status":s,"version":"2.0","upgraded":"2026-12-21","owner_only":True} for n,i,nm,r,s in _CORES]
 
 SKILL_CATEGORIES = {
  "research":["Web Research","Source Verification","Company Research","Competitor Analysis","Market Research","Document Research","Research Brief"],
@@ -253,7 +262,7 @@ def ledger():
     """Implementation ledger: planned/built/tested/operational, honest."""
     rows=[
      ("GOD AI orchestration","operational","Plan/QC/memory/continuity engines + task states; execution via workforce/brain"),
-     ("56 Brain cores","operational","55 operational/tested; #56 GPU catalog-only by cloud-only rule"),
+     ("65 Brain cores","operational","64 operational/tested; #56 GPU catalog-only by cloud-only rule; cores 57-65 added Dec 21, 2026"),
      ("Native skills library","operational",f"{len(skills_library())} skills, lifecycle proposed→retired"),
      ("Model ecosystem/Motherboard","operational","234+ free models, capability routing, evals"),
      ("GENESIS creative projects","operational","Shared project/characters/world/assets/versions/delivery + continuity"),

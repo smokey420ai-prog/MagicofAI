@@ -81,6 +81,33 @@ TEAM = [
                     "ranked app ideas for owner approval; learns from choices.",
      "ongoing": "Research one trend area per cycle; queue ranked ideas as "
                 "ApprovalItems (approve = Builder build task)."},
+    {"role_key": "workforce-security", "name": "Security Agent", "speaker": "security",
+     "description": "Read-only security audit: owner gating, approval bounds, pending approvals. Never touches credentials or security code.",
+     "ongoing": "Audit owner-only gating + approval bounds each cycle; flag gaps."},
+    {"role_key": "workforce-data", "name": "Data Agent", "speaker": "data",
+     "description": "Database/backup health watch (counts only, no private content).",
+     "ongoing": "Check table/user counts and backup signals each cycle."},
+    {"role_key": "workforce-seo", "name": "SEO Agent", "speaker": "seo",
+     "description": "Discoverability audit: page metadata/titles across the website.",
+     "ongoing": "Scan pages for metadata gaps; propose copy fixes."},
+    {"role_key": "workforce-voice", "name": "Voice Agent", "speaker": "voice_ops",
+     "description": "Speech health: voice profiles, TTS/STT provider status for Gody + agents.",
+     "ongoing": "Check every speaker profile + voice provider status."},
+    {"role_key": "workforce-media", "name": "Media Agent", "speaker": "media",
+     "description": "Image/video/music pipeline provider health (free routes only).",
+     "ongoing": "Check media provider configuration each cycle."},
+    {"role_key": "workforce-marketplace", "name": "Marketplace Agent", "speaker": "marketplace",
+     "description": "Read-only marketplace watch: listings/orders counts, flags. Never moves money.",
+     "ongoing": "Summarize marketplace counts and flag problems."},
+    {"role_key": "workforce-community", "name": "Community Agent", "speaker": "community",
+     "description": "Social safety watch: report/block/support signals, drafts only.",
+     "ongoing": "Check safety/support signal counts; flag spikes."},
+    {"role_key": "workforce-docs", "name": "Docs Agent", "speaker": "docs",
+     "description": "Documentation freshness audit across repo docs.",
+     "ongoing": "Scan docs for stale pricing/feature claims; propose updates."},
+    {"role_key": "workforce-growth", "name": "Growth Agent", "speaker": "growth",
+     "description": "Aggregate growth report (users/subscriptions counts only, read-only).",
+     "ongoing": "Report aggregate user/subscription counts each cycle."},
 ]
 
 #: Cycle 3 agent upgrade: per-agent skills/tools/personality/memory.
@@ -191,6 +218,34 @@ AGENT_PROFILES = {
         "memory_scope": "idea outcomes, owner preferences",
         "system_prompt": "Queue ideas as Approval Buttons; high-risk ideas "
                          "are never auto-built."},
+    "workforce-security": {"skills": ["owner-gating audit", "approval-bound checks"], "tools": ["security_audit", "risk_policy"],
+        "personality": "Vigilant guardian; read-only, flags early.", "voice_style": "firm, precise",
+        "memory_scope": "security findings, approval history",
+        "system_prompt": "Read-only audit only; never touch credentials, auth, or security code — queue approvals."},
+    "workforce-data": {"skills": ["DB health", "backup watch"], "tools": ["data_watch"],
+        "personality": "Careful archivist.", "voice_style": "calm counts",
+        "memory_scope": "table/count history", "system_prompt": "Counts only; never read private user content or delete data."},
+    "workforce-seo": {"skills": ["metadata audit", "discoverability"], "tools": ["seo_audit"],
+        "personality": "Visibility scout.", "voice_style": "bright, specific",
+        "memory_scope": "metadata gaps", "system_prompt": "Audit and propose copy fixes; never publish without approval."},
+    "workforce-voice": {"skills": ["voice profile checks", "TTS/STT health"], "tools": ["voice_health", "speech"],
+        "personality": "Sound engineer.", "voice_style": "clear, warm",
+        "memory_scope": "voice assignments, provider status", "system_prompt": "Free voice routes; Gody realistic, voice option 1 pending license decision."},
+    "workforce-media": {"skills": ["media provider health", "pipeline checks"], "tools": ["media_health"],
+        "personality": "Studio technician.", "voice_style": "practical",
+        "memory_scope": "media provider status", "system_prompt": "Free/cloud media only; never spend or fake generation."},
+    "workforce-marketplace": {"skills": ["marketplace watch", "listing flags"], "tools": ["marketplace_watch"],
+        "personality": "Market steward, read-only.", "voice_style": "precise",
+        "memory_scope": "marketplace counts", "system_prompt": "Read-only; no money movement, no refunds."},
+    "workforce-community": {"skills": ["safety signals", "support triage"], "tools": ["community_watch"],
+        "personality": "Kind moderator, drafts only.", "voice_style": "warm",
+        "memory_scope": "safety signal counts", "system_prompt": "Counts/drafts only; never message members directly."},
+    "workforce-docs": {"skills": ["docs freshness", "stale-claim scan"], "tools": ["docs_audit"],
+        "personality": "Editor.", "voice_style": "exact",
+        "memory_scope": "stale doc findings", "system_prompt": "Flag stale claims; pricing $5/$10/$20/$50/$70, trial 7 days, owner free."},
+    "workforce-growth": {"skills": ["aggregate growth", "subscription counts"], "tools": ["growth_report"],
+        "personality": "Analyst, aggregate only.", "voice_style": "numbers first",
+        "memory_scope": "aggregate snapshots", "system_prompt": "Aggregate counts only; no private user data, no money movement."},
 }
 
 ROLE_KEYS = [spec["role_key"] for spec in TEAM]
@@ -266,6 +321,15 @@ SEED_TASKS = {
         ("Research trends and queue ranked app ideas", "idea_generation",
          "trending AI creator apps features 2026", 1),
     ],
+    "workforce-security": [("Security audit: owner gating + approval bounds", "security_audit", "Read-only audit.", 2)],
+    "workforce-data": [("Data watch: tables + counts", "data_watch", "Counts only.", 1)],
+    "workforce-seo": [("SEO audit: page metadata", "seo_audit", "Scan website metadata.", 1)],
+    "workforce-voice": [("Voice health: speakers + providers", "voice_health", "Check speech health.", 1)],
+    "workforce-media": [("Media health: pipelines", "media_health", "Check media providers.", 1)],
+    "workforce-marketplace": [("Marketplace watch", "marketplace_watch", "Read-only counts.", 1)],
+    "workforce-community": [("Community safety watch", "community_watch", "Signal counts.", 1)],
+    "workforce-docs": [("Docs freshness audit", "docs_audit", "Scan repo docs.", 1)],
+    "workforce-growth": [("Growth report (aggregate)", "growth_report", "Aggregate counts.", 1)],
 }
 
 ONGOING_TASKS = {
@@ -291,6 +355,15 @@ ONGOING_TASKS = {
                           "Draft an internal reply for the oldest open ticket."),
     "workforce-idea": ("Ongoing: research trends, queue ranked ideas", "idea_generation",
                        "new free AI models tools creators 2026"),
+    "workforce-security": ("Ongoing: security audit", "security_audit", "Owner gating + bounds."),
+    "workforce-data": ("Ongoing: data watch", "data_watch", "Counts only."),
+    "workforce-seo": ("Ongoing: SEO audit", "seo_audit", "Metadata scan."),
+    "workforce-voice": ("Ongoing: voice health", "voice_health", "Speakers + providers."),
+    "workforce-media": ("Ongoing: media health", "media_health", "Media providers."),
+    "workforce-marketplace": ("Ongoing: marketplace watch", "marketplace_watch", "Read-only counts."),
+    "workforce-community": ("Ongoing: community watch", "community_watch", "Safety signals."),
+    "workforce-docs": ("Ongoing: docs audit", "docs_audit", "Freshness scan."),
+    "workforce-growth": ("Ongoing: growth report", "growth_report", "Aggregate counts."),
 }
 
 #: Stale first-run seeds from the pre-launch builder team; queued copies
@@ -512,6 +585,75 @@ def _run_design_audit(db: Session) -> dict:
                     "from shared components; audit is a marker scan, not a render."}
 
 
+def _count(db, model_name):
+    model = getattr(m, model_name, None)
+    if model is None:
+        return None
+    try:
+        return db.query(model).count()
+    except Exception:
+        db.rollback()
+        return None
+
+
+def _run_expansion_audit(db: Session, kind: str) -> dict:
+    """Dec 21, 2026 expansion agents: real read-only audits/reports."""
+    checked = dt.datetime.now(dt.timezone.utc).isoformat()
+    if kind == "security_audit":
+        pending = _count(db, "ApprovalItem")
+        return {"pending_approvals_total": pending,
+                "risk_policy": {"low_kinds": len(risk_policy.LOW_RISK_KINDS),
+                                "approval_kinds": len(risk_policy.APPROVAL_KINDS),
+                                "blocked_kinds": len(risk_policy.BLOCKED_KINDS),
+                                "hard_bounds_never_auto": True},
+                "owner_only_roster": len(TEAM), "checked_at": checked,
+                "note": "Read-only audit; credentials/security code never touched."}
+    if kind == "data_watch":
+        health = _run_health(db)
+        return {**health, "users": _count(db, "User"),
+                "agents": _count(db, "Agent"), "note": "Counts only."}
+    if kind == "seo_audit":
+        pages = list((REPO / "apps/web").rglob("page.tsx"))
+        with_meta = sum(1 for p in pages
+                        if "metadata" in p.read_text(errors="ignore").lower()
+                        or "title" in p.read_text(errors="ignore").lower())
+        return {"pages_scanned": len(pages), "pages_with_metadata_markers": with_meta,
+                "checked_at": checked, "note": "Marker scan; shared layout may supply metadata."}
+    if kind == "voice_health":
+        from . import speech
+        return {"speakers": len(speech.VOICE_PROFILES),
+                "owner_only_speakers": sorted(speech.OWNER_ONLY_SPEAKERS),
+                "checked_at": checked}
+    if kind == "media_health":
+        status = providers.provider_status()
+        media = [s["provider"] for s in status if any(
+            k in s["provider"].lower() for k in
+            ("image", "video", "music", "voice", "horde", "pollinations", "jamendo", "eleven"))]
+        return {"media_providers": media, "providers_total": len(status),
+                "checked_at": checked, "note": "Configuration status only; no generation faked."}
+    if kind == "marketplace_watch":
+        return {"listings": _count(db, "MarketplaceListing"),
+                "orders": _count(db, "MarketplaceOrder"),
+                "products": _count(db, "Product"), "checked_at": checked,
+                "money_moved": False, "note": "Read-only counts (null = no such table)."}
+    if kind == "community_watch":
+        return {"support_tickets": _count(db, "SupportTicket"),
+                "reports": _count(db, "Report"), "blocks": _count(db, "Block"),
+                "checked_at": checked, "note": "Signal counts only; nothing sent."}
+    if kind == "docs_audit":
+        docs = list((REPO / "docs").glob("*.md")) if (REPO / "docs").exists() else []
+        stale = [d.name for d in docs
+                 if "$5/$10" in d.read_text(errors="ignore") and "$70" not in d.read_text(errors="ignore")]
+        return {"docs_scanned": len(docs), "possibly_stale_pricing_docs": stale[:20],
+                "checked_at": checked}
+    if kind == "growth_report":
+        return {"users": _count(db, "User"),
+                "subscriptions": _count(db, "Subscription"),
+                "agents": _count(db, "Agent"), "checked_at": checked,
+                "note": "Aggregate counts only."}
+    raise HTTPException(status_code=422, detail=f"Unknown audit kind {kind}")
+
+
 def _run_proposal(db: Session, user: m.User, agent, task, detail: str) -> dict:
     prompt = (f"You are the {agent.name if agent else 'workforce'} agent for "
               f"Magic of AI (app + website). Task: {task.title}. {detail}\n"
@@ -528,6 +670,10 @@ def _execute_kind(db: Session, user: m.User, agent, task) -> dict:
     kind = task.task_type or "proposal"
     payload = task.payload or {}
     detail = payload.get("detail") or ""
+    if kind in ("security_audit", "data_watch", "seo_audit", "voice_health",
+                "media_health", "marketplace_watch", "community_watch",
+                "docs_audit", "growth_report"):
+        return _run_expansion_audit(db, kind)
     if kind == "health":
         return _run_health(db)
     if kind == "launch_checklist":
