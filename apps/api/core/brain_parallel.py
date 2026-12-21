@@ -33,21 +33,31 @@ PROVIDER_CAPS = {
 GLOBAL_CAP = int(os.environ.get("BRAIN_PARALLEL_GLOBAL_CAP", "16"))
 DEFAULT_TIMEOUT = float(os.environ.get("BRAIN_PARALLEL_TIMEOUT", "45"))
 
-_sems: dict[str, asyncio.Semaphore] = {}
-_global_sem: asyncio.Semaphore | None = None
+# Semaphores are scoped per event loop: brain_runtime calls
+# asyncio.run() per request, and a semaphore that has waited on one
+# loop raises "bound to a different event loop" on the next. Keying
+# by the running loop keeps caps correct within a fan-out and safe
+# across requests / serverless invocations.
+_sems: dict[tuple[int, str], asyncio.Semaphore] = {}
+_global_sems: dict[int, asyncio.Semaphore] = {}
 
 
 def _sem(provider: str) -> asyncio.Semaphore:
-    if provider not in _sems:
-        _sems[provider] = asyncio.Semaphore(PROVIDER_CAPS.get(provider, 2))
-    return _sems[provider]
+    key = (id(asyncio.get_running_loop()), provider)
+    if key not in _sems:
+        if len(_sems) > 512:  # drop stale loops' semaphores
+            _sems.clear()
+        _sems[key] = asyncio.Semaphore(PROVIDER_CAPS.get(provider, 2))
+    return _sems[key]
 
 
 def _gsem() -> asyncio.Semaphore:
-    global _global_sem
-    if _global_sem is None:
-        _global_sem = asyncio.Semaphore(GLOBAL_CAP)
-    return _global_sem
+    key = id(asyncio.get_running_loop())
+    if key not in _global_sems:
+        if len(_global_sems) > 64:
+            _global_sems.clear()
+        _global_sems[key] = asyncio.Semaphore(GLOBAL_CAP)
+    return _global_sems[key]
 
 
 @dataclass
@@ -91,17 +101,24 @@ async def _run_sync(job: Job, timeout: float) -> Result:
             loop = asyncio.get_running_loop()
             fut: asyncio.Future = loop.create_future()
 
+            def _deliver(setter, arg):
+                # Race losers / timeouts may finish after the loop
+                # closed; delivering then is a no-op, never a crash
+                # ("Event loop is closed" thread exception before).
+                try:
+                    loop.call_soon_threadsafe(
+                        lambda: not fut.done() and setter(arg))
+                except RuntimeError:
+                    pass
+
             def _target():
                 try:
-                    value = job.run()
-                    loop.call_soon_threadsafe(
-                        lambda v=value: not fut.done()
-                        and fut.set_result(v))
+                    _deliver(fut.set_result, job.run())
                 except Exception as exc:  # noqa: BLE001
-                    loop.call_soon_threadsafe(
-                        lambda e=exc: not fut.done()
-                        and fut.set_exception(e))
+                    _deliver(fut.set_exception, exc)
 
+            # Daemon thread: a cancelled loser must not block
+            # asyncio.run() shutdown (to_thread's executor would).
             threading.Thread(target=_target, daemon=True).start()
             value = await asyncio.wait_for(fut, timeout)
         return Result(job.provider, job.model, job.kind, True, value,

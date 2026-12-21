@@ -402,6 +402,22 @@ def list_approvals(
     return [s.ApprovalOut.model_validate(a) for a in query.order_by(m.ApprovalItem.created_at.desc()).all()]
 
 
+@router.post("/approvals/approve-low-risk")
+def approve_low_risk_approvals(
+    dry_run: bool = Query(default=False),
+    owner: m.User = Depends(require_owner),
+    db: Session = Depends(get_db),
+):
+    """Owner-authorized bulk sweep (Dec 20, 2026): approve only
+    provably low-risk pending items; hard-bound items (spending,
+    credentials, auth/billing/security/financial, deletion, public
+    publishing, pricing, money movement) stay pending with reasons.
+    ``?dry_run=true`` previews without deciding anything."""
+    from core import approvals as approvals_core
+    approvals_core.ensure_seed_approvals(db, owner)
+    return approvals_core.approve_low_risk_pending(db, owner, dry_run=dry_run)
+
+
 @router.patch("/approvals/{approval_id}", response_model=s.ApprovalOut)
 def decide_approval(
     approval_id: str,

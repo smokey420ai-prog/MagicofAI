@@ -364,7 +364,7 @@ export function MyMemoryClient() {
     <div className="space-y-8">
       <p className="text-sm text-slate-400">
         Your personal memory — private to you. Pinned items are shared with
-        your own agents. Never store passwords or keys here; use KeyForge.
+        your own agents. Never store passwords or API keys here.
         Your private content is never used to train shared models.
       </p>
       <section className="space-y-3 rounded-2xl border border-white/10 bg-black/30 p-4">

@@ -66,6 +66,22 @@ export default function Page() {
           </div>
         </section>
       ))}
+      <section aria-label="More creation surfaces">
+        <h2 className="mb-3 text-lg font-bold text-white">🌠 More in your galaxy</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {([
+            ["/social-maker", "📣 Social Media Maker", "Posts, captions, calendars"],
+            ["/business", "💼 Business Services", "Quotes and client work"],
+            ["/universe", "🌌 Universe Library", "Everything you have made"],
+            ["/discover", "🧭 Discover", "Explore community creations"],
+          ] as [string, string, string][]).map(([href, title, sub]) => (
+            <Link key={href} href={href} className="galaxy-panel block p-4">
+              <span className="font-bold text-white">{title}</span>
+              <span className="block text-sm text-slate-300">{sub}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

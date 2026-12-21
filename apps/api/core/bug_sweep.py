@@ -268,12 +268,19 @@ def run_bug_sweep(db: Session, owner: m.User) -> dict:
         # James: do everything approved — execute any approved item
         # that has no execution record (never auto-approves pending).
         approved_executed = approvals.execute_approved_unexecuted(db, owner)
+        # Dec 20, 2026 owner direction (approve everything within hard
+        # bounds): approve provably low-risk pending items; hard-bound
+        # items stay pending. See approvals.approve_low_risk_pending.
+        low_risk = approvals.approve_low_risk_pending(db, owner)
     except Exception:  # noqa: BLE001 - sweep must not fail on seeding
         seeded = []
         approved_executed = []
+        low_risk = {"approved": [], "still_pending": []}
     return {"checks": checks, "findings": findings,
             "seed_approvals_created": seeded,
             "approved_executed": approved_executed,
+            "low_risk_approved": low_risk["approved"],
+            "still_pending_approvals": low_risk["still_pending"],
             "findings_count": len(findings),
             "fix_tasks_created": created_tasks,
             "approvals_created": created_approvals,

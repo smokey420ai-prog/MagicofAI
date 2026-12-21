@@ -135,13 +135,15 @@ def _create_approval(kind: str, title: str, payload: dict | None = None) -> str:
 
 def test_approval_approve_executes_reject_discards_idempotent():
     owner = owner_headers()
-    # Generic approve executes + records execution; second decide 409s.
+    # Generic approve records honestly (no executor = not executed);
+    # second decide 409s.
     item_id = _create_approval("note", f"Generic note {uuid.uuid4().hex[:6]}")
     r = client.patch(f"/owner/approvals/{item_id}",
                      json={"status": "approved"}, headers=owner)
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "approved"
-    assert r.json()["execution"]["executed"] is True
+    assert r.json()["execution"]["executed"] is False
+    assert r.json()["execution"]["action"] == "generic_recorded"
     r = client.patch(f"/owner/approvals/{item_id}",
                      json={"status": "approved"}, headers=owner)
     assert r.status_code == 409, r.text
@@ -341,7 +343,12 @@ def test_voice_talk_confirmation_gate_and_transcript():
         "stub": True, "provider": "elevenlabs-stub", "model": "test",
         "audio_b64": None, "audio_format": None}
     try:
-        item_id = _create_approval("note", f"Voice confirm {uuid.uuid4().hex[:6]}")
+        item_id = _create_approval(
+            "idea", f"Voice confirm {uuid.uuid4().hex[:6]}",
+            {"action": "build_idea", "idea": {
+                "title": "Voice confirm idea", "pitch": "p",
+                "effort": "low", "impact": "low", "risk": "low",
+                "evidence": "test"}})
         r = client.get("/v1/owner/workforce", headers=owner)
         number = next(a["number"] for a in r.json()["pending_approvals"]
                       if a["id"] == item_id)

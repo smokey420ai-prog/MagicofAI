@@ -20,6 +20,7 @@ created through :func:`create_approval` and on every decision.
 from __future__ import annotations
 
 import datetime as dt
+import re
 import uuid
 
 from fastapi import HTTPException
@@ -361,9 +362,9 @@ def _dispatch_approve(db: Session, owner: m.User, item: m.ApprovalItem) -> dict:
         return {"executed": False, "action": "refund_refused",
                 "note": "No-refund policy: refunds are never executed in-app."}
 
-    return {"executed": True, "action": "generic",
-            "note": "Approved and marked executed (no automated executor "
-                    f"for kind '{kind}')."}
+    return {"executed": False, "action": "generic_recorded",
+            "note": "Approval recorded only — no automated executor "
+                    f"for kind '{kind}', so nothing was executed."}
 
 
 def _dispatch_reject(db: Session, owner: m.User, item: m.ApprovalItem) -> dict:
@@ -542,3 +543,173 @@ def execute_approved_unexecuted(db: Session,
                         "title": item.title, "kind": item.kind,
                         "execution": execution})
     return results
+
+
+# ------------------------------------------- low-risk bulk approval sweep
+#: Dec 20, 2026 23:48 EST owner direction: approve everything pending
+#: WITHIN the hard bounds. This sweep is that mechanism. It approves
+#: ONLY items that are provably low-risk (below); every hard-bound or
+#: ambiguous item stays pending for James's explicit per-item decision.
+#: It never approves: spending/paid services, credentials/keys/signups,
+#: auth/billing/security/financial changes, data deletion, public
+#: publishing/posting (promo included — promo items carry risk="low"
+#: in the DB, so kind is checked before risk), pricing changes, money
+#: movement/payouts/withdrawals, refunds, paperwork signing, or
+#: code_change staging. Pricing $5/$10/$20/$50, no-refunds, free/cloud
+#: and owner-only internals are untouched by anything approved here:
+#: an approved idea/bug-fix only queues a Builder task that still
+#: stages through Code Factory + upgrade-proposal bounds.
+NEVER_BULK_KINDS = frozenset({
+    "promo_publish", "promo_post", "promo_ad", "external_publish",
+    "publish", "publishing", "post", "public_posting", "ad_publish",
+    "payout", "withdrawal", "money_movement", "refund",
+    "create_refund", "credit_refund", "paperwork", "code_change",
+    "workforce_task", "security_finding", "healing", "spending",
+    "purchase", "paid_service", "credentials", "credential_change",
+    "key_rotation", "auth_change", "billing_change",
+    "security_change", "financial_code_change", "data_deletion",
+    "delete", "pricing_change", "price_change", "deploy",
+    "deployment", "breaking_change", "send_email", "send_message",
+})
+
+#: Hard-bound words in title/detail/pitch keep an item pending even
+#: when its stored risk says "low" (e.g. the Cycle 4/5 free-tool
+#: signups need James to create accounts and paste keys himself).
+_HARD_BOUND_TEXT = re.compile(
+    r"(?i)\b(credentials?|api[ _-]?keys?|keys?|secrets?|passwords?|"
+    r"passkey|vapid|sign[ -]?ups?|auth|billing|security|financial|"
+    r"payouts?|withdraw\w*|refunds?|stripe|pricing|price change|"
+    r"spend\w*|paid|purchases?|delet\w*|publish\w*|public|"
+    r"posting|social accounts?|linking|licens\w*|tax|"
+    r"marketplace launch|storefronts?|sellers?|moderation|privacy|"
+    r"migrations?|schema change)\b")
+
+
+def _item_text(item: m.ApprovalItem) -> str:
+    payload = item.payload or {}
+    idea = payload.get("idea") or {}
+    finding = payload.get("finding") or {}
+    return " ".join(str(x or "") for x in (
+        item.title, item.detail, idea.get("title"), idea.get("pitch"),
+        finding.get("title"), finding.get("detail")))
+
+
+def classify_bulk_eligibility(db: Session, item: m.ApprovalItem) -> dict:
+    """{"eligible": bool, "reasons": [...]} for the low-risk sweep.
+
+    Fail-closed: anything not provably low-risk stays pending.
+    Eligible shapes only:
+    - kind=idea with risk="low" and no hard-bound text/flags
+      (approval only queues a Builder build task);
+    - kind=bug_fix in a low fix class (copy/catalog/additive/
+      non_breaking), risk low/unset, no hard-bound text
+      (approval only queues a fix task);
+    - kind=upgrade_proposal that ``requires_explicit_approval``
+      clears entirely (pre-approval window active + test gate passed
+      + no explicit-approval path + no hard-bound tripwire) — the
+      same bar ``maybe_auto_apply`` already uses.
+    """
+    reasons: list[str] = []
+    payload = item.payload or {}
+    if item.status != "pending":
+        return {"eligible": False, "reasons": [f"status is {item.status}, not pending"]}
+    if item.kind in NEVER_BULK_KINDS:
+        reasons.append(f"kind '{item.kind}' is a hard bound — explicit "
+                       "per-item owner approval only, never bulk")
+    classification = risk_policy.classify_action(
+        payload.get("action") or item.kind, payload)
+    if classification["risk"] == "blocked":
+        reasons.append("blocked by risk policy: "
+                       + "; ".join(classification["reasons"]))
+    for flag in ("spending", "spends_money", "touches_credentials",
+                 "auth_change", "billing_change", "security_change",
+                 "financial_change", "deletes_data", "public",
+                 "publishes", "pricing_change", "money_movement",
+                 "breaking", "breaking_change"):
+        if payload.get(flag):
+            reasons.append(f"payload flag '{flag}' is a hard bound")
+    amount = payload.get("amount_cents")
+    if isinstance(amount, (int, float)) and amount > 0:
+        reasons.append("amount_cents > 0 — money movement/spending")
+    hit = _HARD_BOUND_TEXT.search(_item_text(item))
+    if hit:
+        reasons.append(f"hard-bound topic in text ('{hit.group(0)}') — "
+                       "stays pending for James")
+
+    if item.kind == "idea":
+        if (item.risk or "").lower() != "low":
+            reasons.append(f"idea risk is '{item.risk or 'unset'}', not low")
+    elif item.kind == "bug_fix":
+        finding = payload.get("finding") or {}
+        fix_class = str(finding.get("fix_class")
+                        or payload.get("fix_class") or "").lower()
+        if fix_class in ("credentials", "money", "financial"):
+            reasons.append(f"bug-fix class '{fix_class}' stays owner-manual")
+        elif fix_class not in risk_policy.BUG_FIX_LOW_CLASSES:
+            reasons.append(f"bug-fix class '{fix_class or 'unspecified'}' "
+                           "is not a low-risk class")
+        if (item.risk or "low").lower() not in ("low",):
+            reasons.append(f"bug-fix risk is '{item.risk}', not low")
+    elif item.kind == "upgrade_proposal":
+        from . import upgrade_proposals as up
+        pid = _as_uuid(payload.get("proposal_id"))
+        proposal = db.get(m.UpgradeProposal, pid) if pid else None
+        if proposal is None:
+            reasons.append("upgrade proposal not found")
+        elif proposal.status != "proposed":
+            reasons.append(f"proposal is {proposal.status}, not proposed")
+        else:
+            needs, why = up.requires_explicit_approval(db, proposal)
+            if needs:
+                reasons.extend(why)
+    else:
+        if item.kind not in NEVER_BULK_KINDS:
+            reasons.append(f"kind '{item.kind}' has no provably low-risk "
+                           "bulk executor — stays pending")
+    return {"eligible": not reasons, "reasons": reasons}
+
+
+def approve_low_risk_pending(db: Session, owner: m.User | None = None,
+                             dry_run: bool = False) -> dict:
+    """Approve every pending item ``classify_bulk_eligibility`` clears;
+    leave the rest pending with reasons. Each approval goes through
+    ``decide_approval`` (execution dispatch + audit + notification),
+    so nothing here bypasses the normal owner-board mechanism.
+    Idempotent: decided items are never re-decided."""
+    owner = _owner_user(db, owner)
+    if owner is None:
+        return {"approved": [], "still_pending": [], "dry_run": dry_run,
+                "note": "owner account not registered; nothing approved"}
+    rows = (db.query(m.ApprovalItem)
+            .filter(m.ApprovalItem.status == "pending")
+            .order_by(m.ApprovalItem.created_at.asc()).all())
+    approved, still_pending = [], []
+    for item in rows:
+        verdict = classify_bulk_eligibility(db, item)
+        entry = {"approval_item_id": str(item.id), "title": item.title,
+                 "kind": item.kind, "risk": item.risk}
+        if not verdict["eligible"]:
+            still_pending.append({**entry, "reasons": verdict["reasons"]})
+            continue
+        if dry_run:
+            approved.append({**entry, "dry_run": True,
+                             "would_execute_via": "decide_approval"})
+            continue
+        try:
+            result = decide_approval(db, owner, item, "approved")
+            approved.append({**entry, "execution": result["execution"]})
+        except HTTPException as exc:
+            db.rollback()
+            still_pending.append({**entry, "reasons": [
+                f"approval refused ({exc.status_code}): {exc.detail}"]})
+    if approved and not dry_run:
+        notify_owner(
+            db, f"Low-risk approvals executed: {len(approved)}",
+            "; ".join(a["title"] for a in approved)[:1500]
+            + f". {len(still_pending)} item(s) stay pending "
+              "(hard-bound or not provably low-risk).", owner=owner)
+    return {"approved": approved, "still_pending": still_pending,
+            "dry_run": dry_run,
+            "note": ("Only provably low-risk items were approved; "
+                     "hard-bound items stay pending for explicit "
+                     "per-item owner approval.")}

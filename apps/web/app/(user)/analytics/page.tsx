@@ -9,8 +9,10 @@
 
 import { useEffect, useState } from "react";
 import { getDashboard, type AnalyticsDashboard } from "@/lib/nonai";
+import { useIsOwner } from "@/lib/useIsOwner";
 
 export default function AnalyticsPage() {
+  const isOwner = useIsOwner();
   const [scope, setScope] = useState<"me" | "all">("me");
   const [days, setDays] = useState(30);
   const [data, setData] = useState<AnalyticsDashboard | null>(null);
@@ -37,7 +39,7 @@ export default function AnalyticsPage() {
 
       <div className="flex flex-wrap gap-2">
         <button className={`badge ${scope === "me" ? "badge-violet" : ""}`} onClick={() => setScope("me")}>My data</button>
-        <button className={`badge ${scope === "all" ? "badge-violet" : ""}`} onClick={() => setScope("all")}>Platform (owner)</button>
+        {isOwner && <button className={`badge ${scope === "all" ? "badge-violet" : ""}`} onClick={() => setScope("all")}>Platform (owner)</button>}
         {[7, 30, 90].map((d) => (
           <button key={d} className={`badge ${days === d ? "badge-violet" : ""}`} onClick={() => setDays(d)}>
             {d} days

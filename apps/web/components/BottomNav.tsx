@@ -95,6 +95,11 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
       { href: "/analytics", label: "Analytics", icon: "📈" },
       { href: "/planning", label: "Planning", icon: "🗓️" },
       { href: "/tools", label: "Creator Tools", icon: "🧰" },
+      { href: "/blueprint", label: "Blueprint", icon: "🌌" },
+      { href: "/mcp", label: "MCP / AI Servers", icon: "🔌" },
+      { href: "/search", label: "Search", icon: "🔎" },
+      { href: "/rag", label: "Memory Search (RAG)", icon: "🧠" },
+      { href: "/pipeline", label: "Creation Pipeline", icon: "🛤️" },
     ],
   },
   {
@@ -138,6 +143,18 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
       { href: "/discover", label: "Discover", icon: "🧭" },
       { href: "/marketplace", label: "Digital Marketplace", icon: "🛍️" },
       { href: "/notifications", label: "Notifications", icon: "🔔" },
+      { href: "/social-maker", label: "Social Media Maker", icon: "📣" },
+    ],
+  },
+  {
+    heading: "Business & mining",
+    items: [
+      { href: "/business", label: "Business Services", icon: "💼" },
+      { href: "/trading", label: "Trading Intelligence", icon: "📈" },
+      { href: "/cloudmine", label: "CloudMine", icon: "⛏️" },
+      { href: "/mining", label: "Mining Center", icon: "⛏️" },
+      { href: "/pool", label: "Mining Pool", icon: "🏊" },
+      { href: "/rig-builder", label: "Rig Builder", icon: "🔧" },
     ],
   },
   {
@@ -146,6 +163,7 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
       { href: "/wallet", label: "Wallet", icon: "👛" },
       { href: "/credits", label: "Buy Credits", icon: "🪙" },
       { href: "/subscription", label: "Subscription", icon: "💳" },
+      { href: "/billing", label: "Billing", icon: "🧾" },
       { href: "/profile", label: "Profile", icon: "👤" },
       { href: "/settings", label: "Account Settings", icon: "⚙️" },
       { href: "/support", label: "Support", icon: "🛟" },
