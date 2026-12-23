@@ -565,3 +565,21 @@ deploys via GitHub push-files to smokey420ai-prog/MagicofAI main.
   code. Trial = temporary Universe, charged within grant, locks
   after; no owner-system access. Tests: planet creation charges +
   idempotent + unknown/forged denied; owner cost 0; gateway matrix.
+- Subscription lapse lockout + no refunds everything (6:05 PM EST):
+  plans.subscription_access state machine — active access through
+  paid period (32d from latest paid invoice, webhook-miss proof),
+  canceled keeps access to period end, past_due +3d grace, then
+  AUTOMATIC LOCK until renewal (trial expiry same); owner never
+  locked. Lock reasons/messages generalized (trial/past-due/
+  canceled/period-ended), entitlements expose lock_reason +
+  paid_through. Webhook: invoice.paid reactivates (renewal unlock
+  immediate), customer.subscription.updated mirrors Stripe status.
+  Credits: locked cannot spend/buy packs (existing), zero-balance
+  402 with pack-or-renewal options, balance preserved frozen.
+  Rollover policy stated: monthly grant refreshes at renewal, pack
+  credits remain while subscribed + freeze during lapse, unused
+  credits/allowance no cash value. No-refunds copy audited/added:
+  TierGate lock screen, /legal/refunds lapse+credits+chargeback
+  honesty sections (banks/law may force chargebacks; fraud/
+  duplicate handled per law/Stripe; creator ledger reverses).
+  Tests: 5 lapse state-machine tests pass.

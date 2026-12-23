@@ -497,6 +497,30 @@ def _handle_real_stripe_event(db: Session, event: dict) -> WebhookOut:
                                payload={"stub": False, "unmatched": True})
             db.commit()
             detail = "No matching subscription."
+    elif event_type == "customer.subscription.updated":
+        # Stripe state machine sync (Dec 23, 2026 lapse lockout):
+        # active/trialing/past_due/canceled/unpaid/incomplete* mirror
+        # into our row; plans.get_user_tier enforces period-end lock.
+        sub = _find_subscription(db, subscription_id=obj.get("id"))
+        new_status = obj.get("status")
+        if sub and new_status in ("active", "trialing", "past_due",
+                                  "canceled", "unpaid", "incomplete",
+                                  "incomplete_expired", "paused"):
+            sub.status = "past_due" if new_status == "paused" else new_status
+            db.commit()
+            _record_event_once(db, user_id=sub.user_id, subscription_id=sub.id,
+                               event_type=event_type, provider="stripe",
+                               provider_event_id=event_id, amount_cents=None,
+                               payload={"stub": False, "status": sub.status})
+            db.commit()
+            handled, detail = True, f"Subscription {sub.id} status -> {sub.status}."
+        else:
+            _record_event_once(db, user_id=None, subscription_id=None,
+                               event_type=event_type, provider="stripe",
+                               provider_event_id=event_id, amount_cents=None,
+                               payload={"stub": False, "unmatched": True})
+            db.commit()
+            detail = "No matching subscription or unknown status."
     elif event_type == "invoice.payment_failed":
         sub = _find_subscription(db, subscription_id=obj.get("subscription"))
         if sub:
@@ -520,6 +544,8 @@ def _handle_real_stripe_event(db: Session, event: dict) -> WebhookOut:
         sub = _find_subscription(db, subscription_id=obj.get("subscription"))
         amount_paid = obj.get("amount_paid")
         if sub and isinstance(amount_paid, int) and amount_paid > 0:
+            sub.status = "active"  # renewal paid: unlock immediately
+            db.commit()
             _record_event_once(db, user_id=sub.user_id, subscription_id=sub.id,
                                event_type=event_type, provider="stripe",
                                provider_event_id=event_id, amount_cents=amount_paid)

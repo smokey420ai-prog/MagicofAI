@@ -957,18 +957,107 @@ def _trial_days_left(db: Session, user: m.User) -> int:
     return max(0, math.ceil((ends - _utcnow()).total_seconds() / 86400))
 
 
+# --- Subscription lapse lockout (James, Dec 23, 2026 6:05 PM EST) ---
+# Paid access runs through the end of the paid period. If the month
+# ends without a successful renewal (canceled, unpaid, past-due past
+# grace), the account AUTOMATICALLY LOCKS until they renew: no planet
+# exploration/actions/generations/quests/building/publishing; data,
+# creations, home galaxy and credits are preserved frozen, never
+# deleted. Locked users can still sign in to renew, manage payment,
+# view pricing/legal, export/delete own data, and get support.
+# Trial expiry locks the same way. Owner James never locked.
+# Paid-through is derived from the latest PAID invoice (no schema
+# change): a monthly period is 32 days from payment (month + buffer
+# for Stripe retry timing); past_due gets a 3-day grace after that.
+PERIOD_DAYS = 32
+PAST_DUE_GRACE_DAYS = 3
+
+
+def paid_through(db: Session, user: m.User, sub) -> dt.datetime | None:
+    """End of the current paid period, or None if never paid."""
+    if sub is None:
+        return None
+    inv = (
+        db.query(m.Invoice)
+        .filter(m.Invoice.user_id == user.id, m.Invoice.status == "paid")
+        .order_by(m.Invoice.issued_at.desc())
+        .first()
+    )
+    base = _as_aware(inv.issued_at) if inv else _as_aware(sub.created_at)
+    if base is None:
+        return None
+    return base + dt.timedelta(days=PERIOD_DAYS)
+
+
+def subscription_access(db: Session, user: m.User, sub) -> tuple[bool, str]:
+    """(has_access, reason) for a purchasable-plan subscription row."""
+    if sub is None or sub.plan not in PURCHASABLE_PLAN_IDS:
+        return False, "no_subscription"
+    through = paid_through(db, user, sub)
+    now = _utcnow()
+    if sub.status in ("active", "trialing"):
+        # Active rows still lock automatically once the paid period
+        # ends without a renewal invoice (webhook-miss proof).
+        if through is None or now <= through:
+            return True, "active"
+        return False, "period_ended_unpaid"
+    if sub.status == "canceled":
+        # Cancellation stops future billing; access to period end.
+        if through is not None and now <= through:
+            return True, "canceled_until_period_end"
+        return False, "canceled_period_ended"
+    if sub.status == "past_due":
+        if through is not None and now <= through + dt.timedelta(days=PAST_DUE_GRACE_DAYS):
+            return True, "past_due_grace"
+        return False, "past_due_grace_ended"
+    # unpaid / incomplete / incomplete_expired / paused / unknown
+    return False, f"status_{sub.status}"
+
+
+def lock_reason(db: Session, user: m.User) -> str | None:
+    """Why the account is locked (None = not locked / owner)."""
+    if is_owner(user):
+        return None
+    sub = latest_subscription(db, user)
+    access, reason = subscription_access(db, user, sub)
+    if access or trial_active(db, user):
+        return None
+    if sub is not None and sub.plan in PURCHASABLE_PLAN_IDS:
+        return reason
+    return "trial_ended"
+
+
+def lock_message(db: Session, user: m.User) -> str:
+    reason = lock_reason(db, user) or "trial_ended"
+    if reason == "trial_ended":
+        head = "Your 7-day free trial ended and your account is locked."
+    elif reason.startswith("past_due"):
+        head = ("Your renewal payment failed and the grace period ended, "
+                "so your account is locked.")
+    elif reason.startswith("canceled"):
+        head = ("Your subscription period ended without renewal, so your "
+                "account is locked.")
+    else:
+        head = ("Your subscription month ended without a successful "
+                "renewal payment, so your account is locked.")
+    return (f"{head} Renew a subscription ($5-$100/mo) inside Magic of AI "
+            "to unlock immediately when payment succeeds. Your creations, "
+            "home galaxy, explored planets and credit balance are preserved "
+            "frozen — nothing is deleted. All sales are final (no-refunds "
+            "policy); unused credits/allowance have no cash value.")
+
+
 def get_user_tier(db: Session, user: m.User) -> str:
-    """Effective tier: owner|universe|studio|pro|creator|starter|trial|free."""
+    """Effective tier: owner|<plan>|trial|locked (lapse = locked)."""
     if is_owner(user):
         return "owner"
     sub = latest_subscription(db, user)
-    if sub and sub.status == "active" and sub.plan in PURCHASABLE_PLAN_IDS:
+    access, _reason = subscription_access(db, user, sub)
+    if access:
         return sub.plan
-    if sub and sub.status == "trialing" and trial_active(db, user):
-        return "trial"
     if trial_active(db, user):
         return "trial"
-    return "locked"  # trial ended, no paid sub: locked until payment (owner exempt above)
+    return "locked"  # trial/subscription ended unpaid: locked until renewal
 
 
 def features_for_tier(tier: str) -> frozenset[str]:
@@ -991,7 +1080,10 @@ def entitlements_for(db: Session, user: m.User) -> dict:
                     "unlimited": _c["unlimited"]},
         "tier": tier,
         "locked": tier == "locked",
-        "unlock": ("Subscribe ($5-$100/mo) to unlock — unlocks immediately on payment." if tier == "locked" else None),
+        "lock_reason": lock_reason(db, user) if tier == "locked" else None,
+        "paid_through": (paid_through(db, user, sub).isoformat()
+                         if sub and paid_through(db, user, sub) else None),
+        "unlock": (lock_message(db, user) if tier == "locked" else None),
         "tier_name": tier_definition(tier)["name"],
         "purchasable_tiers": [t["id"] for t in TIER_DEFINITIONS if t["purchasable"]],
         "caps": caps_summary(tier),
@@ -1050,9 +1142,7 @@ def require_min_tier(db: Session, user: m.User, min_tier: str,
     if tier_rank(tier) >= tier_rank(min_tier):
         return
     if tier == "locked":
-        detail = ("Your 7-day free trial ended and your account is locked. "
-                  "Subscribe ($5-$100/mo) to unlock — it unlocks immediately "
-                  "when payment succeeds.")
+        detail = lock_message(db, user)
     else:
         detail = (f"{what} requires the {TIER_PRICE_LABEL.get(min_tier, min_tier)} "
                   f"plan or higher (or the 7-day free trial, which includes "
@@ -1069,10 +1159,8 @@ def require_feature(db: Session, user: m.User, feature: str) -> None:
     if has_feature(db, user, feature):
         return
     if get_user_tier(db, user) == "locked":
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=(
-            "Your 7-day free trial ended and your account is locked. "
-            "Subscribe ($5-$100/mo) to unlock everything — it unlocks "
-            "immediately when payment succeeds."))
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                            detail=lock_message(db, user))
     if feature in OWNER_ONLY_FEATURES:
         detail = f"Feature '{feature}' is available only to the platform owner."
     elif feature in MULTIVERSE_ONLY_FEATURES:

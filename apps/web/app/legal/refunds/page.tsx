@@ -46,12 +46,42 @@ export default function RefundsPage() {
             </p>
           </section>
           <section>
+            <h2 className="font-semibold text-white">Subscription lapse, lockout and credits</h2>
+            <p className="mt-2">
+              Paid access runs through the end of your paid period. If your
+              month ends and your subscription has not renewed successfully
+              (cancelled, unpaid, or past due beyond a 3-day grace period),
+              your account automatically locks until you renew: you cannot
+              explore planets or take credit actions, but you can still sign
+              in to renew, manage your payment method, view pricing and legal
+              pages, export or delete your data, and contact support. Your
+              creations, home galaxy, explored planets and credit balance are
+              preserved frozen during a lapse — nothing is deleted — and
+              unlock immediately when a renewal payment succeeds. The 7-day
+              trial locks the same way when it ends. If you run out of
+              credits mid-month, credit actions pause until you buy a credit
+              pack (active subscribers) or your next monthly credit grant at
+              renewal; previews, pricing, account, checkout and support stay
+              free. Monthly credits refresh at renewal; purchased pack
+              credits remain on your balance while subscribed and freeze
+              during a lapse until renewal. Unused credits and planet
+              allowance have no cash value and are not refunded on lapse or
+              cancellation. This covers everything paid in the app and on the
+              website: subscriptions, credit packs, ships, cosmetics,
+              marketplace/creator purchases, and planet, quest, agent and
+              customization actions.
+            </p>
+          </section>
+          <section>
             <h2 className="font-semibold text-white">Billing errors</h2>
             <p className="mt-2">
               If you believe you were charged in error (for example a duplicate charge or a
               charge you did not authorize), contact support so it can be reviewed. Nothing in
               this policy limits any rights you may have under applicable law or your payment
-              provider&apos;s rules.
+              provider&apos;s rules. Banks and payment providers may still
+              force chargebacks, and fraud, unauthorized or duplicate
+              erroneous charges are handled as required by law and Stripe&apos;s
+              rules; creator earnings ledgers reverse on a forced chargeback.
             </p>
           </section>
         </div>

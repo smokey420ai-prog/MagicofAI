@@ -203,19 +203,20 @@ def precheck(db: Session, user: m.User, action: str) -> int:
         # while locked — subscribe ($5-$100) to unlock (balance is kept).
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=("Your 7-day free trial ended and your account is locked. "
-                    "Subscribe ($5-$100/mo) to unlock — your credit balance "
-                    "is kept and unlocks immediately when payment succeeds."))
+            detail=plans.lock_message(db, user))
     cost = cost_for(db, user, action)
     ensure_grants(db, user)
     bal = balance(db, user)
     if bal < cost:
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail=(f"Not enough credits: this needs {cost} credit(s) and your "
-                    f"balance is {bal}. Buy more credits from the Buy Credits "
-                    f"menu, or wait for your next monthly grant. "
-                    f"All sales are final (no-refunds policy)."))
+            detail=(f"Out of credits for this action: it needs {cost} "
+                    f"credit(s) and your balance is {bal}. Buy a credit pack "
+                    f"(active subscribers) or wait for your next monthly "
+                    f"grant at subscription renewal. Previews, pricing, "
+                    f"account, checkout and support stay free. "
+                    f"All sales are final (no-refunds policy); unused "
+                    f"credits have no cash value."))
     return cost
 
 
