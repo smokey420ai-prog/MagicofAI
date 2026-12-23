@@ -9,22 +9,22 @@ const GROUPS: { title: string; items: [string, string, string][] }[] = [
   { title: "🎬 Screen & Story", items: [
     ["/tv", "📺 TV Show Maker", "Seasons, episodes, storyboards"],
     ["/movies", "🎥 Movie Maker", "Acts, scenes, trailers"],
-    ["/videos", "🎬 Video Studio", "Storyboard frames + scripts"],
+    ["/videos", "🎬 Starframe Cinema", "Storyboard frames + scripts"],
     ["/stories", "📝 Story Studio", "Genre + length controls"],
     ["/comics", "💬 Comic Studio", "Panels and speech bubbles"],
     ["/cartoons", "🎭 Cartoon & Anime", "2D frames, any style"],
-    ["/audiobooks", "📚 Audiobook Studio", "Narrate chapters to audio"],
+    ["/audiobooks", "📚 Lunachapter Tales", "Narrate chapters to audio"],
   ]},
   { title: "🖼️ Image & Design", items: [
-    ["/images", "🖼️ Image Studio", "Styles, aspect, negative prompt"],
+    ["/images", "🖼️ Nebula Canvas", "Styles, aspect, negative prompt"],
     ["/cgi", "🧊 CGI & 3D", "CGI frames + 3D companions"],
     ["/wallpapers", "📱 Wallpaper Maker", "Phone sizes + download"],
     ["/phone", "📲 Phone Studio", "Themes and backgrounds"],
-    ["/makers", "✨ AI Makers", "154 makers, real generation"],
+    ["/makers", "✨ Maker Constellation", "154 makers, real generation"],
   ]},
   { title: "🎵 Sound & Voice", items: [
-    ["/music", "🎵 Music Studio", "Generated tracks + Jamendo stock"],
-    ["/voice", "🎙️ Voice Studio", "Text-to-speech + talk-to-talk"],
+    ["/music", "🎵 Nebula Songforge", "Generated tracks + Jamendo stock"],
+    ["/voice", "🎙️ Starvoice Studio", "Text-to-speech + talk-to-talk"],
   ]},
   { title: "🧑‍🚀 Characters & Companions", items: [
     ["/characters", "🧙 Character Maker", "Realistic, cartoon, anime"],

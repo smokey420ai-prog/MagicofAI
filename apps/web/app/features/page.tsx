@@ -13,11 +13,11 @@ const GROUPS = [
   {
     icon: "🎨",
     title: "24 studios + 154 AI makers",
-    points: ["154 makers: logos, stickers, memes, wallpapers, poems, recipes, resumes & more", "Music Studio: Simple/Custom lyrics+style, AI lyrics, 2 takes, extend/remix/cover, waveform mixer, playlist",
-      "Video Studio: storyboard timeline, character consistency, camera moves, captions, voice+music, real browser render (GPU limits labelled)",
-      "Audiobook Studio: chapter stories with choices, word-highlight narration, voice cast, bedtime/language modes, cover + export",
-      "Audio Suite: Voice, Podcast record/cleanup/transcript/show notes, Sound FX synth, Editor trim/fade/master",
-      "One pipeline: song → music video, story → audiobook → trailer, character → voice → avatar video, publish 90/10", "Cartoon & Anime, Phone Studio, Media Editor and Universe Library", "Every studio saves to your Universe — talk to Gody to control it by voice"],
+    points: ["154 makers: logos, stickers, memes, wallpapers, poems, recipes, resumes & more", "Nebula Songforge: Simple/Custom lyrics+style, AI lyrics, 2 takes, extend/remix/cover, waveform mixer, playlist",
+      "Starframe Cinema: storyboard timeline, character consistency, camera moves, captions, voice+music, real browser render (GPU limits labelled)",
+      "Lunachapter Tales: chapter stories with choices, word-highlight narration, voice cast, bedtime/language modes, cover + export",
+      "Echo Orbit: Voice, Podcast record/cleanup/transcript/show notes, Sound FX synth, Editor trim/fade/master",
+      "One pipeline: song → music video, story → audiobook → trailer, character → voice → avatar video, publish 90/10", "Cartoon & Anime, Phone Studio, Starcut Editor and Universe Library", "Every studio saves to your Universe — talk to Gody to control it by voice"],
   },
   {
     icon: "🧙",
@@ -42,7 +42,7 @@ const GROUPS = [
   {
     icon: "🌐",
     title: "23,068 tools + 49 skills in one app",
-    points: ["595 run inside (409 ours + 186 embedded-verified free apps); 22,473 external free tools launch from the one app", "Open-inside / Launch / official Download = 1 credit launcher handoff (external tool free at its official site; owner free)", "Skill search, compare, alternatives, goal collections, workflow planner, favorites & personal library", "Six plans $5–$100 (Multiverse = all features + most credits/lowest costs/highest caps), ten credit packs"],
+    points: ["595 run inside (409 ours + 186 embedded-verified free apps); 22,473 external free tools launch from the one app", "Open-inside / Launch / official Download = 1 credit launcher handoff (external tool free at its official site; owner free)", "Skill search, compare, alternatives, goal collections, Pathweaver planner, favorites & personal library", "Six plans $5–$100 (Multiverse = all features + most credits/lowest costs/highest caps), ten credit packs"],
   },
   {
     icon: "💸",

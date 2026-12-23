@@ -1,6 +1,6 @@
 import { MyAgentsClient } from "@/components/V11Clients";
 
-export const metadata = { title: "Agent Maker" };
+export const metadata = { title: "Familiar Forge" };
 
 /* V11.0 (continue-build 9, Dec 13, 2026) — Galaxy theme. */
 export default function Page() {
@@ -11,9 +11,9 @@ export default function Page() {
         <div className="galaxy-orb nebula-drift right-0 top-20 h-52 w-52 bg-pink-500/20" style={{ animationDelay: "-9s" }} />
       </div>
       <section className="text-center">
-        <p className="hud-chip">Galaxy AI · Agent Maker</p>
+        <p className="hud-chip">Galaxy AI · Familiar Forge</p>
         <h1 className="mx-auto mt-4 max-w-2xl text-4xl font-black uppercase leading-none tracking-tight sm:text-5xl">
-          <span className="galaxy-heading">Agent Maker</span>
+          <span className="galaxy-heading">Familiar Forge</span>
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-slate-400">Build your own private AI agents from 18 templates and chat with them.</p>
       </section>

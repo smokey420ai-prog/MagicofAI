@@ -45,7 +45,7 @@ export default function CreditsPage() {
             <p className="text-lg">Your balance: <strong>{(st.balance ?? 0).toLocaleString()} credits</strong>
               {st.monthly_allowance ? <> · monthly allowance {st.monthly_allowance.toLocaleString()}</> : null}</p>
             <p className="mt-1 text-sm opacity-80">{st.note}</p>
-            <p className="mt-1 text-sm opacity-80">Costs: launcher handoff 1 · Real Tool 1 · workflow plan 2 · text 1 · image maker 5 · music 10 · video 25 (base; higher tiers pay less, Multiverse 15%, owner free). Browsing is free.</p>
+            <p className="mt-1 text-sm opacity-80">Costs: launcher handoff 1 · Wonder Tool 1 · workflow plan 2 · text 1 · image maker 5 · music 10 · video 25 (base; higher tiers pay less, Multiverse 15%, owner free). Browsing is free.</p>
           </>
         )}
       </Card>

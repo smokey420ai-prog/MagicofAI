@@ -1,6 +1,6 @@
 "use client";
 /**
- * Music Studio — upgraded Dec 23, 2026 (James: "make the music part
+ * Nebula Songforge — upgraded Dec 23, 2026 (James: "make the music part
  * like Suno", upgrade in place, one Magic of AI). Workflow patterns
  * researched from Suno/Udio/Stable Audio/AIVA/Soundraw/Mubert/
  * Boomy/BandLab (patterns only, original UI/branding): Simple vs
@@ -98,7 +98,7 @@ export default function MusicStudioClient() {
     setBusy("");
     const got = [a, b].filter(Boolean) as Track[];
     if (!got.length) {
-      setError("Generation failed — Music Studio needs a paid tier, trial, or owner, with enough credits. Nothing was charged for a failed take.");
+      setError("Generation failed — Nebula Songforge needs a paid tier, trial, or owner, with enough credits. Nothing was charged for a failed take.");
       return;
     }
     setTakes(got);
@@ -273,7 +273,7 @@ export default function MusicStudioClient() {
                   placeholder={"[Verse]\nYour lines here…\n\n[Chorus]\nThe hook everyone remembers"} />
                 <p className="mt-1 text-xs text-slate-500">
                   Honest label: the free lane composes the track and saves lyrics/structure — it does not sing yet.
-                  Send lyrics to <Link className="underline" href="/voice">Voice Studio</Link> for spoken delivery.
+                  Send lyrics to <Link className="underline" href="/voice">Starvoice Studio</Link> for spoken delivery.
                 </p>
               </div>
             </>

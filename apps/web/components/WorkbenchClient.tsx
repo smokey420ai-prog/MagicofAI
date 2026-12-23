@@ -5,7 +5,7 @@
  * accessibility apps — original Magic of AI names/UI/copy/code.
  * Client-side tools run in-browser; AI edits use the existing Gody
  * chat lane (credits server-side, owner free). Local generations
- * charge 1 credit via the Real Tools charge pattern, only after
+ * charge 1 credit via the Wonder Tools charge pattern, only after
  * input validation; empty/failed runs are never charged. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -15,13 +15,13 @@ import { godPost } from "@/lib/god";
 import { summarizeText, grammarCheck, makeFlashcards, makeSubtitles, readabilityTone } from "@/lib/realTools";
 
 const TABS = [
-  ["write", "✍️ Writing Canvas"],
-  ["slides", "🖥️ Slide Deck"],
-  ["data", "📊 Data Charts"],
-  ["study", "🃏 Study Deck"],
-  ["campaign", "📣 Campaign Kit"],
-  ["code", "💻 Code Playground"],
-  ["access", "♿ Access Pack"],
+  ["write", "✍️ Inkstar Canvas"],
+  ["slides", "🖥️ Nova Deck"],
+  ["data", "📊 Comet Charts"],
+  ["study", "🃏 Memory Orbit"],
+  ["campaign", "📣 Starbrand Kit"],
+  ["code", "💻 Spellcode Playground"],
+  ["access", "♿ Open Galaxy Access"],
   ["templates", "🧩 Templates"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -89,7 +89,7 @@ export default function WorkbenchClient() {
 
 type AiFn = (p: string) => Promise<string>;
 
-/* ---------------- Writing Canvas ---------------- */
+/* ---------------- Inkstar Canvas ---------------- */
 function WriteTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s: string) => void }) {
   const [title, setTitle] = useState("Untitled draft");
   const [doc, setDoc] = useState("");
@@ -144,7 +144,7 @@ function WriteTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s: s
     speechSynthesis.speak(new SpeechSynthesisUtterance(doc.slice(0, 4000)));
   }
   return (
-    <Card title="✍️ Writing Canvas" sub="Draft beside AI: select text, then rewrite / shorten / expand / change tone. Versions auto-save on this device.">
+    <Card title="✍️ Inkstar Canvas" sub="Draft beside AI: select text, then rewrite / shorten / expand / change tone. Versions auto-save on this device.">
       <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Document title"
         className="mb-3 w-full rounded-lg bg-black/40 px-3 py-2 text-lg font-bold text-white outline-none ring-1 ring-white/10 focus:ring-violet-500" />
       <div className="mb-3 flex flex-wrap gap-2">
@@ -185,7 +185,7 @@ function WriteTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s: s
   );
 }
 
-/* ---------------- Slide Deck ---------------- */
+/* ---------------- Nova Deck ---------------- */
 interface Slide { title: string; bullets: string[]; notes: string }
 const THEMES = [
   ["Nebula", "from-violet-900 via-indigo-950 to-black", "#a78bfa"],
@@ -241,7 +241,7 @@ function SlidesTab({ ai, busy, charge, setMsg }: { ai: AiFn; busy: boolean; char
     );
   }
   return (
-    <Card title="🖥️ Slide Deck Studio" sub="Outline first, then editable slide cards, themes, present mode and export. AI outline uses Gody's chat cost; building from your own outline is 1 credit.">
+    <Card title="🖥️ Nova Deck Studio" sub="Outline first, then editable slide cards, themes, present mode and export. AI outline uses Gody's chat cost; building from your own outline is 1 credit.">
       <div className="flex flex-wrap gap-2">
         <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Deck topic — e.g. Pitch my bakery app to investors"
           className="min-w-64 flex-1 rounded-lg bg-black/40 px-3 py-2 text-white outline-none ring-1 ring-white/10 focus:ring-violet-500" />
@@ -289,7 +289,7 @@ function SlidesTab({ ai, busy, charge, setMsg }: { ai: AiFn; busy: boolean; char
   );
 }
 
-/* ---------------- Data Charts ---------------- */
+/* ---------------- Comet Charts ---------------- */
 function parseCsv(text: string): string[][] {
   return text.trim().split(/\r?\n/).filter(Boolean).map((line) => {
     const cells: string[] = []; let cur = "", q = false;
@@ -353,7 +353,7 @@ function DataTab({ charge, setMsg }: { charge: (t: string) => Promise<boolean>; 
     );
   })();
   return (
-    <Card title="📊 Data Charts" sub="Paste or upload CSV → table, stats and a chart you can download. Runs on your device; 1 credit per build.">
+    <Card title="📊 Comet Charts" sub="Paste or upload CSV → table, stats and a chart you can download. Runs on your device; 1 credit per build.">
       <textarea value={csv} onChange={(e) => setCsv(e.target.value)} rows={7} aria-label="CSV data"
         className="w-full rounded-lg bg-black/40 px-3 py-2 font-mono text-sm text-slate-100 outline-none ring-1 ring-white/10 focus:ring-violet-500" />
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -403,7 +403,7 @@ function DataTab({ charge, setMsg }: { charge: (t: string) => Promise<boolean>; 
   );
 }
 
-/* ---------------- Study Deck ---------------- */
+/* ---------------- Memory Orbit ---------------- */
 interface StudyCard { q: string; a: string; due: number; box: number }
 function StudyTab({ charge, setMsg }: { charge: (t: string) => Promise<boolean>; setMsg: (s: string) => void }) {
   const [notes, setNotes] = useState("Photosynthesis: plants turn sunlight, water and CO2 into oxygen and energy\nGravity is the force that pulls objects toward each other\nMitochondria: the part of the cell that makes most of its energy");
@@ -432,7 +432,7 @@ function StudyTab({ charge, setMsg }: { charge: (t: string) => Promise<boolean>;
     setFlip(false); setIdx(0);
   }
   return (
-    <Card title="🃏 Study Deck" sub="Your notes → flashcards with spaced repetition. Deck saves on this device. Topic decks live in Flashcards & Quizzes.">
+    <Card title="🃏 Memory Orbit" sub="Your notes → flashcards with spaced repetition. Deck saves on this device. Topic decks live in Flashcards & Quizzes.">
       <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={6} aria-label="Study notes"
         className="w-full rounded-lg bg-black/40 px-3 py-2 text-slate-100 outline-none ring-1 ring-white/10 focus:ring-violet-500" />
       <div className="mt-3 flex flex-wrap gap-2">
@@ -463,7 +463,7 @@ function StudyTab({ charge, setMsg }: { charge: (t: string) => Promise<boolean>;
   );
 }
 
-/* ---------------- Campaign Kit ---------------- */
+/* ---------------- Starbrand Kit ---------------- */
 function CampaignTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s: string) => void }) {
   const [brand, setBrand] = useState({ name: "", offer: "", audience: "", voice: "bold and friendly", color: "#a78bfa" });
   const [out, setOut] = useState("");
@@ -480,7 +480,7 @@ function CampaignTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s
   }
   const field = "w-full rounded-lg bg-black/40 px-3 py-2 text-white outline-none ring-1 ring-white/10 focus:ring-violet-500";
   return (
-    <Card title="📣 Campaign Kit" sub="Save your brand profile once (this device), then generate taglines, posts, an ad and a 7-day calendar in your voice.">
+    <Card title="📣 Starbrand Kit" sub="Save your brand profile once (this device), then generate taglines, posts, an ad and a 7-day calendar in your voice.">
       <div className="grid gap-3 sm:grid-cols-2">
         <input className={field} placeholder="Brand / business name" value={brand.name} onChange={(e) => setBrand({ ...brand, name: e.target.value })} />
         <input className={field} placeholder="What are you offering?" value={brand.offer} onChange={(e) => setBrand({ ...brand, offer: e.target.value })} />
@@ -498,7 +498,7 @@ function CampaignTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s
         <Link href="/makers?maker=brand_kit" className="rounded-lg bg-white/10 px-4 py-2 text-white">Full brand kit ZIP</Link>
         <Link href="/social-maker" className="rounded-lg bg-white/10 px-4 py-2 text-white">Social Maker</Link>
         {out && <button className="rounded-lg bg-white/10 px-4 py-2 text-white"
-          onClick={() => download(`${brand.name || "campaign"}-kit.md`, `# ${brand.name} — Campaign Kit\n\n${out}`, "text/markdown")}>Download kit</button>}
+          onClick={() => download(`${brand.name || "campaign"}-kit.md`, `# ${brand.name} — Starbrand Kit\n\n${out}`, "text/markdown")}>Download kit</button>}
       </div>
       {out && <pre className="mt-4 whitespace-pre-wrap rounded-2xl bg-black/40 p-5 text-sm leading-relaxed text-slate-100 ring-1 ring-white/10"
         style={{ borderTop: `4px solid ${brand.color}` }}>{out}</pre>}
@@ -506,7 +506,7 @@ function CampaignTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s
   );
 }
 
-/* ---------------- Code Playground ---------------- */
+/* ---------------- Spellcode Playground ---------------- */
 const CODE_STARTERS: Record<string, string> = {
   "Galaxy button": `<style>body{background:#0b0221;color:#fff;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0}
 button{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;border:0;padding:16px 32px;border-radius:999px;font-size:20px;cursor:pointer}</style>
@@ -535,7 +535,7 @@ function CodeTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s: st
     else { const clean = out.replace(/^```(?:html)?\n?/i, "").replace(/\n?```$/, ""); setCode(clean); setRunCode(clean); setMsg("Fixed code applied and running in preview."); }
   }
   return (
-    <Card title="💻 Code Playground" sub="Write HTML/CSS/JS, run it in a sandboxed preview (your code can't touch your account), ask Gody to explain or fix.">
+    <Card title="💻 Spellcode Playground" sub="Write HTML/CSS/JS, run it in a sandboxed preview (your code can't touch your account), ask Gody to explain or fix.">
       <div className="mb-3 flex flex-wrap gap-2">
         {Object.keys(CODE_STARTERS).map((name) => (
           <button key={name} className="rounded-full bg-white/10 px-3 py-1.5 text-sm text-slate-200"
@@ -560,7 +560,7 @@ function CodeTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s: st
   );
 }
 
-/* ---------------- Access Pack ---------------- */
+/* ---------------- Open Galaxy Access ---------------- */
 function luminance(hex: string): number {
   const c = hex.replace("#", "");
   const [r, g, b] = [0, 2, 4].map((i) => {
@@ -628,7 +628,7 @@ const TEMPLATES: { icon: string; name: string; blurb: string; tab?: Tab; href?: 
   { icon: "📣", name: "Product launch kit", blurb: "Taglines, posts, ad + 7-day calendar", tab: "campaign" },
   { icon: "💻", name: "Mini web page", blurb: "Starter code with live sandboxed preview", tab: "code" },
   { icon: "♿", name: "Caption my video", blurb: "Lines → .srt/.vtt caption file + read-aloud", tab: "access" },
-  { icon: "🎵", name: "Song → music video", blurb: "Music Studio takes, then Video Studio render", href: "/music" },
+  { icon: "🎵", name: "Song → music video", blurb: "Nebula Songforge takes, then Starframe Cinema render", href: "/music" },
   { icon: "📚", name: "Bedtime story book", blurb: "Chapter story with choices + narration", href: "/audiobooks" },
   { icon: "🎙️", name: "Podcast episode", blurb: "Record, clean up, transcript, show notes", href: "/audio" },
   { icon: "🖼️", name: "Logo + brand kit", blurb: "Logo maker, then the full ZIP brand kit", href: "/makers?maker=brand_kit" },
@@ -636,7 +636,7 @@ const TEMPLATES: { icon: string; name: string; blurb: string; tab?: Tab; href?: 
 ];
 function TemplatesTab({ setTab }: { setTab: (t: Tab) => void }) {
   return (
-    <Card title="🧩 Templates gallery" sub="Start from a proven shape instead of a blank page — every template opens the real studio, nothing is a mockup.">
+    <Card title="🧩 Launchpad Templates" sub="Start from a proven shape instead of a blank page — every template opens the real studio, nothing is a mockup.">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {TEMPLATES.map((t) => {
           const inner = (

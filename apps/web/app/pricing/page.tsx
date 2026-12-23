@@ -101,7 +101,7 @@ export default function PricingPage() {
           <p className="mt-1 text-center text-sm text-slate-400">
             Each plan keeps everything below it and adds its own designs, features and skills.
             Universe ($70/mo) gets all features; Multiverse ($100/mo) gets all features + most credits,
-            lowest per-action costs and highest caps (Agent/Assistant Maker 1,000 each).
+            lowest per-action costs and highest caps (Agent/Companion Forge 1,000 each).
           </p>
           <table className="mt-4 w-full min-w-[720px] text-left text-sm">
             <thead>
@@ -131,7 +131,7 @@ export default function PricingPage() {
           <h2 className="text-xl font-bold text-white">What credits are worth</h2>
           <p className="mt-2 text-sm text-slate-400">
             Everything inside Magic of AI costs credits: browsing/searching cards is free;
-            open-inside/launch/download handoff 1, Real Tool run 1, workflow plan 2,
+            open-inside/launch/download handoff 1, Wonder Tool run 1, workflow plan 2,
             chat/text 1, voice 2, image 5, music 10, video 25, TV/movie 50 (base costs).
             The launcher credit pays for the Magic of AI launcher/inside experience — the
             external tool itself is free at its official site and you may go there directly.

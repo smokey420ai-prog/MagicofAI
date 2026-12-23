@@ -1,6 +1,6 @@
 "use client";
 
-/* V11.0 clients (continue-build 9): AI Network, Agent Maker,
+/* V11.0 clients (continue-build 9): AI Network, Familiar Forge,
    Personal Memory, Learning Studio, Phone Studio themes, and the
    owner AI Network control center. Real backend only — errors
    surface verbatim, nothing is faked. */
@@ -251,7 +251,7 @@ export function MyAgentsClient() {
   const load = useCallback(async () => {
     const [a, t] = await Promise.all([getMyAgents(), getTemplates()]);
     if (a.live && a.data) { setAgents(a.data.agents); setLimit(a.data.limit); }
-    else setError(a.error || "Agent Maker is not reachable right now.");
+    else setError(a.error || "Familiar Forge is not reachable right now.");
     if (t.live && t.data) setTemplates(t.data.templates);
   }, []);
   useEffect(() => { void load(); }, [load]);
@@ -404,7 +404,7 @@ export function MyAssistantsClient() {
   const load = useCallback(async () => {
     const [a, t] = await Promise.all([getMyAssistants(), getAssistantTemplates()]);
     if (a.live && a.data) { setAgents(a.data.assistants); setLimit(a.data.limit); }
-    else setError(a.error || "Assistant Maker is not reachable right now.");
+    else setError(a.error || "Companion Forge is not reachable right now.");
     if (t.live && t.data) setTemplates(t.data.templates);
   }, []);
   useEffect(() => { void load(); }, [load]);

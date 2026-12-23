@@ -12,7 +12,7 @@ export default function StudioJobRunner({ title }: { jobType?: string; title: st
     <Card title={title} sub="Real generation only — simulated studio jobs were retired.">
       <p className="text-sm text-slate-300">
         Create for real in the <Link className="text-fuchsia-300 underline" href="/makers">154 AI Makers</Link>,{" "}
-        <Link className="text-fuchsia-300 underline" href="/music">Music Studio</Link> or{" "}
+        <Link className="text-fuchsia-300 underline" href="/music">Nebula Songforge</Link> or{" "}
         <Link className="text-fuchsia-300 underline" href="/tv">TV &amp; Movie makers</Link>.
       </p>
     </Card>

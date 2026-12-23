@@ -40,7 +40,7 @@ export default function SignInPage({
               Sign in to your creator universe — Gody and the galaxy are waiting.
             </p>
             <p className="mt-3 rounded-xl border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 py-2 text-xs leading-relaxed text-fuchsia-100">
-              ✨ New: Galaxy Workbench (writing canvas, slides, data charts, study, campaign, code) + Harmony Router — one dream, every tool working together · Music/Video/Audiobook/Audio studios · 23,068 tools ·{" "}
+              ✨ New: Galaxy Workbench (Inkstar Canvas, Nova Deck, Comet Charts, Memory Orbit, Starbrand Kit, Spellcode) + Dreamweave Router — one dream, every tool working together · Nebula Songforge · Starframe Cinema · Lunachapter Tales · Echo Orbit · 23,068 tools ·{" "}
               My Realm assistant, Avatar &amp; agent team ·{" "}
               <Link href="/pricing" className="font-semibold underline underline-offset-2">
                 Multiverse $100

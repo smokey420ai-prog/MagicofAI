@@ -1,6 +1,6 @@
 "use client";
 /**
- * Video Studio — upgraded Dec 23, 2026 (James: "make the video part
+ * Starframe Cinema — upgraded Dec 23, 2026 (James: "make the video part
  * like Sora 2", upgrade in place). Patterns researched from Sora 2 /
  * Runway / Pika / Luma / Kling / Hailuo / Veo / CapCut (patterns
  * only, original UI): text-to-video + image-to-video storyboard,
@@ -234,7 +234,7 @@ export default function VideoStudioClient() {
     const u = new SpeechSynthesisUtterance(voiceover);
     u.rate = 0.98;
     speechSynthesis.speak(u);
-    setNotice("Playing voiceover preview with your browser voice. For a studio voice file, generate it in Voice Studio and attach it as the music/audio track.");
+    setNotice("Playing voiceover preview with your browser voice. For a studio voice file, generate it in Starvoice Studio and attach it as the music/audio track.");
   }
 
   return (
@@ -347,7 +347,7 @@ export default function VideoStudioClient() {
             </div>
           </div>
           <label className="text-sm text-slate-300">
-            Attach music / voice track (MP3/WAV from Music or Voice Studio)
+            Attach music / voice track (MP3/WAV from Music or Starvoice Studio)
             <input type="file" accept="audio/*" className="input mt-1 w-full" aria-label="Attach audio track"
               onChange={(e) => { musicFileRef.current = e.target.files?.[0] ?? null; setMusicName(musicFileRef.current?.name ?? ""); }} />
             {musicName && <span className="mt-1 block text-xs text-emerald-300">Attached: {musicName} — mixed into the render.</span>}
@@ -371,7 +371,7 @@ export default function VideoStudioClient() {
                 ⬇ Save again
               </button>
               <Link className="btn-ghost min-h-[44px]" href="/creator-commission">💸 Publish / monetize 90/10</Link>
-              <Link className="btn-ghost min-h-[44px]" href="/media-editor">🎞️ Open Media Editor</Link>
+              <Link className="btn-ghost min-h-[44px]" href="/media-editor">🎞️ Open Starcut Editor</Link>
             </>
           )}
         </div>

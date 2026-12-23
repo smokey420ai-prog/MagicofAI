@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { godGet, godPost } from "@/lib/god";
 import { DIRECTORY_FREE_TOOLS, TOTAL_FREE_TOOLS_LABEL } from "@/lib/toolCatalog";
+import { PlanetVisual } from "@/components/Worlds";
 
 interface DirTool {
   name: string; url: string; category: string; free_basis: string;
@@ -443,9 +444,19 @@ export default function FreeDirectoryClient() {
           <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-violet-400/30 bg-[#0b0e24] p-5 pb-8 sm:rounded-3xl"
             onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <PlanetVisual seed={sheet.name + sheet.category} size={84} />
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-violet-300">
+                  🪐 Tool world · {sheet.category} · {sheet.runs_inside ? "runs inside Magic of AI" : "launch portal to official site"}
+                </p>
                 <p className="text-lg font-bold text-white">{sheet.name}</p>
                 <p className="mt-0.5 text-xs text-slate-400">{sheet.description}</p>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  World stats: 1-credit handoff (owner free) · free basis {sheet.free_basis}
+                  {sheet.download_url ? " · official download available" : ""}
+                  {sheet.add_to_home ? " · add-to-home guidance" : ""} · in-app equivalent world:{" "}
+                  <Link className="text-violet-300 underline" href={sheet.equivalent}>{sheet.equivalent}</Link>
+                </p>
                 {skillChips(sheet)}
               </div>
               <button className="btn-ghost min-h-[44px] px-3" aria-label="Close launch options"

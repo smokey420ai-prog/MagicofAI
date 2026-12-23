@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 /**
  * RETIRED Dec 20, 2026 (NO DEMOS): this route used to simulate studio
  * generation in-memory. Real generation lives in the backend makers /
- * studios (154 AI Makers, Music Studio, TV & Movie makers) via the
+ * studios (154 AI Makers, Nebula Songforge, TV & Movie makers) via the
  * /api/backend proxy. It now answers honestly instead of faking a job.
  */
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ const GONE = {
   error: "gone",
   detail:
     "Simulated studio jobs were retired. Use the real AI Makers (/makers), " +
-    "Music Studio (/music) or TV & Movie makers — every generation is real.",
+    "Nebula Songforge (/music) or TV & Movie makers — every generation is real.",
 };
 
 export async function POST() {

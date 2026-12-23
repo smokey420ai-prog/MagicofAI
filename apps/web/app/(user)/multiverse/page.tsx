@@ -1,0 +1,145 @@
+"use client";
+/* Multiverse Map (Dec 23, 2026): every studio/tool type is its own
+ * world inside the ONE Magic of AI app+website. Map view (planet
+ * cards) + accessible list view, toggle persisted on device.
+ * Search/list in /tools remain the fast path; this is the step-in
+ * galaxy view. Reduced-motion safe (existing CSS rules). */
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { PlanetVisual, STUDIO_WORLDS } from "@/components/Worlds";
+
+const CLUSTERS: { name: string; blurb: string; href: string; seed: string }[] = [
+  { name: "Image & Design Cluster", blurb: "Art, logos, avatars, palettes — directory worlds + Nebula Canvas", href: "/tools", seed: "image-design-cluster" },
+  { name: "Video & Animation Cluster", blurb: "Video generators, editors, captions — plus Starframe Cinema inside", href: "/tools", seed: "video-cluster" },
+  { name: "Music & Voice Cluster", blurb: "Song, voice, podcast and audio worlds — Nebula Songforge + Echo Orbit inside", href: "/tools", seed: "music-voice-cluster" },
+  { name: "Writing & Language Cluster", blurb: "Writing, translation, grammar — Inkstar Canvas inside", href: "/tools", seed: "writing-cluster" },
+  { name: "Code & App Cluster", blurb: "Code assistants, app builders, dev tools — Spellcode inside", href: "/tools", seed: "code-cluster" },
+  { name: "Agents & Automation Cluster", blurb: "Agent frameworks and workflows — Familiar Forge + My Realm inside", href: "/tools", seed: "agents-cluster" },
+  { name: "Data & Research Cluster", blurb: "Search, data, charts, ML — Comet Charts + cited search inside", href: "/tools", seed: "data-cluster" },
+  { name: "Business & Marketing Cluster", blurb: "Marketing, social, productivity — Starbrand Kit inside", href: "/tools", seed: "business-cluster" },
+  { name: "Learning & Life Cluster", blurb: "Tutoring, study, health — Memory Orbit inside", href: "/tools", seed: "learning-cluster" },
+  { name: "3D & Games Cluster", blurb: "3D generation, rigs, game makers — CGI studio + Game Maker inside", href: "/tools", seed: "3d-games-cluster" },
+];
+
+export default function MultiversePage() {
+  const [view, setView] = useState<"map" | "list">("map");
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem("moa-multiverse-view");
+      if (v === "list" || v === "map") setView(v);
+    } catch { /* default map */ }
+  }, []);
+  function choose(v: "map" | "list") {
+    setView(v);
+    try { localStorage.setItem("moa-multiverse-view", v); } catch { /* noop */ }
+  }
+  return (
+    <div className="space-y-8">
+      <section className="text-center">
+        <p className="hud-chip">🗺️ Multiverse Map · One Magic of AI, many worlds</p>
+        <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-black uppercase leading-none tracking-tight sm:text-5xl">
+          <span className="text-white">Step into a</span>{" "}
+          <span className="galaxy-heading">world</span>
+        </h1>
+        <p className="mx-auto mt-4 max-w-2xl text-slate-400">
+          Every studio and all 23,068 tools live as their own world inside the one
+          Magic of AI app and website — our version of each kind of app, working
+          together through portals. 595 worlds run inside; the rest open clearly
+          labeled launch portals to their free official homes.
+        </p>
+        <div className="relative mx-auto mt-6 h-44 w-44" aria-hidden="true">
+          <div className="dreamy-orbit absolute inset-0" />
+          <div className="dreamy-orbit absolute -inset-6" style={{ animationDirection: "reverse" }} />
+          <div className="dreamy-sun absolute inset-6 flex items-center justify-center overflow-hidden">
+            <PlanetVisual seed="Magic of AI core sun Gody" size={150} label="" />
+          </div>
+          <span className="dreamy-sparkle absolute -left-2 top-6">✦</span>
+          <span className="dreamy-sparkle absolute -right-1 bottom-8">✦</span>
+        </div>
+        <p className="mt-2 text-xs uppercase tracking-[.3em] text-amber-200/80">Magic of AI core · worlds in orbit</p>
+        <div className="mt-5 inline-flex rounded-full bg-white/10 p-1" role="group" aria-label="Map or list view">
+          {(["map", "list"] as const).map((v) => (
+            <button key={v} onClick={() => choose(v)} aria-pressed={view === v}
+              className={`rounded-full px-5 py-2 text-sm font-bold capitalize ${view === v ? "bg-violet-600 text-white" : "text-slate-300"}`}>
+              {v === "map" ? "🪐 Map" : "☰ List"}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {view === "map" ? (
+        <>
+          <section aria-label="Studio worlds">
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">Studio worlds — step in</h2>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {STUDIO_WORLDS.map((w) => (
+                <Link key={w.name} href={w.href}
+                  className="group relative overflow-hidden rounded-3xl border border-violet-400/20 bg-gradient-to-br from-violet-950/70 via-black/50 to-fuchsia-950/40 p-5 transition hover:border-fuchsia-400/50">
+                  <div className="flex items-start gap-4">
+                    <PlanetVisual seed={w.name} size={104} />
+                    <div className="min-w-0">
+                      <p className="text-lg font-black text-white">{w.icon} {w.name}</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">{w.descriptor}</p>
+                      <p className="mt-2 text-sm text-slate-300">{w.guide}</p>
+                      <p className="mt-3 text-sm font-bold text-fuchsia-300">Step in →</p>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+          <section aria-label="Tool world clusters">
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">
+              Tool-world clusters — all 23,068 tools, each with its own planet
+            </h2>
+            <div className="flex snap-x gap-4 overflow-x-auto pb-3 lg:grid lg:grid-cols-5 lg:overflow-visible">
+              {CLUSTERS.map((c) => (
+                <Link key={c.name} href={c.href}
+                  className="w-56 shrink-0 snap-start rounded-3xl border border-white/10 bg-black/40 p-4 text-center transition hover:border-violet-400/50 lg:w-auto">
+                  <div className="flex justify-center"><PlanetVisual seed={c.seed} size={96} /></div>
+                  <p className="mt-2 font-bold text-white">{c.name}</p>
+                  <p className="mt-1 text-xs text-slate-400">{c.blurb}</p>
+                  <p className="mt-2 text-sm font-bold text-violet-300">Explore worlds →</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </>
+      ) : (
+        <section aria-label="All worlds list">
+          <ul className="divide-y divide-white/10 rounded-3xl border border-white/10 bg-black/30">
+            {STUDIO_WORLDS.map((w) => (
+              <li key={w.name}>
+                <Link href={w.href} className="flex items-center gap-4 px-5 py-4 hover:bg-white/5">
+                  <PlanetVisual seed={w.name} size={44} />
+                  <span className="flex-1">
+                    <span className="font-bold text-white">{w.icon} {w.name}</span>
+                    <span className="block text-sm text-slate-400">{w.descriptor} — {w.guide}</span>
+                  </span>
+                  <span className="font-bold text-fuchsia-300">Step in →</span>
+                </Link>
+              </li>
+            ))}
+            {CLUSTERS.map((c) => (
+              <li key={c.name}>
+                <Link href={c.href} className="flex items-center gap-4 px-5 py-4 hover:bg-white/5">
+                  <PlanetVisual seed={c.seed} size={44} />
+                  <span className="flex-1">
+                    <span className="font-bold text-white">{c.name}</span>
+                    <span className="block text-sm text-slate-400">{c.blurb}</span>
+                  </span>
+                  <span className="font-bold text-violet-300">Explore →</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p className="text-center text-sm text-slate-400">
+        Prefer searching? <Link href="/tools" className="text-violet-300 underline">All 23,068 tools with skill filters</Link>
+        {" · "}<Link href="/search" className="text-violet-300 underline">Cited search</Link>
+        {" · "}<Link href="/create" className="text-violet-300 underline">Dreamweave Router</Link>
+      </p>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 /* ============================================================
    V11.0 systems (Dec 13, 2026 — continue-build 9): AI Network,
-   Agent Maker, Personal Memory, Learning Studio, Phone Studio
+   Familiar Forge, Personal Memory, Learning Studio, Phone Studio
    themes. All through the signed-in /api/backend proxy; errors
    surface verbatim, never fake a result. Owner-only nodes are
    filtered server-side and never reach member browsers.
@@ -75,8 +75,8 @@ export const agentHistory = (id: string) =>
   godGet<{ messages: { role: string; content: string }[] }>(
     `v1/my-agents/${id}/history`, true);
 
-/* Assistant Maker (Dec 21, 2026): your own assistants, separate from
-   Agent Maker and from Gody. Credits: create 10, chat 2; owner free. */
+/* Companion Forge (Dec 21, 2026): your own assistants, separate from
+   Familiar Forge and from Gody. Credits: create 10, chat 2; owner free. */
 export const getAssistantTemplates = () =>
   godGet<{ templates: { id: string; label: string; description: string }[] }>(
     "v1/my-assistants/templates", true);

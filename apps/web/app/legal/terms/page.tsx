@@ -12,7 +12,7 @@ export default function TermsPage() {
         <div className="glass mt-8 space-y-6 p-6 text-sm leading-relaxed text-slate-300 sm:p-8">
           <section>
             <h2 className="font-semibold text-white">1. The service</h2>
-            <p className="mt-2">Magic of AI provides AI-assisted creation tools, a social feed, an avatar assistant, and a marketplace. Launch features are per the public roadmap; deferred items (Video Studio, user seller accounts, TV app) are clearly flagged in-app.</p>
+            <p className="mt-2">Magic of AI provides AI-assisted creation tools, a social feed, an avatar assistant, and a marketplace. Launch features are per the public roadmap; deferred items (Starframe Cinema, user seller accounts, TV app) are clearly flagged in-app.</p>
           </section>
           <section>
             <h2 className="font-semibold text-white">2. Your content</h2>

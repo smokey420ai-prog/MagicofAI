@@ -1,14 +1,13 @@
 import AudioSuiteClient from "@/components/AudioSuiteClient";
 
-export const metadata = { title: "🎧 Audio Suite — Magic of AI" };
+import { STUDIO_WORLDS, WorldShell } from "@/components/Worlds";
+
+export const metadata = { title: "🎧 Echo Orbit · Audio Suite — Magic of AI" };
 
 export default function Page() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="page-title">🎧 Audio Suite</h1>
-        <p className="page-sub">Voice, Podcast, Sound FX and Editor in one hub — record, clean up, transcribe, master, synthesize effects, export. Tied into Music + Audiobooks.</p>
-      </div>
+      <WorldShell world={STUDIO_WORLDS.find((w) => w.name === "Echo Orbit")!} />
       <AudioSuiteClient initialTab="podcast" />
     </div>
   );

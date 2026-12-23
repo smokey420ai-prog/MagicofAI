@@ -1,6 +1,6 @@
 "use client";
 /**
- * Audio Suite — new Dec 23, 2026 (James: "look up a bunch of
+ * Echo Orbit — new Dec 23, 2026 (James: "look up a bunch of
  * different Audio Apps and put them all together into one big app").
  * Patterns researched from ElevenLabs / Descript / Adobe Podcast /
  * Audacity / CapCut / Krisp / Otter / Riverside / LANDR (patterns
@@ -333,7 +333,7 @@ export default function AudioSuiteClient({ initialTab = "voice" }: { initialTab?
 
   return (
     <div className="space-y-6">
-      <nav className="flex flex-wrap gap-2" aria-label="Audio Suite sections">
+      <nav className="flex flex-wrap gap-2" aria-label="Echo Orbit sections">
         {tabs.map((t) => (
           <button key={t.id} type="button" aria-pressed={tab === t.id}
             className={tab === t.id ? "btn-primary min-h-[44px]" : "btn-ghost min-h-[44px]"}
@@ -349,7 +349,7 @@ export default function AudioSuiteClient({ initialTab = "voice" }: { initialTab?
 
       {tab === "voice" && (
         <section className="galaxy-panel p-5">
-          <h2 className="font-bold text-white">🎙️ Voice Studio</h2>
+          <h2 className="font-bold text-white">🎙️ Starvoice Studio</h2>
           <textarea className="input mt-3 w-full" rows={4} value={ttsText} maxLength={1500} aria-label="Text to speak"
             onChange={(e) => setTtsText(e.target.value)} placeholder="Type what the voice should say…" />
           <div className="mt-3 grid gap-2 text-xs text-slate-400 sm:grid-cols-2">
@@ -538,7 +538,7 @@ export default function AudioSuiteClient({ initialTab = "voice" }: { initialTab?
               <audio controls autoPlay className="w-full" src={sfxUrl} />
               <div className="mt-2 flex flex-wrap gap-2">
                 <a className="btn-ghost btn-sm min-h-[44px]" href={sfxUrl} download={`magic-sfx-${sfxKind}.wav`}>⬇ Download WAV</a>
-                <Link className="btn-ghost btn-sm min-h-[44px]" href="/videos">🎬 Use in Video Studio</Link>
+                <Link className="btn-ghost btn-sm min-h-[44px]" href="/videos">🎬 Use in Starframe Cinema</Link>
                 <button type="button" className="btn-ghost btn-sm min-h-[44px]"
                   onClick={() => { void fetch(sfxUrl).then((r) => r.blob()).then((b) => downloadBlob(b, `magic-sfx-${sfxKind}.wav`)); }}>
                   ⬇ Save again

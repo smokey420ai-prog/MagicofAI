@@ -114,3 +114,75 @@ Stripe prices/env untouched, no charges; all provider/key slots kept
 (16 verified + R2/B2 still James-paste queued); creator 90/10;
 owner-only brain/workforce/financials hidden; free/cloud only, no
 paid tools added, skipped providers not re-added.
+
+
+## Original naming audit (James, Dec 23 3:09 PM EST)
+Every Magic of AI studio/feature carries a coined Galaxy name +
+plain descriptor subtitle; routes unchanged. Directory entries keep
+third-party names (attributed listings, not our features). Skill
+labels are generic descriptive words (text to image, transcription…)
+— no proprietary feature names. Competitor app names appear only in
+code comments/research docs, never UI (grep audit).
+Old → new: Music Studio → **Nebula Songforge** · Video Studio →
+**Starframe Cinema** · Audiobook Studio → **Lunachapter Tales** ·
+Audio Suite → **Echo Orbit** · Voice Studio → **Starvoice Studio** ·
+Image Studio → **Nebula Canvas** · Media Editor → **Starcut Editor** ·
+Real Tools → **Wonder Tools** · Harmony Router → **Dreamweave
+Router** · Writing Canvas → **Inkstar Canvas** · Slide Deck →
+**Nova Deck** · Data Charts → **Comet Charts** · Study Deck →
+**Memory Orbit** · Campaign Kit → **Starbrand Kit** · Code
+Playground → **Spellcode Playground** · Access Pack → **Open Galaxy
+Access** · Templates → **Launchpad Templates** · Agent Maker →
+**Familiar Forge** · Assistant Maker → **Companion Forge** ·
+Workflow planner → **Pathweaver Planner** · AI Makers → **Maker
+Constellation** · All Studios → **Studio Constellation** · Create →
+**Galaxy Forge**. Kept (already original): Magic of AI, Gody, My
+Realm, Galaxy Workbench, Character Forge, Universe.
+
+
+## Multiverse Worlds (James, Dec 23 3:10 PM EST)
+Each app/tool type is its own world inside the ONE Magic of AI app +
+installable PWA website (full parity, same account/credits/library;
+external tools are labeled launch portals from inside only).
+- **Multiverse Map** `/multiverse`: 12 studio worlds as planet cards
+  + 10 tool-world clusters, map/list toggle persisted, accessible
+  list equivalent, search/list in /tools unchanged.
+- **Studio world shells**: Nebula Songforge, Starframe Cinema,
+  Lunachapter Tales, Echo Orbit, Nebula Canvas pages open with a
+  step-in world header — procedural planet, "You are in X" breadcrumb,
+  Gody guide line, portal links carrying you to connected worlds.
+- **Procedural tool worlds**: every one of the 23,068 directory tools
+  gets a deterministic planet (seeded by name+category, no assets)
+  in its detail sheet with world stats (inside/launch, credit cost,
+  free basis, download/add-to-home, skill chips, in-app equivalent
+  world portal). Tool keeps its real name/attribution; framing ours.
+- Performance: inline SVG only, lazy by render, existing
+  prefers-reduced-motion CSS disables drift animation, no autoplay
+  audio, contrast-first copy. SW bumped for the release.
+- Roadmap: deeper 3D step-in per world (existing galaxy auto-scale
+  rule), server project graph so assets travel between worlds across
+  devices, per-world recent creations + inhabitants.
+
+
+## Dreamy galaxy design direction (James, Dec 23 3:12–3:13 PM EST)
+North star: magical, dreamy, unlike anything seen — lush cinematic
+family-animation wonder as Magic of AI's OWN signature look
+(cinematic gradient lighting, soft glow/rim light, rounded friendly
+shapes + epic galaxy scale, storybook world-entry cards, expressive
+original guides: realistic cinematic wizard Gody + original
+companions). Explicitly NOT copying any animation studio's
+characters, mascots, logos, fonts, castle/iconography, scenes or
+trade dress; no studio names anywhere in UI/copy (grep audit clean:
+Disney/DreamWorks/Pixar zero hits in app/components/lib).
+Shipped slice: Multiverse Map hero = glowing Magic of AI core sun
+with slow orbit rings + sparkles; studio world shells gain aurora
+veils, floating moon portals, sparkle accents; procedural planet
+art per world/tool; all motion slow + prefers-reduced-motion off;
+search/list always one tap; sign-in/pricing/legal keep clear trust
+framing. Roadmap: cursor star-trails, portal ripple transitions,
+creation starburst, gathering-stardust loaders, exploration stars,
+deeper 3D step-in with device-power auto-scale, optional ambient
+sound (muted default, user-enabled only).
+Parity: everything lives in the ONE Magic of AI app + installable
+PWA website — same routes/account/credits/library in browser and
+installed app; external tools are labeled launch portals from inside.

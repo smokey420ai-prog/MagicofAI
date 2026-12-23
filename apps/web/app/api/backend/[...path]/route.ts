@@ -38,7 +38,7 @@ const USER_PREFIXES = [
   "v1/ai-network/", // owner subpaths guarded below
   "v1/my-agents", "v1/my-assistants", "v1/my-memory", "v1/learning-sets", "v1/phone/",
   // Dec 22, 2026 fix-everything sweep: these frontend calls were 403
-  // through the proxy (Assistant Maker, MCP user page, storage reads).
+  // through the proxy (Companion Forge, MCP user page, storage reads).
   "mcp/catalog", "mcp/server", "storage/capacity", "storage/adapters",
   "storage/connectors",
   "v1/speech/", "v1/universe",

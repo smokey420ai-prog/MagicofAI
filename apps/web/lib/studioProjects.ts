@@ -1,7 +1,7 @@
 /* ============================================================
    Unified studio projects (Dec 23, 2026 mega-studio upgrade).
    One creation pipeline across Music / Video / Audiobook /
-   Audio Suite: assets made in one studio hand off to the next
+   Echo Orbit: assets made in one studio hand off to the next
    (song -> music video, story -> audiobook -> trailer,
    character -> voice -> avatar video). Projects + handoffs are
    kept on-device (localStorage) and labelled as such; finished
@@ -147,7 +147,7 @@ export const STUDIO_COSTS = {
 
 export const HONEST_LANES = {
   music:
-    "Free lane today: Magic of AI's in-app composition engine (real generated WAV — chords, melody, bass, drums) + Jamendo CC stock. It does not sing yet; lyrics are written, structured and saved, and can be spoken by Voice Studio (labelled spoken). Stronger neural song lanes unlock when their free keys are pasted into Vercel — until then, free official music tools are one tap away in the Tools directory (1-credit launcher).",
+    "Free lane today: Magic of AI's in-app composition engine (real generated WAV — chords, melody, bass, drums) + Jamendo CC stock. It does not sing yet; lyrics are written, structured and saved, and can be spoken by Starvoice Studio (labelled spoken). Stronger neural song lanes unlock when their free keys are pasted into Vercel — until then, free official music tools are one tap away in the Tools directory (1-credit launcher).",
   video:
     "Free lane today: real storyboard frames from the free image chain + a real animated video rendered in your browser (camera moves, captions, music/voice tracks, WebM export). Photoreal cinematic motion needs a GPU video model — no free lane is wired yet, so we never fake it: use the storyboard + browser render here, or launch a free official video tool from the directory.",
   audiobook:

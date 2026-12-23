@@ -188,11 +188,11 @@ export interface StudioJob {
 
 /**
  * RETIRED Dec 20, 2026 (NO DEMOS): simulated studio jobs are gone.
- * Real generation: AI Makers / Music Studio / TV & Movie makers.
+ * Real generation: AI Makers / Nebula Songforge / TV & Movie makers.
  */
 export async function createStudioJob(_type: string, _prompt: string): Promise<StudioJob> {
   throw new Error(
-    "Simulated studio jobs were retired — use the real AI Makers, Music Studio or TV & Movie makers."
+    "Simulated studio jobs were retired — use the real AI Makers, Nebula Songforge or TV & Movie makers."
   );
 }
 

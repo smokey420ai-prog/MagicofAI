@@ -3,7 +3,7 @@ import WorkbenchClient from "@/components/WorkbenchClient";
 
 export const metadata = { title: "Galaxy Workbench" };
 
-/* Galaxy Workbench + Harmony Router (Dec 23, 2026): writing canvas,
+/* Galaxy Workbench + Dreamweave Router (Dec 23, 2026): writing canvas,
    slide deck, data charts, study deck, campaign kit, code playground,
    accessibility pack and templates — plus the universal dream router
    that chains every studio/tool in harmony. One Magic of AI. */

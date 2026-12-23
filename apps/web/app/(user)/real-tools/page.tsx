@@ -1,5 +1,5 @@
 "use client";
-/* Real Tools (Dec 23, 2026): working in-app equivalents for cataloged
+/* Wonder Tools (Dec 23, 2026): working in-app equivalents for cataloged
  * generic capabilities (summarize, subtitles, grammar, prompt
  * optimizer, background remover, study mode, AI calendar, video
  * generator storyboard, make-song/tattoo briefs, PDF reader).
@@ -16,14 +16,14 @@ import { summarizeText, makeSubtitles, grammarCheck, optimizePrompt,
 
 const TOOLS = [
   ["summarize", "📝 Text & Article Summarizer", "Extractive summary — picks the key sentences from your text. For AI-written summaries use Gody."],
-  ["subtitles", "🎬 Subtitles Generator", "One line per subtitle → downloadable .srt / .vtt for your own videos. Pair with Voice Studio transcription."],
+  ["subtitles", "🎬 Subtitles Generator", "One line per subtitle → downloadable .srt / .vtt for your own videos. Pair with Starvoice Studio transcription."],
   ["grammar", "✍️ Grammar & Clarity Checker", "Rule-based fixes (repeats, spacing, capitalization). Deeper checks: Creator Tools → LanguageTool."],
   ["prompt", "🎯 Prompt Optimizer", "Turns a rough idea into a structured prompt for Gody and the makers."],
   ["background", "🖼️ Background Remover", "Removes a solid corner-color background → transparent PNG. Best on plain backgrounds; own/licensed photos only."],
   ["study", "🎓 Study Mode Flashcards", "Paste notes (Term: definition lines work best) → flashcards you can flip through."],
   ["calendar", "📅 AI Calendar Planner", "Task list → scheduled blocks as a .ics file for your calendar app."],
-  ["storyboard", "🎥 Video Generator Storyboard", "Idea + length → shot list with prompt seeds for Video Studio and image makers."],
-  ["briefs", "🎵 Song & Tattoo Brief Builder", "Structured briefs to paste into Music Studio or image makers. Design ideas only."],
+  ["storyboard", "🎥 Video Generator Storyboard", "Idea + length → shot list with prompt seeds for Starframe Cinema and image makers."],
+  ["briefs", "🎵 Song & Tattoo Brief Builder", "Structured briefs to paste into Nebula Songforge or image makers. Design ideas only."],
   ["reader", "📄 PDF & Text Reader", "Reads your PDF/text file in-browser: stats + summary. Scanned PDFs may extract little — labeled honestly."],
   ["styled", "🔤 Styled Text & Tattoo Lettering", "Your words in script/gothic/poster styles → transparent PNG. System fonts only; design ideas only, talk to a licensed artist before anything permanent."],
   ["keywords", "🏷️ Keyword & Hashtag Builder", "Topic or post text → ranked keywords and hashtags for posts and listings. Built into Magic of AI."],
@@ -64,7 +64,7 @@ export default function RealToolsPage() {
     setCharging(false);
     if (r.live && r.data?.ok) {
       setChargeMsg(r.data.credits_charged > 0
-        ? "1 credit charged for this Real Tool run."
+        ? "1 credit charged for this Wonder Tool run."
         : "Owner/free: 0 credits charged.");
       return true;
     }
@@ -100,7 +100,7 @@ export default function RealToolsPage() {
     else if (tool === "regex") setOut(testRegex(extra, input));
     else if (tool === "csvjson") setOut(csvJsonConvert(input));
     else if (tool === "briefs") setOut(
-      `SONG BRIEF\nTheme: ${input}\nMood/genre: ${extra || "uplifting cosmic pop"}\nStructure: intro → verse → chorus → verse → chorus → bridge → final chorus\nPaste into Music Studio; generated WAV, no singing claimed.\n\nTATTOO DESIGN BRIEF\nIdea: ${input}\nStyle/placement: ${extra || "fine-line, forearm"}\nAsk image makers for: clean line art, black on white, tattoo flash sheet, no text.\nDesign ideas only — talk to a licensed artist before anything permanent.`);
+      `SONG BRIEF\nTheme: ${input}\nMood/genre: ${extra || "uplifting cosmic pop"}\nStructure: intro → verse → chorus → verse → chorus → bridge → final chorus\nPaste into Nebula Songforge; generated WAV, no singing claimed.\n\nTATTOO DESIGN BRIEF\nIdea: ${input}\nStyle/placement: ${extra || "fine-line, forearm"}\nAsk image makers for: clean line art, black on white, tattoo flash sheet, no text.\nDesign ideas only — talk to a licensed artist before anything permanent.`);
   }
 
   async function removeBg() {
@@ -169,12 +169,12 @@ export default function RealToolsPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6 pb-28">
-      <h1 className="text-3xl font-bold">🧰 Real Tools</h1>
+      <h1 className="text-3xl font-bold">🧰 Wonder Tools</h1>
       <p className="mt-2 opacity-80">Working tools built into Magic of AI — they run in your browser on your own
         text and files. Every run costs 1 credit (owner free forever; empty/failed runs
         are never charged; browsing this page is free). Cataloged third-party names stay honestly labeled in the tool catalog;
         these are the real in-app equivalents. More: <Link className="underline" href="/tools">Creator Tools</Link>,{" "}
-        <Link className="underline" href="/media-editor">Media Editor</Link>, <Link className="underline" href="/search">AI Search</Link>,{" "}
+        <Link className="underline" href="/media-editor">Starcut Editor</Link>, <Link className="underline" href="/search">AI Search</Link>,{" "}
         <Link className="underline" href="/assistant">Ask Gody</Link>.</p>
       <div className="mt-5 flex flex-wrap gap-2">
         {TOOLS.map(([id, label]) => (

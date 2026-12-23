@@ -1,4 +1,4 @@
-/* Real Tools (Dec 23, 2026): deterministic in-app equivalents for
+/* Wonder Tools (Dec 23, 2026): deterministic in-app equivalents for
  * cataloged generic capabilities. These run for real in the browser —
  * no third-party service is claimed or called. Honest limits are
  * labeled in the UI (extractive summary, basic grammar rules,
@@ -91,7 +91,7 @@ export function makeIcs(tasks: string[], dateISO: string, startHour = 9, minutes
     `DTEND:${fmt(startHour * 60 + (i + 1) * minutesEach)}`,
     `SUMMARY:${t.replace(/[,;\\]/g, " ")}`, "END:VEVENT",
   ].join("\r\n"));
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magic of AI//Real Tools//EN", ...events, "END:VCALENDAR"].join("\r\n") + "\r\n";
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magic of AI//Wonder Tools//EN", ...events, "END:VCALENDAR"].join("\r\n") + "\r\n";
 }
 
 export function makeStoryboard(idea: string, seconds = 30): string {
@@ -105,7 +105,7 @@ export function makeStoryboard(idea: string, seconds = 30): string {
   return [`Storyboard: ${g} (${seconds}s, ${shots} shots, ~${per}s each)`,
     ...Array.from({ length: shots }, (_, i) =>
       `Shot ${i + 1} (${(i * seconds / shots).toFixed(0)}s): ${beats[Math.min(i, beats.length - 1)]}. Prompt seed: "${g}", cinematic galaxy light, consistent characters.`),
-    "Next: paste a shot prompt into Video Studio / image makers; keep character descriptions identical across shots."].join("\n");
+    "Next: paste a shot prompt into Starframe Cinema / image makers; keep character descriptions identical across shots."].join("\n");
 }
 
 export function textStats(text: string): string {

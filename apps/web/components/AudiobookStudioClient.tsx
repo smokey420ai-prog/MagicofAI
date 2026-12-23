@@ -1,6 +1,6 @@
 "use client";
 /**
- * Audiobook Studio — upgraded Dec 23, 2026 (James: "audio book part
+ * Lunachapter Tales — upgraded Dec 23, 2026 (James: "audio book part
  * like Okudu", upgrade in place). Okudu researched: personalized AI
  * stories chapter-by-chapter, genre/topic/characters, choices at
  * chapter end, narration with word-by-word highlighting, narrator
@@ -320,7 +320,7 @@ export default function AudiobookStudioClient() {
             <h2 className="font-bold text-white">🎭 Voice cast</h2>
             <p className="mt-1 text-xs text-slate-400">
               Browser voices always work. Own-voice cloning needs your consent + a connected cloning lane in
-              <Link className="underline" href="/voice"> Voice Studio</Link> — never faked.
+              <Link className="underline" href="/voice"> Starvoice Studio</Link> — never faked.
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {cast.map((c, i) => (

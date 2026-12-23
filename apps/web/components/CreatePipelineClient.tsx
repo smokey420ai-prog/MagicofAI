@@ -63,7 +63,7 @@ export default function CreatePipelineClient() {
         <span className="badge badge-violet">estimate ≈{pipeline.total} credits base · owner free</span>
       </div>
       <p className="mt-1 text-sm text-slate-400">
-        Music, Video, Audiobook and Audio Suite are one pipeline now: assets hand off between studios,
+        Music, Video, Audiobook and Echo Orbit are one pipeline now: assets hand off between studios,
         credits are estimated before you spend and charged only on real success (tier discounts apply).
         Prefer talking? <Link className="underline" href="/my-realm">My Realm</Link> team can run this plan with your approval.
       </p>

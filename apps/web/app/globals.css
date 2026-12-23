@@ -925,3 +925,43 @@ html.splash-seen .initial-splash{display:none!important}
  .dragon-loading-title{font-size:2.15rem}
 }
 @media (prefers-reduced-motion:reduce){.dragon-loading-flight{animation:none!important}}
+
+
+/* ---- Dreamy Galaxy Worlds (Dec 23, 2026) ----
+   Original Magic of AI art direction: cinematic family-animation
+   wonder, soft rim light, rounded friendly shapes + epic galaxy
+   scale. No copied studio characters/iconography/trade dress.
+   All motion is slow and disabled by the reduced-motion rules. */
+.dreamy-aurora {
+  background:
+    radial-gradient(60% 90% at 15% 0%, rgba(167,139,250,.28), transparent 60%),
+    radial-gradient(50% 80% at 85% 10%, rgba(244,114,182,.20), transparent 60%),
+    radial-gradient(70% 100% at 50% 115%, rgba(34,211,238,.16), transparent 65%);
+  animation: dreamy-aurora-shift 16s ease-in-out infinite alternate;
+}
+@keyframes dreamy-aurora-shift {
+  from { opacity: .65; transform: translateY(-2%) scale(1); }
+  to { opacity: 1; transform: translateY(2%) scale(1.05); }
+}
+.dreamy-moon { animation: float-slow 7s ease-in-out infinite; box-shadow: 0 0 18px rgba(167,139,250,.25); }
+.dreamy-moon:nth-child(2n) { animation-delay: -2.5s; }
+.dreamy-moon:nth-child(3n) { animation-delay: -4.5s; }
+.dreamy-sparkle {
+  color: #fde68a; font-size: 22px; text-shadow: 0 0 14px rgba(253,230,138,.9);
+  animation: twinkle 2.8s ease-in-out infinite;
+}
+.dreamy-sun {
+  border-radius: 9999px;
+  box-shadow: 0 0 60px rgba(251,191,36,.45), 0 0 140px rgba(167,139,250,.40);
+  animation: pulse-glow 6s ease-in-out infinite;
+}
+.dreamy-orbit {
+  border: 1px dashed rgba(196,181,253,.35); border-radius: 9999px;
+  animation: dreamy-orbit-spin 90s linear infinite;
+}
+@keyframes dreamy-orbit-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .dreamy-aurora, .dreamy-moon, .dreamy-sparkle, .dreamy-sun, .dreamy-orbit {
+    animation: none !important;
+  }
+}
