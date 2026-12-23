@@ -1,7 +1,7 @@
 import RigBuilderClient from "@/components/RigBuilderClient";
 import TierGate from "@/components/TierGate";
 
-export const metadata = { title: "Rig Builder — Magic of AI" };
+export const metadata = { title: "Rig Builder — Magic of AI Multiverse" };
 
 /** Rig Builder — labelled estimates only (V4 §21.8/§47.8). */
 export default function RigBuilderPage() {

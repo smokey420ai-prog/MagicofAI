@@ -322,7 +322,7 @@ export default function WorkforceClient() {
         name: "Idea Agent",
         role_key: "__idea_agent_pending__",
         description:
-          "Researches and ranks new ideas for Magic of AI — features, makers, growth — and pitches them above with effort, impact, risk and sources.",
+          "Researches and ranks new ideas for Magic of AI Multiverse — features, makers, growth — and pitches them above with effort, impact, risk and sources.",
         status: "setup",
         ongoing_duty: "Pitch ranked ideas for your approval; build only what you approve.",
         queued: ideas.length,
@@ -678,7 +678,7 @@ export default function WorkforceClient() {
       {/* Ideas from the Idea Agent */}
       <Card
         title="💡 Ideas from your Idea Agent"
-        sub="Ranked ideas for Magic of AI. Approve = build it (only that idea); Reject = discard it."
+        sub="Ranked ideas for Magic of AI Multiverse. Approve = build it (only that idea); Reject = discard it."
         action={
           ideas.length > 0 ? (
             <span className="badge badge-violet">{ideas.length} waiting</span>

@@ -153,7 +153,7 @@ export default function AudioSuiteClient({ initialTab = "voice" }: { initialTab?
   const [busy, setBusy] = useState("");
 
   // Voice
-  const [ttsText, setTtsText] = useState("Welcome to Magic of AI — your galaxy of creation.");
+  const [ttsText, setTtsText] = useState("Welcome to Magic of AI Multiverse — your galaxy of creation.");
   const [ttsPitch, setTtsPitch] = useState(1);
   const [ttsRate, setTtsRate] = useState(1);
   const [ttsUrl, setTtsUrl] = useState("");

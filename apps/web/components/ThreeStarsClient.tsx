@@ -6,7 +6,7 @@
  * secret: never on the map, search, sitemap or any API. Clues are
  * scattered across planets/characters/quests with per-user variants
  * and progressive free hints (accessibility alternatives included).
- * Star of Creation: design your own app → build it in Magic of AI →
+ * Star of Creation: design your own app → build it in Magic of AI Multiverse →
  * publish/monetize 90/10 → market it → earn first genuine VERIFIED
  * net profit (ledger-checked server-side; self-purchases/refunds/
  * self-reported revenue never count; no profit guaranteed).
@@ -28,7 +28,7 @@ const STARS: StarDef[] = [
     stages: [
       "Find the hidden moon and pass the Keeper's riddle",
       "Design your own app — original idea, originality check, mentor review",
-      "Build it in Magic of AI (App Builder + studios + your agent team help)",
+      "Build it in Magic of AI Multiverse (App Builder + studios + your agent team help)",
       "Publish & monetize under creator 90/10 terms (you keep 90%)",
       "Market it — promo kit, showcase planet, launch quest for players",
       "Earn your FIRST genuine verified net profit (real sales, ledger-checked)",

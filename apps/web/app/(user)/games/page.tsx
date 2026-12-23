@@ -1,7 +1,7 @@
 import GameMakerClient from "@/components/GameMakerClient";
 import TierGate from "@/components/TierGate";
 
-export const metadata = { title: "Game Maker — Magic of AI" };
+export const metadata = { title: "Game Maker — Magic of AI Multiverse" };
 
 /** Game Maker — playable prototype + building-games doctrine (Grok skill cluster). */
 export default function GamesPage() {

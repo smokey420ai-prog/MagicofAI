@@ -89,7 +89,7 @@ export default function ServiceWorkerRegister() {
       className="fixed inset-x-3 bottom-3 z-[100] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-fuchsia-400/40 bg-[#14102e]/95 px-4 py-3 shadow-2xl backdrop-blur"
     >
       <p className="text-sm text-white">
-        ✨ New version of Magic of AI is ready
+        ✨ New version of Magic of AI Multiverse is ready
       </p>
       <button
         type="button"

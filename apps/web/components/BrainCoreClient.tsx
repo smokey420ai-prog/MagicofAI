@@ -166,7 +166,7 @@
  *        logging of every access/change, secret protection, rate
  *        limiting, intrusion flags, health monitoring, license
  *        headers/notices, watermarking on generated artifacts (images,
- *        audio, video, documents) identifying them as Magic of AI
+ *        audio, video, documents) identifying them as Magic of AI Multiverse
  *        outputs, license terms enforcement, detection/logging of
  *        unauthorized copying attempts (bulk exports, unusual
  *        downloads). HONEST LIMIT, stated plainly in the panel: no
@@ -197,7 +197,7 @@
  *        Every publish is logged (what, where, when, by whom, with a
  *        copy) and is reversible where the platform allows.
  *     54. App Connector — automatically connects and links apps to
- *        Magic of AI: discovers apps/services from the KeyForge
+ *        Magic of AI Multiverse: discovers apps/services from the KeyForge
  *        catalog (20+ integrations) and the connected-services list,
  *        proposes connections, and links them. Auto-links where an
  *        authorized connection already exists; for a new app it
@@ -1315,7 +1315,7 @@ function SecurityCopyrightSection() {
         enforcement everywhere, audit logging of every access and change, secret protection,
         rate limiting, intrusion flags, health monitoring. Copyright: license headers and
         notices, watermarking on generated artifacts (images, audio, video, documents)
-        identifying them as Magic of AI outputs, license terms enforcement, and
+        identifying them as Magic of AI Multiverse outputs, license terms enforcement, and
         detection/logging of unauthorized copying attempts (bulk exports, unusual downloads).
       </p>
       <p className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
@@ -1338,7 +1338,7 @@ function SecurityCopyrightSection() {
 
 /**
  * App Connector Core (#54) — the panel section for the core that
- * automatically connects and links apps to Magic of AI. Static
+ * automatically connects and links apps to Magic of AI Multiverse. Static
  * explainer only: there is no dedicated GET endpoint for this core in
  * the contract — per-task evidence (discovered + proposed + linked +
  * needs_authorization lists) is returned on the task detail
@@ -1352,7 +1352,7 @@ function AppConnectorSection() {
     <Card className="mt-3 !border-cyan-400/40">
       <p className="font-semibold text-white">🔗 App Connector — core #54</p>
       <p className="mt-1 text-sm text-slate-400">
-        Automatically connects and links apps to Magic of AI. It discovers apps and services
+        Automatically connects and links apps to Magic of AI Multiverse. It discovers apps and services
         from the KeyForge catalog (20+ integrations) and the connected-services list, proposes
         connections, and links them. Where an authorized connection already exists it links
         automatically; for a new app it prepares everything and takes you through that app&apos;s
@@ -4105,7 +4105,7 @@ export default function BrainCoreClient() {
         <div className="min-w-0 flex-1">
           <h1 className="page-title">🧠 Brain Core</h1>
           <p className="page-sub">
-            The brain of Magic of AI — three coding engines and fifty cores working together as
+            The brain of Magic of AI Multiverse — three coding engines and fifty cores working together as
             one entire brain, producing working code with agents and AI assistance through it.
             Owner-only, enforced server-side.
           </p>

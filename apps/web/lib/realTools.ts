@@ -91,7 +91,7 @@ export function makeIcs(tasks: string[], dateISO: string, startHour = 9, minutes
     `DTEND:${fmt(startHour * 60 + (i + 1) * minutesEach)}`,
     `SUMMARY:${t.replace(/[,;\\]/g, " ")}`, "END:VEVENT",
   ].join("\r\n"));
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magic of AI//Wonder Tools//EN", ...events, "END:VCALENDAR"].join("\r\n") + "\r\n";
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magic of AI Multiverse//Wonder Tools//EN", ...events, "END:VCALENDAR"].join("\r\n") + "\r\n";
 }
 
 export function makeStoryboard(idea: string, seconds = 30): string {
@@ -155,7 +155,7 @@ export const STYLED_TEXT_STYLES = [
 
 /* Deep integration Dec 23, 2026 — Phase 2 own functions + Phase 3
  * open-source-style utility ports, all original code written for
- * Magic of AI (no third-party code copied; classic utility functions
+ * Magic of AI Multiverse (no third-party code copied; classic utility functions
  * rebuilt from scratch). Run in-browser on the user's own text. */
 
 // Phase 2 (ours): keyword + hashtag builder for posts/listings.

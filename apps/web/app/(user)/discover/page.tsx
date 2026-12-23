@@ -112,8 +112,8 @@ export default function DiscoverPage() {
                       {p.liked_by_me ? "❤️" : "🤍"} {p.likes_count} · 💬 {p.comments_count}
                     </button>
                     <ShareButton label="Share" className="btn-ghost btn-sm" url={`${APP_URL}/discover`}
-                      title={`Magic of AI — post by ${author}`}
-                      text={`${p.body} — made with Magic of AI. 7-day free trial with 15,000 credits:`} />
+                      title={`Magic of AI Multiverse — post by ${author}`}
+                      text={`${p.body} — made with Magic of AI Multiverse. 7-day free trial with 15,000 credits:`} />
                   </div>
                 </Card>
               );

@@ -89,7 +89,7 @@ export default function TradingClient() {
       <div className="rounded-xl border border-amber-400/30 bg-amber-400/[0.07] p-4">
         <p className="text-sm font-semibold text-amber-200">⚠️ Research + paper trading only — no real money, no live orders</p>
         <p className="mt-1 text-sm text-slate-300">
-          Model outputs are research, not guaranteed predictions. Magic of AI is not an investment
+          Model outputs are research, not guaranteed predictions. Magic of AI Multiverse is not an investment
           adviser. Live trading (if ever enabled) needs a separate owner opt-in, a supported exchange
           API, trade-only keys with withdrawals disabled, position/risk limits and a kill switch.
         </p>

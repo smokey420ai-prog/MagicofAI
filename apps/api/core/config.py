@@ -16,7 +16,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    APP_NAME: str = "Magic of AI API"
+    APP_NAME: str = "Magic of AI Multiverse API"
     # Fail-closed default: an unset ENV is production, never dev.
     # Local development must opt in explicitly (ENV=dev|local|test in
     # the environment or .env). Demo/header auth and Stripe mocks are

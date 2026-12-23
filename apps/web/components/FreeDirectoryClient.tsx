@@ -1,7 +1,7 @@
 "use client";
 
 /** Free AI tools directory — deep integration + skills in ONE version
- * of Magic of AI (Dec 23, 2026). Browsing free; every action inside
+ * of Magic of AI Multiverse (Dec 23, 2026). Browsing free; every action inside
  * costs credits (open-inside/launch/download handoff 1 credit for
  * the launcher/inside experience — external tool free at its
  * official site, disclosed at the button). Owner always 0. Charge
@@ -78,7 +78,7 @@ interface ExhaustedDetail extends Partial<PlanetAllowance> {
 
 const EMBED_OK = /^https:\/\/[a-z0-9-]+\.hf\.space\/?$/;
 const DISCLOSURE =
-  "1 credit pays for the Magic of AI launcher / inside experience. " +
+  "1 credit pays for the Magic of AI Multiverse launcher / inside experience. " +
   "The external tool itself is free at its official site — you may go " +
   "there directly. The credit does not buy the third-party tool, its " +
   "premium features, or the download itself. Owner: free forever.";
@@ -146,8 +146,8 @@ function godyGuide(t: DirTool, galaxy: string) {
                     ? "a merchant-star realm — know who it's for before you make anything, and measure what actually lands"
                     : `a ${galaxy.toLowerCase()} realm — try the smallest real task first and see how this world answers`;
   const portal = t.runs_inside
-    ? "This planet runs right here inside Magic of AI, so you never leave the multiverse."
-    : "This planet is a launch portal: the tool lives on its maker's official site under its real name, free there — Magic of AI just opens the gate for you.";
+    ? "This planet runs right here inside Magic of AI Multiverse, so you never leave the multiverse."
+    : "This planet is a launch portal: the tool lives on its maker's official site under its real name, free there — Magic of AI Multiverse just opens the gate for you.";
   return `🧙 Gody: “Welcome to ${t.name} Planet, traveler — ${realm}. ${portal}”`;
 }
 
@@ -270,7 +270,7 @@ export default function FreeDirectoryClient() {
     if (r.live && r.data?.ok) {
       if (r.data.library) setLibrary(r.data.library);
       setNotice(r.data.credits_charged > 0
-        ? `1 credit charged for the Magic of AI ${action === "open_inside" ? "inside experience" : "launcher handoff"} — ${t.name} itself is free at its official site.`
+        ? `1 credit charged for the Magic of AI Multiverse ${action === "open_inside" ? "inside experience" : "launcher handoff"} — ${t.name} itself is free at its official site.`
         : `Owner/free: 0 credits charged for ${t.name}.`);
       void loadAllowance();
       return true;
@@ -519,7 +519,7 @@ export default function FreeDirectoryClient() {
       <li key={t.url}>
         <button type="button"
           className="group flex min-h-[44px] w-full items-center gap-3 rounded-2xl border border-white/10 bg-black/40 p-3 text-left backdrop-blur motion-safe:transition hover:border-violet-300/50 hover:bg-violet-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300"
-          aria-label={`Step into ${t.name} Planet — ${t.runs_inside ? "runs inside Magic of AI" : "launch portal to its official site"}; looking is free, launching costs 1 credit (owner free)`}
+          aria-label={`Step into ${t.name} Planet — ${t.runs_inside ? "runs inside Magic of AI Multiverse" : "launch portal to its official site"}; looking is free, launching costs 1 credit (owner free)`}
           onClick={() => void openSheet(t)}>
           <span className="shrink-0 motion-safe:transition motion-safe:group-hover:scale-110">
             <PlanetVisual seed={t.name + t.category} size={58}
@@ -561,7 +561,7 @@ export default function FreeDirectoryClient() {
             <div className="flex items-start justify-between gap-2">
               <span className="font-semibold text-white">{t.name}</span>
               <span className={`badge shrink-0 ${t.runs_inside ? "badge-green" : "badge-violet"}`}>
-                {t.runs_inside ? "▶ Runs in Magic of AI" : "External free tool"}
+                {t.runs_inside ? "▶ Runs in Magic of AI Multiverse" : "External free tool"}
               </span>
             </div>
             <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-violet-300/80">
@@ -599,7 +599,7 @@ export default function FreeDirectoryClient() {
           </button>
         </div>
         <Link className="mt-1.5 inline-block text-xs text-violet-300 underline" href={t.equivalent}>
-          ✨ Or visit the in-app equivalent planet in Magic of AI →
+          ✨ Or visit the in-app equivalent planet in Magic of AI Multiverse →
         </Link>
       </li>
     );
@@ -608,7 +608,7 @@ export default function FreeDirectoryClient() {
   return (
     <section className="galaxy-panel p-5">
       <h2 className="font-bold text-white">
-        🌐 Free AI tools — {TOTAL_FREE_TOOLS_LABEL} in one Magic of AI
+        🌐 Free AI tools — {TOTAL_FREE_TOOLS_LABEL} in one Magic of AI Multiverse
       </h2>
       <p className="mt-0.5 text-xs text-slate-400">
         One app, honest badges:{" "}
@@ -618,9 +618,9 @@ export default function FreeDirectoryClient() {
         ({(meta?.in_app_tools ?? 428).toLocaleString("en-US")} ours +{" "}
         {(meta?.embedded_verified ?? 186).toLocaleString("en-US")} embedded-verified free apps), and{" "}
         {(meta?.external_only ?? count).toLocaleString("en-US")} verified external free tools.
-        Browsing and searching cards is free. Every action inside Magic of AI costs credits:
+        Browsing and searching cards is free. Every action inside Magic of AI Multiverse costs credits:
         open-inside / launch / download handoff = <b className="text-slate-200">1 credit</b> for the
-        Magic of AI launcher/inside experience — the external tool itself is free at its official
+        Magic of AI Multiverse launcher/inside experience — the external tool itself is free at its official
         site and you may go there directly. Owner always free. Stepping into a new planet
         counts toward your monthly planet allowance (revisits and favorites never count
         again); credit-paid actions inside planets never need owner approval. Paid-only, dead and adult tools
@@ -700,11 +700,11 @@ export default function FreeDirectoryClient() {
           install/download page, web tools can be added to your home screen.
         </p>
         {installed ? (
-          <span className="badge badge-green">✓ Magic of AI installed</span>
+          <span className="badge badge-green">✓ Magic of AI Multiverse installed</span>
         ) : installPrompt ? (
           <button className="btn-primary min-h-[44px] px-4 text-sm font-bold"
             onClick={() => { (installPrompt as unknown as { prompt: () => void }).prompt(); }}>
-            ⬇ Install Magic of AI
+            ⬇ Install Magic of AI Multiverse
           </button>
         ) : (
           <span className="text-[11px] text-slate-400">
@@ -747,7 +747,7 @@ export default function FreeDirectoryClient() {
         <div className="mt-4">
           <p className="text-sm font-semibold text-white">🎒 Collections by goal</p>
           <p className="mt-0.5 text-xs text-slate-400">
-            Curated bundles mixing Magic of AI in-app steps with directory tools.
+            Curated bundles mixing Magic of AI Multiverse in-app steps with directory tools.
             Browsing/saving free; launching costs 1 credit, in-app work credits on success.
           </p>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -756,7 +756,7 @@ export default function FreeDirectoryClient() {
                 <p className="font-semibold text-white">{col.name}</p>
                 <p className="text-xs text-slate-400">{col.goal} · {col.skill_labels.join(" · ")}</p>
                 <p className="mt-1 text-[11px] text-slate-500">
-                  In Magic of AI: {col.in_app.map((p) => (
+                  In Magic of AI Multiverse: {col.in_app.map((p) => (
                     <Link key={p} href={p} className="mr-2 text-violet-300 underline">{p}</Link>
                   ))}
                 </p>
@@ -806,7 +806,7 @@ export default function FreeDirectoryClient() {
           lockedResetDate ?? allowance?.reset_date);
         const statChips = [
           sheet.runs_inside
-            ? "▶ Runs inside Magic of AI"
+            ? "▶ Runs inside Magic of AI Multiverse"
             : "🚀 Launch portal to the official site",
           `Free basis: ${meta?.free_basis_labels[sheet.free_basis] ?? sheet.free_basis}`,
           `Source: ${meta?.source_labels[sheet.source] ?? sheet.source}`,
@@ -821,7 +821,7 @@ export default function FreeDirectoryClient() {
         return (
         <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-4"
           role="dialog" aria-modal="true"
-          aria-label={`${sheet.name} Planet — ${sheet.runs_inside ? "runs inside Magic of AI" : "launch portal to its official site"}. Looking around is free; launching costs 1 credit (owner free). Press Escape to step back out.`}
+          aria-label={`${sheet.name} Planet — ${sheet.runs_inside ? "runs inside Magic of AI Multiverse" : "launch portal to its official site"}. Looking around is free; launching costs 1 credit (owner free). Press Escape to step back out.`}
           onClick={closeSheet}>
           <div key={sheet.url} ref={sheetRef}
             className="epic-rise relative h-[100dvh] w-full max-w-2xl overflow-y-auto border border-violet-400/30 shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-[2rem]"
@@ -876,7 +876,7 @@ export default function FreeDirectoryClient() {
                 </h3>
                 <p className="mt-1 text-xs font-semibold text-slate-300">
                   {sheet.name} — {sheet.runs_inside
-                    ? "the maker's free app, running inside Magic of AI with attribution"
+                    ? "the maker's free app, running inside Magic of AI Multiverse with attribution"
                     : "an external free tool by its maker; this planet is your launch portal to its official site"}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">{sheet.description}</p>
@@ -970,7 +970,7 @@ export default function FreeDirectoryClient() {
             <p className="mt-0.5 text-[11px] text-slate-400">
               {sheetLocked
                 ? "🔒 Portals are locked while your planet allowance is used up — preview and cast talk above stay free, and revisits/favorites still work. Upgrade or wait for the reset to open portals again."
-                : `Every portal below is a 1-credit Magic of AI handoff (owner free), charged only on a successful open/launch — ${sheet.name} itself stays free at its official site.`}
+                : `Every portal below is a 1-credit Magic of AI Multiverse handoff (owner free), charged only on a successful open/launch — ${sheet.name} itself stays free at its official site.`}
             </p>
             <div className="mt-2.5 space-y-2">
               {sheet.runs_inside && sheet.embed_url && (
@@ -978,7 +978,7 @@ export default function FreeDirectoryClient() {
                   disabled={sheetLocked}
                   aria-label={sheetLocked ? `Portal locked: planet allowance used up. Open inside ${sheet.name} unlocks after upgrade or allowance reset.` : undefined}
                   onClick={() => { openViewer({ name: sheet.name, embed_url: sheet.embed_url, url: sheet.url, key: newKey("open_inside") }); setSheet(null); }}>
-                  ▶ Portal: Open inside Magic of AI — 1 credit{sheetLocked ? " · 🔒 locked (allowance used up)" : ""}
+                  ▶ Portal: Open inside Magic of AI Multiverse — 1 credit{sheetLocked ? " · 🔒 locked (allowance used up)" : ""}
                   <span className="block text-[11px] font-normal opacity-80">Maker&apos;s free app in the in-app viewer; charged only when it loads</span>
                 </button>
               )}
@@ -995,27 +995,27 @@ export default function FreeDirectoryClient() {
                   aria-label={sheetLocked ? `Portal locked: planet allowance used up. Downloading ${sheet.name} unlocks after upgrade or allowance reset.` : undefined}
                   onClick={() => void launchExternal(sheet, "download")}>
                   ⬇ Portal: {sheet.download_label || "Download / get the app"} — 1 credit ↗{sheetLocked ? " · 🔒 locked (allowance used up)" : ""}
-                  <span className="block text-[11px] font-normal opacity-80">Official page only — downloads are never hosted by Magic of AI; credit is for the launcher, not the download</span>
+                  <span className="block text-[11px] font-normal opacity-80">Official page only — downloads are never hosted by Magic of AI Multiverse; credit is for the launcher, not the download</span>
                 </button>
               )}
               {!sheetLocked && sheet.add_to_home && (
                 <p className="rounded-xl border border-white/10 bg-black/30 p-3 text-xs text-slate-300">
                   📱 <span className="font-semibold text-white">Put it on your phone:</span> launch it,
                   then browser menu → <span className="text-white">Add to Home screen</span>. Or keep
-                  everything in one place with the Magic of AI install button above and ★ Save here.
+                  everything in one place with the Magic of AI Multiverse install button above and ★ Save here.
                 </p>
               )}
               {sheetLocked ? (
                 <button type="button" disabled
                   className="btn-ghost min-h-[52px] block w-full cursor-not-allowed px-4 py-3 text-left text-sm font-semibold opacity-50"
                   aria-label="Portal locked: planet allowance used up. The in-app equivalent planet unlocks after upgrade or allowance reset.">
-                  ✨ Portal: In-app equivalent planet in Magic of AI · 🔒 locked (allowance used up)
+                  ✨ Portal: In-app equivalent planet in Magic of AI Multiverse · 🔒 locked (allowance used up)
                   <span className="block text-[11px] font-normal opacity-80">Preview and cast talk stay free; revisits and favorites still work</span>
                 </button>
               ) : (
                 <Link className="btn-ghost min-h-[52px] block w-full px-4 py-3 text-left text-sm font-semibold"
                   href={sheet.equivalent} onClick={() => setSheet(null)}>
-                  ✨ Portal: In-app equivalent planet in Magic of AI →
+                  ✨ Portal: In-app equivalent planet in Magic of AI Multiverse →
                   <span className="block text-[11px] font-normal opacity-80">Do it without leaving the multiverse — credits only on real success, owner free</span>
                 </Link>
               )}
@@ -1077,7 +1077,7 @@ export default function FreeDirectoryClient() {
       {viewer && (
         <div className="mt-4 rounded-xl border border-emerald-400/30 bg-black/40 p-3" role="region" aria-label={`Embedded tool viewer: ${viewer.name}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-semibold text-white">▶ {viewer.name} — running inside Magic of AI</p>
+            <p className="text-sm font-semibold text-white">▶ {viewer.name} — running inside Magic of AI Multiverse</p>
             <div className="flex flex-wrap gap-2">
               <a className="btn-ghost btn-sm" href={viewer.url} target="_blank" rel="noopener noreferrer">
                 Official page (free there) ↗
@@ -1092,7 +1092,7 @@ export default function FreeDirectoryClient() {
           </div>
           <p className="mt-0.5 text-[11px] text-slate-500">
             Free app by its maker on Hugging Face Spaces, embedded with attribution.
-            Opening it inside costs 1 credit for the Magic of AI inside experience,
+            Opening it inside costs 1 credit for the Magic of AI Multiverse inside experience,
             charged only when it loads (owner free); it is free at the official page.
             If it stays blank, the maker may be waking up or blocking embeds — no
             charge, use Official page instead. Nothing is faked.
@@ -1151,7 +1151,7 @@ export default function FreeDirectoryClient() {
                     </span>
                   ) : (
                     <Link className="mt-1 inline-block text-violet-300 underline" href={st.surface}>
-                      {st.kind === "embedded_free" ? "▶ Run inside Magic of AI · 1 credit" : "Open in Magic of AI →"}
+                      {st.kind === "embedded_free" ? "▶ Run inside Magic of AI Multiverse · 1 credit" : "Open in Magic of AI Multiverse →"}
                     </Link>
                   )}
                 </li>))}
@@ -1171,7 +1171,7 @@ export default function FreeDirectoryClient() {
                 }}>⬇ Download checklist</button>
                 <button className="btn-ghost btn-sm" onClick={() => {
                   const text = plan.export_checklist ?? "";
-                  if (navigator.share) void navigator.share({ title: "Magic of AI workflow", text });
+                  if (navigator.share) void navigator.share({ title: "Magic of AI Multiverse workflow", text });
                   else void navigator.clipboard?.writeText(text);
                 }}>↗ Share plan</button>
               </div>
@@ -1247,7 +1247,7 @@ export default function FreeDirectoryClient() {
         <select className="input" value={tier} aria-label="Runs inside or external"
           onChange={(e) => { setTier(e.target.value); void load(1, q, category, basis, e.target.value, skill, sort); }}>
           <option value="">Inside + external</option>
-          <option value="inside">▶ Runs in Magic of AI (embedded)</option>
+          <option value="inside">▶ Runs in Magic of AI Multiverse (embedded)</option>
           <option value="external">External launch</option>
           <option value="C">Open-source port candidates</option>
           <option value="D">Free-API candidates</option>

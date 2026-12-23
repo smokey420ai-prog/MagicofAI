@@ -22,7 +22,7 @@ export default function PricingPage() {
           new planets you can step into and explore: Starter 1,000/mo, Creator 5,000, Pro 15,000,
           Studio 30,000, Universe 45,000, and Multiverse <b className="text-slate-200">ALL planets,
           unlimited</b> (trial = Universe: 45,000 planets + 15,000 credits). Revisits and favorites
-          never count again. Everything inside Magic of AI costs credits (browsing free; launcher handoff 1 credit —
+          never count again. Everything inside Magic of AI Multiverse costs credits (browsing free; launcher handoff 1 credit —
           external tools stay free at their official sites). Everything runs in the cloud network —
           no device needs to be connected to the app.
         </p>
@@ -161,10 +161,10 @@ export default function PricingPage() {
         <div className="galaxy-panel mx-auto mt-8 max-w-3xl p-5 text-center">
           <h2 className="text-xl font-bold text-white">What credits are worth</h2>
           <p className="mt-2 text-sm text-slate-400">
-            Everything inside Magic of AI costs credits: browsing/searching cards is free;
+            Everything inside Magic of AI Multiverse costs credits: browsing/searching cards is free;
             open-inside/launch/download handoff 1, Wonder Tool run 1, workflow plan 2,
             chat/text 1, voice 2, image 5, music 10, video 25, TV/movie 50 (base costs).
-            The launcher credit pays for the Magic of AI launcher/inside experience — the
+            The launcher credit pays for the Magic of AI Multiverse launcher/inside experience — the
             external tool itself is free at its official site and you may go there directly.
             Higher plans pay fewer credits per action — Starter 100% of base, Creator 90%, Pro 75%,
             Studio 50%, Universe (and trial) 25%, Multiverse only 15% — always minimum 1 credit,
@@ -177,8 +177,8 @@ export default function PricingPage() {
           <p className="mt-3 text-sm text-slate-400">{PLANET_CREDIT_POLICY.revisits}</p>
           <p className="mt-3 text-sm text-slate-300">
             <b className="text-white">Make an app/website here and sell it?</b> You keep 90% —
-            Magic of AI receives 10% commission on revenue from apps/websites published/
-            monetized through Magic of AI (Stripe fees/tax shown separately).
+            Magic of AI Multiverse receives 10% commission on revenue from apps/websites published/
+            monetized through Magic of AI Multiverse (Stripe fees/tax shown separately).
             External revenue must be reported and the 10% paid in-app.{" "}
             <Link href="/legal/creator-commission" className="underline">Creator Commission Terms</Link>
           </p>

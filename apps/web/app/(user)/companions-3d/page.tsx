@@ -1,5 +1,5 @@
 import Companions3DClient from "@/components/Companions3DClient";
-export const metadata = { title: "AI 3D Companions — Magic of AI" };
+export const metadata = { title: "AI 3D Companions — Magic of AI Multiverse" };
 export default function Page() {
   return (
     <div className="space-y-6">

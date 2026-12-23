@@ -1,7 +1,7 @@
 import WorldsClient from "@/components/WorldsClient";
 import Link from "next/link";
 
-export const metadata = { title: "World Maker — Magic of AI" };
+export const metadata = { title: "World Maker — Magic of AI Multiverse" };
 
 /** World Maker — world bibles with contradiction checks (V4 §41.1). */
 export default function WorldsPage() {

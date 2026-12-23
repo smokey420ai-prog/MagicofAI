@@ -1,6 +1,6 @@
 "use client";
 
-/** Creator commission dashboard: 90% creator / 10% Magic of AI.
+/** Creator commission dashboard: 90% creator / 10% Magic of AI Multiverse.
  * Browsing is free; publish/monetize costs 1 credit (owner free);
  * checkout itself costs no credits. External revenue cannot be
  * auto-taken — report it here and pay the 10% due via checkout. */
@@ -74,7 +74,7 @@ export default function CreatorCommissionClient() {
     await act(() => godPost(`creator-commission/creations/${c.id}/publish`,
       { monetize: true, accept_terms: accept }, true),
       accept || data?.terms_accepted || data?.owner_exempt
-        ? `“${c.name}” is published/monetized — 90% you / 10% Magic of AI.`
+        ? `“${c.name}” is published/monetized — 90% you / 10% Magic of AI Multiverse.`
         : "Accept the terms first.");
   }
 
@@ -104,7 +104,7 @@ export default function CreatorCommissionClient() {
     <div className="space-y-5">
       <section className="galaxy-panel p-5">
         <h2 className="font-bold text-white">
-          💸 Creator split: {data.creator_percent}% you / {data.commission_percent}% Magic of AI
+          💸 Creator split: {data.creator_percent}% you / {data.commission_percent}% Magic of AI Multiverse
         </h2>
         <p className="mt-1 text-sm text-slate-300">{data.flow}</p>
         <p className="mt-2 text-xs text-slate-400">
@@ -155,8 +155,8 @@ export default function CreatorCommissionClient() {
               onChange={(e) => setAccept(e.target.checked)} />
             <span>
               I accept the <Link className="underline" href="/legal/creator-commission">
-              Creator Commission Terms</Link>: Magic of AI receives 10% of revenue
-              from apps/websites I publish/monetize through Magic of AI; I keep 90%
+              Creator Commission Terms</Link>: Magic of AI Multiverse receives 10% of revenue
+              from apps/websites I publish/monetize through Magic of AI Multiverse; I keep 90%
               before Stripe fees/tax (shown separately). External revenue I collect
               myself must be reported here and the 10% paid via commission checkout.
             </span>
@@ -173,7 +173,7 @@ export default function CreatorCommissionClient() {
             <li key={c.id} className="rounded-xl border border-white/10 bg-black/30 p-3">
               <p className="font-semibold text-white">{c.kind === "app" ? "📱" : "🌐"} {c.name}
                 <span className="ml-2 text-xs font-normal text-slate-400">
-                  {c.status} · {c.monetization_status} · {c.creator_percent}% you / {c.commission_percent}% Magic of AI
+                  {c.status} · {c.monetization_status} · {c.creator_percent}% you / {c.commission_percent}% Magic of AI Multiverse
                 </span></p>
               {c.url && <p className="text-xs text-slate-500">{c.url}</p>}
               <div className="mt-2 flex flex-wrap items-end gap-2">

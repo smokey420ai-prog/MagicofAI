@@ -1,4 +1,4 @@
-export const metadata = { title: "📁 Project Library — Magic of AI" };
+export const metadata = { title: "📁 Project Library — Magic of AI Multiverse" };
 
 export default function Page() {
   return (

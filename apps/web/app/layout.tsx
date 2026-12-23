@@ -15,22 +15,22 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://magic-of-ai-ai-open-world.vercel.app"),
   title: {
-    default: "Magic of AI",
-    template: "%s · Magic of AI",
+    default: "Magic of AI Multiverse",
+    template: "%s · Magic of AI Multiverse",
   },
   description:
     "One platform for AI-powered creation — social feed, Gody the realistic wizard assistant, creator studios, and marketplace.",
   openGraph: {
-    title: "Magic of AI",
+    title: "Magic of AI Multiverse",
     description:
       "Create entire worlds with your AI companion — stories, art, music, voices, audiobooks and avatars in one galaxy-themed platform.",
-    siteName: "Magic of AI",
+    siteName: "Magic of AI Multiverse",
     type: "website",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Magic of AI — Gody the wizard" }],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Magic of AI Multiverse — Gody the wizard" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Magic of AI",
+    title: "Magic of AI Multiverse",
     description:
       "Create entire worlds with your AI companion — stories, art, music, voices, audiobooks and avatars.",
     images: ["/og-image.png"],
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Magic of AI",
+    title: "Magic of AI Multiverse",
   },
   icons: {
     icon: [

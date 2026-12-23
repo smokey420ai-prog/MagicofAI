@@ -201,7 +201,7 @@ export default function UserRealmClient() {
       <section className="galaxy-panel p-5">
         <h2 className="font-bold text-white">🤖 My Agent Team</h2>
         <p className="mt-0.5 text-xs text-slate-400">
-          Your team researches, writes, builds and schedules inside Magic of AI,
+          Your team researches, writes, builds and schedules inside Magic of AI Multiverse,
           remembers your approvals and corrections, and stops in
           <b className="text-slate-200"> Needs you </b>
           before sending, publishing, spending or deleting — one tap:

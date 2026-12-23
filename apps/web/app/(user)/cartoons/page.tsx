@@ -1,6 +1,6 @@
 import RealStudioClient from "@/components/RealStudioClient";
 
-export const metadata = { title: "🎭 Cartoon & Anime — Magic of AI" };
+export const metadata = { title: "🎭 Cartoon & Anime — Magic of AI Multiverse" };
 
 export default function Page() {
   return (

@@ -178,7 +178,7 @@ export interface PlanetFeature {
   name: string; blurb: string; href: string; skillIds: string[]; creditNote: string;
 }
 
-/* App features: a usable Magic of AI app experience themed to the
+/* App features: a usable Magic of AI Multiverse app experience themed to the
  * planet. Tool features: a practical utility orbiting the same world.
  * Both link to real in-app surfaces (≤1 tap from the planet sheet). */
 const APP_FEATURES: Record<PlanetClass, PlanetFeature[]> = {

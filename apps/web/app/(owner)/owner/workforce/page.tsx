@@ -18,7 +18,7 @@ export default function Page() {
           <span className="galaxy-heading">Agent Workforce</span>
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-slate-400">
-          Your agents working for Magic of AI — Builder, Tester, Researcher,
+          Your agents working for Magic of AI Multiverse — Builder, Tester, Researcher,
           Designer, Release and the Idea Agent. Low-risk work runs on its own;
           anything bigger waits for your approval button.
         </p>

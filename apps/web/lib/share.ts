@@ -1,12 +1,12 @@
-/* Share Magic of AI — app/website link sharing (Dec 19, 2026).
+/* Share Magic of AI Multiverse — app/website link sharing (Dec 19, 2026).
  * Web Share API on mobile; platform share-intent links as fallback.
  * Copy is accurate: 154 makers, six tiers ($5/$10/$20/$50/$70/$100; Universe = all features, Multiverse = all features + most credits/lowest costs/highest caps), 7-day trial with 15,000 credits,
  * cloud network only. Mirrors GET /v1/share/config on the API. */
 
 export const APP_URL = "https://magic-of-ai-ai-open-world.vercel.app";
-export const SHARE_TITLE = "Magic of AI — Wish Upon a Galaxy Star";
+export const SHARE_TITLE = "Magic of AI Multiverse — Wish Upon a Galaxy Star";
 export const SHARE_TEXT =
-  "Magic of AI: 154 Galaxy AI makers, Gody your wizard assistant, movies, stories, music, comics and characters from one prompt. 7-day free trial with 15,000 credits, plans from $5/month. All in the cloud — no device needs to be connected.";
+  "Magic of AI Multiverse: 154 Galaxy AI makers, Gody your wizard assistant, movies, stories, music, comics and characters from one prompt. 7-day free trial with 15,000 credits, plans from $5/month. All in the cloud — no device needs to be connected.";
 
 export interface ShareTarget {
   platform: string;

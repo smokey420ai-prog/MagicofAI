@@ -1,5 +1,5 @@
 /* ============================================================
-   GOD OS shared library — Magic of AI (V4 + PERSONAL GOD AI delta)
+   GOD OS shared library — Magic of AI Multiverse (V4 + PERSONAL GOD AI delta)
    ------------------------------------------------------------
    Capability truthfulness states (GOD §2 / V4 §50), the 21-avatar
    roster (original designs only), the KeyForge provider catalog

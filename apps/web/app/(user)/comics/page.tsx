@@ -1,7 +1,7 @@
 import Link from "next/link";
 import AudioComicClient from "@/components/AudioComicClient";
 
-export const metadata = { title: "Comic Studio — Magic of AI" };
+export const metadata = { title: "Comic Studio — Magic of AI Multiverse" };
 
 /** Comic Studio: real comic makers first, demo audio-comic preview below. */
 export default function ComicsPage() {

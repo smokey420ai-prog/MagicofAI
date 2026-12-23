@@ -11,7 +11,7 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
           <div>
             <h1 style={{ fontSize: 36, marginBottom: 8 }}>A spell fizzled</h1>
             <p style={{ opacity: 0.8, marginBottom: 20 }}>
-              Magic of AI hit a snag loading. Your creations are safe — try again.
+              Magic of AI Multiverse hit a snag loading. Your creations are safe — try again.
             </p>
             <button
               onClick={() => reset()}

@@ -13,7 +13,7 @@ export default function RefundsPage() {
           <section>
             <h2 className="font-semibold text-white">All sales are final</h2>
             <p className="mt-2">
-              Magic of AI has a no-refunds policy for everything paid in the app and on the
+              Magic of AI Multiverse has a no-refunds policy for everything paid in the app and on the
               website: subscriptions on every plan (Starter $5/mo, Creator $10/mo, Pro $20/mo,
               Studio $50/mo, Universe $70/mo, Multiverse $100/mo), marketplace purchases, all ten credit packs, themes, and any other
               one-time or recurring payment. There is no refund-request flow, and payments are
@@ -33,7 +33,7 @@ export default function RefundsPage() {
             <h2 className="font-semibold text-white">Try before you pay</h2>
             <p className="mt-2">
               Every new account starts with a 7-day free trial with EVERYTHING (same as Universe $70) and no
-              card required, so you can evaluate Magic of AI before any charge. No charge is
+              card required, so you can evaluate Magic of AI Multiverse before any charge. No charge is
               made during the free trial.
             </p>
           </section>

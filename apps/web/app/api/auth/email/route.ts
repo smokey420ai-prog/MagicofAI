@@ -10,7 +10,7 @@ import { safeNext } from "@/lib/safeNext";
 export const dynamic = "force-dynamic";
 
 /**
- * Magic of AI's own email+password auth (Dec 16, 2026 — Google
+ * Magic of AI Multiverse's own email+password auth (Dec 16, 2026 — Google
  * sign-in removed). POST /api/auth/email { mode, name?, email, password }
  * forwards server-side to the backend (POST /auth/register or
  * /auth/login), which hashes/verifies the password (scrypt) and

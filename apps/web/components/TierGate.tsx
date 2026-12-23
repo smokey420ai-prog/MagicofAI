@@ -36,7 +36,7 @@ export function UpgradePrompt({ featureName, locked = false }: { featureName: st
           </Link>
         </div>
         <p className="mt-4 text-xs text-slate-500">
-          Secure checkout by Stripe inside Magic of AI. All sales final — no refunds on subscriptions, credit packs, ships, cosmetics or any action; unused credits/allowance have no cash value. Failed actions are simply not charged.
+          Secure checkout by Stripe inside Magic of AI Multiverse. All sales final — no refunds on subscriptions, credit packs, ships, cosmetics or any action; unused credits/allowance have no cash value. Failed actions are simply not charged.
         </p>
       </div>
     );
@@ -61,7 +61,7 @@ export function UpgradePrompt({ featureName, locked = false }: { featureName: st
         </Link>
       </div>
       <p className="mt-4 text-xs text-slate-500">
-        Secure checkout by Stripe inside Magic of AI. All sales final — no refunds on subscriptions, credit packs, ships, cosmetics or any action; unused credits/allowance have no cash value. Failed actions are simply not charged.
+        Secure checkout by Stripe inside Magic of AI Multiverse. All sales final — no refunds on subscriptions, credit packs, ships, cosmetics or any action; unused credits/allowance have no cash value. Failed actions are simply not charged.
       </p>
     </div>
   );

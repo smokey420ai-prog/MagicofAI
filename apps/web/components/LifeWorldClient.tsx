@@ -1,6 +1,6 @@
 "use client";
 /* Orbit Life (Dec 23, 2026 feature-gap cycle) — life, learning &
- * planning world. Original Magic of AI name/UI/copy/code.
+ * planning world. Original Magic of AI Multiverse name/UI/copy/code.
  * Everything here is deterministic local logic (no fake AI): goals,
  * habits, journal, planner, tutor, meeting notes, second brain,
  * automation recipes, journey planner, family starship and a
@@ -171,7 +171,7 @@ export default function LifeWorldClient() {
         {tab === "sim" && <SimTab charge={charge} setMsg={setMsg} />}
       </div>
       <p className="text-xs text-slate-500">
-        Orbit Life runs inside Magic of AI. Manual tracking — goals, habits, journal, day planner, notes,
+        Orbit Life runs inside Magic of AI Multiverse. Manual tracking — goals, habits, journal, day planner, notes,
         recipes and family settings — is free and saved on this device only. Local generations (life plan,
         tutor pack, meeting pack, journey plan, simulation) cost 1 credit on success; owner always free.
         Optional Gody AI help uses the normal chat cost. Export anything you want to keep beyond this device.
@@ -272,7 +272,7 @@ function LifeOsTab({ charge, setMsg }: { charge: ChargeFn; setMsg: MsgFn }) {
       const d = new Date(`${planDate}T00:00:00`); d.setHours(h || 0, (mi || 0) + addMins, 0, 0);
       return `${dateKey(d).replace(/-/g, "")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
     };
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magic of AI//Orbit Life//EN",
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Magic of AI Multiverse//Orbit Life//EN",
       ...[...blocks].sort((a, b) => a.time.localeCompare(b.time)).flatMap((b) => [
         "BEGIN:VEVENT", `UID:${b.id}@orbit-life`, `DTSTART:${stamp(b.time, 0)}`, `DTEND:${stamp(b.time, b.mins)}`,
         `SUMMARY:${escIcs(b.title)}`, "END:VEVENT",
@@ -907,7 +907,7 @@ function RecipesTab({ setMsg }: { setMsg: MsgFn }) {
 
   return (
     <div className="space-y-6">
-      <Card title="🛤️ Starlane Recipes" sub="Plan repeatable workflows: trigger → steps → output, each step handing off to a Magic of AI studio. Honest note: recipes plan and hand off — they don't run in the background by themselves. For scheduled/agent runs, see My Realm.">
+      <Card title="🛤️ Starlane Recipes" sub="Plan repeatable workflows: trigger → steps → output, each step handing off to a Magic of AI Multiverse studio. Honest note: recipes plan and hand off — they don't run in the background by themselves. For scheduled/agent runs, see My Realm.">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Recipe templates">
           {RECIPE_TEMPLATES.map((t) => (
             <button key={t.name} className={GHOST} onClick={() => load(t)}>Load: {t.name}</button>
@@ -1028,7 +1028,7 @@ function JourneyTab({ charge, setMsg }: { charge: ChargeFn; setMsg: MsgFn }) {
       ...(PACKING[weather] || PACKING.warm).map((x) => `• ${x}`),
       "• Phone charger + power bank · ID/passport copies (photo + paper) · meds in hand luggage · payment card + small cash",
       "", "Before you book anything: check real prices, opening hours and reviews — Orbit Life doesn't fetch live prices or book for you.",
-      "Use Magic of AI Search and Tools (links under this card) to research flights, stays and local spots.",
+      "Use Magic of AI Multiverse Search and Tools (links under this card) to research flights, stays and local spots.",
     ].filter(Boolean).join("\n");
     if (!(await charge("orbit-journey"))) return;
     setOut(text);
@@ -1064,7 +1064,7 @@ function JourneyTab({ charge, setMsg }: { charge: ChargeFn; setMsg: MsgFn }) {
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button className={BTN} onClick={generate}>Build journey plan · 1 credit</button>
         <span className="text-sm text-slate-400">
-          Research: <Portal href="/search">🔎 Magic of AI Search</Portal> · <Portal href="/tools?q=travel">🧰 Travel tools</Portal>
+          Research: <Portal href="/search">🔎 Magic of AI Multiverse Search</Portal> · <Portal href="/tools?q=travel">🧰 Travel tools</Portal>
         </span>
       </div>
       <Output text={out} name="journey-plan.txt" setMsg={setMsg} />

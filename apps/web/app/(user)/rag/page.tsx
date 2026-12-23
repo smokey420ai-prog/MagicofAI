@@ -1,7 +1,7 @@
 "use client";
 
 /*
- * Magic of AI memory — local RAG search over your projects and canon.
+ * Magic of AI Multiverse memory — local RAG search over your projects and canon.
  * Retrieval is free and local (hashed TF-IDF, no external calls); every
  * hit carries a citation (source + snippet). Uses only the shared Galaxy
  * theme tokens (glass, galaxy-panel, btn-primary, input, badges).
@@ -77,7 +77,7 @@ export default function RagPage() {
           Memory <span className="galaxy-heading">search your universe</span>
         </h1>
         <p className="page-sub">
-          Magic of AI remembers your projects and canon. Retrieval runs locally and free —
+          Magic of AI Multiverse remembers your projects and canon. Retrieval runs locally and free —
           every result cites its source document and snippet.
         </p>
         {backendDown && (

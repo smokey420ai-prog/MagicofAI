@@ -44,7 +44,7 @@ TERMS = {
     "version": TERMS_VERSION,
     "commission_percent": 10,
     "creator_percent": 90,
-    "title": "Magic of AI Creator Commission Terms",
+    "title": "Magic of AI Multiverse Creator Commission Terms",
     "summary": (
         "If you publish or monetize an app or website made through "
         "Magic of AI, Magic of AI (James) receives 10% commission on "

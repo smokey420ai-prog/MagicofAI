@@ -1,6 +1,6 @@
 import LearningClient from "@/components/LearningClient";
 
-export const metadata = { title: "Learning Companions — Magic of AI" };
+export const metadata = { title: "Learning Companions — Magic of AI Multiverse" };
 
 /** Learning Companions (V4 §14) — lessons, quizzes, spaced review, progress. */
 export default function LearningPage() {

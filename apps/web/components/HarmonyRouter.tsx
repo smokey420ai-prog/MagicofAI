@@ -7,7 +7,7 @@
  * labeled with where it runs and its base credit cost. Execution
  * happens in each studio (credits only on real success, owner free);
  * the router never dead-ends: every plan ends with directory/search/
- * agent fallbacks. Original Magic of AI implementation. */
+ * agent fallbacks. Original Magic of AI Multiverse implementation. */
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import Card from "@/components/Card";
@@ -52,7 +52,7 @@ const RULES: { keys: RegExp; steps: Step[] }[] = [
     { icon: "💻", name: "Spellcode Playground", href: "/workbench", where: "Runs inside", cost: "Free run", why: "Prototype HTML/CSS/JS with live preview" },
     { icon: "🛠️", name: "AI App Builder", href: "/app-builder", where: "Runs inside", cost: "50 base", why: "Idea → working app/site" },
     { icon: "🎮", name: "Game Maker", href: "/games", where: "Runs inside", cost: "50 base", why: "Playable game prototypes" },
-    { icon: "💸", name: "Publish & earn 90/10", href: "/creator-commission", where: "Runs inside", cost: "Free to view", why: "Sell your app/website through Magic of AI" },
+    { icon: "💸", name: "Publish & earn 90/10", href: "/creator-commission", where: "Runs inside", cost: "Free to view", why: "Sell your app/website through Magic of AI Multiverse" },
   ]},
   { keys: /learn|study|exam|school|quiz|flashcard|teach|homework|language/i, steps: [
     { icon: "🃏", name: "Memory Orbit", href: "/workbench", where: "Runs inside", cost: "1", why: "Your notes → spaced-repetition flashcards" },
@@ -99,7 +99,7 @@ export default function HarmonyRouter() {
   }
   return (
     <Card title="🌌 Dreamweave Router — one dream, every tool in harmony"
-      sub="Describe anything you want to make or achieve. Magic of AI assembles the chain across studios, makers, Workbench, the 50,153-tool directory and your agent team — each step labeled with where it runs and what it costs. Planning preview is free; you approve before any spend in each studio.">
+      sub="Describe anything you want to make or achieve. Magic of AI Multiverse assembles the chain across studios, makers, Workbench, the 50,153-tool directory and your agent team — each step labeled with where it runs and what it costs. Planning preview is free; you approve before any spend in each studio.">
       <div className="flex flex-wrap gap-2">
         <input value={dream} onChange={(e) => setDream(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") plan(); }}

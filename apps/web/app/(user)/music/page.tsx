@@ -2,7 +2,7 @@ import MusicStudioClient from "@/components/MusicStudioClient";
 
 import { STUDIO_WORLDS, WorldShell } from "@/components/Worlds";
 
-export const metadata = { title: "Nebula Songforge · Music Studio — Magic of AI" };
+export const metadata = { title: "Nebula Songforge · Music Studio — Magic of AI Multiverse" };
 
 export default function Page() {
   return (

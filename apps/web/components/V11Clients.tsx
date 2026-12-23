@@ -229,7 +229,7 @@ function SkillPicker({ value, onChange }: { value: string[]; onChange: (v: strin
           );
         })}
       </div>
-      {value.length > 0 && <p className="mt-1 text-xs text-cyan-200">{value.length} skill{value.length === 1 ? "" : "s"} selected — your agent routes work to Magic of AI tools for these skills.</p>}
+      {value.length > 0 && <p className="mt-1 text-xs text-cyan-200">{value.length} skill{value.length === 1 ? "" : "s"} selected — your agent routes work to Magic of AI Multiverse tools for these skills.</p>}
     </div>
   );
 }

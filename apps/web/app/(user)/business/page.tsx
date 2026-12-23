@@ -1,7 +1,7 @@
 import BusinessClient from "@/components/BusinessClient";
 import TierGate from "@/components/TierGate";
 
-export const metadata = { title: "Business Services — Magic of AI" };
+export const metadata = { title: "Business Services — Magic of AI Multiverse" };
 
 /** Business Services marketplace — fulfillment flow (V4 §§17, 44). */
 export default function BusinessPage() {

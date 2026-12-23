@@ -1,7 +1,7 @@
 "use client";
 /**
  * Nebula Songforge — upgraded Dec 23, 2026 (James: "make the music part
- * like Suno", upgrade in place, one Magic of AI). Workflow patterns
+ * like Suno", upgrade in place, one Magic of AI Multiverse). Workflow patterns
  * researched from Suno/Udio/Stable Audio/AIVA/Soundraw/Mubert/
  * Boomy/BandLab (patterns only, original UI/branding): Simple vs
  * Custom, separate lyrics + style with [Verse]/[Chorus] tags, AI
@@ -43,7 +43,7 @@ export default function MusicStudioClient() {
   const [mood, setMood] = useState("dreamy");
   const [styleTags, setStyleTags] = useState("vinyl crackle, warm analog synths");
   const [excludeTags, setExcludeTags] = useState("");
-  const [lyrics, setLyrics] = useState("[Verse]\nDriving through the galaxy rain\nNeon stars on the windowpane\n\n[Chorus]\nMagic of AI, light the sky\nWe were born to fly");
+  const [lyrics, setLyrics] = useState("[Verse]\nDriving through the galaxy rain\nNeon stars on the windowpane\n\n[Chorus]\nMagic of AI Multiverse, light the sky\nWe were born to fly");
   const [instrumental, setInstrumental] = useState(true);
   const [vocalStyle, setVocalStyle] = useState("warm female vocal");
   const [tempo, setTempo] = useState(0);

@@ -5,7 +5,7 @@
  * No studio/franchise titles, character names/likenesses/costumes,
  * cosmic-gem concepts, dialogue, specific scenes/plot, logos
  * or music in UI. Villain, heroes, Star Shards, zones and quests are
- * Magic of AI originals. Family-safe cartoon action, no gore.
+ * Magic of AI Multiverse originals. Family-safe cartoon action, no gore.
  * CORE FIRST: Hero Forge (identity/powers/costume/emblem/team
  * builder) usable immediately; scene quest arc + mini-games on top.
  * Owner all free; credit-paid actions need no owner approval. */
@@ -118,7 +118,7 @@ export default function TeamMagicAvengeClient() {
       <p className="text-sm text-slate-300">
         Hero headquarters sky-city, cosmic battlefield zones, and an original hero team facing the
         Shard Collector, who seeks the Star Shards to unmake galaxies. Ensemble hero-team spirit,
-        rebuilt as Magic of AI originals — our heroes, villain, shards, zones and quests.
+        rebuilt as Magic of AI Multiverse originals — our heroes, villain, shards, zones and quests.
         Family-safe cartoon action, no gore. Featured among the 50,000 movie-scene worlds.
       </p>
 

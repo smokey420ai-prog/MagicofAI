@@ -2,7 +2,7 @@
 /* Galaxy Workbench (Dec 23, 2026 QA + feature-gap cycle).
  * Similar-not-exact feature patterns researched from AI writing-canvas,
  * slide-deck, study, brand-kit, data-chart, code-playground and
- * accessibility apps — original Magic of AI names/UI/copy/code.
+ * accessibility apps — original Magic of AI Multiverse names/UI/copy/code.
  * Client-side tools run in-browser; AI edits use the existing Gody
  * chat lane (credits server-side, owner free). Local generations
  * charge 1 credit via the Wonder Tools charge pattern, only after
@@ -79,7 +79,7 @@ export default function WorkbenchClient() {
       {tab === "access" && <AccessTab charge={charge} setMsg={setMsg} />}
       {tab === "templates" && <TemplatesTab setTab={setTab} />}
       <p className="text-xs text-slate-500">
-        Galaxy Workbench runs inside Magic of AI. Manual editing, presenting, flipping cards and read-aloud are free;
+        Galaxy Workbench runs inside Magic of AI Multiverse. Manual editing, presenting, flipping cards and read-aloud are free;
         local generations cost 1 credit on success and AI edits use Gody&apos;s normal chat cost. Owner always free.
         Your drafts save on this device only unless you export or publish them.
       </p>

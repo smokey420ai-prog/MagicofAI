@@ -1,6 +1,6 @@
 "use client";
 /* Multiverse Map (Dec 23, 2026): every studio/tool type is its own
- * world inside the ONE Magic of AI app+website. Map view (planet
+ * world inside the ONE Magic of AI Multiverse app+website. Map view (planet
  * cards) + accessible list view, toggle persisted on device.
  * Search/list in /tools remain the fast path; this is the step-in
  * galaxy view. Reduced-motion safe (existing CSS rules). */
@@ -36,14 +36,14 @@ export default function MultiversePage() {
   return (
     <div className="space-y-8">
       <section className="text-center">
-        <p className="hud-chip">🗺️ Multiverse Map · One Magic of AI, many worlds</p>
+        <p className="hud-chip">🗺️ Multiverse Map · One Magic of AI Multiverse, many worlds</p>
         <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-black uppercase leading-none tracking-tight sm:text-5xl">
           <span className="text-white">Step into a</span>{" "}
           <span className="galaxy-heading">world</span>
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-slate-400">
           Every studio and all 50,153 tools live as their own world inside the one
-          Magic of AI app and website — our version of each kind of app, working
+          Magic of AI Multiverse app and website — our version of each kind of app, working
           together through portals. 614 worlds run inside; the rest open clearly
           labeled launch portals to their free official homes.
         </p>
@@ -51,7 +51,7 @@ export default function MultiversePage() {
           <div className="dreamy-orbit absolute inset-0" />
           <div className="dreamy-orbit absolute -inset-6" style={{ animationDirection: "reverse" }} />
           <div className="dreamy-sun absolute inset-6 flex items-center justify-center overflow-hidden">
-            <PlanetVisual seed="Magic of AI core sun Gody" size={150} label="" />
+            <PlanetVisual seed="Magic of AI Multiverse core sun Gody" size={150} label="" />
           </div>
           <span className="dreamy-sparkle absolute -left-2 top-6">✦</span>
           <span className="dreamy-sparkle absolute -right-1 bottom-8">✦</span>

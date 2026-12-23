@@ -4,7 +4,7 @@
  * optimizer, background remover, study mode, AI calendar, video
  * generator storyboard, make-song/tattoo briefs, PDF reader).
  * Everything runs in your browser on your own text/files — these are
- * Magic of AI tools, not the third-party services in the catalog.
+ * Magic of AI Multiverse tools, not the third-party services in the catalog.
  * Honest limits labeled per tool. Own/licensed media only. */
 import { useRef, useState } from "react";
 import { godPost } from "@/lib/god";
@@ -26,7 +26,7 @@ const TOOLS = [
   ["briefs", "🎵 Song & Tattoo Brief Builder", "Structured briefs to paste into Nebula Songforge or image makers. Design ideas only."],
   ["reader", "📄 PDF & Text Reader", "Reads your PDF/text file in-browser: stats + summary. Scanned PDFs may extract little — labeled honestly."],
   ["styled", "🔤 Styled Text & Tattoo Lettering", "Your words in script/gothic/poster styles → transparent PNG. System fonts only; design ideas only, talk to a licensed artist before anything permanent."],
-  ["keywords", "🏷️ Keyword & Hashtag Builder", "Topic or post text → ranked keywords and hashtags for posts and listings. Built into Magic of AI."],
+  ["keywords", "🏷️ Keyword & Hashtag Builder", "Topic or post text → ranked keywords and hashtags for posts and listings. Built into Magic of AI Multiverse."],
   ["readability", "📖 Readability & Tone Checker", "Reading-ease score, sentence stats and tone signals for your draft. Estimate only."],
   ["mdtable", "🧾 Markdown Table Builder", "Comma-separated lines → clean markdown table. First line is the header."],
   ["palette", "🎨 Color Palette Generator", "One brand hex → tints, shades, complementary, triadic and analogous colors."],
@@ -125,7 +125,7 @@ export default function RealToolsPage() {
   const [styleId, setStyleId] = useState<string>("script");
   async function renderStyled() {
     if (!(await chargeRun("styled"))) return;
-    const text = (input.trim() || "Magic of AI").slice(0, 80);
+    const text = (input.trim() || "Magic of AI Multiverse").slice(0, 80);
     const style = STYLED_TEXT_STYLES.find(x => x.id === styleId) ?? STYLED_TEXT_STYLES[0];
     const px = 120;
     const meas = document.createElement("canvas").getContext("2d"); if (!meas) return;
@@ -170,7 +170,7 @@ export default function RealToolsPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-6 pb-28">
       <h1 className="text-3xl font-bold">🧰 Wonder Tools</h1>
-      <p className="mt-2 opacity-80">Working tools built into Magic of AI — they run in your browser on your own
+      <p className="mt-2 opacity-80">Working tools built into Magic of AI Multiverse — they run in your browser on your own
         text and files. Every run costs 1 credit (owner free forever; empty/failed runs
         are never charged; browsing this page is free). Cataloged third-party names stay honestly labeled in the tool catalog;
         these are the real in-app equivalents. More: <Link className="underline" href="/tools">Creator Tools</Link>,{" "}

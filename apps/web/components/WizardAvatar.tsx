@@ -1,7 +1,7 @@
 "use client";
 
 /*
- * The Magic of AI wizard — the face of the on-screen AI assistant
+ * The Magic of AI Multiverse wizard — the face of the on-screen AI assistant
  * everywhere in the app (confirmed Dec 7, 2026). Use this component for
  * the assistant's avatar in chat views, agent run views, pipeline status
  * and voice UI — never a generic avatar or a different character.
@@ -17,7 +17,7 @@ const SIZES = {
 
 export default function WizardAvatar({
   size = "md",
-  label = "Gody, the realistic Magic of AI wizard",
+  label = "Gody, the realistic Magic of AI Multiverse wizard",
 }: {
   size?: keyof typeof SIZES;
   label?: string;

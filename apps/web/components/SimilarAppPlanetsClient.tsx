@@ -1,6 +1,6 @@
 "use client";
 /* Mirrorforge App Planets (Dec 23, 2026 — James: non-free AI apps
- * get Magic of AI's own similar apps as planets; paid apps
+ * get Magic of AI Multiverse's own similar apps as planets; paid apps
  * themselves stay out). Original coined names/UI/copy/code, no
  * competitor names, no copied assets/templates/prompts. Each planet
  * is a distinct usable mini-app powered by deterministic local
@@ -165,7 +165,7 @@ function generate(app: SimilarApp, input: string, audience: string, tone: string
         `Would you try ${topic}? Watch what happens in 30 seconds.`,
       ];
       const days = ["Teaser hook", "Problem story", "Demo clip", "Before/after", "FAQ answer", "Creator duet/remix prompt", "Launch + call to action"];
-      return `${head}\nHOOKS\n${hooks.map((h, i) => `${i + 1}. ${h}`).join("\n")}\n\n7-DAY CALENDAR\n${days.map((d, i) => `Day ${i + 1}: ${d} — angle: ${kw[i % Math.max(kw.length, 1)] || "magic"} · CTA: try it, save this, share with one friend.`).join("\n")}\n\nCAPTION STARTER\n${topic} for ${aud}. Made in Magic of AI — portal it into Nebula Songforge or Starframe Cinema for a soundtrack/video, then publish under creator 90/10 if you sell it.\n\nCHECKLIST\n□ One clear promise  □ First 2 seconds hook  □ Captions on  □ Link in bio  □ Reply to first comments  □ Repost best performer`;
+      return `${head}\nHOOKS\n${hooks.map((h, i) => `${i + 1}. ${h}`).join("\n")}\n\n7-DAY CALENDAR\n${days.map((d, i) => `Day ${i + 1}: ${d} — angle: ${kw[i % Math.max(kw.length, 1)] || "magic"} · CTA: try it, save this, share with one friend.`).join("\n")}\n\nCAPTION STARTER\n${topic} for ${aud}. Made in Magic of AI Multiverse — portal it into Nebula Songforge or Starframe Cinema for a soundtrack/video, then publish under creator 90/10 if you sell it.\n\nCHECKLIST\n□ One clear promise  □ First 2 seconds hook  □ Captions on  □ Link in bio  □ Reply to first comments  □ Repost best performer`;
     }
     case "docunebula": {
       const pts = lines(topic);
@@ -331,7 +331,7 @@ export default function SimilarAppPlanetsClient() {
   return (
     <div className="space-y-6">
       <Card title="🪞 Mirrorforge App Planets"
-        sub="Paid app categories, rebuilt as Magic of AI's own original mini-apps. The paid apps themselves are not listed or launched here — these planets run inside Magic of AI on free/local lanes, 1 credit per generation, honest limits labelled.">
+        sub="Paid app categories, rebuilt as Magic of AI Multiverse's own original mini-apps. The paid apps themselves are not listed or launched here — these planets run inside Magic of AI Multiverse on free/local lanes, 1 credit per generation, honest limits labelled.">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" role="tablist" aria-label="Similar app planets">
           {SIMILAR_APPS.map((a) => (
             <button key={a.id} type="button" role="tab" aria-selected={a.id === activeId}

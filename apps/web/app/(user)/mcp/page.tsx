@@ -8,7 +8,7 @@ export default function McpPage(){
   const [servers,setServers]=useState<Srv[]>([]); const [out,setOut]=useState<unknown>(null);
   useEffect(()=>{backendGet<{servers:Srv[]}>("/mcp/catalog").then(r=>setServers(r.data?.servers||[]));},[]);
   return <div className="space-y-6"><div><h1 className="page-title">🔌 MCP / AI Servers</h1>
-  <p className="page-sub">Model Context Protocol servers connected to Magic of AI — free/open catalog, owner-connected, approval-gated. Magic of AI is also an MCP server itself. Pricing unchanged, no refunds.</p></div>
+  <p className="page-sub">Model Context Protocol servers connected to Magic of AI Multiverse — free/open catalog, owner-connected, approval-gated. Magic of AI Multiverse is also an MCP server itself. Pricing unchanged, no refunds.</p></div>
   <section className="galaxy-panel p-5"><h2 className="font-bold text-white">Try our MCP server</h2>
   <div className="mt-3 flex flex-wrap gap-2">
   <button className="btn-primary" onClick={async()=>setOut((await backendPost("/mcp/server",{jsonrpc:"2.0",id:1,method:"tools/list"})).data)}>List Magic MCP tools</button>

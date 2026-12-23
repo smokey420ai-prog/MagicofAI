@@ -15,7 +15,7 @@ export default function Page() {
           <span className="galaxy-heading">Builder Agent Team</span>
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-slate-400">
-          Five agents building and testing Magic of AI with you — Builder,
+          Five agents building and testing Magic of AI Multiverse with you — Builder,
           Tester, Researcher, Designer and Release. They keep working after
           launch. Members never see this page.
         </p>

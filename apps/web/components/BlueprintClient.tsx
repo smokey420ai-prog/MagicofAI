@@ -22,7 +22,7 @@ export default function BlueprintClient({ isOwner = false }: { isOwner?: boolean
   useEffect(()=>{backendGet<Data>("/blueprint").then(r=>setData(r.data));},[]);
   const badge=(s:string)=>s==="operational"?"badge badge-green":s==="tested"?"badge badge-amber":"badge";
   return <div className="space-y-6">
-    <div><h1 className="page-title">🌌 Magic of AI 2.0 — Expanded Master Blueprint</h1>
+    <div><h1 className="page-title">🌌 Magic of AI Multiverse 2.0 — Expanded Master Blueprint</h1>
     <p className="page-sub">{isOwner
       ? "GOD AI orchestration, 72 brain cores, native skills, GENESIS creative universe, business marketplace, NEXUS cloud infrastructure — with an honest implementation ledger. Everything in the cloud. Pricing $5/$10/$20/$50/$70/$100 (Universe = all features; Multiverse = all features + most credits/lowest costs/highest caps) with 7-day trial, Stripe only, no refunds."
       : "Plan any creation, explore the native skills library and business services marketplace. Everything in the cloud. Pricing $5/$10/$20/$50/$70/$100 (Universe = all features; Multiverse = all features + most credits/lowest costs/highest caps) with 7-day trial, no refunds."}</p></div>

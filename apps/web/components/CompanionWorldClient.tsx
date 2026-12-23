@@ -1,6 +1,6 @@
 "use client";
 /* Heartlight Haven — companion & avatar world (Dec 23, 2026).
- * Original Magic of AI world: create original fictional adult companions
+ * Original Magic of AI Multiverse world: create original fictional adult companions
  * (friend / mentor / coach / creative partner / story guide — never
  * romantic, never minors, never real-person impersonation), customize a
  * procedural SVG avatar with a signature effect, chat with a local
@@ -218,13 +218,13 @@ function sceneSvg(c: Companion, backdropId: string, pose: string, caption: strin
   <text x="400" y="760" text-anchor="middle" font-family="Georgia,serif" font-size="54" font-weight="bold" fill="#ffffff">${esc(c.name || "Companion")}</text>
   <text x="400" y="812" text-anchor="middle" font-family="Georgia,serif" font-size="27" fill="#fde68a">${esc(pose)}</text>
   <text x="400" y="862" text-anchor="middle" font-family="Georgia,serif" font-size="24" font-style="italic" fill="#e2e8f0">${esc(caption.slice(0, 90))}</text>
-  <text x="400" y="950" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#cbd5e1">Heartlight Haven · Magic of AI · original fictional companion</text>
+  <text x="400" y="950" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#cbd5e1">Heartlight Haven · Magic of AI Multiverse · original fictional companion</text>
 </svg>`;
 }
 function personaBrief(c: Companion): string {
   const arch = ARCHETYPES.find((a) => a.id === c.archetype)?.label || c.archetype;
   return [
-    `${c.name} — original fictional adult companion (${arch}) from Heartlight Haven, Magic of AI.`,
+    `${c.name} — original fictional adult companion (${arch}) from Heartlight Haven, Magic of AI Multiverse.`,
     `Personality: warmth ${c.traits.warmth}/100, humor ${c.traits.humor}/100, curiosity ${c.traits.curiosity}/100, calm ${c.traits.calm}/100, energy ${c.traits.energy}/100. Mood: ${c.mood}.`,
     `Interests: ${c.interests.join(", ") || "open to anything"}. Signature effect: ${c.look.effect}.`,
     c.backstory ? `Backstory: ${c.backstory}` : "",
@@ -284,7 +284,7 @@ function localReply(c: Companion, raw: string): { reply: string; mood: Mood; lea
   };
   if (/\b(who are you|your name|are you real|are you human)\b/.test(low)) return {
     mood: "happy", learned: null,
-    reply: `I'm ${name}, your ${ARCHETYPES.find((a) => a.id === c.archetype)?.label.toLowerCase()} here in Heartlight Haven — an original fictional companion you created in Magic of AI, not a real person.${c.backstory ? ` My story: ${c.backstory}` : ""} I love ${c.interests.slice(0, 3).join(", ") || "good conversation"}, and my signature effect is ${c.look.effect}${bang}`,
+    reply: `I'm ${name}, your ${ARCHETYPES.find((a) => a.id === c.archetype)?.label.toLowerCase()} here in Heartlight Haven — an original fictional companion you created in Magic of AI Multiverse, not a real person.${c.backstory ? ` My story: ${c.backstory}` : ""} I love ${c.interests.slice(0, 3).join(", ") || "good conversation"}, and my signature effect is ${c.look.effect}${bang}`,
   };
   if (/^(hi|hey|hello|yo|hiya|good (morning|afternoon|evening))\b/.test(low)) return {
     mood: energetic ? "excited" : "happy", learned: null,
@@ -555,7 +555,7 @@ export default function CompanionWorldClient() {
       if (useAi && !crisis) {
         const history = (state.chats[active.id] || []).slice(-6)
           .map((l) => ({ role: l.role === "user" ? "user" as const : "assistant" as const, text: l.text }));
-        const persona = `You are ${active.name}, an original fictional adult ${active.archetype} companion in Heartlight Haven (Magic of AI). ` +
+        const persona = `You are ${active.name}, an original fictional adult ${active.archetype} companion in Heartlight Haven (Magic of AI Multiverse). ` +
           `Traits /100: ${TRAITS.map((t) => `${t} ${active.traits[t]}`).join(", ")}. Interests: ${active.interests.join(", ")}. ` +
           `${active.backstory ? `Backstory: ${active.backstory} ` : ""}` +
           `${active.memoryOn && active.memories.length ? `Things you remember about the user: ${active.memories.slice(-8).map((m) => m.text).join("; ")}. ` : ""}` +
@@ -615,7 +615,7 @@ export default function CompanionWorldClient() {
       `<svg viewBox="0 0 200 240" width="320">${avatarInner(active)}</svg>` +
       `<h1>${esc(active.name)}</h1><pre style="white-space:pre-wrap;text-align:left;max-width:560px;margin:16px auto">${esc(personaBrief(active))}</pre>` +
       `<p>Bond level ${bond.level} — ${esc(bond.title)} · ⭐ ${active.stars} · ${active.interactions} chats</p>` +
-      `<p style="color:#94a3b8">Heartlight Haven · Magic of AI · original fictional companion</p></body></html>`, "text/html");
+      `<p style="color:#94a3b8">Heartlight Haven · Magic of AI Multiverse · original fictional companion</p></body></html>`, "text/html");
   }
 
   const swatches = (label: string, colors: string[], value: string, onPick: (v: string) => void) => (
@@ -1117,7 +1117,7 @@ export default function CompanionWorldClient() {
               <p className="mt-2 text-xs text-slate-400">You changed the scene — generate again to unlock the new card (1 credit). Your previous download is yours to keep.</p>}
           </Card>
 
-          <Card title="Send to the studios" sub="Take your companion into every Magic of AI studio. Links carry a persona seed; if a studio does not auto-fill yet, copy the brief and paste it there.">
+          <Card title="Send to the studios" sub="Take your companion into every Magic of AI Multiverse studio. Links carry a persona seed; if a studio does not auto-fill yet, copy the brief and paste it there.">
             <div className="grid gap-2 sm:grid-cols-2">
               {([["/music", "🎵 Music — a theme song"], ["/videos", "🎬 Videos — a scene"],
                 ["/audiobooks", "🎧 Audiobooks — narrate together"], ["/images", "🖼️ Images — portrait art"],

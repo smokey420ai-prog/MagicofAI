@@ -15,7 +15,7 @@ function parsePlan(raw: string | undefined): PlanId | null {
   return (PLAN_IDS as readonly string[]).includes(raw ?? "") ? (raw as PlanId) : null;
 }
 
-export const metadata = { title: "Create your account", description: "Start a 7-day free trial of Magic of AI — EVERYTHING (same as Universe $70), 15,000 credits, no card required.", alternates: { canonical: "/register" } };
+export const metadata = { title: "Create your account", description: "Start a 7-day free trial of Magic of AI Multiverse — EVERYTHING (same as Universe $70), 15,000 credits, no card required.", alternates: { canonical: "/register" } };
 
 export default function RegisterPage({ searchParams }: { searchParams?: { next?: string; plan?: string } }) {
   const demoEnabled = demoSigninEnabled();

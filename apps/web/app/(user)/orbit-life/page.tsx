@@ -1,6 +1,6 @@
 import LifeWorldClient from "@/components/LifeWorldClient";
 
-export const metadata = { title: "🪐 Orbit Life — Life, Learning & Planning · Magic of AI" };
+export const metadata = { title: "🪐 Orbit Life — Life, Learning & Planning · Magic of AI Multiverse" };
 
 /* Orbit Life (Dec 23, 2026 feature-gap cycle): Life OS goals/habits/
    journal/day planner, Tutor Orbit, Meeting Moon, Knowledge Nebula
@@ -19,7 +19,7 @@ export default function OrbitLifePage() {
         <p className="mx-auto mt-4 max-w-2xl text-slate-400">
           Goals, habits and journaling, a tutor that quizzes you from your own notes,
           meeting packs, a second brain, automation recipes, journey plans, a family
-          starship and a what-if simulator — all running locally in Magic of AI,
+          starship and a what-if simulator — all running locally in Magic of AI Multiverse,
           with your data staying on this device.
         </p>
       </section>

@@ -1,4 +1,4 @@
-# Magic of AI — Deployable Monorepo
+# Magic of AI Multiverse — Deployable Monorepo
 
 > **Current state (Dec 19, 2026):** Magic of AI is LIVE (web + API on
 > Vercel, Neon Postgres). Own email+password auth (no Google sign-in),

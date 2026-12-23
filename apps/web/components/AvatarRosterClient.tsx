@@ -53,7 +53,7 @@ interface StarterPersona {
 }
 
 const STARTER_COMPANIONS: StarterPersona[] = [
-  { id: "nova", name: "Nova", role: "Galaxy Guide", tagline: "Your first hello in the Magic of AI universe.", style: "Star-chart navigator, violet cloak, constellation freckles", voice: "Warm, bright, curious", voicePreset: "bright-hero", effect: "Cosmic sparkle", effectId: "cosmic", effectCreatorOnly: false, design: "Original: a young star-mapper with a telescope staff." },
+  { id: "nova", name: "Nova", role: "Galaxy Guide", tagline: "Your first hello in the Magic of AI Multiverse universe.", style: "Star-chart navigator, violet cloak, constellation freckles", voice: "Warm, bright, curious", voicePreset: "bright-hero", effect: "Cosmic sparkle", effectId: "cosmic", effectCreatorOnly: false, design: "Original: a young star-mapper with a telescope staff." },
   { id: "titan", name: "Titan", role: "Guardian", tagline: "Steady hands for big builds.", style: "Armoured sentinel, stone-and-gold plating", voice: "Deep, calm, measured", voicePreset: "deep-commander", effect: "Gold shield aura", effectId: "holy", effectCreatorOnly: true, design: "Original: a gentle mountain-forged guardian." },
   { id: "ember", name: "Ember", role: "Creative Companion", tagline: "Sparks first, polish later.", style: "Fire-painter, ember-tipped braids", voice: "Playful, quick, encouraging", voicePreset: "playful-scout", effect: "Fire trail", effectId: "fire", effectCreatorOnly: false, design: "Original: a flame-ink artist with a spark brush." },
   { id: "orbit", name: "Orbit", role: "Explorer", tagline: "Let's see what's over the next hill.", style: "Wayfarer with a brass compass and sky-blue scarf", voice: "Bright, wandering, open", voicePreset: "bright-hero", effect: "Wind swirl", effectId: "aurora", effectCreatorOnly: true, design: "Original: a sky-road explorer." },
@@ -63,7 +63,7 @@ const STARTER_COMPANIONS: StarterPersona[] = [
   { id: "byte", name: "Byte", role: "Tech Helper", tagline: "Small bug, big fix.", style: "Circuit sprite, glowing seams, tool belt", voice: "Chipper, exact, fast", voicePreset: "playful-scout", effect: "Lightning sparks", effectId: "lightning", effectCreatorOnly: true, design: "Original: a pocket-sized engineer sprite." },
   { id: "aurora", name: "Aurora", role: "Calm Guide", tagline: "Breathe. Begin again.", style: "Dawn-keeper, pastel aurora veil", voice: "Soft, slow, steady", voicePreset: "soft-storyteller", effect: "Aurora shimmer", effectId: "aurora", effectCreatorOnly: true, design: "Original: a keeper of quiet mornings." },
   { id: "rivet", name: "Rivet", role: "Inventor", tagline: "What if we bolted it to the other thing?", style: "Tinker-smith, goggles, brass apron", voice: "Eager, practical, hands-on", voicePreset: "playful-scout", effect: "Gear sparks", effectId: "lightning", effectCreatorOnly: true, design: "Original: a workshop inventor." },
-  { id: "lyra", name: "Gody", role: "Realistic Wizard Assistant", tagline: "The realistic cinematic wizard — your everyday co-creator, by text or talk-to-talk voice.", style: "Realistic cinematic adult wizard, glowing orb staff, galaxy robes", voice: "Warm, curious, clear", voicePreset: "warm-narrator", effect: "Violet runes", effectId: "arcane", effectCreatorOnly: false, design: "Original: Gody, the realistic wizard assistant and the face of Magic of AI." },
+  { id: "lyra", name: "Gody", role: "Realistic Wizard Assistant", tagline: "The realistic cinematic wizard — your everyday co-creator, by text or talk-to-talk voice.", style: "Realistic cinematic adult wizard, glowing orb staff, galaxy robes", voice: "Warm, curious, clear", voicePreset: "warm-narrator", effect: "Violet runes", effectId: "arcane", effectCreatorOnly: false, design: "Original: Gody, the realistic wizard assistant and the face of Magic of AI Multiverse." },
   { id: "phoenix", name: "Phoenix", role: "Guardian", tagline: "Burn it down, build it better.", style: "Ash-and-flame warden, ember wings", voice: "Fierce, hopeful, direct", voicePreset: "bright-hero", effect: "Phoenix flame", effectId: "fire", effectCreatorOnly: false, design: "Original: a rebirth warden." },
   { id: "mako", name: "Mako", role: "Explorer", tagline: "Deep water, clear eyes.", style: "Sea-ranger, wave-blue coat, harpoon staff", voice: "Even, observant, dry", voicePreset: "warm-narrator", effect: "Water ripple", effectId: "water", effectCreatorOnly: true, design: "Original: a deep-sea ranger." },
   { id: "hex", name: "Hex", role: "Problem Solver", tagline: "Six sides to every problem.", style: "Puzzle-mage, hexagonal sigils", voice: "Analytical, playful", voicePreset: "playful-scout", effect: "Hex glyphs", effectId: "arcane", effectCreatorOnly: false, design: "Original: a geometry puzzle-mage." },
@@ -219,7 +219,7 @@ export default function AvatarRosterClient() {
       id: `consent_${Date.now().toString(36)}`,
       kind,
       subject: subject.trim(),
-      scope: scope.trim() || "Use in my own Magic of AI projects only",
+      scope: scope.trim() || "Use in my own Magic of AI Multiverse projects only",
       granted_at: new Date().toISOString(),
       revoked_at: null,
     };

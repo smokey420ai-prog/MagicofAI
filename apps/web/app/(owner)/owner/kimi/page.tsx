@@ -6,7 +6,7 @@ export default function KimiPage(){
   const [c,setC]=useState<C|null>(null);
   useEffect(()=>{backendGet<C>("/kimi/catalog").then(r=>setC(r.data));},[]);
   return <div className="space-y-6"><div><h1 className="page-title">🌙 Kimi K2 (Moonshot AI)</h1>
-  <p className="page-sub">K2 model catalog, honest free status, and the free Kimi routes already in Magic of AI routing.</p></div>
+  <p className="page-sub">K2 model catalog, honest free status, and the free Kimi routes already in Magic of AI Multiverse routing.</p></div>
   {c && <><section className="galaxy-panel p-5"><h2 className="font-bold text-white">Moonshot {c.moonshot.configured?"✅ key configured":"🔑 key pending"}</h2>
   <p className="text-sm text-amber-300">{c.moonshot.free_terms}</p>
   <p className="text-sm text-slate-400">Slots: {c.moonshot.slots.join(" · ")} (Vercel env, never chat)</p>

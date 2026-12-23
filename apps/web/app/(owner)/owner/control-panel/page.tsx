@@ -1,6 +1,6 @@
 import OwnerControlPanelClient from "@/components/OwnerControlPanelClient";
 
-export const metadata = { title: "🎛️ Owner Control Panel — Magic of AI" };
+export const metadata = { title: "🎛️ Owner Control Panel — Magic of AI Multiverse" };
 
 /**
  * Owner total command center (Dec 23, 2026). The (owner) layout

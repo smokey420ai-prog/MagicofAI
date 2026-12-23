@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 /**
- * Email/password auth form — Magic of AI's own accounts
+ * Email/password auth form — Magic of AI Multiverse's own accounts
  * (Dec 16, 2026). Submits to /api/auth/email, which forwards to the
  * backend register/login endpoints; passwords are scrypt-hashed
  * server-side and never stored in the browser.

@@ -112,7 +112,7 @@ export default function SearchPage() {
             <button type="button" className="badge" onClick={() => { setWebHistory([]); setWeb(null); }}>new topic</button>
           )}
         </div>
-        <p className="text-xs text-slate-400">Real search engine: every AI in Magic of AI searches through this same free multi-provider chain with cited sources. 1 credit on success (owner free); no results = no charge.{webHistory.length > 0 ? " Follow-ups keep the topic context." : ""}{webDegraded ? " Keyless mode right now (Wikipedia/DuckDuckGo/Hacker News) until the verified free search keys are pasted into Vercel." : ""}</p>
+        <p className="text-xs text-slate-400">Real search engine: every AI in Magic of AI Multiverse searches through this same free multi-provider chain with cited sources. 1 credit on success (owner free); no results = no charge.{webHistory.length > 0 ? " Follow-ups keep the topic context." : ""}{webDegraded ? " Keyless mode right now (Wikipedia/DuckDuckGo/Hacker News) until the verified free search keys are pasted into Vercel." : ""}</p>
         {web && (
           <div className="space-y-3 text-sm">
             <p className="text-slate-300">{web.answer || web.note}</p>

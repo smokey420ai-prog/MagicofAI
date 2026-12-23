@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = { title: "Provider Keys — Verified Dec 20" };
 
 /**
- * Owner-only ledger for the 14 provider keys verified through secure-entry
+ * Owner-only ledger for the 16 provider keys verified through secure-entry
  * connectors on Dec 20, 2026 (evening key session).
  *
  * Honest state, as of that session: every key below was proven working
@@ -144,22 +144,38 @@ const PROVIDERS: Provider[] = [
     spendGuard: "Fallback only; free quota depth unproven (trial vs $1-unlock sources conflict). Only coding-glm-5.3-free is routed; never top up.",
     wiring: "Wired in API (lane adapter, KeyForge, registry, key-health).",
   },
+  {
+    name: "Cerebras",
+    env: "CEREBRAS_API_KEY",
+    use: "Model lane — fast free-tier inference",
+    verified: "Verified Dec 21, 2026 — 3 models listed, gpt-oss-120b chat OK on free tier.",
+    spendGuard: "Free tier daily caps only; only gpt-oss-120b routed until other catalog models are proven free. Never top up.",
+    wiring: "Wired in API (free lane, KeyForge, brain speed/Gody fast chain).",
+  },
+  {
+    name: "Brave Search",
+    env: "BRAVE_SEARCH_API_KEY",
+    use: "Research search — fallback only",
+    verified: "Verified Dec 21, 2026 — one web search returned 200 with 3 results.",
+    spendGuard: "WARNING: no standalone free plan. Search is $5 per 1,000 requests prepaid; each plan includes $5/month credit (about 1,000 searches, resets monthly) and a card is required to activate. Keep the prepaid amount at $0 so only the monthly credit is used and nothing is ever charged. Never top up.",
+    wiring: "Wired in API (config, KeyForge registry, free-tools adapter, verified search chain behind TinyFish/Exa/Linkup, brain learning).",
+  },
 ];
 
 export default function ProviderKeysPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">🗝️ Provider Keys — 14 Verified Dec 20</h1>
+        <h1 className="page-title">🗝️ Provider Keys — 16 Verified Dec 20-21</h1>
         <p className="page-sub">
-          The 14 keys proven working in the Dec 20, 2026 evening key session:
+          The 16 keys proven working in the Dec 20, 2026 evening key session:
           env names, what each one proved, its spend guard, and its paste state.
           Owner-only. No key values here, ever — names and status only.
         </p>
       </div>
 
       <section className="galaxy-panel p-5">
-        <h2 className="font-bold text-white">⏳ All 14 are paste-pending — verified ≠ in the app</h2>
+        <h2 className="font-bold text-white">⏳ All 16 are paste-pending — verified ≠ in the app</h2>
         <p className="mt-2 text-sm text-amber-300">
           Each key below was verified through its secure-entry connector on
           Dec 20, 2026, but a Dec 20 evening audit found none of them in

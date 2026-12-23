@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ACTION_CLIPS } from "@/lib/god";
 
-export const metadata = { title: "20 Action Clips — Magic of AI" };
+export const metadata = { title: "20 Action Clips — Magic of AI Multiverse" };
 
 /**
  * 20 short action clips (V4 §§13.2, 42.7). One brief + clip ID per

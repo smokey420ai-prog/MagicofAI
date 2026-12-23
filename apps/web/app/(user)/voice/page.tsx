@@ -1,6 +1,6 @@
 import AudioSuiteClient from "@/components/AudioSuiteClient";
 
-export const metadata = { title: "🎙️ Starvoice Studio · Voice Studio — Magic of AI" };
+export const metadata = { title: "🎙️ Starvoice Studio · Voice Studio — Magic of AI Multiverse" };
 
 export default function Page() {
   return (

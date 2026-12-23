@@ -1,7 +1,7 @@
 import GodOsClient from "@/components/GodOsClient";
 import { getSession } from "@/lib/auth";
 
-export const metadata = { title: "Command Center — Magic of AI" };
+export const metadata = { title: "Command Center — Magic of AI Multiverse" };
 
 /**
  * GOD OS Command Center (GOD §§3–4, 14; V4 §35) — the user-side OS

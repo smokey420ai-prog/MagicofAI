@@ -1,6 +1,6 @@
 import RealStudioClient from "@/components/RealStudioClient";
 
-export const metadata = { title: "🧊 CGI & 3D Studio — Magic of AI" };
+export const metadata = { title: "🧊 CGI & 3D Studio — Magic of AI Multiverse" };
 
 export default function Page() {
   return (

@@ -329,7 +329,7 @@ export default function ChatUI({
     <div className="glass flex h-[70vh] min-h-[480px] flex-col overflow-hidden">
       <div className="flex items-center justify-between border-b divider px-5 py-3">
         <div className="flex items-center gap-3">
-          <WizardAvatar size="sm" label="Gody, the Magic of AI wizard" />
+          <WizardAvatar size="sm" label="Gody, the Magic of AI Multiverse wizard" />
           <div>
             <p className="font-semibold text-white">Gody</p>
             <p className="text-xs text-slate-400">

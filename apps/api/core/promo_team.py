@@ -49,8 +49,8 @@ from core import promo_agent
 from core.config import settings
 
 # ------------------------------------------------------------------- facts
-APP_NAME = "Magic of AI"
-SHARE_TITLE = "Magic of AI — Wish Upon a Galaxy Star"
+APP_NAME = "Magic of AI Multiverse"
+SHARE_TITLE = "Magic of AI Multiverse — Wish Upon a Galaxy Star"
 SHARE_TEXT = (
     "Magic of AI: 150+ Galaxy AI makers, Gody your wizard assistant, "
     "movies, stories, music, comics and characters from one prompt. "

@@ -45,7 +45,7 @@ router = APIRouter(prefix="/owner-assistant", tags=["owner-assistant"])
 ASSISTANT = {
     "name": "Sovereign Steward",
     "call_name": "Sovereign",
-    "title": "Owner Personal Assistant — Magic of AI",
+    "title": "Owner Personal Assistant — Magic of AI Multiverse",
     "description": (
         "A realistic cinematic adult man in his forties, tall and calm, "
         "dark hair silvered at the temples, short trimmed beard, deep "

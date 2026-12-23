@@ -127,7 +127,7 @@ export default function StarwirePrimeClient() {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) { say(`🛒 Purchase blocked — ${data?.detail || `HTTP ${res.status}`}. No charge made.`); return; }
-      say(`🛒 You now own the ONE unique original "${item.name}" for ${data.credits_paid} credits — ${data.seller_credits} credits went straight to the publisher${data.commission_credits ? `, ${data.commission_credits} credits (10%) to Magic of AI (app/website rule)` : " (100% to seller, non-app rule)"}. Seller access revoked, provenance kept, you may resell this same original later. All sales final.`);
+      say(`🛒 You now own the ONE unique original "${item.name}" for ${data.credits_paid} credits — ${data.seller_credits} credits went straight to the publisher${data.commission_credits ? `, ${data.commission_credits} credits (10%) to Magic of AI Multiverse (app/website rule)` : " (100% to seller, non-app rule)"}. Seller access revoked, provenance kept, you may resell this same original later. All sales final.`);
       void loadIndex();
     } catch { say("🛒 Backend unreachable — no purchase, no charge."); }
     finally { setBusy(false); }

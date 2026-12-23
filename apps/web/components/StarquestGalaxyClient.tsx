@@ -218,7 +218,7 @@ export default function StarquestGalaxyClient() {
         <p className="text-xs uppercase tracking-widest text-amber-300">Center Galaxy of the Magic of AI Multiverse</p>
         <h2 className="mt-1 text-2xl font-bold text-white">🌌 Starquest Nexus — the center galaxy game world</h2>
         <p className="mt-2 text-slate-300">
-          James's flagship concept, built as an original Magic of AI world (name adjusted for copyright
+          James's flagship concept, built as an original Magic of AI Multiverse world (name adjusted for copyright
           safety — no film title, characters, plot or branding; the adventure is ours). It sits at the
           center of the Multiverse with portals to every studio and tool galaxy, and holds its own
           internal galaxy of game planets, quests, mini-games, characters and a movie/CGI studio.

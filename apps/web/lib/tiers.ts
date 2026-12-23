@@ -230,7 +230,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     monthlyCredits: 15000,
     planets: 45000,
     creditCostPct: 25,
-    blurb: "ALL features in Magic of AI — the whole app & website, 45,000 planets/mo, team workspace and API access. Multiverse adds ALL planets unlimited, more credits, lower costs, higher caps.",
+    blurb: "ALL features in Magic of AI Multiverse — the whole app & website, 45,000 planets/mo, team workspace and API access. Multiverse adds ALL planets unlimited, more credits, lower costs, higher caps.",
     ladder: { designs: "EVERY design — all design packs incl. future designs day one", features: "ALL features in the app + website — every maker, studio, companion & feature", skills: "EVERY skill — all skill packs incl. future skills day one, Familiar Forge (500) + Companion Forge (500)" },
     features: [
       "🪐 45,000 new planets to explore every month — revisits and favorites never count again",
@@ -264,7 +264,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     ladder: { designs: "EVERY design — all design packs incl. future designs day one, 2,000 backgrounds/wallpapers a day", features: "ALL features (same everything-access as Universe) + 30,000 credits/mo, lowest per-action costs (15% of base, min 1), highest directory/workflow limits, fastest priority lanes where routing supports it", skills: "EVERY skill — Familiar Forge (1,000) + Companion Forge (1,000), 10,000 personal agent runs/day, highest priority" },
     features: [
       "🪐 ALL planets — unlimited new planets to explore every month, no allowance cap (revisits and favorites never count)",
-      "30,000 free credits every month — the most of any plan; everything inside Magic of AI costs credits (launcher handoff 1, chat/text 1, image 5, music 10, video 25, TV/movie 50 base); you pay only 15% of base credit costs (minimum 1 credit)",
+      "30,000 free credits every month — the most of any plan; everything inside Magic of AI Multiverse costs credits (launcher handoff 1, chat/text 1, image 5, music 10, video 25, TV/movie 50 base); you pay only 15% of base credit costs (minimum 1 credit)",
       "ALL features included — same everything-access as Universe, every maker, studio, companion & feature in the app and on the website",
       "Skills across all 50,153 tools — skill browse/search, compare, alternatives, collections and workflow planning at the highest limits",
       "Familiar Forge — up to 1,000 personal AI agents",

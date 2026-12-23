@@ -212,7 +212,7 @@ export default function PromotingPage() {
         <h1 className="page-title">Promo — Personal Promoting Assistant + Agent Team</h1>
         <p className="page-sub">
           {persona?.tagline ??
-            "Drafts and plans promotion for Magic of AI — nothing goes public without owner approval."}
+            "Drafts and plans promotion for Magic of AI Multiverse — nothing goes public without owner approval."}
         </p>
       </div>
 

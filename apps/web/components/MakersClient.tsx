@@ -347,7 +347,7 @@ const TAB_ICONS: Record<MakerKind, string> = {
 };
 
 const PROMPT_HINTS: Record<string, string> = {
-  logo: "e.g. a wizard holding a glowing orb, brand name Magic of AI",
+  logo: "e.g. a wizard holding a glowing orb, brand name Magic of AI Multiverse",
   sticker: "e.g. a cute cat astronaut waving",
   profile_pic: "e.g. a galaxy knight with violet nebula armor",
   meme: "e.g. a wizard whose spell backfired",
@@ -371,10 +371,10 @@ const PROMPT_HINTS: Record<string, string> = {
   launcher_theme: "e.g. a violet galaxy with a wizard castle for my home screen",
   outfit: "e.g. a galaxy wizard robe with glowing violet trim and a starry cloak",
   translate: "e.g. thank you, my friend — see you under the stars",
-  brand_kit: "e.g. a wizard holding a glowing orb, brand name Magic of AI",
+  brand_kit: "e.g. a wizard holding a glowing orb, brand name Magic of AI Multiverse",
   daily_idea: "e.g. focus on my channel (optional)",
   dream_journal: "e.g. I was flying over a violet ocean toward a glowing castle, and a wizard waved at me",
-  presentation: "e.g. why Magic of AI is the future of creating",
+  presentation: "e.g. why Magic of AI Multiverse is the future of creating",
   social_calendar: "e.g. my galaxy art channel and new AI makers",
   comic_page: "e.g. a wizard finds a glowing orb, casts a spell, and a dragon appears",
   meal_planner: "e.g. easy family dinners, chicken and pasta, not too spicy",
@@ -414,8 +414,8 @@ const PROMPT_HINTS: Record<string, string> = {
   new_year_transition: "Your New Year message (optional)",
   review_helper: "e.g. the Starlight Bakery on Main Street",
   faq_generator: "e.g. my galaxy art commissions — how ordering works",
-  mission_statement: "e.g. Magic of AI, an app where anyone can create with AI",
-  slogan_tagline: "e.g. Magic of AI, an app where anyone can create with AI",
+  mission_statement: "e.g. Magic of AI Multiverse, an app where anyone can create with AI",
+  slogan_tagline: "e.g. Magic of AI Multiverse, an app where anyone can create with AI",
   birthday_message: "e.g. my sister turning 30 who loves galaxy art and cake",
   study_flashcards: "e.g. the solar system planets for a science test",
   packing_list: "e.g. a beach trip to Florida with my kids",
@@ -425,21 +425,21 @@ const PROMPT_HINTS: Record<string, string> = {
   pros_cons: "e.g. moving to a bigger apartment across town",
   movie_picker: "e.g. a cozy family night with my kids, nothing scary",
   meeting_agenda: "e.g. weekly team check-in for my galaxy art shop",
-  elevator_pitch: "e.g. Magic of AI, an app where anyone can create with AI",
+  elevator_pitch: "e.g. Magic of AI Multiverse, an app where anyone can create with AI",
   icebreaker: "e.g. my new galaxy art community members meeting online",
   book_picker: "e.g. a cozy weekend read, nothing too heavy",
   study_plan: "e.g. biology exam on cells and genetics",
   date_ideas: "e.g. anniversary Friday night, we love the stars",
   scavenger_hunt: "e.g. our backyard and front porch on a sunny afternoon",
   magic_spell: "e.g. a galaxy wizard with a glowing orb staff",
-  ad_copy: "e.g. Magic of AI, an app where anyone can create with AI",
+  ad_copy: "e.g. Magic of AI Multiverse, an app where anyone can create with AI",
   magic_item: "e.g. a galaxy wizard with a glowing orb staff",
   video_script: "e.g. how I built my galaxy art channel",
   podcast_outline: "e.g. creating with AI as a beginner",
   journal_prompts: "e.g. gratitude and new beginnings",
   lesson_plan: "e.g. fractions with pizza slices",
   quest_maker: "e.g. a young galaxy knight with a glowing orb",
-  press_release: "e.g. Magic of AI launches six new AI makers",
+  press_release: "e.g. Magic of AI Multiverse launches six new AI makers",
   debate_prep: "e.g. should school start later in the morning",
   wedding_vows: "e.g. Alex and Jordan, together five years",
   garden_plan: "e.g. a sunny backyard bed, about 4 by 8 feet",
@@ -2796,7 +2796,7 @@ function MakersClientInner() {
                   <label className="label" htmlFor="mk-role">Role / business</label>
                   <input id="mk-role" className="input" maxLength={80}
                          value={roleLine} onChange={(e) => setRoleLine(e.target.value)}
-                         placeholder="e.g. Founder, Magic of AI" />
+                         placeholder="e.g. Founder, Magic of AI Multiverse" />
                 </div>
                 <div>
                   <label className="label" htmlFor="mk-contact">Contact</label>
@@ -3000,7 +3000,7 @@ function MakersClientInner() {
                   <label className="label" htmlFor="mk-brand-name">Brand name</label>
                   <input id="mk-brand-name" className="input" maxLength={80}
                          value={brandName} onChange={(e) => setBrandName(e.target.value)}
-                         placeholder="e.g. Magic of AI" />
+                         placeholder="e.g. Magic of AI Multiverse" />
                 </div>
                 <div>
                   <label className="label" htmlFor="mk-tagline">Tagline</label>

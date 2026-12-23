@@ -188,7 +188,7 @@ export default function AvatarCompanionCreatorClient() {
   return (
     <Card title="🧑‍🚀 Avatar & Companion Creator — look like whatever you want">
       <p className="text-sm text-slate-300">
-        Virtual-world freedom, Magic of AI originals: <b className="text-white">{combos} combinations</b> of
+        Virtual-world freedom, Magic of AI Multiverse originals: <b className="text-white">{combos} combinations</b> of
         form, body, hair, outfit, accessories, effects, emotes, voice and personality.
         Free core customization is generous{isOwner ? "; 👑 owner: every look and part free" : "; premium cosmetics via stars/credits in the marketplace, never pay-to-win"}.
         Your avatar and companion keep their identity across every galaxy, planet, ship and studio.

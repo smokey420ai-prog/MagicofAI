@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Reset password",
-  description: "Choose a new Magic of AI password.",
+  description: "Choose a new Magic of AI Multiverse password.",
   alternates: { canonical: "/reset-password" },
 };
 

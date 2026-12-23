@@ -1,6 +1,6 @@
 import MessagesClient from "@/components/MessagesClient";
 
-export const metadata = { title: "Messages — Magic of AI" };
+export const metadata = { title: "Messages — Magic of AI Multiverse" };
 
 export default function Page() {
   return (

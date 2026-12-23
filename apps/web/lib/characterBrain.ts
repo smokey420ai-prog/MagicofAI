@@ -214,7 +214,7 @@ export async function activateBrain(brain: BrainProfile, message: string, ctx: {
   coreLabel?: string; questTitle?: string; memory?: BrainMemory;
 } = {}): Promise<{ reply: string; lane: "ai" | "in-character-engine" }> {
   const contextPrompt = [
-    `You are ${brain.name}, an original fictional character on planet ${brain.planet} in Magic of AI. Stay fully in character.`,
+    `You are ${brain.name}, an original fictional character on planet ${brain.planet} in Magic of AI Multiverse. Stay fully in character.`,
     `Role/job: ${brain.job}. Traits: ${brain.traits.join(", ")}. Values: ${brain.values.join("; ")}.`,
     `Quirk: ${brain.quirk}. Humor: ${brain.humor}. Mood now: ${brain.mood}.`,
     `Home: ${brain.home}. Family: ${brain.family}. Hobby: ${brain.hobby}. Routine: ${brain.routine}.`,

@@ -7,7 +7,7 @@ export default function Page() {
     <div className="mx-auto max-w-6xl space-y-5">
       <div>
         <h1 className="page-title">Avatar Maker</h1>
-        <p className="page-sub">Customize clothing, hair, shoes and voice in Magic of AI — basic avatars on Starter, advanced customization, rigging &amp; animation on Creator.</p>
+        <p className="page-sub">Customize clothing, hair, shoes and voice in Magic of AI Multiverse — basic avatars on Starter, advanced customization, rigging &amp; animation on Creator.</p>
       </div>
       <AvatarMaker />
     </div>

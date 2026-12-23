@@ -20,7 +20,7 @@ import { APP_VERSION_LABEL, SW_VERSION } from "@/lib/version";
 const STEPS = [
   "Removing the old saved app shell…",
   "Clearing saved page copies…",
-  "Loading the newest Magic of AI…",
+  "Loading the newest Magic of AI Multiverse…",
 ];
 
 export default function UpdatePage() {
@@ -70,7 +70,7 @@ export default function UpdatePage() {
     >
       <Logo variant="lockup" size="xl" />
       <div className="galaxy-panel glass-strong w-full max-w-md p-8">
-        <h1 className="galaxy-heading text-3xl font-bold">Updating Magic of AI…</h1>
+        <h1 className="galaxy-heading text-3xl font-bold">Updating Magic of AI Multiverse…</h1>
         <p className="mt-3 text-sm leading-relaxed text-slate-300">
           Clearing the old saved copy from this phone and loading the newest
           version — <strong className="text-white">{APP_VERSION_LABEL}</strong>,
@@ -101,7 +101,7 @@ export default function UpdatePage() {
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <a href={`/?updated=${SW_VERSION}`} className="btn-primary px-5 py-3">
-            Open the new Magic of AI
+            Open the new Magic of AI Multiverse
           </a>
           <Link href="/sign-in" className="btn-ghost px-5 py-3">
             Sign in

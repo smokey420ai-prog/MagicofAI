@@ -15,7 +15,7 @@
  * COPYRIGHT-SAFE: general scene archetypes only, original names/
  * characters/quests/art. No film/game titles, characters, plots,
  * levels, assets or music in UI.
- * ON TOP OF THE CORE: each world wraps a usable Magic of AI app/tool
+ * ON TOP OF THE CORE: each world wraps a usable Magic of AI Multiverse app/tool
  * core linked FIRST; scene + cast + quest + mini-game are the bonus
  * layer, core never gated by game completion. */
 import { useMemo, useState } from "react";
@@ -146,7 +146,7 @@ export default function SceneWorldsClient() {
   return (
     <Card title="🌌 100,000 Scene Worlds — 50,000 movie scenes + 50,000 game scenes">
       <p className="text-sm text-slate-300">
-        On top of the <b className="text-white">50,153 app/tool planets</b>, Magic of AI now carries{" "}
+        On top of the <b className="text-white">50,153 app/tool planets</b>, Magic of AI Multiverse now carries{" "}
         <b className="text-white">50,000 movie-scene worlds</b> and <b className="text-white">50,000 game-scene planets</b> —{" "}
         <b className="text-white">{TOTAL_PLANETS.toLocaleString()} planets</b> in one open game universe.
         Every world: usable AI app/tool core first, then scene, cast of characters, quest and

@@ -1,6 +1,6 @@
 "use client";
 
-/* Share Magic of AI button (Dec 19, 2026).
+/* Share Magic of AI Multiverse button (Dec 19, 2026).
  * Mobile: native Web Share API sheet (every app on the phone).
  * Fallback: menu with Facebook, X, WhatsApp, Telegram, Reddit,
  * LinkedIn, Pinterest, email, and copy link. Used in the public
@@ -14,7 +14,7 @@ export default function ShareButton({
   url = APP_URL,
   text = SHARE_TEXT,
   title = SHARE_TITLE,
-  label = "Share Magic of AI",
+  label = "Share Magic of AI Multiverse",
   className = "btn-ghost btn-sm",
   menuAlign = "right",
 }: {

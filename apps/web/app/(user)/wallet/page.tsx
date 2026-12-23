@@ -1,4 +1,4 @@
-export const metadata = { title: "👛 Wallet — Magic of AI" };
+export const metadata = { title: "👛 Wallet — Magic of AI Multiverse" };
 
 export default function Page() {
   return (

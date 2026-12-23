@@ -8,7 +8,7 @@ import { demoSigninEnabled } from "@/lib/demoSignin";
 import { safeNext } from "@/lib/safeNext";
 import { APP_VERSION_LABEL } from "@/lib/version";
 
-export const metadata = { title: "Sign in", description: "Sign in to Magic of AI with your email and password.", alternates: { canonical: "/sign-in" } };
+export const metadata = { title: "Sign in", description: "Sign in to Magic of AI Multiverse with your email and password.", alternates: { canonical: "/sign-in" } };
 
 const DEMO_ORDER = ["u_nova", "u_owner"] as const;
 

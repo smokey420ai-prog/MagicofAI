@@ -9,7 +9,7 @@ import { TOTAL_FREE_TOOLS_LABEL } from "@/lib/toolCatalog";
 
 export const metadata = {
   alternates: { canonical: "/" },
-  description: "Magic of AI — 24 studios, 154 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody, your realistic wizard. 7-day free trial, plans $5/$10/$20/$50/$70/$100. All sales final — no refunds.",
+  description: "Magic of AI Multiverse — 24 studios, 154 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody, your realistic wizard. 7-day free trial, plans $5/$10/$20/$50/$70/$100. All sales final — no refunds.",
 };
 
 const FEATURES = [
@@ -22,7 +22,7 @@ const FEATURES = [
   { icon: "🌌", title: "Social feed", text: "Publish, like, comment and discover what the galaxy of creators is making right now." },
   { icon: "💳", title: "Six simple plans", text: "7-day free trial with 15,000 credits, then Starter $5, Creator $10, Pro $20, Studio $50, Universe $70 (all features) or Multiverse $100/month (all features + 30,000 credits, lowest costs, highest caps). Everything inside costs credits; owner free. All sales final, no refunds." },
   { icon: "🕸️", title: "AI Network", text: "Connected AIs, smart routing and agent collaboration — plus your own personal agents from 18 templates." },
-  { icon: "🌐", title: `${TOTAL_FREE_TOOLS_LABEL} free AI tools + AI internet search`, text: "Search anything on the internet with cited sources, 614 run inside the one app (428 ours + 186 embedded-verified free apps) and 49,539 verified external free tools launch from the one app for a 1-credit Magic of AI launcher handoff (the tool itself is free at its official site; go directly if you prefer) — 66 skills, compare/alternatives/collections, honest labels, in-app equivalents." },
+  { icon: "🌐", title: `${TOTAL_FREE_TOOLS_LABEL} free AI tools + AI internet search`, text: "Search anything on the internet with cited sources, 614 run inside the one app (428 ours + 186 embedded-verified free apps) and 49,539 verified external free tools launch from the one app for a 1-credit Magic of AI Multiverse launcher handoff (the tool itself is free at its official site; go directly if you prefer) — 66 skills, compare/alternatives/collections, honest labels, in-app equivalents." },
   { icon: "🎆", title: "New Year makers", text: "Goodbye 2026 and Welcome 2027 greeting cards and transition clips with downloads — in the makers, ready for the countdown." },
   { icon: "🐉", title: "20 backgrounds + 16 theme packs", text: "Dragon Sky, Wizard Orb, Eclipse Gold, Candy Cosmos and more galaxy backgrounds and matching theme packs — plus AI-generate your own background." },
   { icon: "🛡️", title: "Consent-gated AI", text: "Voice cloning and publishing run through consent checks and audit trails by design." },
@@ -39,7 +39,7 @@ const STATS = [
 const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Magic of AI",
+  name: "Magic of AI Multiverse",
   applicationCategory: "MultimediaApplication",
   operatingSystem: "Web, Android, iOS (PWA)",
   description: "24 studios, 154 AI makers, Gody the realistic wizard assistant, companions, music, TV & movie makers, crypto agents (paper trading) and a digital marketplace in one galaxy-themed platform.",
@@ -76,7 +76,7 @@ export default function LandingPage() {
             Wish Upon a Galaxy Star and watch your dreams come true.
           </p>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-400">
-            Magic of AI unifies 24 studios, 154 AI makers, companions, TV &amp; movie makers,
+            Magic of AI Multiverse unifies 24 studios, 154 AI makers, companions, TV &amp; movie makers,
             crypto agents (paper trading), a social feed, talk-to-talk Gody the realistic wizard
             assistant and a digital marketplace in one galaxy-themed platform.
           </p>
@@ -129,7 +129,7 @@ export default function LandingPage() {
                 <p className="mt-3 text-slate-400">
                   New mega-studios in one pipeline: Music with lyrics+style and remix, Video storyboard-to-render,
                   Audiobooks with word-highlight narration, and an Echo Orbit for voice, podcast, sound FX
-                  and editing — song to music video, story to audiobook to trailer, without leaving Magic of AI.
+                  and editing — song to music video, story to audiobook to trailer, without leaving Magic of AI Multiverse.
                 </p>
                 <Link href="/pricing" className="btn-primary mt-6">
                   See the plan

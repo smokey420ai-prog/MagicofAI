@@ -255,7 +255,7 @@ export default function AudiobookStudioClient() {
       title, `Genre: ${genre} · Language: ${language} (${level}) · Audience: ${age}`,
       `Characters: ${characters}`, "",
       ...chapters.flatMap((c, i) => [`\n=== Chapter ${i + 1}: ${c.title} ===\n`, c.text]),
-      "\n— Made with Magic of AI. Publish/monetize keeps creators 90%, Magic of AI 10%.",
+      "\n— Made with Magic of AI Multiverse. Publish/monetize keeps creators 90%, Magic of AI Multiverse 10%.",
     ].join("\n");
     downloadText(body, `${title.replace(/\s+/g, "-")}-audiobook-package.txt`);
     setNotice("Book package exported (manuscript + chapter list). Pair with chapter MP3s for a full audiobook bundle.");

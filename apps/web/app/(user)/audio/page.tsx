@@ -2,7 +2,7 @@ import AudioSuiteClient from "@/components/AudioSuiteClient";
 
 import { STUDIO_WORLDS, WorldShell } from "@/components/Worlds";
 
-export const metadata = { title: "🎧 Echo Orbit · Audio Suite — Magic of AI" };
+export const metadata = { title: "🎧 Echo Orbit · Audio Suite — Magic of AI Multiverse" };
 
 export default function Page() {
   return (

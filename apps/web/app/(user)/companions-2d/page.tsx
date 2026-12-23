@@ -1,5 +1,5 @@
 import Companions2DClient from "@/components/Companions2DClient";
-export const metadata = { title: "AI 2D Characters & Companions — Magic of AI" };
+export const metadata = { title: "AI 2D Characters & Companions — Magic of AI Multiverse" };
 export default function Page() {
   return (
     <div className="space-y-6">

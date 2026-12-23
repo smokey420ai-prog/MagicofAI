@@ -3,7 +3,7 @@
  * (Dec 23, 2026 5:46 PM EST — James: mix all planets together, app
  * planet then movie/tool/TV planet; whole galaxy/universe/multiverse
  * with immersive virtual-world feeling).
- * DESIGN: original Magic of AI signature — neon-cosmic map, floating
+ * DESIGN: original Magic of AI Multiverse signature — neon-cosmic map, floating
  * planet islands, portal rings, flight lanes, game HUD (quest
  * tracker/minimap/XP), avatar showcase. Feeling only: NO film title,
  * virtual-world brand names, logos, exact HUD trade dress, character/
@@ -166,7 +166,7 @@ export default function MixedUniverseClient() {
         Sample journey: 🤖 Songforge App Planet → 🎬 Magic Pot World quest → 🎮 Magic Royale AI match →
         📺 Fameforge Heroes episode → 🛠️ Wonder Tools — one flight, five kinds of planet. Character
         rumors and Three Stars clues point across classes; daily mixed itineraries chain app → movie →
-        game → TV. Original Magic of AI virtual-world design: neon-cosmic map, floating islands, portal
+        game → TV. Original Magic of AI Multiverse virtual-world design: neon-cosmic map, floating islands, portal
         rings, flight lanes and HUD — no copied film designs, names or scenes. Reduced-motion respected;
         sign-in/pricing/legal stay plain and trustworthy.
       </p>

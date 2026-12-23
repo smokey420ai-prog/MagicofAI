@@ -8,7 +8,7 @@
  * park, superhero city...) with original planet names, characters,
  * quests, art and dialogue. No film titles, character names, plot
  * beats, scenes, logos or music in UI.
- * ON TOP OF THE CORE: every movie planet wraps a usable Magic of AI
+ * ON TOP OF THE CORE: every movie planet wraps a usable Magic of AI Multiverse
  * app/feature core, linked FIRST and fully usable without playing the
  * quest/mini-game. Scene world + cast + quest + mini-game are the
  * bonus layer around it. Solo or party (avatar+companion+cast). */
@@ -49,7 +49,7 @@ export default function MoviePlanetsClient() {
     <Card title="🎬 Movie-Scene Planets — step into the scene, quest with your team">
       <p className="text-sm text-slate-300">
         {MOVIE_PLANETS.length} custom planets inspired by beloved movie-scene archetypes — rebuilt as
-        original Magic of AI worlds with their own characters, quests and mini-games. Similar in
+        original Magic of AI Multiverse worlds with their own characters, quests and mini-games. Similar in
         spirit, never copied: no film titles, characters, plots or scenes.
       </p>
       <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="Movie-scene planets">
@@ -101,7 +101,7 @@ export default function MoviePlanetsClient() {
         </div>
       </article>
       <p className="mt-3 text-[11px] text-slate-400">
-        Every planet in Magic of AI — all 50,153 tool/app planets plus studios and these movie-scene
+        Every planet in Magic of AI Multiverse — all 50,153 tool/app planets plus studios and these movie-scene
         worlds — carries its own quest + mini-game moons on top of its core app/tool, with a 3–10
         character cast. Coverage is generated per planet, so missing = 0.
       </p>

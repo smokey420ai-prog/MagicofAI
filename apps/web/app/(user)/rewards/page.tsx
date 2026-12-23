@@ -1,6 +1,6 @@
 import RewardsClient from "@/components/RewardsClient";
 
-export const metadata = { title: "Rewards — Magic of AI" };
+export const metadata = { title: "Rewards — Magic of AI Multiverse" };
 
 export default function Page() {
   return (

@@ -1,7 +1,7 @@
 import AvatarRosterClient from "@/components/AvatarRosterClient";
 import CharacterOptionsPanel from "@/components/CharacterOptionsPanel";
 
-export const metadata = { title: "Companions — Magic of AI" };
+export const metadata = { title: "Companions — Magic of AI Multiverse" };
 
 /**
  * Companion Maker — the 21-avatar roster (V4 §5/§39, original

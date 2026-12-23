@@ -1,7 +1,7 @@
 "use client";
 /* Starquest Nexus (Dec 23, 2026 — James: one flagship game planet
  * with virtual-world adventure features/skills, like a video game).
- * 100% original Magic of AI world: coined name, zones, quests,
+ * 100% original Magic of AI Multiverse world: coined name, zones, quests,
  * characters, relics and copy. No film title/names/plot/scenes/IP.
  * Browser game planet (mobile-first, canvas-free DOM play so it
  * runs on any phone), progress in localStorage, cast speech below.
@@ -217,10 +217,10 @@ export default function StarquestNexusClient() {
         <p className="text-xs uppercase tracking-widest text-violet-300">Flagship game planet · Wonderverse Galaxy</p>
         <h1 className="mt-1 text-3xl font-bold text-white">🌌 Starquest Nexus</h1>
         <p className="mt-2 text-slate-300">
-          One playable virtual-world planet inside Magic of AI: make your avatar, explore 8 zones,
+          One playable virtual-world planet inside Magic of AI Multiverse: make your avatar, explore 8 zones,
           earn the three Star Keys (Creativity · Knowledge · Kindness), race, shoot stars, solve
           constellations, decorate your room, join a Star Circle and portal into every Magic studio.
-          Original Magic of AI world and characters — a browser game planet today (not VR), deeper
+          Original Magic of AI Multiverse world and characters — a browser game planet today (not VR), deeper
           3D/multiplayer on the roadmap. No gambling, no paid loot boxes, never pay-to-win.
         </p>
         <div className="mt-3 flex flex-wrap gap-2 text-sm text-slate-200">
@@ -476,7 +476,7 @@ export default function StarquestNexusClient() {
           <h2 className="text-xl font-bold text-white">🏪 Marketplace Plaza & Star Circles</h2>
           <p className="text-sm text-slate-300">
             Creator stalls sell user-made avatar items, rooms and quests under creator terms:
-            <b className="text-white"> 90% creator / 10% Magic of AI</b>, Stripe fees/tax shown separately.
+            <b className="text-white"> 90% creator / 10% Magic of AI Multiverse</b>, Stripe fees/tax shown separately.
             Cosmetics only — nothing here buys quest completion. Moderation + family-safe defaults apply.
           </p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">

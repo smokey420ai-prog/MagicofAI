@@ -1,7 +1,7 @@
 import Link from "next/link";
 import FeaturePage from "@/components/FeaturePage";
 
-export const metadata = { title: "Dangerous Road — Magic of AI" };
+export const metadata = { title: "Dangerous Road — Magic of AI Multiverse" };
 
 /**
  * Dangerous Road music-video project (V4 §§13.1, 42.3) — a specific

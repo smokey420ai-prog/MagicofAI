@@ -1,6 +1,6 @@
 "use client";
 /* Starcut Editor (Dec 22, 2026): put your own pictures and videos into
- * Magic of AI and customize/edit them with the app's tools. Editing
+ * Magic of AI Multiverse and customize/edit them with the app's tools. Editing
  * runs in your browser (files never leave your device in this editor):
  * photo filters/brightness/contrast/saturation/rotate/flip/download;
  * video filters, speed, trim-range loop, frame snapshot, and trimmed
@@ -94,7 +94,7 @@ export default function MediaEditorPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="page-title">🎞️ Starcut Editor</h1>
-        <p className="page-sub">Put your own pictures and videos in and customize them with Magic of AI tools — filters, color, rotate, flip, trim, speed, snapshots and downloads. Editing happens in your browser; your files stay on your device. Own or licensed media only.</p>
+        <p className="page-sub">Put your own pictures and videos in and customize them with Magic of AI Multiverse tools — filters, color, rotate, flip, trim, speed, snapshots and downloads. Editing happens in your browser; your files stay on your device. Own or licensed media only.</p>
       </div>
       <div className="galaxy-panel space-y-4 p-5">
         <input type="file" accept="image/*,video/*" onChange={onFile} aria-label="Upload your picture or video"

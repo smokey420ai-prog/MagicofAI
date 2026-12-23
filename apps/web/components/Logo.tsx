@@ -1,12 +1,12 @@
 import type { CSSProperties } from "react";
 
 /* ================================================================
-   Magic of AI — animated wizard logo.
+   Magic of AI Multiverse — animated wizard logo.
 
    Artwork: apps/web/public/logo-wizard.webp — realistic cinematic
    wizard (wise weathered face, long grey beard, starry pointed hat,
    violet robes, wooden staff with a glowing cyan orb, violet/cyan AI
-   spell with runes, galaxy nebula). The baked-in "Magic of AI" text
+   spell with runes, galaxy nebula). The baked-in "Magic of AI Multiverse" text
    sits at the bottom of that image, so:
    - `variant="lockup"` uses the FULL artwork (hero / splash) — the
      baked-in text is the wordmark there.
@@ -27,7 +27,7 @@ import type { CSSProperties } from "react";
    stop animating (globals.css) — static wizard + wordmark remain.
    ================================================================ */
 
-const WORD = "Magic of AI";
+const WORD = "Magic of AI Multiverse";
 const MARK_SRC = "/logo-wizard-mark.webp";
 const LOCKUP_SRC = "/logo-wizard.webp";
 
@@ -118,7 +118,7 @@ function Spell() {
 
 function Wordmark({ animated }: { animated: boolean }) {
   return (
-    <span className="logo-word" role="img" aria-label="Magic of AI">
+    <span className="logo-word" role="img" aria-label="Magic of AI Multiverse">
       {WORD.split("").map((ch, i) => (
         <span
           key={i}
@@ -144,7 +144,7 @@ export default function Logo({
   if (variant === "lockup") {
     return (
       <span className={`logo-lockup ${animated ? "logo-animated" : ""} ${LOCKUP_BOX[size]} ${className}`}>
-        <img src={LOCKUP_SRC} alt="Magic of AI — the wizard" width={800} height={800} loading="eager" fetchPriority="high" decoding="async" />
+        <img src={LOCKUP_SRC} alt="Magic of AI Multiverse — the wizard" width={800} height={800} loading="eager" fetchPriority="high" decoding="async" />
         <span className="logo-lockup-glow" aria-hidden="true" />
       </span>
     );
@@ -153,7 +153,7 @@ export default function Logo({
   return (
     <span className={`logo logo-${size} ${animated ? "logo-animated" : "logo-static"} ${className}`}>
       <span className={`logo-mark ${MARK_BOX[size]}`}>
-        <img src={MARK_SRC} alt={withWordmark ? "" : "Magic of AI"} width={384} height={384} decoding="async" />
+        <img src={MARK_SRC} alt={withWordmark ? "" : "Magic of AI Multiverse"} width={384} height={384} decoding="async" />
       </span>
       {withWordmark && <Wordmark animated={animated} />}
     </span>

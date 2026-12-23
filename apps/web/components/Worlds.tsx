@@ -1,7 +1,7 @@
 /* Multiverse Worlds (Dec 23, 2026 — James: "each app and tool like
  * its own world or universe you can almost step in and see a
  * different version of the app itself, but our version").
- * Original Magic of AI worlds: coined names, our Galaxy art/copy.
+ * Original Magic of AI Multiverse worlds: coined names, our Galaxy art/copy.
  * Procedural planet visuals are deterministic from a seed (tool or
  * studio name) — no per-tool assets, fast on mobile, animation only
  * via existing reduced-motion-safe classes. Directory tools keep
@@ -124,13 +124,13 @@ export const STUDIO_WORLDS: StudioWorld[] = [
     guide: "Goals, habits, journal, tutor plans, meeting notes, second brain, automation recipes, journey planning, family-safe creation and what-if simulations in one orbit.",
     portals: [{ label: "🌌 Galaxy Workbench", href: "/workbench" }, { label: "🎓 Learning", href: "/learning" }, { label: "👑 My Realm", href: "/my-realm" }, { label: "🔍 Search", href: "/search" }] },
   { name: "Mirrorforge App Planets", descriptor: "Magic-made similar apps for paid categories", href: "/mirrorforge", icon: "🪞",
-    guide: "Eighteen original mini-app planets — marketing, docs, data, language access, games, app prototypes, research, money school, wellness, legal explainers — each with its own cast. Paid apps stay out; these run inside Magic of AI.",
+    guide: "Eighteen original mini-app planets — marketing, docs, data, language access, games, app prototypes, research, money school, wellness, legal explainers — each with its own cast. Paid apps stay out; these run inside Magic of AI Multiverse.",
     portals: [{ label: "🌌 Galaxy Workbench", href: "/workbench" }, { label: "🧰 Tool directory", href: "/tools" }, { label: "💸 Creator 90/10", href: "/creator-commission" }] },
   { name: "Starquest Nexus", descriptor: "Center galaxy game world — 64 planets, 184,320 quests, 10,240 characters", href: "/starquest", icon: "🌌",
-    guide: "Avatar creator, 8 zones, the three Star Keys quest, hover race, star shooter, memory constellation, rhythm arena, room decorating and Star Circles — one original virtual world inside Magic of AI.",
+    guide: "Avatar creator, 8 zones, the three Star Keys quest, hover race, star shooter, memory constellation, rhythm arena, room decorating and Star Circles — one original virtual world inside Magic of AI Multiverse.",
     portals: [{ label: "💖 Heartlight Haven", href: "/haven" }, { label: "🎮 Game Maker", href: "/games" }, { label: "💸 Creator 90/10", href: "/creator-commission" }] },
   { name: "Tool Multiverse", descriptor: "All 50,153 tools, each its own world", href: "/tools", icon: "🪐",
-    guide: "614 worlds run inside Magic of AI; the rest open launch portals to their free official homes.",
+    guide: "614 worlds run inside Magic of AI Multiverse; the rest open launch portals to their free official homes.",
     portals: [{ label: "🗺️ Multiverse Map", href: "/multiverse" }, { label: "🔍 Search", href: "/search" }, { label: "👑 My Realm", href: "/my-realm" }] },
 ];
 

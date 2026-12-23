@@ -443,7 +443,7 @@ export default function AvatarCustomizer({
                 ))}
               </div>
               <p className="mt-2 text-xs text-slate-400">
-                Cinematic Realistic for generated characters and sheets — and the look of Gody, the Magic of AI wizard assistant. Stylized Cartoon is for mascot/sticker art.
+                Cinematic Realistic for generated characters and sheets — and the look of Gody, the Magic of AI Multiverse wizard assistant. Stylized Cartoon is for mascot/sticker art.
               </p>
             </div>
           </div>

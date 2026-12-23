@@ -1,4 +1,4 @@
-/* Magic of AI — service worker.
+/* Magic of AI Multiverse — service worker.
    Offline-first PWA cache (dependency-free, no paid tooling).
    Privacy rules (audit fix):
    - NEVER cache /api/* (includes /api/backend/* signed-in proxy and
@@ -23,7 +23,7 @@
    - Logout clears the runtime cache (message from the page, and the
      SW also clears it when it sees the /api/auth/logout request). */
 
-const SW_VERSION = "v15-2026-12-23-planet-packages";
+const SW_VERSION = "v16-2026-12-23-deep-detail";
 const SHELL_CACHE = "acol-shell-" + SW_VERSION;
 const RUNTIME_CACHE = "acol-runtime-" + SW_VERSION;
 const SHELL = [

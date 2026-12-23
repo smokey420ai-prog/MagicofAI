@@ -10,8 +10,8 @@ import Logo from "@/components/Logo";
 export const dynamic = "force-static";
 
 export const metadata = {
-  title: "You're offline · Magic of AI",
-  description: "Magic of AI offline — saved pages and creator tools keep working from cache.",
+  title: "You're offline · Magic of AI Multiverse",
+  description: "Magic of AI Multiverse offline — saved pages and creator tools keep working from cache.",
 };
 
 const OFFLINE_OK = ["Home feed", "Discover", "Create hub", "My Movies / Projects", "Rewards"];

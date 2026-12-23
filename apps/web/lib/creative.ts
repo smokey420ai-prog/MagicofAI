@@ -1,5 +1,5 @@
 /* ============================================================
-   Worlds + Stories — API contract module (Magic of AI)
+   Worlds + Stories — API contract module (Magic of AI Multiverse)
    ------------------------------------------------------------
    CONTRACT SOURCE (verified live against the running API):
    apps/api/routers/worlds.py — GET/POST /v1/worlds (paginated

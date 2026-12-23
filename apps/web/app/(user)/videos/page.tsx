@@ -2,7 +2,7 @@ import VideoStudioClient from "@/components/VideoStudioClient";
 
 import { STUDIO_WORLDS, WorldShell } from "@/components/Worlds";
 
-export const metadata = { title: "🎬 Starframe Cinema · Video Studio — Magic of AI" };
+export const metadata = { title: "🎬 Starframe Cinema · Video Studio — Magic of AI Multiverse" };
 
 export default function Page() {
   return (

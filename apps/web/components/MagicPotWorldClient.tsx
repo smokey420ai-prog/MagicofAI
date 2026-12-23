@@ -140,7 +140,7 @@ export default function MagicPotWorldClient() {
   };
   const exportRecipe = () => {
     if (!potion) return;
-    const blob = new Blob([`${potion.name}\nRecipe: ${potion.recipe}\nEffect: ${potion.effect}\nBrewed at Magic Pot World, Magic of AI.`], { type: "text/plain" });
+    const blob = new Blob([`${potion.name}\nRecipe: ${potion.recipe}\nEffect: ${potion.effect}\nBrewed at Magic Pot World, Magic of AI Multiverse.`], { type: "text/plain" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "magic-pot-recipe.txt"; a.click();
     URL.revokeObjectURL(a.href);

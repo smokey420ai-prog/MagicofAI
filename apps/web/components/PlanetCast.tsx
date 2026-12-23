@@ -4,7 +4,7 @@
  * speech-to-speech, different character style per planet).
  * Deterministic procedural generation: same planet always
  * regenerates the same cast, no per-planet assets at 50k scale.
- * Original Magic of AI characters in a lush cinematic
+ * Original Magic of AI Multiverse characters in a lush cinematic
  * family-animation feeling — no copied studio characters, faces,
  * outfits, scenes or names. Voice: browser STT/TTS lanes with
  * per-character voice profiles, text fallback always; replies are
@@ -188,14 +188,14 @@ export default function PlanetCast({ planet, galaxy, skills = [], description = 
       return "Those are the owner's private control rooms — planet characters like me can't open them, and that's by design to keep everyone safe. I can help with everything on this planet and guide you to other worlds.";
     if (/(cost|credit|price|pay|free)/.test(t))
       return runsInside
-        ? `${planet} runs inside Magic of AI. Looking around and talking with me is free; opening/using the tool costs credits on success (owner free), and failed runs aren't charged.`
-        : `${planet} is a launch portal: the tool itself is free at its official site (you may go directly), and launching from Magic of AI costs 1 credit for the launcher handoff (owner free). Talking with me is free.`;
+        ? `${planet} runs inside Magic of AI Multiverse. Looking around and talking with me is free; opening/using the tool costs credits on success (owner free), and failed runs aren't charged.`
+        : `${planet} is a launch portal: the tool itself is free at its official site (you may go directly), and launching from Magic of AI Multiverse costs 1 credit for the launcher handoff (owner free). Talking with me is free.`;
     if (/(skill|feature|what can|abilities)/.test(t))
       return skills.length
         ? `Skills orbiting ${planet}: ${skills.join(", ")}. My favorite way in: start with the smallest real task, then send the result to a neighboring planet to keep building.`
         : `${planet} is part of the ${galaxy} Galaxy. ${description || "Step in, try the smallest real task first, and see how this world answers."}`;
     if (/(how|use|start|begin|tutorial|help)/.test(t))
-      return `Here's my ${c.role} path on ${planet}: 1) Decide the one result you want. 2) ${runsInside ? "Open it inside Magic of AI" : "Launch the official site from the portal"} (1-credit handoff, owner free). 3) Make a small first version. 4) Bring it back and portal it to the in-app equivalent or a related planet. Want a quest version of that?`;
+      return `Here's my ${c.role} path on ${planet}: 1) Decide the one result you want. 2) ${runsInside ? "Open it inside Magic of AI Multiverse" : "Launch the official site from the portal"} (1-credit handoff, owner free). 3) Make a small first version. 4) Bring it back and portal it to the in-app equivalent or a related planet. Want a quest version of that?`;
     if (/(related|next|where|travel|workflow|combine)/.test(t))
       return `Travel tip from ${c.name}: pair ${planet} with its in-app equivalent planet (${equivalent}), then check the related planets below — chains like song → video or story → audiobook are where the harmony happens. The Dreamweave Router on Galaxy Forge can assemble the whole chain.`;
     if (/(who are you|your name|about you)/.test(t))

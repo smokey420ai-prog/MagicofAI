@@ -15,7 +15,7 @@ export default function Page() {
         <h1 className="mx-auto mt-4 max-w-2xl text-4xl font-black uppercase leading-none tracking-tight sm:text-5xl">
           <span className="galaxy-heading">Personal Memory</span>
         </h1>
-        <p className="mx-auto mt-4 max-w-xl text-slate-400">What Magic of AI remembers for you — pin, search, export, disable or delete any time.</p>
+        <p className="mx-auto mt-4 max-w-xl text-slate-400">What Magic of AI Multiverse remembers for you — pin, search, export, disable or delete any time.</p>
       </section>
       <MyMemoryClient />
     </div>

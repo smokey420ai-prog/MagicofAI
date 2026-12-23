@@ -1,7 +1,7 @@
 import TradingClient from "@/components/TradingClient";
 import TierGate from "@/components/TierGate";
 
-export const metadata = { title: "Trading Intelligence — Magic of AI" };
+export const metadata = { title: "Trading Intelligence — Magic of AI Multiverse" };
 
 /** Trading Intelligence — research + paper trading only (V4 §§20, 46). No live-order UI by design. */
 export default function TradingPage() {

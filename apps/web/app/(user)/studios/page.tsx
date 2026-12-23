@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "🎨 Creator Studios — Magic of AI" };
+export const metadata = { title: "🎨 Creator Studios — Magic of AI Multiverse" };
 
 /** Every studio/maker surface (Cycle 3 audit): all real, saved to
  *  Universe, talk-to-talk via Gody in the corner. Studio plan ($50)

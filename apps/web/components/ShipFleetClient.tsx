@@ -174,7 +174,7 @@ export default function ShipFleetClient() {
         ))}
       </ul>
       <p className="mt-3 text-[11px] text-slate-400">
-        Original Magic of AI archetype designs and names — inspired by general sci-fi ship vibes,
+        Original Magic of AI Multiverse archetype designs and names — inspired by general sci-fi ship vibes,
         never exact movie ships. Sell your own designs in the creator marketplace at 90/10.
         Credit packs refill credits; planet allowance comes from your subscription.
       </p>

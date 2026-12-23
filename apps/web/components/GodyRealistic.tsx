@@ -77,7 +77,7 @@ export default function GodyRealistic({
         });
       }}
       onPointerLeave={() => setTilt({ x: 0, y: 0 })}
-      aria-label={`Gody, the realistic Magic of AI wizard, ${STATE_LABEL[state]}`}
+      aria-label={`Gody, the realistic Magic of AI Multiverse wizard, ${STATE_LABEL[state]}`}
       role="img"
     >
       <style>{`

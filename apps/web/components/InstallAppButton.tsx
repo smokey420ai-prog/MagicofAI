@@ -56,7 +56,7 @@ export default function InstallAppButton({ className = "" }: { className?: strin
         <p role="status" className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center text-xs leading-relaxed text-slate-400">
           {isIOS()
             ? "On iPhone/iPad: tap Share in Safari, then “Add to Home Screen”."
-            : "Your browser hasn't offered the install prompt yet — use your browser menu → “Install Magic of AI” (Chrome: ⋮ → Install app; Edge: … → Apps → Install). The app is installable once the service worker is active; reload the page if you just opened it."}
+            : "Your browser hasn't offered the install prompt yet — use your browser menu → “Install Magic of AI Multiverse” (Chrome: ⋮ → Install app; Edge: … → Apps → Install). The app is installable once the service worker is active; reload the page if you just opened it."}
         </p>
       )}
       {!ready && !showHelp && !installed && (

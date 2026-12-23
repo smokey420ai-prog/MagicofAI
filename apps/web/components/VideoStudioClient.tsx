@@ -212,7 +212,7 @@ export default function VideoStudioClient() {
         g.font = `700 ${Math.round(H * 0.03)}px system-ui, sans-serif`;
         g.fillStyle = "rgba(216,180,254,0.95)";
         g.textAlign = "left";
-        g.fillText("✨ Magic of AI", W * 0.04, H * 0.07);
+        g.fillText("✨ Magic of AI Multiverse", W * 0.04, H * 0.07);
         if (elapsed < totalMs) requestAnimationFrame(frame);
         else resolve();
       };

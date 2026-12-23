@@ -5,7 +5,7 @@ export default function DemoBanner({ what = "the figures on this page" }: { what
     <div className="rounded-xl border border-amber-400/30 bg-amber-400/[0.07] p-4">
       <p className="text-sm font-semibold text-amber-200">⚠️ Live data unavailable right now</p>
       <p className="mt-1 text-sm text-slate-300">
-        The backend didn&apos;t answer, so {what} aren&apos;t shown — Magic of AI never
+        The backend didn&apos;t answer, so {what} aren&apos;t shown — Magic of AI Multiverse never
         displays invented numbers. Refresh in a moment.
       </p>
     </div>

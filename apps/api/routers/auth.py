@@ -221,7 +221,7 @@ def register(payload: s.RegisterIn, request: Request, response: Response, db: Se
         _credits.ensure_grants(db, user)
         _notify.notify(
             db, user.id, type="system",
-            title="Welcome to Magic of AI ✨",
+            title="Welcome to Magic of AI Multiverse ✨",
             body=("Your account is ready. Explore the AI Makers, studios "
                   "and Gody, your in-app assistant."))
         if role != "owner":
@@ -327,7 +327,7 @@ def _send_reset_via_resend(email: str, token: str) -> bool:
         return False
     link = f"{settings.WEB_BASE_URL.rstrip('/')}/reset-password?token={token}"
     return _fp.resend_send(
-        email, "Reset your Magic of AI password",
+        email, "Reset your Magic of AI Multiverse password",
         "Someone asked to reset the password for this Magic of AI "
         f"account.\n\nReset it here (link expires in 1 hour): {link}"
         "\n\nIf this wasn't you, ignore this email — your password "
@@ -339,7 +339,7 @@ def _send_reset_email(email: str, token: str) -> bool:
         return _send_reset_via_resend(email, token)
     link = f"{settings.WEB_BASE_URL.rstrip('/')}/reset-password?token={token}"
     msg = EmailMessage()
-    msg["Subject"] = "Reset your Magic of AI password"
+    msg["Subject"] = "Reset your Magic of AI Multiverse password"
     msg["From"] = settings.SMTP_FROM
     msg["To"] = email
     msg.set_content(

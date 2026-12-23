@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import BlueprintClient from "@/components/BlueprintClient";
 import { getSession } from "@/lib/auth";
 
-export const metadata = { title: "Blueprint — Magic of AI" };
+export const metadata = { title: "Blueprint — Magic of AI Multiverse" };
 
 /** Blueprint page — internals (brain cores, ledger, canonical rules)
  *  are owner-only; see components/BlueprintClient.tsx. */

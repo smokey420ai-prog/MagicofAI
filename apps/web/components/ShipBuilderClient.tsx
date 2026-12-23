@@ -190,7 +190,7 @@ export default function ShipBuilderClient() {
   }, [flying, dest, ship.name]);
 
   const exportCard = () => {
-    const text = `🚀 ${ship.name}\nHull: ${ship.hull} · Nose: ${ship.nose} · Wings: ${ship.wings}\nEngine: ${ship.engine} · Material: ${ship.material} · Decal: ${ship.decal}\nInterior: ${ship.interior}\nCrew — Pilot: ${ship.crew.pilot} · Engineer: ${ship.crew.engineer} · Navigator: ${ship.crew.navigator} · Storyteller: ${ship.crew.storyteller}\nBuilt in Magic of AI Starquest Nexus shipyard. Original design.`;
+    const text = `🚀 ${ship.name}\nHull: ${ship.hull} · Nose: ${ship.nose} · Wings: ${ship.wings}\nEngine: ${ship.engine} · Material: ${ship.material} · Decal: ${ship.decal}\nInterior: ${ship.interior}\nCrew — Pilot: ${ship.crew.pilot} · Engineer: ${ship.crew.engineer} · Navigator: ${ship.crew.navigator} · Storyteller: ${ship.crew.storyteller}\nBuilt in Magic of AI Multiverse Starquest Nexus shipyard. Original design.`;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
     a.download = `${ship.name.replace(/\s+/g, "-").toLowerCase()}-ship-card.txt`;
@@ -213,7 +213,7 @@ export default function ShipBuilderClient() {
       <h2 className="mt-1 text-2xl font-bold text-white">🛸 Spaceship Builder — {SHIP_COMBINATIONS.toLocaleString()} original combinations</h2>
       <p className="mt-2 text-slate-300">
         Design any vibe — saucer, sleek fighter, ring ship, cathedral cruiser, dragon-wing, crystal ark —
-        from original Magic of AI parts. Inspired by general sci-fi archetypes only: never exact movie
+        from original Magic of AI Multiverse parts. Inspired by general sci-fi archetypes only: never exact movie
         ship designs, names, logos or insignia, so your ship is truly yours (and sellable 90/10).
         Then board with avatar + companion + crew and fly to every planet.
       </p>

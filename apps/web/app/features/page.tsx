@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
 
-export const metadata = { title: "Features", description: "24 studios, 154 AI makers, 50,153 free AI tools in one app (614 run inside: 428 ours + 186 embedded-verified; 49,539 external tools launch from the app for a 1-credit launcher handoff, free at their official sites; 66 skills; creator apps/websites split 90% creator / 10% Magic of AI), planet allowances by plan (Starter 1,000/mo up to Universe 45,000/mo, Multiverse ALL planets unlimited; trial = Universe 45,000 planets + 15,000 credits), companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
+export const metadata = { title: "Features", description: "24 studios, 154 AI makers, 50,153 free AI tools in one app (614 run inside: 428 ours + 186 embedded-verified; 49,539 external tools launch from the app for a 1-credit launcher handoff, free at their official sites; 66 skills; creator apps/websites split 90% creator / 10% Magic of AI Multiverse), planet allowances by plan (Starter 1,000/mo up to Universe 45,000/mo, Multiverse ALL planets unlimited; trial = Universe 45,000 planets + 15,000 credits), companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
 
 const GROUPS = [
   {
@@ -57,8 +57,8 @@ const GROUPS = [
   },
   {
     icon: "💸",
-    title: "Sell apps/websites: 90% you / 10% Magic of AI",
-    points: ["Publish/monetize apps & websites you make here under clear Creator Commission Terms", "You keep 90%; Magic of AI receives 10% commission — Stripe fees/tax shown separately", "External revenue: report it in your dashboard and pay the 10% due in-app (it cannot be auto-taken)", "Your own ledger and payout status built in; you only ever see your own slice"],
+    title: "Sell apps/websites: 90% you / 10% Magic of AI Multiverse",
+    points: ["Publish/monetize apps & websites you make here under clear Creator Commission Terms", "You keep 90%; Magic of AI Multiverse receives 10% commission — Stripe fees/tax shown separately", "External revenue: report it in your dashboard and pay the 10% due in-app (it cannot be auto-taken)", "Your own ledger and payout status built in; you only ever see your own slice"],
   },
   {
     icon: "🛡️",

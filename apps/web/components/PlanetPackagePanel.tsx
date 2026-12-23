@@ -19,6 +19,8 @@ import {
 import {
   brainForCitizen, activateBrain, loadBrainMemory, saveBrainMemory,
 } from "@/lib/characterBrain";
+import PlanetDeepGuide, { CitizenDeepProfile } from "@/components/PlanetDeepGuide";
+import { citizenDeepDetail, citizenFingerprint } from "@/lib/deepDetail";
 
 const GLYPHS = ["⭐", "🌙", "🪐", "☄️", "✨", "🔮"];
 
@@ -438,6 +440,7 @@ function CitizenDirectory({ planet, districts, citizensLabel }: {
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState("All");
   const [talkId, setTalkId] = useState<string | null>(null);
+  const [deepId, setDeepId] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [stepsDone, setStepsDone] = useState<boolean[]>([]);
   const [chapters, setChapters] = useState<Record<string, number>>({});
@@ -600,6 +603,15 @@ function CitizenDirectory({ planet, districts, citizensLabel }: {
               <p className="mt-1 text-[11px] font-bold text-amber-200">
                 Reward {quest.rewardStars} ⭐ {quest.rewardNote} · accept 1 credit
               </p>
+              <button type="button" onClick={() => setDeepId(deepId === quest.id ? null : quest.id)}
+                className="btn-ghost mt-2 min-h-[44px] px-3 text-sm" aria-expanded={deepId === quest.id}>
+                {deepId === quest.id ? "▾ Hide deep profile" : `▸ Deep profile: look, home, family, schedule, skills`}
+              </button>
+              {deepId === quest.id && (<>
+                <p className="mt-1 text-[11px] text-indigo-200">🧬 Citizen fingerprint <b className="text-white">{citizenFingerprint(planet, quest.citizenIndex, districts)}</b> — no other citizen on this planet shares this exact identity; the next citizen is built different from the last.</p>
+                <CitizenDeepProfile name={quest.giver}
+                  detail={citizenDeepDetail(planet, quest.citizenIndex, districts)} />
+              </>)}
               {talkId === quest.id && (() => {
                 const brain = brainForCitizen(planet, quest.citizenIndex, districts);
                 const memory = loadBrainMemory(brain.id);
@@ -812,6 +824,9 @@ export default function PlanetPackagePanel({ cls, name, genre, setting, coreLabe
           </p>
         </div>
       </div>
+
+      <PlanetDeepGuide cls={cls} name={name} genre={pkg.theme.genre}
+        districts={pkg.population.districts} skills={pkg.skills} castNames={castNames} />
 
       <CitizenMiniQuests planet={name} quests={pkg.citizenMiniQuests} />
       <CitizenDirectory planet={name} districts={pkg.population.districts}
