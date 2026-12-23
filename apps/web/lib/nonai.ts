@@ -314,3 +314,13 @@ export function toolReference() {
     reference_bitrates_mbps: Record<string, number>;
   }>("/tools/reference");
 }
+
+export interface WebSearchResult {
+  query: string; mode: string; confidence: number; answer: string;
+  findings: { text: string; source: string; citation: string }[];
+  sources: { title?: string; url?: string; provider?: string; snippet?: string; content?: string }[];
+  credits_charged: number; note: string;
+}
+export function aiWebSearch(q: string): Promise<BackendResult<WebSearchResult>> {
+  return post<WebSearchResult>("/search/web", { q });
+}

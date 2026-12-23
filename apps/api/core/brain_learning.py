@@ -89,6 +89,7 @@ LEARN_SOURCES = (
     # Wave 3 (Dec 22, 2026, 32 new names): image/video/voice/coding
     # models, face/avatar, career and editor tools — same briefs.
     "provider_universe_dec22_wave3",
+    "provider_universe_dec22_wave4",
     "web", "user", "eval",
 )
 
@@ -152,6 +153,7 @@ PROVIDER_SKILLS = {
     "provider_universe_dec21": ("documented capabilities of cataloged providers and free in-app equivalents", "howto"),
     "provider_universe_dec21_wave2": ("documented capabilities of wave2 cataloged models tools and free in-app equivalents humanize transcribe face world 3d messaging editing", "howto"),
     "provider_universe_dec22_wave3": ("documented capabilities of wave3 cataloged models tools and free in-app equivalents image video voice coding face avatar career photo vector interview resume", "howto"),
+    "provider_universe_dec22_wave4": ("documented capabilities of wave4 cataloged models tools and free in-app equivalents tax search media editor photo video background grammar dubbing landing page game world", "howto"),
 }
 _KEYFORGE_ALIASES = {"gemini": "google_ai", "cloudflare": "cloudflare_workers_ai",
                      "youcom": "youcom", "zai": "zai", "gonka": "gonka"}

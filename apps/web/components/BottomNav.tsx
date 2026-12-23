@@ -166,6 +166,7 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
       { href: "/tv/action-clips", label: "Action Clips", icon: "🥋" },
       { href: "/cartoons", label: "Cartoon & Anime", icon: "🎭" },
       { href: "/images", label: "Image Studio", icon: "🖼️" },
+      { href: "/media-editor", label: "Media Editor", icon: "🎞️" },
       { href: "/music", label: "Music Studio", icon: "🎵" },
       { href: "/voice", label: "Voice Studio", icon: "🎙️" },
       { href: "/audiobooks", label: "Audiobook Studio", icon: "📚" },

@@ -81,6 +81,8 @@ EQUIVALENTS = {
     "media_editing": "Video studio trim/cut/convert + audio cut skills in-app (deterministic creator tools)",
     "maps_places": "Search/research fan-out + place lookup skills in-app; no Google Maps account access claimed",
     "career": "Resume/interview makers + Gody mock-interview and ATS keyword-check skills in-app; no job-application submission claimed",
+    "tax_finance": "Deterministic pay/tax calculators + checklist skills in-app; estimates only, not tax/financial advice or filing",
+    "gaming": "Game/story/world makers in-app; persistent simulated worlds labeled gap",
 }
 
 # Distilled skill/feature brief per category (original work only): what
@@ -119,6 +121,8 @@ SKILLS_BY_CATEGORY = {
     "media_editing": "trim/cut/convert media editing workflows",
     "maps_places": "place lookup and directions-summary skills",
     "career": "resume tailoring, ATS keyword matching and mock-interview Q&A skills",
+    "tax_finance": "pay/tax estimate calculators + document checklists, no advice/filing claims",
+    "gaming": "game loop, story branching and world prompt skills",
 }
 
 # (id, name, category, status, slot, terms) — James's order, deduped.
@@ -366,6 +370,94 @@ _ROWS_WAVE3 = [
     ("tgdesk", "TGDesk", "messaging", "unverified_name", "", "name as given; consent-based approval-gated message drafts in-app, no bulk/unsolicited sending"),
 ]
 
+# Wave 4 — James's Dec 22, 2026 evening list (84 names; Google AI Studio
+# already cataloged wave 1, AI Landing Page merged into Landing Page AI
+# Builder, so 82 new). Same honesty rules.
+_ROWS_WAVE4 = [
+    ('taxtools_ai', 'TaxTools AI', 'tax_finance', 'unverified_name', '', 'name as given Dec 22 2026; tax calculator/checklist skills in-app, not tax advice or filing'),
+    ('amazon_nova', 'Amazon Nova', 'model', 'paid_api_slot', 'AWS_BEDROCK_ACCESS_KEY_ID', 'Bedrock API is paid per token; slot only, never top up, free lanes meanwhile'),
+    ('deepseek_v3_2', 'DeepSeek V3.2', 'model', 'model_catalog', '', 'official API needs balance; served only via wired free lanes that offer it'),
+    ('cocoon', 'Cocoon', 'utility_tool', 'unverified_name', '', 'name as given Dec 22 2026; identify before any signup'),
+    ('tripleten_burnout_test', 'TripleTen Burnout Test', 'learning', 'catalog_only_no_api', '', 'consumer quiz surface, no public API; wellbeing check-in skills in-app, not a diagnosis'),
+    ('deepseek_math_v2', 'DeepSeek Math V2', 'math', 'model_catalog', '', 'served only if a wired free lane offers it; step-by-step math + exact calculators in-app'),
+    ('vidi2', 'Vidi2', 'video', 'unverified_name', '', 'name as given Dec 22 2026; video studio in-app meanwhile'),
+    ('video_watermark_remover', 'Video Watermark Remover', 'media_editing', 'catalog_only_no_api', '', "generic capability; own/licensed media only in Media Editor, never remove others' watermarks or rights marks"),
+    ('ai_background_remover', 'AI Background Remover', 'image', 'catalog_only_no_api', '', 'generic capability; background/photo editing skills in Media Editor + image makers in-app'),
+    ('hunyuanvideo_1_5', 'HunyuanVideo 1.5', 'video', 'model_catalog', '', 'no free hosted route proven; catalog only, video studio meanwhile'),
+    ('enhancephoto_ai', 'EnhancePhoto AI', 'image', 'unverified_name', '', 'name as given; photo enhance filters in Media Editor in-app meanwhile'),
+    ('myneutron_ai_memory', 'MyNeutron AI Memory', 'productivity', 'unverified_name', '', 'name as given; owner-controlled brain memory + my-memory in-app meanwhile'),
+    ('vibe_architect', 'Vibe Architect', 'design_slides', 'unverified_name', '', 'name as given; design/app-builder makers in-app meanwhile'),
+    ('kogents_ai', 'Kogents AI', 'automation', 'unverified_name', '', 'name as given; agent workforce in-app meanwhile, identify before signup'),
+    ('manus_browser_operator', 'Manus Browser Operator', 'browser_agent', 'paid_api_slot', 'MANUS_API_KEY', 'Manus API/credits are paid; slot only, approval-gated browser-task planning in-app'),
+    ('meta_sam_3d', 'Meta SAM 3D', 'three_d', 'catalog_only_no_api', '', 'Meta research surface, no public API for our app; image-to-3D/character makers in-app'),
+    ('gemini_3', 'Gemini 3', 'model', 'model_catalog', '', 'Gemini provider wired; exact version only if wired lane serves it'),
+    ('google_antigravity', 'Google Antigravity', 'coding', 'catalog_only_no_api', '', 'AI IDE surface, no inference API; coding agents in-app'),
+    ('grok_4_1', 'Grok 4.1', 'model', 'model_catalog', 'XAI_API_KEY', 'xAI API paid per token; slot only, never top up'),
+    ('landing_page_ai_builder', 'Landing Page AI Builder', 'business', 'catalog_only_no_api', '', 'generic capability incl. AI Landing Page as given; landing-page/business makers in-app, publishing approval-gated'),
+    ('weathernext_2', 'WeatherNext 2', 'data_weather_finance', 'catalog_only_no_api', '', 'Google weather model, no public API for our app; OpenWeather wired in-app'),
+    ('depth_anything_3', 'Depth Anything 3', 'three_d', 'open_source_catalog', '', 'documented open-source depth model; not installed/run, license/host check before use'),
+    ('ernie_5_0', 'ERNIE 5.0', 'model', 'model_catalog', '', 'served only if a wired free lane offers it'),
+    ('elevenlabs_scribe_v2', 'ElevenLabs Scribe v2', 'voice_audio', 'paid_api_slot', 'ELEVENLABS_API_KEY', 'ElevenLabs free tier has no commercial license; slot only, STT fallbacks wired'),
+    ('sima_2', 'SIMA 2', 'gaming', 'catalog_only_no_api', '', 'Google DeepMind game-agent research, no public API; game makers in-app'),
+    ('marble_world_labs', 'Marble (World Labs)', 'world_model', 'paid_api_slot', 'WORLD_LABS_API_KEY', 'world-model API paid/credits; slot only, world-builder makers in-app'),
+    ('time_ai', 'Time AI', 'productivity', 'unverified_name', '', 'name as given; planning/calendar skills in-app meanwhile'),
+    ('higgsfield_face_swap', 'Higgsfield Face Swap', 'face_swap', 'paid_api_slot', 'HIGGSFIELD_API_KEY', 'paid credits; slot only, consent-only avatar makers in-app, no impersonation'),
+    ('anifun_ai', 'AniFun AI', 'video', 'unverified_name', '', 'name as given; animation/video makers in-app meanwhile'),
+    ('space_dj_magenta', 'Space DJ (Magenta, Google)', 'music', 'catalog_only_no_api', '', 'Google Magenta experiment, no public API; Music Studio in-app'),
+    ('kimi_k2_thinking', 'Kimi K2 Thinking', 'model', 'model_catalog', '', 'only proven free Kimi route is GrexLabs kimi-k4:free; K2 Thinking catalog only'),
+    ('ai_prompt_optimizer', 'AI Prompt Optimizer', 'writing', 'catalog_only_no_api', '', 'generic capability; prompt-craft skills in Gody/makers in-app'),
+    ('ai_halloween', 'AI Halloween', 'image', 'catalog_only_no_api', '', 'generic seasonal capability; Halloween/seasonal makers in-app'),
+    ('ai_dubbing', 'AI Dubbing', 'voice_audio', 'catalog_only_no_api', '', 'generic capability; voice studio TTS/STT + translation skills in-app, consent for voices'),
+    ('image_translator', 'Image Translator', 'translation', 'catalog_only_no_api', '', 'generic capability; vision/OCR + translation skills over free lanes in-app'),
+    ('easycomment', 'EasyComment', 'messaging', 'unverified_name', '', 'name as given; consent-based approval-gated comment drafts in-app, no spam'),
+    ('longcat_video', 'LongCat Video', 'video', 'model_catalog', '', 'no free hosted route proven; catalog only, video studio meanwhile'),
+    ('grammar_checker', 'Grammar Checker', 'writing', 'catalog_only_no_api', '', 'generic capability; grammar/rewrite skills in-app'),
+    ('canva_creative_os', 'Canva Creative OS', 'design_slides', 'catalog_only_no_api', '', 'Canva platform surface; Canva Connect already api_key_pending separately, design makers in-app'),
+    ('perplexity_patents', 'Perplexity Patents', 'search_answer', 'catalog_only_no_api', '', 'consumer search surface; Perplexity paid slot already cataloged, AI internet search in-app'),
+    ('game_tars', 'Game-TARS', 'gaming', 'open_source_catalog', '', 'documented open-source game agent family; not installed/run, license/host check before use'),
+    ('aardvark', 'Aardvark', 'utility_tool', 'unverified_name', '', 'name as given Dec 22 2026; identify before any signup'),
+    ('infinite_adventure', 'Infinite Adventure', 'gaming', 'catalog_only_no_api', '', 'generic capability; story/game makers in-app'),
+    ('pomelli_google', 'Pomelli (Google)', 'business', 'catalog_only_no_api', '', 'Google Labs marketing surface, no public API; promo/business makers approval-gated in-app'),
+    ('grokipedia', 'Grokipedia', 'search_answer', 'catalog_only_no_api', '', 'consumer encyclopedia surface, no public API; AI internet search with citations in-app'),
+    ('minimax_m2', 'MiniMax M2', 'model', 'model_catalog', '', 'trial cataloged separately; M2 not proven free, catalog only'),
+    ('seed3d', 'Seed3D', 'three_d', 'model_catalog', '', 'no free hosted route proven; 3D/character makers in-app'),
+    ('odyssey_2', 'Odyssey-2', 'world_model', 'catalog_only_no_api', '', 'world-model surface, no public API verified; world-builder makers in-app'),
+    ('liminary', 'Liminary', 'utility_tool', 'unverified_name', '', 'name as given Dec 22 2026; identify before any signup'),
+    ('video_compress', 'Video Compress', 'media_editing', 'catalog_only_no_api', '', 'generic capability; Media Editor trim/export in-app, honest browser limits'),
+    ('taxtip_ai', 'TaxTip AI', 'tax_finance', 'unverified_name', '', 'name as given; tax-tip checklists in-app, not tax advice or filing'),
+    ('ltx_2', 'LTX-2', 'video', 'model_catalog', '', 'served only via a wired/trial lane that offers it; storyboard makers meanwhile'),
+    ('chatgpt_atlas', 'ChatGPT Atlas (as given: Atis)', 'browser_agent', 'catalog_only_no_api', '', 'OpenAI browser surface, no public API; AI internet search + approval-gated browser planning in-app'),
+    ('mydetector', 'MyDetector', 'detection_humanize', 'unverified_name', '', 'name as given; originality self-check in-app, never detector-evasion claims'),
+    ('colorifyai', 'ColorifyAI', 'image', 'unverified_name', '', 'name as given; colorize/filter skills in Media Editor in-app meanwhile'),
+    ('rtfm', 'RTFM', 'learning', 'unverified_name', '', 'name as given; docs/manual Q&A via RAG + Universe Library in-app meanwhile'),
+    ('deepsomatic', 'DeepSomatic', 'utility_tool', 'unverified_name', '', 'name as given; no medical claims, identify before any use'),
+    ('paycalculator', 'PayCalculator', 'tax_finance', 'catalog_only_no_api', '', 'generic capability; deterministic pay/tax calculators in-app, estimates only'),
+    ('opera_neon', 'Opera Neon', 'browser_agent', 'catalog_only_no_api', '', 'AI browser product, no public API; AI internet search in-app'),
+    ('tv_ads_by_vibe', 'TV Ads by Vibe', 'business', 'unverified_name', '', 'name as given; TV/ad makers in-app, publishing approval-gated'),
+    ('decart_xr', 'Decart XR', 'video', 'paid_api_slot', 'DECART_API_KEY', 'realtime video API paid/credits; slot only, video studio meanwhile'),
+    ('codemender', 'CodeMender', 'coding', 'catalog_only_no_api', '', 'Google research agent, no public API; coding/security-review agents in-app'),
+    ('ask_brave', 'Ask Brave', 'search_answer', 'catalog_only_no_api', '', 'Brave answer surface; Brave Search key already verified separately, AI internet search in-app'),
+    ('dreamer_4', 'Dreamer 4', 'gaming', 'catalog_only_no_api', '', 'world-model research, no public API; game/world makers in-app'),
+    ('ai_face_swap_video', 'AI Face Swap Video', 'face_swap', 'catalog_only_no_api', '', 'generic capability; consent-only avatar/video makers in-app, no impersonation'),
+    ('visualgpt', 'VisualGPT', 'image', 'unverified_name', '', 'name as given; vision/image makers over free lanes in-app meanwhile'),
+    ('glm_4_6', 'GLM-4.6', 'model', 'model_catalog', '', 'served only if a wired free lane offers this exact version'),
+    ('bubio_ai', 'Bubio AI', 'utility_tool', 'unverified_name', '', 'name as given Dec 22 2026; identify before any signup'),
+    ('familypro', 'FamilyPro', 'productivity', 'unverified_name', '', 'name as given; family planning/assistant makers in-app meanwhile'),
+    ('deepseek_v3_2_exp', 'DeepSeek V3.2-Exp', 'model', 'model_catalog', '', 'served only via wired free lanes that offer it'),
+    ('heritcoin', 'Heritcoin', 'data_weather_finance', 'unverified_name', '', 'name as given; crypto paper-only in-app, no investment or trading claims'),
+    ('cloudflare_vibe_sdk', 'Cloudflare Vibe SDK', 'coding', 'catalog_only_no_api', '', 'Cloudflare developer surface; Cloudflare already wired separately, app-builder makers in-app'),
+    ('vdraw', 'VDraw', 'design_slides', 'unverified_name', '', 'name as given; drawing/design makers in-app meanwhile'),
+    ('wan_2_5', 'Wan 2.5', 'video', 'model_catalog', '', 'no free hosted route proven; catalog only, video studio meanwhile'),
+    ('hunyuan_image_3_0', 'Hunyuan Image 3.0', 'image', 'model_catalog', '', 'no free hosted route proven; image makers meanwhile'),
+    ('gemini_in_chrome', 'Gemini in Chrome', 'browser_agent', 'catalog_only_no_api', '', 'consumer browser feature, no public API; AI internet search in-app'),
+    ('mixboard_google_labs', 'Mixboard (Google Labs)', 'design_slides', 'catalog_only_no_api', '', 'Google Labs moodboard surface, no public API; design makers in-app'),
+    ('tongyi_deepresearch', 'Tongyi DeepResearch', 'search_answer', 'model_catalog', '', 'served only if a wired free lane offers it; brain research/AI search in-app'),
+    ('wan_2_2_animate', 'Wan 2.2 Animate', 'video', 'model_catalog', '', 'no free hosted route proven; catalog only, video studio meanwhile'),
+    ('gentube', 'GenTube', 'video', 'unverified_name', '', 'name as given; video makers in-app, no YouTube publishing claimed'),
+    ('stackoverflow_ai', 'StackOverflow AI', 'coding', 'catalog_only_no_api', '', 'consumer Q&A surface, no API claimed; coding agents + AI search in-app'),
+    ('google_ai_edge_gallery', 'Google AI Edge Gallery', 'model', 'catalog_only_no_api', '', 'on-device model gallery; cloud-only rule stands, free model catalog in-app'),
+]
+
 # Key queue: James's prior six first (Dec 21 ~1:57 AM EST), then this
 # list's api_key_pending entries in his order. Paid/catalog entries are
 # never queued for signup.
@@ -375,7 +467,8 @@ def entries():
     out = []
     rows = [(r, "james_list_dec21_2026") for r in _ROWS] + \
            [(r, "james_list_dec21_2026_wave2") for r in _ROWS_WAVE2] + \
-           [(r, "james_list_dec22_2026_wave3") for r in _ROWS_WAVE3]
+           [(r, "james_list_dec22_2026_wave3") for r in _ROWS_WAVE3] + \
+           [(r, "james_list_dec22_2026_wave4") for r in _ROWS_WAVE4]
     for i, ((pid, name, cat, status, slot, terms), source) in enumerate(rows):
         equivalent = EQUIVALENTS.get(cat, EQUIVALENTS["utility_tool"])
         out.append({
@@ -404,4 +497,6 @@ def counts():
             "wave1_count": len(_ROWS), "wave2_count": len(_ROWS_WAVE2),
             "wave2_by_status": dict(Counter(r[3] for r in _ROWS_WAVE2)),
             "wave3_count": len(_ROWS_WAVE3),
-            "wave3_by_status": dict(Counter(r[3] for r in _ROWS_WAVE3))}
+            "wave3_by_status": dict(Counter(r[3] for r in _ROWS_WAVE3)),
+            "wave4_count": len(_ROWS_WAVE4),
+            "wave4_by_status": dict(Counter(r[3] for r in _ROWS_WAVE4))}

@@ -35,7 +35,7 @@ def test_provider_universe_wave2_dec21_honest():
     from core import provider_universe as pu
     from core import brain_learning as bl
     counts=pu.counts()
-    assert counts["wave2_count"]==123 and counts["count"]==227
+    assert counts["wave2_count"]==123 and counts["count"]>=309
     assert counts["wave2_by_status"]=={"unverified_name":49,"api_key_pending":2,
         "model_catalog":40,"already_cataloged":1,"catalog_only_no_api":25,
         "open_source_catalog":4,"paid_api_slot":1,"owner_skipped":1}
@@ -67,7 +67,7 @@ def test_provider_universe_wave3_dec22_honest():
     from core import provider_universe as pu
     from core import brain_learning as bl
     counts=pu.counts()
-    assert counts["wave3_count"]==32 and counts["count"]==227
+    assert counts["wave3_count"]==32 and counts["count"]>=309
     c=fas.catalog(); ids={e["id"] for e in c["entries"]}
     assert c["count"]>=305
     for pid in ["glm_image","kirkify_ai","minimax_m2_1","iquest_coder_v1","wedlm",
@@ -92,3 +92,26 @@ def test_provider_universe_wave3_dec22_honest():
         r=fas.chat(pid,"m","hi"); assert r["ok"] is False and r["state"]==state, (pid,r)
     assert "provider_universe_dec22_wave3" in bl.LEARN_SOURCES
     assert "provider_universe_dec22_wave3" in bl.PROVIDER_SKILLS
+
+def test_provider_universe_wave4_dec22_honest():
+    from core import provider_universe as pu
+    from core import brain_learning as bl
+    counts=pu.counts()
+    assert counts["wave4_count"]==82 and counts["count"]==309
+    c=fas.catalog(); ids={e["id"] for e in c["entries"]}
+    assert c["count"]>=387
+    for pid in ["taxtools_ai","amazon_nova","deepseek_v3_2","gemini_3","grok_4_1",
+                "weathernext_2","ernie_5_0","kimi_k2_thinking","grammar_checker",
+                "canva_creative_os","perplexity_patents","grokipedia","ltx_2",
+                "chatgpt_atlas","opera_neon","ask_brave","glm_4_6","wan_2_5",
+                "google_ai_edge_gallery","ai_background_remover","video_compress"]:
+        assert pid in ids, pid
+    wave4=[e for e in pu.entries() if e["source"]=="james_list_dec22_2026_wave4"]
+    assert len(wave4)==82 and len({e["id"] for e in wave4})==82
+    assert all(e["configured"] is False and e["free_equivalent"] and e["skill"] for e in wave4)
+    for pid,state in [("amazon_nova","paid_api_slot"),("gemini_3","model_catalog"),
+                      ("taxtools_ai","unverified_name"),("grammar_checker","catalog_only_no_api"),
+                      ("depth_anything_3","open_source_catalog")]:
+        r=fas.chat(pid,"m","hi"); assert r["ok"] is False and r["state"]==state, (pid,r)
+    assert "provider_universe_dec22_wave4" in bl.LEARN_SOURCES
+    assert "provider_universe_dec22_wave4" in bl.PROVIDER_SKILLS

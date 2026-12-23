@@ -8,11 +8,13 @@
 
 import { useEffect, useState } from "react";
 import {
+  aiWebSearch,
   fullTextSearch,
   getRecommendations,
   searchCounts,
   type Recommendation,
   type SearchHit,
+  type WebSearchResult,
 } from "@/lib/nonai";
 import { stalenessLabel } from "@/lib/god";
 
@@ -26,6 +28,18 @@ export default function SearchPage() {
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
   const [recommendations, setRecommendations] = useState<Recommendation[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [webQuery, setWebQuery] = useState("");
+  const [web, setWeb] = useState<WebSearchResult | null>(null);
+  const [webSearching, setWebSearching] = useState(false);
+  async function runWebSearch(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (!webQuery.trim()) return;
+    setWebSearching(true); setError(null);
+    const r = await aiWebSearch(webQuery.trim());
+    setWebSearching(false);
+    if (!r.live || !r.data) { setError("AI internet search is not connected right now — you were not charged."); return; }
+    setWeb(r.data);
+  }
   const [backendDown, setBackendDown] = useState(false);
 
   useEffect(() => {
@@ -56,7 +70,7 @@ export default function SearchPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="page-title">Search</h1>
-        <p className="page-sub">Search everything you have made — projects, characters, stories, marketplace assets and your notes. Ranked by relevance, local and free.</p>
+        <p className="page-sub">🌐 AI internet search — search anything on the internet with cited sources, or search everything you have made — projects, characters, stories, marketplace assets and your notes. Ranked by relevance, local and free.</p>
       </div>
 
       {backendDown && (
@@ -64,6 +78,33 @@ export default function SearchPage() {
           The backend is not connected right now — search needs it to read your data.
         </p>
       )}
+
+      <form onSubmit={runWebSearch} className="galaxy-panel space-y-3 p-5">
+        <label className="text-sm font-semibold text-white">🌐 AI Internet Search</label>
+        <div className="flex gap-2">
+          <input className="input flex-1" placeholder="Search the internet for anything…" value={webQuery}
+            onChange={(e) => setWebQuery(e.target.value)} aria-label="AI internet search query" />
+          <button type="submit" className="btn-primary shrink-0" disabled={!webQuery.trim() || webSearching}>
+            {webSearching ? "Searching…" : "Search the web"}
+          </button>
+        </div>
+        <p className="text-xs text-slate-400">Powered by the brain research chain. 1 credit on success (owner free); no results = no charge.</p>
+        {web && (
+          <div className="space-y-3 text-sm">
+            <p className="text-slate-300">{web.answer || web.note}</p>
+            {web.findings.map((f, i) => (
+              <p key={i} className="text-slate-300">{f.text} <a className="text-violet-300 underline" href={f.source} target="_blank" rel="noreferrer">{f.citation || "source"}</a></p>
+            ))}
+            <div className="space-y-1">
+              {web.sources.map((src, i) => (
+                <p key={i}><a className="text-cyan-300 underline" href={src.url} target="_blank" rel="noreferrer">{src.title || src.url}</a>
+                <span className="text-xs text-slate-500"> · {src.provider || "web"}</span></p>
+              ))}
+            </div>
+            <p className="text-xs text-slate-500">{web.note} Confidence {web.confidence}/100 · credits charged {web.credits_charged}</p>
+          </div>
+        )}
+      </form>
 
       <form onSubmit={runSearch} className="galaxy-panel space-y-3 p-5">
         <div className="flex gap-2">

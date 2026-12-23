@@ -88,3 +88,28 @@ def recommendations(
     if character_id:
         return recommend.recommend_for_character(db, user, character_id, limit=limit)
     return recommend.recommend_for_user(db, user, limit=limit)
+
+from pydantic import BaseModel as _BM
+class WebSearchIn(_BM):
+    q: str
+@router.post("/web")
+def web_search(payload: WebSearchIn, user: m.User = Depends(get_current_user),
+               db: Session = Depends(get_db)):
+    """AI internet search bar (Dec 22, 2026): search anything on the
+    internet through the brain research chain (keyed search lanes,
+    keyless Wikipedia/DuckDuckGo fallback), cited sources + original
+    synthesis. Costs credits on success only; owner free."""
+    q = payload.q.strip()
+    if not q or len(q) > 500:
+        raise HTTPException(status_code=422, detail="Enter a search up to 500 characters.")
+    from core import brain_research, credits
+    credits.precheck(db, user, "search")
+    brief = brain_research.research_brief(db, user, q)
+    sources = [s for s in brief.get("sources", []) if s.get("url")]
+    charged = credits.spend(db, user, "search") if sources else 0
+    return {"query": q, "mode": brief.get("mode"), "confidence": brief.get("confidence"),
+            "answer": brief.get("distillation", {}).get("synthesis") or "",
+            "findings": brief.get("findings", []), "sources": sources[:10],
+            "credits_charged": charged,
+            "note": ("Live web results with citations." if sources else
+                     "No live source returned — not charged. Try again or reword.")}
