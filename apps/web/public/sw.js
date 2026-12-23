@@ -10,13 +10,20 @@
      revalidate served the previous release's home/pricing/sign-in
      on first open after every deploy, so updates looked "not live"
      on phones; cache is now only an offline/slow-network fallback).
+   - v5 FORCE TAKEOVER (Dec 23, 2026, James still saw old shell
+     after v4): skipWaiting immediately on install (never sit in
+     "waiting" behind an old shell with no banner), claim clients,
+     delete every old cache, and navigate each controlled window
+     ONCE to a fresh network copy (loop-guarded by ?updated=<ver>).
+     /update is a public rescue page, always network-only, that
+     unregisters workers + wipes Cache Storage (login untouched).
    - Static hashed assets: cache-first. Manifest: network-first.
    - Cache version bumps every release that changes the shell, so
      activate() deletes the previous release's caches outright.
    - Logout clears the runtime cache (message from the page, and the
      SW also clears it when it sees the /api/auth/logout request). */
 
-const SW_VERSION = "v4-2026-12-23";
+const SW_VERSION = "v5-2026-12-23-1325";
 const SHELL_CACHE = "acol-shell-" + SW_VERSION;
 const RUNTIME_CACHE = "acol-runtime-" + SW_VERSION;
 const SHELL = [
@@ -36,7 +43,7 @@ const SHELL = [
 const PUBLIC_PATHS = [
   "/", "/features", "/pricing", "/faq", "/contact", "/legal",
   "/sign-in", "/register", "/login", "/signup",
-  "/forgot-password", "/reset-password", "/offline",
+  "/forgot-password", "/reset-password", "/offline", "/update",
 ];
 
 function isPublicPath(pathname) {
@@ -78,25 +85,45 @@ async function clearRuntimeCache() {
 }
 
 self.addEventListener("install", (event) => {
+  // Take over immediately — never wait behind an old shell that has
+  // no update banner (that is how phones stayed on the old release).
+  self.skipWaiting();
   event.waitUntil(
     caches.open(SHELL_CACHE)
       .then((cache) =>
         cache.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))
       )
-      .then(() => self.skipWaiting())
       .catch(() => { /* shell pre-cache is best-effort */ })
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE).map((k) => caches.delete(k))
-        )
-      )
-      .then(() => self.clients.claim())
+    (async () => {
+      // Delete ALL old caches (every previous release), keep only v5's.
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE).map((k) => caches.delete(k))
+      );
+      await self.clients.claim();
+      // Reload each controlled window ONCE onto a fresh network copy.
+      // Loop guard: skip windows already carrying ?updated=<this version>
+      // and never bounce the /update rescue page itself.
+      try {
+        const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        await Promise.all(clients.map(async (client) => {
+          try {
+            const u = new URL(client.url);
+            if (u.origin !== self.location.origin) return;
+            if (u.pathname === "/update") return;
+            if (u.searchParams.get("updated") === SW_VERSION) return;
+            u.searchParams.set("updated", SW_VERSION);
+            if ("navigate" in client) await client.navigate(u.href);
+            else client.postMessage({ type: "FORCE_RELOAD", version: SW_VERSION });
+          } catch { /* a client that cannot navigate keeps the banner path */ }
+        }));
+      } catch { /* best-effort */ }
+    })()
   );
 });
 
@@ -124,9 +151,14 @@ async function networkFirst(request, timeoutMs) {
     })
     .catch(() => null);
   if (!cached) return network;
+  // v5: when the device says it is online, give the network real time
+  // before falling back to cache — the old 3.5s race served the stale
+  // shell on slow mobile connections, which read as "update not live".
+  const online = !self.navigator || self.navigator.onLine !== false;
+  const waitMs = online ? Math.max(timeoutMs, 8000) : timeoutMs;
   const winner = await Promise.race([
     network,
-    new Promise((resolve) => setTimeout(() => resolve("timeout"), timeoutMs)),
+    new Promise((resolve) => setTimeout(() => resolve("timeout"), waitMs)),
   ]);
   if (winner && winner !== "timeout") return winner;
   network.catch(() => {});
@@ -151,8 +183,15 @@ self.addEventListener("fetch", (event) => {
   const sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin) return;
 
-  const isStatic =
-    url.pathname.startsWith("/_next/static/") ||
+  // Rescue page: ALWAYS network, never cache — it must load fresh
+  // even when an old worker/shell is controlling the session.
+  if (url.pathname === "/update") {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
+
+  const isStatic = url.pathname.startsWith("/_next/static/");
+  const isBrandAsset =
     url.pathname.startsWith("/icons/") ||
     url.pathname.startsWith("/brand/") ||
     url.pathname === "/favicon.ico" ||
@@ -169,6 +208,17 @@ self.addEventListener("fetch", (event) => {
             if (res && res.ok) putRuntime(request, res);
             return res;
           })
+      )
+    );
+    return;
+  }
+
+  if (isBrandAsset) {
+    // Unhashed brand/icon files can change between releases — network
+    // first so a new logo/icon is never masked by the old cache.
+    event.respondWith(
+      networkFirst(request, 2500).then(
+        (res) => res || caches.match(request)
       )
     );
     return;

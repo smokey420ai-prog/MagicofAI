@@ -6,6 +6,7 @@ import InstallAppButton from "@/components/InstallAppButton";
 import Logo from "@/components/Logo";
 import { demoSigninEnabled } from "@/lib/demoSignin";
 import { safeNext } from "@/lib/safeNext";
+import { APP_VERSION_LABEL } from "@/lib/version";
 
 export const metadata = { title: "Sign in", description: "Sign in to Magic of AI with your email and password.", alternates: { canonical: "/sign-in" } };
 
@@ -45,6 +46,10 @@ export default function SignInPage({
                 Multiverse $100
               </Link>{" "}
               · creator 90/10
+              <span className="mt-1 block font-semibold text-white">{APP_VERSION_LABEL}</span>
+              <Link href="/update" className="mt-1 block font-semibold underline underline-offset-2">
+                Seeing the old version? Tap to force update
+              </Link>
             </p>
           </div>
 

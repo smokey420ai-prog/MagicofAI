@@ -49,6 +49,12 @@ const nextConfig = {
         ],
       },
       {
+        // Rescue page must never be HTTP-cached, or a phone stuck on
+        // the old shell could be served a stale copy of the fixer.
+        source: "/update",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
+      {
         source: "/manifest.webmanifest",
         headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }],
       },

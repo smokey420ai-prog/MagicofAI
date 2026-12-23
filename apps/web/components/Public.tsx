@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import ShareButton from "@/components/ShareButton";
+import { APP_VERSION_LABEL } from "@/lib/version";
 
 const LINKS = [
   { href: "/features", label: "Features" },
@@ -102,6 +103,7 @@ export function PublicFooter() {
             <li><Link href="/features" className="hover:text-white">Features</Link></li>
             <li><Link href="/pricing" className="hover:text-white">Pricing</Link></li>
             <li><Link href="/faq" className="hover:text-white">FAQ</Link></li>
+            <li><Link href="/update" className="hover:text-white">Seeing old version? Tap to force update</Link></li>
           </ul>
         </div>
         <div>
@@ -123,6 +125,7 @@ export function PublicFooter() {
       </div>
       <div className="border-t divider py-5 text-center text-xs text-slate-500">
         © 2026 Magic of AI · 24 studios · 154 AI makers · companions · TV &amp; movie makers · talk-to-talk
+        <span className="mt-1 block text-slate-400">{APP_VERSION_LABEL} · 595 run inside · 22,473 launch out · 49 skills</span>
       </div>
     </footer>
   );

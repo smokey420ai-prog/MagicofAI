@@ -6,25 +6,41 @@ import { useEffect, useState } from "react";
    Install button so registration happens on every page, not
    just the auth pages.
 
-   Update flow (Dec 23, 2026 fix — updates looked "not live" on
-   phones): register with updateViaCache "none" so the browser
-   always revalidates /sw.js itself, check for updates on mount,
-   on tab refocus, and hourly; when a new worker takes control,
-   show a tap-to-refresh banner instead of silently serving the
-   previous release's shell. */
+   Update flow (Dec 23, 2026 v5 force-takeover — James still saw
+   the old shell after v4): register with updateViaCache "none",
+   registration.update() immediately on load + refocus + hourly;
+   the v5 worker skipWaiting/claims and navigates windows once
+   (?updated=<ver> loop guard). If that navigate did not happen,
+   controllerchange reloads once here (sessionStorage guard);
+   banner is the final fallback. /update rescue page is skipped
+   so registration cannot race its unregister. */
 
 export default function ServiceWorkerRegister() {
   const [updateReady, setUpdateReady] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+    if (window.location.pathname === "/update") return;
     let registration: ServiceWorkerRegistration | null = null;
     let hadController = Boolean(navigator.serviceWorker.controller);
 
     const onControllerChange = () => {
-      // First-ever install also fires this — only prompt when an
-      // older worker was already controlling the page.
-      if (hadController) setUpdateReady(true);
+      // First-ever install also fires this — only act when an older
+      // worker was already controlling the page. v5 normally
+      // navigates the window itself (?updated=…); if we are still
+      // here, reload once (guarded) instead of waiting for a tap.
+      if (hadController) {
+        try {
+          const already = new URL(window.location.href).searchParams.has("updated");
+          const key = "acol-sw-force-reloaded";
+          if (!already && !window.sessionStorage.getItem(key)) {
+            window.sessionStorage.setItem(key, "1");
+            window.location.reload();
+            return;
+          }
+        } catch { /* fall through to banner */ }
+        setUpdateReady(true);
+      }
       hadController = true;
     };
     navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
@@ -42,6 +58,8 @@ export default function ServiceWorkerRegister() {
       .register("/sw.js", { updateViaCache: "none" })
       .then((reg) => {
         registration = reg;
+        // Immediate update check on load (v5), not just refocus/hourly.
+        reg.update().catch(() => {});
         checkForUpdate();
         reg.addEventListener("updatefound", () => {
           const worker = reg.installing;

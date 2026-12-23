@@ -18,6 +18,7 @@ const PUBLIC_PREFIXES = [
   "/forgot-password",
   "/reset-password",
   "/offline",
+  "/update",
   "/manifest.webmanifest",
   "/sw.js",
   "/robots.txt",
