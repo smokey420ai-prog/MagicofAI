@@ -1,6 +1,6 @@
 import SimilarAppPlanetsClient from "@/components/SimilarAppPlanetsClient";
 
-export const metadata = { title: "🪞 Mirrorforge App Planets · Magic of AI Multiverse" };
+export const metadata = { title: "🪞 Mirrorforge App Planets" };
 
 /* Mirrorforge (Dec 23, 2026): paid AI app categories rebuilt as
    Magic of AI Multiverse's own original similar-app planets. Paid apps are not

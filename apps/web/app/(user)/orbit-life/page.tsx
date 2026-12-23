@@ -1,6 +1,6 @@
 import LifeWorldClient from "@/components/LifeWorldClient";
 
-export const metadata = { title: "🪐 Orbit Life — Life, Learning & Planning · Magic of AI Multiverse" };
+export const metadata = { title: "🪐 Orbit Life — Life, Learning & Planning" };
 
 /* Orbit Life (Dec 23, 2026 feature-gap cycle): Life OS goals/habits/
    journal/day planner, Tutor Orbit, Meeting Moon, Knowledge Nebula
