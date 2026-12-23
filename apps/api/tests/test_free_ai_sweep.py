@@ -35,12 +35,12 @@ def test_provider_universe_wave2_dec21_honest():
     from core import provider_universe as pu
     from core import brain_learning as bl
     counts=pu.counts()
-    assert counts["wave2_count"]==123 and counts["count"]==195
+    assert counts["wave2_count"]==123 and counts["count"]==227
     assert counts["wave2_by_status"]=={"unverified_name":49,"api_key_pending":2,
         "model_catalog":40,"already_cataloged":1,"catalog_only_no_api":25,
         "open_source_catalog":4,"paid_api_slot":1,"owner_skipped":1}
     c=fas.catalog(); ids={e["id"] for e in c["entries"]}
-    assert c["count"]>=273
+    assert c["count"]>=305
     for pid in ["clever_ai_detector","airtop","fal_live","glm_5_3","glm_5_3_flash",
                 "spec_kit_github","tally_forms","heygen_hyperframes","lyra2_nvidia",
                 "gemma4","kimi_k2_5","kimi_k2_6","gpt_5_3_codex","trellis2","deerflow",
@@ -62,3 +62,33 @@ def test_provider_universe_wave2_dec21_honest():
         r=fas.chat(pid,"m","hi"); assert r["ok"] is False and r["state"]==state, (pid,r)
     assert "provider_universe_dec21_wave2" in bl.LEARN_SOURCES
     assert "provider_universe_dec21_wave2" in bl.PROVIDER_SKILLS
+
+def test_provider_universe_wave3_dec22_honest():
+    from core import provider_universe as pu
+    from core import brain_learning as bl
+    counts=pu.counts()
+    assert counts["wave3_count"]==32 and counts["count"]==227
+    c=fas.catalog(); ids={e["id"] for e in c["entries"]}
+    assert c["count"]>=305
+    for pid in ["glm_image","kirkify_ai","minimax_m2_1","iquest_coder_v1","wedlm",
+                "chatterbox_turbo","google_titans_miras","nvidia_nemotron_3",
+                "face_shape_detector","ai_vector","wen_2_6","sharp_apple",
+                "photo_editor_ai","t5gemma_2","seedance_1_5_pro","gemini_3_flash",
+                "gpt_image_1_5","disco_google","dechecker","google_skills","noiz_agent",
+                "devstral_2_mistral","face_swap_ai_generic","live_avatar_alibaba",
+                "interview_qa_ai","ats_resume_checker","deep_swap_ai","vidmage",
+                "appark","kamo_1_kinetic","seedream_4_5","tgdesk",
+                "translategemma","gemini_personal_intelligence"]:
+        assert pid in ids, pid
+    wave3=[e for e in pu.entries() if e["source"]=="james_list_dec22_2026_wave3"]
+    assert len(wave3)==32 and len({e["id"] for e in wave3})==32
+    assert all(e["configured"] is False and e["free_equivalent"] and e["skill"]
+               and e["feature"]==e["free_equivalent"] for e in wave3)
+    q=c["key_queue"]
+    assert "GPT Image 1.5" not in q["then"] and "NVIDIA Nemotron 3" not in q["then"]
+    for pid,state in [("gpt_image_1_5","paid_api_slot"),("nvidia_nemotron_3","owner_skipped"),
+                      ("chatterbox_turbo","open_source_catalog"),("glm_image","model_catalog"),
+                      ("kirkify_ai","unverified_name"),("ats_resume_checker","catalog_only_no_api")]:
+        r=fas.chat(pid,"m","hi"); assert r["ok"] is False and r["state"]==state, (pid,r)
+    assert "provider_universe_dec22_wave3" in bl.LEARN_SOURCES
+    assert "provider_universe_dec22_wave3" in bl.PROVIDER_SKILLS

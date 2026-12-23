@@ -80,6 +80,7 @@ EQUIVALENTS = {
     "face_swap": "Avatar/character makers with signature effects; consent-only, own/licensed faces, no impersonation",
     "media_editing": "Video studio trim/cut/convert + audio cut skills in-app (deterministic creator tools)",
     "maps_places": "Search/research fan-out + place lookup skills in-app; no Google Maps account access claimed",
+    "career": "Resume/interview makers + Gody mock-interview and ATS keyword-check skills in-app; no job-application submission claimed",
 }
 
 # Distilled skill/feature brief per category (original work only): what
@@ -117,6 +118,7 @@ SKILLS_BY_CATEGORY = {
     "face_swap": "consent-only avatar/face styling workflows",
     "media_editing": "trim/cut/convert media editing workflows",
     "maps_places": "place lookup and directions-summary skills",
+    "career": "resume tailoring, ATS keyword matching and mock-interview Q&A skills",
 }
 
 # (id, name, category, status, slot, terms) — James's order, deduped.
@@ -327,6 +329,43 @@ _ROWS_WAVE2 = [
     ("gemini_personal_intelligence", "Gemini Personal Intelligence", "llm_chat", "catalog_only_no_api", "", "consumer personal-data feature, no public API; no personal-data access claimed, brain memory is owner-controlled in-app"),
 ]
 
+# Wave 3 — James's Dec 22, 2026 list (34 names; TranslateGemma and
+# Gemini Personal Intelligence already cataloged wave 2, so 32 new).
+_ROWS_WAVE3 = [
+    ("glm_image", "GLM-Image", "image", "model_catalog", "", "GLM image model; served only if a wired free lane offers it, image makers meanwhile"),
+    ("kirkify_ai", "Kirkify AI", "image", "unverified_name", "", "name as given Dec 22 2026; identify before any signup, image/avatar makers in-app meanwhile, consent-only faces"),
+    ("minimax_m2_1", "MiniMax M2.1", "model", "model_catalog", "", "MiniMax model; trial already cataloged in free_ai_sweep, M2.1 not proven free, catalog only"),
+    ("iquest_coder_v1", "iQuest-Coder-V1", "coding", "model_catalog", "", "coding model name as given; served only if a wired free lane offers it, coding agents in-app meanwhile"),
+    ("wedlm", "WeDLM", "model", "model_catalog", "", "diffusion language model name as given; no wired free lane proven, catalog only"),
+    ("chatterbox_turbo", "Chatterbox Turbo", "voice_audio", "open_source_catalog", "", "documented open-source TTS family; not installed/run in cloud app, license/host check before use, voice studio meanwhile"),
+    ("google_titans_miras", "Google Titans + MIRAS", "model", "catalog_only_no_api", "", "Google research architectures, no public API; long-context/memory skills in brain meanwhile"),
+    ("nvidia_nemotron_3", "NVIDIA Nemotron 3", "model", "owner_skipped", "", "James skipped NVIDIA Dec 19 2026 (use something different); never re-offered, free lanes meanwhile"),
+    ("face_shape_detector", "Face Shape Detector", "avatar_companion", "catalog_only_no_api", "", "generic capability, not a provider; avatar/character styling skills in-app, consent-only, no biometric identification"),
+    ("ai_vector", "AI Vector", "design_slides", "catalog_only_no_api", "", "generic vector-design capability; design makers + icon/palette tools in-app meanwhile"),
+    ("wen_2_6", "Wen 2.6 (as given)", "video", "model_catalog", "", "name as given Dec 22 2026 (possibly Wan 2.6); not renamed or claimed, served only if a wired free lane offers the exact model"),
+    ("sharp_apple", "SHARP (Apple)", "three_d", "catalog_only_no_api", "", "Apple 3D research surface, no public API for our app; image-to-3D/character makers in-app, rigging labeled gap"),
+    ("photo_editor_ai", "Photo Editor AI", "image", "catalog_only_no_api", "", "generic capability, not a provider; photo/image editing makers in-app meanwhile"),
+    ("t5gemma_2", "T5Gemma 2", "model", "model_catalog", "", "Google model family; served only via a wired free lane that offers it"),
+    ("seedance_1_5_pro", "Seedance 1.5 Pro", "video", "model_catalog", "", "ByteDance video model; no free route proven, catalog only, video studio meanwhile"),
+    ("gemini_3_flash", "Gemini 3 Flash", "model", "model_catalog", "", "Gemini provider already wired; this exact version only if the wired lane serves it"),
+    ("gpt_image_1_5", "GPT Image 1.5", "image", "paid_api_slot", "OPENAI_API_KEY", "OpenAI image model; API paid per image, slot only, never top up, free image lanes meanwhile"),
+    ("disco_google", "Disco (Google)", "browser_agent", "catalog_only_no_api", "", "Google browser/research surface, no public API; brain research/search in-app meanwhile"),
+    ("dechecker", "Dechecker", "detection_humanize", "unverified_name", "", "name as given Dec 22 2026; originality self-check in-app, never detector-evasion claims"),
+    ("google_skills", "Google Skills", "learning", "catalog_only_no_api", "", "learning surface, no content API for our app; study/flashcard makers in-app meanwhile"),
+    ("noiz_agent", "Noiz Agent", "voice_audio", "unverified_name", "", "voice-agent name as given; identify before any signup, voice studio + talk-to-talk in-app meanwhile"),
+    ("devstral_2_mistral", "Devstral 2 (Mistral)", "coding", "model_catalog", "MISTRAL_API_KEY", "Mistral Free mode has no API (verified Dec 20 2026); slot only, never routed, coding agents over free lanes"),
+    ("face_swap_ai_generic", "Face Swap AI", "face_swap", "catalog_only_no_api", "", "generic capability, not a provider; consent-only avatar/character makers in-app, no impersonation"),
+    ("live_avatar_alibaba", "Live Avatar (Alibaba)", "avatar_companion", "unverified_name", "", "name as given; ModelScope/Alibaba real-name + non-commercial gates already rejected, 3D companions in-app meanwhile"),
+    ("interview_qa_ai", "Interview Q&A AI", "career", "catalog_only_no_api", "", "generic capability, not a provider; mock-interview Q&A maker skills in-app meanwhile"),
+    ("ats_resume_checker", "ATS Resume Checker", "career", "catalog_only_no_api", "", "generic capability, not a provider; resume keyword/ATS-check skills in-app, no submission claimed"),
+    ("deep_swap_ai", "Deep Swap AI", "face_swap", "unverified_name", "", "face-swap name as given; consent-only avatar makers in-app, no impersonation"),
+    ("vidmage", "VidMage", "video", "unverified_name", "", "name as given Dec 22 2026; video studio + storyboard makers in-app meanwhile"),
+    ("appark", "Appark", "utility_tool", "unverified_name", "", "name as given Dec 22 2026; identify before any signup"),
+    ("kamo_1_kinetic", "Kamo-1 Kinetic", "video", "model_catalog", "", "model name as given; no wired free lane proven to serve it, catalog only"),
+    ("seedream_4_5", "Seedream 4.5", "image", "model_catalog", "", "ByteDance image model; no free route proven, catalog only, image makers meanwhile"),
+    ("tgdesk", "TGDesk", "messaging", "unverified_name", "", "name as given; consent-based approval-gated message drafts in-app, no bulk/unsolicited sending"),
+]
+
 # Key queue: James's prior six first (Dec 21 ~1:57 AM EST), then this
 # list's api_key_pending entries in his order. Paid/catalog entries are
 # never queued for signup.
@@ -335,7 +374,8 @@ PRIOR_QUEUE = ["Monday.com", "HubSpot", "Wrike", "GoDaddy", "Lovable", "Krisp"]
 def entries():
     out = []
     rows = [(r, "james_list_dec21_2026") for r in _ROWS] + \
-           [(r, "james_list_dec21_2026_wave2") for r in _ROWS_WAVE2]
+           [(r, "james_list_dec21_2026_wave2") for r in _ROWS_WAVE2] + \
+           [(r, "james_list_dec22_2026_wave3") for r in _ROWS_WAVE3]
     for i, ((pid, name, cat, status, slot, terms), source) in enumerate(rows):
         equivalent = EQUIVALENTS.get(cat, EQUIVALENTS["utility_tool"])
         out.append({
@@ -362,4 +402,6 @@ def counts():
     return {"count": len(es), "by_status": dict(Counter(e["status"] for e in es)),
             "by_category": dict(Counter(e["category"] for e in es)),
             "wave1_count": len(_ROWS), "wave2_count": len(_ROWS_WAVE2),
-            "wave2_by_status": dict(Counter(r[3] for r in _ROWS_WAVE2))}
+            "wave2_by_status": dict(Counter(r[3] for r in _ROWS_WAVE2)),
+            "wave3_count": len(_ROWS_WAVE3),
+            "wave3_by_status": dict(Counter(r[3] for r in _ROWS_WAVE3))}
