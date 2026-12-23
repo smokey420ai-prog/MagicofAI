@@ -2,6 +2,7 @@ import Link from "next/link";
 import Card from "@/components/Card";
 import { getSession } from "@/lib/auth";
 import CreatePipelineClient from "@/components/CreatePipelineClient";
+import HarmonyRouter from "@/components/HarmonyRouter";
 
 export const metadata = { title: "Create" };
 
@@ -106,6 +107,17 @@ const GROUPS: { heading: string; items: { href: string; icon: string; name: stri
     ],
   },
   {
+    heading: "Work & learn (Galaxy Workbench)",
+    items: [
+      { href: "/workbench", icon: "🌌", name: "Galaxy Workbench", blurb: "Writing canvas, slide deck, data charts, study deck, campaign kit, code playground, access pack, templates" },
+      { href: "/workbench", icon: "✍️", name: "Writing Canvas", blurb: "Select text → AI rewrite/shorten/expand/tone, version history, read-aloud, export" },
+      { href: "/workbench", icon: "🖥️", name: "Slide Deck Studio", blurb: "Outline → editable themed slides, present mode, HTML export" },
+      { href: "/workbench", icon: "📊", name: "Data Charts", blurb: "CSV → table, stats, bar/line/donut chart" },
+      { href: "/workbench", icon: "📣", name: "Campaign Kit", blurb: "Saved brand profile → taglines, posts, ad, 7-day calendar" },
+      { href: "/workbench", icon: "💻", name: "Code Playground", blurb: "HTML/CSS/JS editor, sandboxed live preview, explain/fix with Gody" },
+    ],
+  },
+  {
     heading: "Interactive & apps",
     items: [
       { href: "/games", icon: "🎮", name: "Game Maker", blurb: "Playable prototypes & games", creatorOnly: true },
@@ -144,6 +156,8 @@ export default function CreatePage() {
           Pick a studio — everything you make lands in your Project Library.
         </p>
       </section>
+
+      <HarmonyRouter />
 
       <CreatePipelineClient />
 

@@ -75,6 +75,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/images", label: "Image Studio", icon: "🖼️" },
       { href: "/media-editor", label: "Media Editor", icon: "🎞️" },
       { href: "/real-tools", label: "Real Tools", icon: "🧰" },
+      { href: "/workbench", label: "Galaxy Workbench", icon: "🌌" },
       { href: "/videos", label: "Video Studio", icon: "🎬", creatorOnly: true },
       { href: "/music", label: "Music Studio", icon: "🎵" },
       { href: "/voice", label: "Voice Studio", icon: "🎙️" },

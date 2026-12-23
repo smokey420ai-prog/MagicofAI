@@ -149,7 +149,7 @@ export const HONEST_LANES = {
   music:
     "Free lane today: Magic of AI's in-app composition engine (real generated WAV — chords, melody, bass, drums) + Jamendo CC stock. It does not sing yet; lyrics are written, structured and saved, and can be spoken by Voice Studio (labelled spoken). Stronger neural song lanes unlock when their free keys are pasted into Vercel — until then, free official music tools are one tap away in the Tools directory (1-credit launcher).",
   video:
-    "Free lane today: real storyboard frames from the free image chain + a real animated video rendered in your browser (camera moves, captions, music/voice tracks, WebM export). Photoreal Sora-grade motion needs a GPU video model — no free lane is wired yet, so we never fake it: use the storyboard + browser render here, or launch a free official video tool from the directory.",
+    "Free lane today: real storyboard frames from the free image chain + a real animated video rendered in your browser (camera moves, captions, music/voice tracks, WebM export). Photoreal cinematic motion needs a GPU video model — no free lane is wired yet, so we never fake it: use the storyboard + browser render here, or launch a free official video tool from the directory.",
   audiobook:
     "Free lane today: chapter-by-chapter story writing + narration with word highlighting (browser voices always work; studio voices when the voice lane is connected), multi-voice cast by pitch/rate, bookmarks, speed and sleep timer. MP3 chapter export works when the studio voice lane returns audio; browser-voice listening is always available.",
   audio:

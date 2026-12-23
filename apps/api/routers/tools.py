@@ -508,6 +508,8 @@ REAL_TOOL_IDS = {
     "study", "calendar", "storyboard", "briefs", "reader", "styled",
     "keywords", "readability", "mdtable", "palette", "passphrase",
     "json", "regex", "csvjson",
+    "workbench-slides", "workbench-data", "workbench-study",
+    "workbench-access",
 }
 
 
