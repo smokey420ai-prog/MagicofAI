@@ -45,7 +45,8 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from . import brain_parallel, creator_tools, free_tools, gateway, plans
+from . import (brain_parallel, creator_tools, free_tools, gateway,
+               plans, tool_wiring)
 from .config import settings
 
 # capability -> (kind, description). kind: gateway job type |
@@ -181,6 +182,7 @@ def public_status(db: Session, user: m.User) -> dict:
             {"id": cid, "kind": kind, "description": desc}
             for cid, (kind, desc) in CAPABILITIES.items()],
         "free_tools": {
+            "surface_coverage": tool_wiring.audit()["surface_coverage"],
             "total": len(tools),
             "keyless_live": sum(1 for t in tools
                                 if t["access"] == "keyless"),

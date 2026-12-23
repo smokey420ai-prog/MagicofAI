@@ -32,7 +32,7 @@ from core.deps import init_db  # noqa: E402
 
 init_db()
 client = TestClient(main.app)
-PW = "Wiring-Test-123!"
+PW = "test-password-123"
 
 
 def register(email: str) -> dict:

@@ -19,3 +19,18 @@ os.environ.setdefault(
 os.environ.setdefault("SEED_DEMO", "false")
 os.environ.setdefault("ENV", "dev")
 os.environ.setdefault("STRIPE_MOCK_ENABLED", "true")
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _reset_auth_rate_limits():
+    """Auth buckets are process-global; without a reset, combined
+    suites 429 on register/login for the shared owner email."""
+    try:
+        from core import rate_limit
+        rate_limit.reset_all()
+    except Exception:
+        pass
+    yield

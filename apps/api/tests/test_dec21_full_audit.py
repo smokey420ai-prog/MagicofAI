@@ -39,7 +39,7 @@ from core.deps import SessionLocal, init_db  # noqa: E402
 
 init_db()
 client = TestClient(main.app)
-PW = "Universe-Test-123!"  # shared with test_universe_tier (same test DB)
+PW = "test-password-123"  # shared with test_universe_tier (same test DB)
 REPO = Path(__file__).resolve().parents[3]
 WEB = REPO / "apps" / "web"
 

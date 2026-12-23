@@ -108,8 +108,8 @@ export default function FreeToolsClient() {
       <h2 className="font-bold text-white">🛠️ AI tools — by subscription tier</h2>
       <p className="mt-0.5 text-xs text-slate-400">
         {live.length} keyless tools live now (translate, grammar, Wikipedia,
-        dictionary, books, papers, maps, weather, music, anime, code packages, QR, CC media, FX and more), wired into Gody, the brain,
-        studios and the workforce. Tools are tier-gated: Starter basics,
+        dictionary, books, papers, maps, weather, music, anime, code packages, QR, CC media, FX and more), wired into Gody, the brain, makers, companions, video,
+        studios and the workforce (387 cataloged tools total). Tools are tier-gated: Starter basics,
         Creator research/media, Pro code/vision, Studio model/crypto,
         Universe everything (trial included). 1 credit per run.
         {tier ? ` Your tier: ${tier}.` : ""} {pending.length} key-pending
@@ -145,6 +145,8 @@ export default function FreeToolsClient() {
               {t.min_tier ? <span className="text-violet-300"> [{t.min_tier}+]</span> : ""} —{" "}
               {t.free_limits}
               {t.caution ? ` (${t.caution})` : ""}
+              {t.routed && t.connected_to?.length ? (
+                <span className="text-cyan-300"> · wired: {t.connected_to.join(", ")}</span>) : ""}
             </li>))}
         </ul>)}
     </section>

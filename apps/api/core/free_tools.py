@@ -19,6 +19,7 @@ import xml.etree.ElementTree as ET
 import httpx
 
 from .config import env_or_setting
+from .tool_wiring import surfaces_for
 
 # id, display, category, access, env_var, free_limits, caution, docs_url,
 # connected_to (surfaces that can call it through /v1/free-tools/invoke
@@ -375,7 +376,10 @@ def catalog(user_tier: str | None = None) -> list[dict]:
         out.append({"id": tid, "name": name, "category": cat,
                     "access": access, "env_var": env or None,
                     "free_limits": limits, "caution": caution,
-                    "docs_url": docs, "connected_to": wired,
+                    "docs_url": docs,
+                    "connected_to": (wired if access in
+                                     ("catalog_only", "rejected")
+                                     else surfaces_for(cat, wired)),
                     "configured": configured,
                     "min_tier": min_tier, "unlocked": unlocked,
                     "routed": access in ("keyless", "key_pending")})

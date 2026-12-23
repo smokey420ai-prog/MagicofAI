@@ -39,7 +39,7 @@ from core.deps import init_db  # noqa: E402
 
 init_db()
 client = TestClient(main.app)
-PW = "Universe-Test-123!"
+PW = "test-password-123"
 OWNER_EMAIL = "smokey420ai@gmail.com"
 
 

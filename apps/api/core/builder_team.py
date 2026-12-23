@@ -248,6 +248,16 @@ AGENT_PROFILES = {
         "memory_scope": "aggregate snapshots", "system_prompt": "Aggregate counts only; no private user data, no money movement."},
 }
 
+# Dec 22, 2026 evolution: every workforce agent is wired to the full
+# routed tool set (74 adapters via brain runtime) + wiring audit,
+# within approval bounds — hard-bound work still queues.
+TOOL_SCOPES = ["free_tools (74 routed adapters via brain runtime)",
+               "tool_wiring audit", "provider_universe catalog (387)"]
+for _profile in AGENT_PROFILES.values():
+    for _scope in TOOL_SCOPES:
+        if _scope not in _profile["tools"]:
+            _profile["tools"].append(_scope)
+
 ROLE_KEYS = [spec["role_key"] for spec in TEAM]
 
 #: Seeded real current tasks (title, kind, detail[, priority]).

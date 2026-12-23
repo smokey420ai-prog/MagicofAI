@@ -492,6 +492,14 @@ def approve_low_risk_approvals(
     return approvals_core.approve_low_risk_pending(db, owner, dry_run=dry_run)
 
 
+@router.get("/tool-wiring/audit")
+def owner_tool_wiring_audit(owner: m.User = Depends(require_owner)):
+    """Dec 22, 2026: every tool wired/tested audit (387 catalog,
+    74 routed adapters, surface coverage). Owner-only, offline."""
+    from core import tool_wiring
+    return tool_wiring.audit()
+
+
 @router.post("/evolution/run")
 def owner_evolution_run(dry_run: bool = Query(default=False),
                         owner: m.User = Depends(require_owner),
