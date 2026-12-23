@@ -19,7 +19,7 @@ const NEEDS_CONNECTION = ["AI generation & studios", "Gody live chat & voice", "
 
 export default function OfflinePage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-10 text-center">
+    <main id="main-content" tabIndex={-1} className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 py-10 text-center">
       <Logo variant="lockup" size="xl" />
       <div>
         <h1 className="galaxy-heading text-3xl font-bold">You&rsquo;re offline</h1>

@@ -9,7 +9,7 @@ export default function PricingPage() {
   return (
     <>
       <PublicHeader />
-      <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <p className="hud-chip mx-auto flex w-fit">Galaxy plans</p>
         <h1 className="page-title mt-3 text-center">Simple pricing</h1>
         <p className="mx-auto mt-2 max-w-xl text-center text-slate-400">

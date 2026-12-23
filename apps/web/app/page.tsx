@@ -90,7 +90,7 @@ export default function LandingPage() {
           </div>
           <p className="mt-4 text-xs text-slate-500">7-day free trial · No credit card required · Cancel anytime</p>
 
-          <div className="mx-auto mt-12 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-5">
             {STATS.map((s) => (
               <div key={s.label} className="glass epic-card p-4">
                 <p className="text-2xl font-bold text-glow">{s.value}</p>

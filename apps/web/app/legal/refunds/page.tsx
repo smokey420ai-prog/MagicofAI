@@ -6,7 +6,7 @@ export default function RefundsPage() {
   return (
     <>
       <PublicHeader />
-      <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <h1 className="page-title">No-Refunds Policy</h1>
         <p className="page-sub">Last updated: December 19, 2026</p>
         <div className="glass mt-8 space-y-6 p-6 text-sm leading-relaxed text-slate-300 sm:p-8">

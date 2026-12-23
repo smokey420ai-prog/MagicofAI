@@ -4,7 +4,7 @@ import { TIERS, TRIAL } from "@/lib/tiers";
 export const metadata = { title: "Choose your plan" };
 export default function ChoosePlanPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
       <h1 className="page-title text-center">Choose trial or subscription</h1>
       <p className="mx-auto mt-2 max-w-xl text-center text-slate-400">
         Your 7-day free trial gets <b className="text-slate-200">everything — same as Universe ($70)</b> with

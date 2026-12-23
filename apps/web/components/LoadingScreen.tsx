@@ -7,7 +7,7 @@
  */
 export default function LoadingScreen({ message = "Summoning your universe" }: { message?: string }) {
   return (
-    <main className="dragon-loading" role="status" aria-label="Loading Magic of AI">
+    <div className="dragon-loading" role="status" aria-label="Loading Magic of AI">
       <div className="dragon-loading-nebula" aria-hidden="true" />
       <div className="dragon-loading-stars dragon-loading-stars--far" aria-hidden="true" />
       <div className="dragon-loading-stars dragon-loading-stars--mid" aria-hidden="true" />
@@ -40,6 +40,6 @@ export default function LoadingScreen({ message = "Summoning your universe" }: {
           <div className="dragon-loading-bar-fill" />
         </div>
       </div>
-    </main>
+    </div>
   );
 }

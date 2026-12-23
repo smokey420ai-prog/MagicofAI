@@ -53,7 +53,7 @@ export default function ContactPage() {
   return (
     <>
       <PublicHeader />
-      <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
         <h1 className="page-title text-center">Contact</h1>
         <p className="mt-2 text-center text-slate-400">
           Questions, feedback, or partnership ideas — messages are saved as

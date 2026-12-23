@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
 
-export const metadata = { title: "Features", description: "24 studios, 154 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
+export const metadata = { title: "Features", description: "24 studios, 154 AI makers, 387 AI tools, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
 
 const GROUPS = [
   {
@@ -46,7 +46,7 @@ export default function FeaturesPage() {
   return (
     <>
       <PublicHeader />
-      <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <h1 className="page-title text-center">Features</h1>
         <p className="mx-auto mt-2 max-w-2xl text-center text-slate-400">
           24 studios, 154 AI makers, companions, TV &amp; movie makers, crypto agents

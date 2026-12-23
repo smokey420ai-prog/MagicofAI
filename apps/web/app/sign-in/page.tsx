@@ -30,7 +30,7 @@ export default function SignInPage({
   return (
     <>
       <PublicHeader animatedLogo={false} />
-      <main className="mx-auto max-w-md px-4 py-16 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-md px-4 py-16 sm:px-6">
         <div className="galaxy-panel glass-strong p-8">
           <div className="text-center">
             <Logo size="md" withWordmark={false} animated={false} />

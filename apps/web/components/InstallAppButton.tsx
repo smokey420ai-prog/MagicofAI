@@ -22,6 +22,8 @@ export default function InstallAppButton({ className = "" }: { className?: strin
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (window.matchMedia("(display-mode: standalone)").matches ||
+        (window.navigator as { standalone?: boolean }).standalone) setInstalled(true);
     if (installPromptAvailable()) setReady(true);
     const off = onInstallPromptReady(() => setReady(true));
     const onInstalled = () => setInstalled(true);
@@ -36,9 +38,9 @@ export default function InstallAppButton({ className = "" }: { className?: strin
     if (installed) return;
     if (installPromptAvailable()) {
       setBusy(true);
-      await triggerInstallPrompt();
-      setReady(false);
-      setBusy(false);
+      try { await triggerInstallPrompt(); }
+      catch { setShowHelp(true); }
+      finally { setReady(false); setBusy(false); }
       return;
     }
     setShowHelp((v) => !v);
@@ -46,12 +48,12 @@ export default function InstallAppButton({ className = "" }: { className?: strin
 
   return (
     <div className={className}>
-      <button type="button" onClick={onClick} disabled={installed || busy} className="btn-ghost min-h-12 w-full py-3">
+      <button type="button" onClick={onClick} disabled={installed || busy} aria-expanded={showHelp} className="btn-ghost min-h-12 w-full py-3">
         <img src="/logo-wizard-mark.webp" alt="" width={1200} height={1200} className="h-5 w-5 rounded-full object-cover" />
         {installed ? "✅ App installed" : busy ? "Opening install prompt…" : "📲 Install app"}
       </button>
       {showHelp && !installed && (
-        <p className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center text-xs leading-relaxed text-slate-400">
+        <p role="status" className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center text-xs leading-relaxed text-slate-400">
           {isIOS()
             ? "On iPhone/iPad: tap Share in Safari, then “Add to Home Screen”."
             : "Your browser hasn't offered the install prompt yet — use your browser menu → “Install Magic of AI” (Chrome: ⋮ → Install app; Edge: … → Apps → Install). The app is installable once the service worker is active; reload the page if you just opened it."}

@@ -82,7 +82,7 @@ export default function ResetPasswordPage() {
   return (
     <>
       <PublicHeader animatedLogo={false} />
-      <main className="mx-auto max-w-md px-4 py-16 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-md px-4 py-16 sm:px-6">
         <Suspense>
           <ResetForm />
         </Suspense>

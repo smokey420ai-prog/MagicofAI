@@ -73,6 +73,14 @@ def run_eval_suite(db=None) -> dict:
     except Exception as exc:  # noqa: BLE001
         check("tool_wiring_387", False, str(exc)[:120])
 
+    try:
+        from core import owner_evolution as _oe
+        _ia = _oe.integrity_audit()
+        check("system_integrity_audit", _ia["ok"],
+              f"counts {_ia['counts']}")
+    except Exception as exc:  # noqa: BLE001
+        check("system_integrity_audit", False, str(exc)[:120])
+
     # --- Round 2 checks (Dec 19, 2026) ---
     try:
         from core import makers as _mk

@@ -37,6 +37,7 @@ def connectivity_audit(db: Session, owner: m.User) -> dict:
                   "keyless": sum(t["access"] == "keyless" for t in tools),
                   "configured": sum(bool(t.get("configured")) for t in tools)},
         "brain_runtime": brain_runtime.public_status(db, owner),
+        "integrity": integrity_audit(),
         "approvals": {"pending": len(pending),
                       "low_risk_eligible": sum(v["eligible"] for v in verdicts),
                       "stay_pending": sum(not v["eligible"] for v in verdicts)},
@@ -65,3 +66,45 @@ def run_owner_evolution(db: Session, owner: m.User, dry_run: bool = False) -> di
             "next_owner_step": ("Paste verified keys into Vercel "
                                 "magic-of-ai-api Production, then redeploy; "
                                 "key-pending providers join automatically.")}
+
+
+def integrity_audit() -> dict:
+    """Dec 23, 2026 full-rebuild evolution cycle: one dynamic,
+    owner-only integrity snapshot of the whole platform. Counts are
+    derived from the live catalogs (never hardcoded copy), wiring is
+    proven by tool_wiring.audit(), and every check states its evidence.
+    Presence/counts only — no secret values, no spending."""
+    from . import blueprint, builder_team, makers, plans, tool_wiring
+    wiring = tool_wiring.audit()
+    prices = sorted(p["price_cents"] for p in plans.PLANS.values()
+                    if p.get("price_cents"))
+    checks = [
+        {"name": "tool_catalog_387", "ok": wiring["catalog_total"] >= 387,
+         "detail": f"{wiring['catalog_total']} cataloged tools"},
+        {"name": "routed_tools_wired_everywhere",
+         "ok": wiring["ok"] and wiring["routed_tools"] >= 74 and all(
+             wiring["surface_coverage"].get(s) == wiring["routed_tools"]
+             for s in ("tools", "brain", "gody", "workforce", "makers",
+                       "studios")),
+         "detail": f"{wiring['routed_tools']} routed, coverage "
+                   f"{wiring['surface_coverage']}"},
+        {"name": "makers_154", "ok": len(makers.MAKERS) >= 154,
+         "detail": f"{len(makers.MAKERS)} makers"},
+        {"name": "brain_cores_65", "ok": len(blueprint.CORES) >= 65,
+         "detail": f"{len(blueprint.CORES)} brain cores, owner-only"},
+        {"name": "workforce_20", "ok": len(builder_team.TEAM) >= 20,
+         "detail": f"{len(builder_team.TEAM)} owner-only workforce agents"},
+        {"name": "pricing_tiers", "ok": prices == [500, 1000, 2000, 5000, 7000],
+         "detail": f"tier prices (cents) {prices}"},
+        {"name": "owner_internals_not_in_universe",
+         "ok": not (plans.UNIVERSE_FEATURES & plans.OWNER_ONLY_FEATURES),
+         "detail": "Universe = everything except owner-only internals"},
+    ]
+    return {"ok": all(c["ok"] for c in checks), "checks": checks,
+            "counts": {"tools_catalog": wiring["catalog_total"],
+                       "tools_routed": wiring["routed_tools"],
+                       "makers": len(makers.MAKERS),
+                       "brain_cores": len(blueprint.CORES),
+                       "workforce_agents": len(builder_team.TEAM)},
+            "note": "Dynamic counts from live catalogs; key-pending "
+                    "providers join when James pastes keys into Vercel."}

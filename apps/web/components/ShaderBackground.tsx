@@ -31,6 +31,12 @@ export default function ShaderBackground({ variant = "hero", className = "" }: S
 
   useEffect(() => {
     let cancelled = false;
+    // Reduced-motion / data-saver / low-power phones: static nebula only.
+    const conn = (navigator as { connection?: { saveData?: boolean } }).connection;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || conn?.saveData) {
+      setUnavailable(true);
+      return;
+    }
     // WebGPU is required; without it the static nebula fallback stands.
     if (typeof navigator === "undefined" || !("gpu" in navigator)) {
       setUnavailable(true);
@@ -74,7 +80,7 @@ export default function ShaderBackground({ variant = "hero", className = "" }: S
         >
           <MeshGradient colorA="#1a0533" colorB="#7c3aed" opacity={0.9} />
           {Aurora && <Aurora colorA="#a855f7" colorB="#22d3ee" colorC="#3b82f6" opacity={variant === "hero" ? 0.55 : 0.35} />}
-          {variant === "hero" && CursorTrail && <CursorTrail colorA="#22d3ee" colorB="#d946ef" opacity={0.7} />}
+          {variant === "hero" && CursorTrail && typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches && <CursorTrail colorA="#22d3ee" colorB="#d946ef" opacity={0.7} />}
           {FilmGrain && <FilmGrain opacity={0.12} />}
         </Shader>
       )}

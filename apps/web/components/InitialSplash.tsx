@@ -7,8 +7,8 @@ import LoadingScreen from "./LoadingScreen";
  *  No-flash: an inline script in the root layout adds `splash-seen`
  *  to <html> before first paint on repeat visits, and CSS hides this
  *  wrapper instantly — the session check no longer waits for hydration.
- *  Timing: shows at least ~900ms (so the flight reads), fades once the
- *  window has loaded, hard cap 1.8s — never blocks the app longer.
+ *  Timing: shows at least 1.6s (so the dragon flight reads), fades once
+ *  the window has loaded, hard cap 2.4s — never blocks the app longer.
  *  Reduced motion: brief 400ms static hold. */
 export default function InitialSplash() {
   const [show, setShow] = useState(true);
@@ -25,8 +25,8 @@ export default function InitialSplash() {
       /* private mode — still show briefly */
     }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const minHold = reduced ? 700 : 2400;
-    const maxHold = reduced ? 1000 : 3600;
+    const minHold = reduced ? 400 : 1600;
+    const maxHold = reduced ? 700 : 2400;
     const started = performance.now();
     let fadeTimer: ReturnType<typeof setTimeout>;
     let hideTimer: ReturnType<typeof setTimeout>;
@@ -53,7 +53,7 @@ export default function InitialSplash() {
   return (
     <div
       className="initial-splash"
-      aria-hidden={fade}
+      aria-hidden="true"
       style={{
         opacity: fade ? 0 : 1,
         transition: "opacity 450ms ease",
