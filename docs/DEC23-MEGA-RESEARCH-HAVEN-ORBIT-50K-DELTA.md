@@ -452,3 +452,18 @@ deploys via GitHub push-files to smokey420ai-prog/MagicofAI main.
   entry, cosmetics only/no pay-to-win/loot boxes, family-safe,
   quick-chat only, cast hosts + quest/mini-game moons on top of core
   battle tool, stats/stars saved on device.
+- Magic Pot World `/magic-pot-world` (5:34 PM EST, James's name):
+  featured wizard-academy movie-scene flagship within 50k movie
+  worlds. Potion Lab (10 ingredients, original brews, recipe
+  export) + Spellbook creator + 4 original star-virtue houses core
+  first; 6-class quest chain, potion-mixing memory mini-game,
+  cast 8 speech-to-speech, Three Stars clue. Generic archetypes
+  only, no film/book IP in UI (grep clean).
+- Magic Pot World scene quest arc (5:35 PM EST): 13 original
+  wizard-school scene quests (sky-boat arrival, star-rod choosing,
+  potion mishap, flying lesson/sky-sport, library mystery,
+  Moonshade Woods rescue, great hall feast, secret passages,
+  exams, tournament, village festival, tower spirit, final
+  celebration + Three Stars clue) — stages/cast dialogue/mini-game
+  type/rewards each, completion persisted, core Lab never gated.
+  No film/book IP terms in UI (grep clean incl. house/spell names).
