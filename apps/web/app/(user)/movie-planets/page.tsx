@@ -2,6 +2,7 @@ import MoviePlanetsClient from "@/components/MoviePlanetsClient";
 import ShipFleetClient from "@/components/ShipFleetClient";
 import SceneWorldsClient from "@/components/SceneWorldsClient";
 import MagicPotWorldClient from "@/components/MagicPotWorldClient";
+import TeamMagicAvengeClient from "@/components/TeamMagicAvengeClient";
 
 export const metadata = {
   title: "Movie-Scene Planets — Magic of AI",
@@ -10,5 +11,5 @@ export const metadata = {
 };
 
 export default function MoviePlanetsPage() {
-  return (<div className="space-y-4"><MagicPotWorldClient /><MoviePlanetsClient /><SceneWorldsClient /><ShipFleetClient /></div>);
+  return (<div className="space-y-4"><TeamMagicAvengeClient /><MagicPotWorldClient /><MoviePlanetsClient /><SceneWorldsClient /><ShipFleetClient /></div>);
 }
