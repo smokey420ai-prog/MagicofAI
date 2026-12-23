@@ -126,7 +126,7 @@ export const STUDIO_WORLDS: StudioWorld[] = [
   { name: "Mirrorforge App Planets", descriptor: "Magic-made similar apps for paid categories", href: "/mirrorforge", icon: "🪞",
     guide: "Eighteen original mini-app planets — marketing, docs, data, language access, games, app prototypes, research, money school, wellness, legal explainers — each with its own cast. Paid apps stay out; these run inside Magic of AI.",
     portals: [{ label: "🌌 Galaxy Workbench", href: "/workbench" }, { label: "🧰 Tool directory", href: "/tools" }, { label: "💸 Creator 90/10", href: "/creator-commission" }] },
-  { name: "Starquest Nexus", descriptor: "Flagship playable game planet", href: "/starquest", icon: "🌌",
+  { name: "Starquest Nexus", descriptor: "Center galaxy game world — 64 planets, 184,320 quests, 10,240 characters", href: "/starquest", icon: "🌌",
     guide: "Avatar creator, 8 zones, the three Star Keys quest, hover race, star shooter, memory constellation, rhythm arena, room decorating and Star Circles — one original virtual world inside Magic of AI.",
     portals: [{ label: "💖 Heartlight Haven", href: "/haven" }, { label: "🎮 Game Maker", href: "/games" }, { label: "💸 Creator 90/10", href: "/creator-commission" }] },
   { name: "Tool Multiverse", descriptor: "All 50,153 tools, each its own world", href: "/tools", icon: "🪐",

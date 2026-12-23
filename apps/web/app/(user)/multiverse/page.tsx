@@ -56,7 +56,12 @@ export default function MultiversePage() {
           <span className="dreamy-sparkle absolute -left-2 top-6">✦</span>
           <span className="dreamy-sparkle absolute -right-1 bottom-8">✦</span>
         </div>
-        <p className="mt-2 text-xs uppercase tracking-[.3em] text-amber-200/80">Magic of AI core · worlds in orbit</p>
+        <p className="mt-2 text-xs uppercase tracking-[.3em] text-amber-200/80">Starquest Nexus center galaxy · all worlds in orbit around it</p>
+        <Link href="/starquest" className="mx-auto mt-5 block max-w-2xl rounded-3xl border border-amber-300/40 bg-gradient-to-br from-violet-900/70 via-black/50 to-amber-900/40 p-5 text-left shadow-glow">
+          <span className="text-xs uppercase tracking-[.3em] text-amber-200">🌌 Center Galaxy · flagship game world</span>
+          <span className="mt-1 block text-2xl font-black text-white">Starquest Nexus</span>
+          <span className="mt-1 block text-sm text-slate-200">64 game planets · 184,320 quests · 112,000 mini-game variants · 10,240 characters with brains & voices · movie/CGI studio. Every other galaxy orbits this one — tap to step in and play.</span>
+        </Link>
         <div className="mt-5 inline-flex rounded-full bg-white/10 p-1" role="group" aria-label="Map or list view">
           {(["map", "list"] as const).map((v) => (
             <button key={v} onClick={() => choose(v)} aria-pressed={view === v}

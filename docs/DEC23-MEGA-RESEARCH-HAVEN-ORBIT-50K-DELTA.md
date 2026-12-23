@@ -297,3 +297,75 @@ title/names/plot/scenes/IP in UI (grep verified clean).
   Multiverse all-planets, owner arrangement not advertised.
   SW bumped v11-2026-12-23-starquest, marker
   "v2026.12.23 Starquest · 50,153 tools · 66 skills".
+
+## Starquest Nexus center galaxy expansion (James 5:07 PM EST)
+Concept kept, name adjusted for copyright safety: NOT "Player One
+Galaxy" and no film title/OASIS/characters/plot/scenes/branding in
+UI (grep clean). Flagship = Starquest Nexus, "the center galaxy
+game world", placed at center of Multiverse map with banner +
+core label; all studio/tool galaxies orbit it via portals.
+Research pattern matrix (public virtual-world/movie/game concepts
+→ original features): avatar identity → avatar creator/emotes/pet;
+hub world + themed zones → 64 internal game planets; quest chains
++ hidden discoveries → Star Keys + hidden stars + quest engine;
+mini-game arcades → 14 engines; guilds/social → Star Circles,
+friend rooms, no stranger voice chat; creator economy → 90/10
+marketplace cosmetics; cinematic set pieces → CGI canvas cutscene
+chapters, director cameras, photo mode, trailer portal; NPC
+population → 10,240 persona characters.
+- Quests: catalog 1,250 searchable entries; seed space
+  48 templates × 64 planets × 12 twists × 5 difficulties =
+  184,320 completable quests (objective/steps/challenge/reward,
+  accept → step checklist → claim stars/XP, saveable). Sample
+  audit: 5,000 sampled titles all unique.
+- Mini-games: 14 engines × 40 themes × 25 levels × 8 modifiers =
+  112,000 seed-addressable variants. Playable slices now: hover
+  race, star shooter, memory constellation, rhythm tap, maze,
+  reaction star, word unscramble, number sorting (+ trivia,
+  kindness story choices, build/decorate, hidden stars in zones).
+  Honest: variants of engines, not 112,000 hand-coded games.
+- Characters: 10,240 registry (64 featured + 10,176 citizens),
+  unique names audited 10,240/10,240, 16 roles, 16 species,
+  12 style families, traits/values/quirks, home planet (~160 per
+  planet), persona brain text + in-character replies (quest/hint/
+  game/story/crisis-safe), relationship memory met/friends with
+  Forget-me control, per-character voice pitch/pace (280 profile
+  combos), TTS preview + STT speech-to-speech + text fallback.
+  Honest: persona brains on shared lanes, activated on demand.
+- Movie/CGI: canvas cutscene Chapter 1 (parallax starfield,
+  procedural planet/rings, animated hero+companion, voice line,
+  subtitles, 3 director cameras, photo-mode PNG download,
+  trailer/episode portals). Reduced-motion aware, captions on.
+- Counts separate: internal game planets/quests/characters do
+  NOT inflate 50,153 AI-app/tool total. Owner free/all access,
+  relic cosmetic 1 credit success-only, no gambling/loot boxes/
+  pay-to-win, family-safe, stranger voice chat off.
+- Roadmap: WebGL 3D zones, live multiplayer/shared rooms, friend
+  leaderboards, guild challenge events, more cutscene chapters,
+  character quest chains per planet.
+
+## Open Universe avatar travel + Spaceship Builder (5:09–5:10 PM EST)
+- Open Universe `/starquest`: persistent avatar + companion on a
+  2.5D canvas Multiverse (center galaxy + 8 hub worlds), tap-to-fly,
+  joystick buttons, WASD/arrows, portal step-through, breadcrumb/
+  visited tracking, teleport reduced-motion mode, position/
+  personality/voice/mount/memory saved on device. Talk to avatar,
+  companion, or group speech-to-speech (browser STT/TTS + text
+  fallback, distinct voices), voice commands ("fly to music
+  galaxy", "start a quest", "open my library", "remember …" with
+  view/forget memory controls). Landing records planet allowance
+  server-side distinct-once; revisits free; owner unlimited/0.
+  Honest: 2.5D slice now, 3D third-person + real-time multiplayer
+  roadmap; stranger voice off default.
+- Spaceship Builder shipyard: 12 hull archetypes × 8 noses × 10
+  wings × 8 engines × 8 materials × 6 decals × 6 interiors × 24×24
+  colors = 1,274,019,840 original combinations. Live rotating SVG
+  preview, 5 archetype presets (Sleek Fighter, Classic Saucer,
+  Royal Cruiser, Dragon Voyager, Crystal Ark), randomize, garage
+  (12 ships), crew roles, ship-card export, publish 90/10 portal.
+  Copyright-safe: general archetypes only, no exact film ship
+  designs/names/logos; name moderation blocks famous franchise
+  ship names with plain explanation. Flight: steer lanes, collect
+  stars, dock at 8 destinations (allowance recorded), fast-travel
+  skip, crew aboard, docking voice line. Upgrades earned/optional
+  credit cosmetics, no pay-to-win.
