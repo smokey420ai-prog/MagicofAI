@@ -347,9 +347,12 @@ def approval_queue(
         .all()
     )
     for p in proposals:
+        risk = up.proposal_risk(p)
         items.append(s.ApprovalQueueItemOut(
             id=str(p.id), kind="upgrade_proposal", title=p.title, detail=p.summary,
-            risk="medium", status=p.status, created_at=p.created_at,
+            risk=risk["risk_tier"], status=p.status, created_at=p.created_at,
+            risk_tier=risk["risk_tier"], hard_bound=risk["hard_bound"],
+            bulk_eligible=risk["bulk_eligible"],
             proposal=s.ProposalOut(**up.proposal_out(p)),
             payload={"proposal_id": str(p.id), "section": getattr(p, "section", "general")},
         ))
@@ -377,6 +380,49 @@ def approval_queue(
         ))
     items.sort(key=lambda i: i.created_at or dt.datetime.min.replace(tzinfo=dt.timezone.utc), reverse=True)
     return items[:limit]
+
+
+@router.post("/approvals/approve-low-risk")
+def approve_low_risk_research(owner: m.User = Depends(require_owner),
+                              db: Session = Depends(get_db)):
+    """Approve everything low-risk on the Research & Upgrades page.
+
+    Owner direction Dec 22, 2026, within hard bounds: every proposed
+    upgrade proposal classified low (gate passed, no hard bound) is
+    approved — approval only, apply stays the separate explicit step
+    on the page — then the shared low-risk sweep approves any other
+    provably low-risk pending approval items. Hard-bound / medium /
+    gate-failed items stay pending with reasons; nothing spends,
+    publishes, deletes, or touches credentials/auth/billing/pricing.
+    """
+    approved, still_pending = [], []
+    proposals = (db.query(m.UpgradeProposal)
+                 .filter(m.UpgradeProposal.status == "proposed")
+                 .order_by(m.UpgradeProposal.created_at.asc()).all())
+    for proposal in proposals:
+        risk = up.proposal_risk(proposal)
+        entry = {"proposal_id": str(proposal.id), "title": proposal.title,
+                 "risk_tier": risk["risk_tier"], "hard_bound": risk["hard_bound"]}
+        if not risk["bulk_eligible"]:
+            still_pending.append({**entry, "reasons": risk["risk_reasons"]})
+            continue
+        try:
+            up.decide_proposal(db, owner, proposal, "approved")
+            approved.append({**entry, "note": "approved; apply is the separate step"})
+        except up.ProposalError as exc:
+            db.rollback()
+            still_pending.append({**entry, "reasons": [str(exc)]})
+    from core import approvals as approvals_core
+    sweep = approvals_core.approve_low_risk_pending(db, owner)
+    return {"approved_proposals": approved,
+            "still_pending_proposals": still_pending,
+            "approved_items": sweep["approved"],
+            "still_pending_items": sweep["still_pending"],
+            "expired": sweep["expired"],
+            "note": ("Only provably low-risk items were approved; "
+                     "hard-bound items stay pending for explicit "
+                     "per-item owner approval. Proposal apply remains "
+                     "a separate explicit step.")}
 
 
 @router.post("/approvals/{approval_id}/decide", response_model=s.ApprovalQueueItemOut)

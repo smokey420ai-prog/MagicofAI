@@ -1058,6 +1058,52 @@ def changelog(db: Session, limit: int = 50) -> list[dict]:
     return entries[:limit]
 
 
+def proposal_risk(proposal: m.UpgradeProposal) -> dict:
+    """Intrinsic risk tier for the Research & Upgrades page (Dec 22, 2026).
+
+    ``low`` = provably bulk-approvable: status proposed, test gate
+    passed, no safety-bound violations, no explicit-approval path
+    (auth/billing/financial/publishing), no hard-bound content
+    tripwire, no file deletion, and evolution scores do not block.
+    ``high`` (hard_bound=True) = explicit path / tripwire / deletion /
+    safety violation — explicit per-item owner approval only, never
+    bulk. ``medium`` = everything else (gate not passed, scores block,
+    already decided). Approval alone never applies; apply stays the
+    separate explicit step.
+    """
+    hard: list[str] = []
+    medium: list[str] = []
+    files = proposal.files or []
+    violations = validate_proposal_files(files)
+    if violations:
+        hard.append("violates safety bounds: " + "; ".join(violations))
+    for path in explicit_approval_path_hits(files):
+        hard.append(f"touches {path} — auth/billing/financial/publishing code")
+    hard.extend(content_tripwires(files))
+    for f in files:
+        if str(f.get("action", "")) == "delete":
+            hard.append(f"deletes {_repo_rel(str(f.get('path', '')))} (data deletion)")
+    if proposal.status != "proposed":
+        medium.append(f"proposal is {proposal.status}, not proposed")
+    if not (proposal.test_results or {}).get("ok"):
+        medium.append("test gate did not pass")
+    try:
+        from .evolution import blocks_auto_apply as _blocks
+        blocked, score_reasons = _blocks(getattr(proposal, "scores", None))
+        if blocked:
+            medium.extend(score_reasons)
+    except Exception:  # noqa: BLE001 - scoring must never break the gate
+        pass
+    if hard:
+        return {"risk_tier": "high", "hard_bound": True,
+                "bulk_eligible": False, "risk_reasons": hard + medium}
+    if medium:
+        return {"risk_tier": "medium", "hard_bound": False,
+                "bulk_eligible": False, "risk_reasons": medium}
+    return {"risk_tier": "low", "hard_bound": False, "bulk_eligible": True,
+            "risk_reasons": ["provably low-risk: gate passed, no hard bound touched"]}
+
+
 def proposal_out(proposal: m.UpgradeProposal) -> dict:
     return {
         "id": str(proposal.id),
@@ -1083,4 +1129,5 @@ def proposal_out(proposal: m.UpgradeProposal) -> dict:
         "created_at": proposal.created_at.isoformat() if proposal.created_at else None,
         "decided_at": proposal.decided_at.isoformat() if proposal.decided_at else None,
         "applied_at": proposal.applied_at.isoformat() if proposal.applied_at else None,
+        **proposal_risk(proposal),
     }

@@ -96,6 +96,11 @@ class ProposalOut(BaseModel):
     created_at: dt.datetime
     decided_at: dt.datetime | None = None
     applied_at: dt.datetime | None = None
+    # Intrinsic risk truth (Dec 22, 2026): low = bulk-approvable.
+    risk_tier: str = "medium"
+    hard_bound: bool = False
+    bulk_eligible: bool = False
+    risk_reasons: list[str] = []
 
 
 class AppliedVersionOut(BaseModel):

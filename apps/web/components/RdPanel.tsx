@@ -45,7 +45,34 @@ interface Proposal {
   diff_summary: string | null;
   test_results: Record<string, unknown>;
   version: number | null;
+  risk_tier?: string;
+  hard_bound?: boolean;
+  bulk_eligible?: boolean;
+  risk_reasons?: string[];
 }
+
+interface RdStatus {
+  research_mode: string;
+  tavily_configured: boolean;
+  queued_topics: number;
+  proposed: number;
+  approved: number;
+  applied: number;
+  latest_version: number | null;
+}
+
+interface Preapproval {
+  active: boolean;
+  state: string;
+  start: string;
+  end: string;
+  days_remaining: number;
+}
+
+interface Topic { id: string; title: string; section: string; status: string; }
+interface ResearchRun { id: string; trigger: string; mode: string; status: string; proposals_created: number; error: string | null; created_at: string; }
+interface QueueItem { id: string; kind: string; title: string; status: string; risk_tier?: string | null; hard_bound?: boolean; bulk_eligible?: boolean; }
+interface ChangeLogEntry { kind: string; version?: number | null; title?: string | null; status?: string | null; auto_applied?: boolean | null; applied_at?: string | null; action?: string | null; created_at?: string | null; }
 
 interface Version {
   id: string;
@@ -106,6 +133,13 @@ function gateSummary(t: Record<string, unknown>): string {
 export default function RdPanel() {
   const [proposals, setProposals] = useState<Proposal[] | null>(null);
   const [versions, setVersions] = useState<Version[] | null>(null);
+  const [status, setStatus] = useState<RdStatus | null>(null);
+  const [preapproval, setPreapproval] = useState<Preapproval | null>(null);
+  const [topics, setTopics] = useState<Topic[]>([]);
+  const [runs, setRuns] = useState<ResearchRun[]>([]);
+  const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [changelog, setChangelog] = useState<ChangeLogEntry[]>([]);
+  const [confirmBulk, setConfirmBulk] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -124,6 +158,18 @@ export default function RdPanel() {
     else setError("Backend not connected — proposals unavailable.");
     const v = await proxy<Version[]>("rd/versions?limit=20");
     if (v.ok && v.data) setVersions(v.data);
+    const st = await proxy<RdStatus>("rd/status");
+    if (st.ok && st.data) setStatus(st.data);
+    const pre = await proxy<Preapproval>("rd/preapproval");
+    if (pre.ok && pre.data) setPreapproval(pre.data);
+    const tp = await proxy<Topic[]>("rd/topics?status=queued&limit=20");
+    if (tp.ok && tp.data) setTopics(tp.data);
+    const rn = await proxy<ResearchRun[]>("rd/research/runs?limit=10");
+    if (rn.ok && rn.data) setRuns(rn.data);
+    const q = await proxy<QueueItem[]>("rd/approvals?limit=100");
+    if (q.ok && q.data) setQueue(q.data);
+    const cl = await proxy<ChangeLogEntry[]>("rd/changelog?limit=20");
+    if (cl.ok && cl.data) setChangelog(cl.data);
   }, []);
 
   useEffect(() => {
@@ -180,8 +226,58 @@ export default function RdPanel() {
     setTopicUrl("");
   }
 
+  async function approveLowRisk() {
+    setBusy("bulk-low");
+    setNotice(null);
+    setError(null);
+    const r = await proxy<{ approved_proposals: unknown[]; still_pending_proposals: unknown[]; approved_items: unknown[]; still_pending_items: unknown[] }>(
+      "rd/approvals/approve-low-risk", { method: "POST", body: "{}" }, 300000);
+    setBusy(null);
+    setConfirmBulk(false);
+    if (!r.ok || !r.data) {
+      setError((r.data as { detail?: string } | null)?.detail ?? "Low-risk approval failed — nothing was decided.");
+      return;
+    }
+    setNotice(
+      `Approved ${r.data.approved_proposals.length} low-risk proposal(s) + ${r.data.approved_items.length} low-risk item(s). ` +
+      `${r.data.still_pending_proposals.length + r.data.still_pending_items.length} stay pending (hard-bound or not provably low-risk). Apply remains a separate step.`);
+    await refresh();
+  }
+
+  const lowRiskCount = (proposals ?? []).filter((p) => p.bulk_eligible).length;
+  const hardCount = queue.filter((q) => q.hard_bound).length;
+
   return (
     <div className="space-y-6">
+      <Card>
+        <p className="font-semibold text-white">🧭 Research side — wired end to end</p>
+        <p className="mt-1 text-sm text-slate-400">
+          {status
+            ? <>Mode <b>{status.research_mode}</b> · {status.queued_topics} queued topic(s) · {status.proposed} proposed · {status.approved} approved · {status.applied} applied{status.latest_version !== null ? ` · latest v${status.latest_version}` : ""}. </>
+            : "Loading research status… "}
+          {preapproval
+            ? <>Pre-approval window {preapproval.state} ({preapproval.start} → {preapproval.end}{preapproval.active ? `, ${preapproval.days_remaining} days left` : ""}). </>
+            : ""}
+          Approval queue: {queue.length} pending · {lowRiskCount} low-risk proposal(s) · {hardCount} hard-bound (never bulk-approved).
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {confirmBulk ? (
+            <>
+              <button className="btn-primary btn-sm" disabled={busy !== null} onClick={approveLowRisk}>
+                {busy === "bulk-low" ? "Approving…" : "Confirm: approve all low-risk"}
+              </button>
+              <button className="btn-ghost btn-sm" disabled={busy !== null} onClick={() => setConfirmBulk(false)}>Cancel</button>
+            </>
+          ) : (
+            <button className="btn-primary btn-sm" disabled={busy !== null} onClick={() => setConfirmBulk(true)}>
+              ✓ Approve everything low-risk on this page
+            </button>
+          )}
+          <span className="text-xs text-slate-500">
+            Low-risk only: gate passed, no spending/credentials/auth/billing/security/deletion/publishing/pricing. Hard-bound items stay for your per-item decision.
+          </span>
+        </div>
+      </Card>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <p className="font-semibold text-white">🔬 Run research on demand</p>
@@ -272,6 +368,8 @@ export default function RdPanel() {
                       <span className="badge badge-violet">{p.section}</span>
                       <span className="badge badge-amber">{p.category}</span>
                       {p.version !== null && <span className="badge badge-green">v{p.version}</span>}
+                      {p.risk_tier && <span className={`badge ${p.risk_tier === "low" ? "badge-green" : p.hard_bound ? "badge-red" : "badge-amber"}`}>{p.hard_bound ? "🔒 hard-bound" : `${p.risk_tier} risk`}</span>}
+                      {p.bulk_eligible && <span className="badge badge-green">bulk-eligible</span>}
                     </p>
                     {p.sources.length > 0 && (
                       <p className="mt-2 text-xs text-slate-500">
@@ -293,6 +391,9 @@ export default function RdPanel() {
                       Files: {p.files.map((f) => `${f.action} ${f.path}`).join(" · ") || "—"}
                     </p>
                     <p className="mt-1 text-xs font-medium text-slate-300">{gateSummary(p.test_results)}</p>
+                    {p.risk_reasons && p.risk_reasons.length > 0 && (
+                      <p className="mt-1 text-xs text-slate-500">{p.risk_reasons.join(" · ")}</p>
+                    )}
                   </div>
                   <span className={`badge shrink-0 ${STATUS_BADGE[p.status] ?? "badge-amber"}`}>{p.status}</span>
                 </div>
@@ -334,6 +435,47 @@ export default function RdPanel() {
                     </button>
                   )}
                 </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <p className="font-semibold text-white">🗂️ Queued research topics ({topics.length})</p>
+          {topics.length === 0 ? <p className="mt-2 text-sm text-slate-400">Queue is empty — add a topic above.</p> : (
+            <ul className="mt-2 space-y-1 text-sm text-slate-300">
+              {topics.map((tp) => <li key={tp.id}>• {tp.title} <span className="badge badge-violet">{tp.section}</span></li>)}
+            </ul>
+          )}
+        </Card>
+        <Card>
+          <p className="font-semibold text-white">🧪 Recent research runs</p>
+          {runs.length === 0 ? <p className="mt-2 text-sm text-slate-400">No runs yet — run research above.</p> : (
+            <ul className="mt-2 space-y-1 text-sm text-slate-300">
+              {runs.map((rn) => (
+                <li key={rn.id}>• {rn.created_at.slice(0, 10)} · {rn.trigger} · {rn.mode} · {rn.status} · {rn.proposals_created} proposal(s){rn.error ? ` · ${rn.error}` : ""}</li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+
+      <div>
+        <h2 className="text-lg font-bold text-white">Change log</h2>
+        {changelog.length === 0 ? (
+          <p className="mt-2 text-sm text-slate-400">Nothing applied or recorded yet.</p>
+        ) : (
+          <div className="mt-3 space-y-2">
+            {changelog.map((c, i) => (
+              <Card key={i} className="!p-4">
+                <p className="text-sm text-white">
+                  {c.kind === "upgrade"
+                    ? <><b>v{c.version}</b> · {c.title} · {c.status}{c.auto_applied ? " (auto)" : ""}</>
+                    : <>{c.action}</>}
+                  <span className="text-slate-400"> · {(c.applied_at ?? c.created_at ?? "").slice(0, 10)}</span>
+                </p>
               </Card>
             ))}
           </div>
