@@ -3,7 +3,7 @@
  * + the in-app catalog (free_ai_sweep). A backend test asserts these
  * match the data, so surfaces cannot drift. Regenerate on each
  * directory batch. */
-export const DIRECTORY_FREE_TOOLS = 9496;
+export const DIRECTORY_FREE_TOOLS = 9845;
 export const IN_APP_CATALOG_TOOLS = 401;
 export const TOTAL_FREE_TOOLS = DIRECTORY_FREE_TOOLS + IN_APP_CATALOG_TOOLS;
 export const TOTAL_FREE_TOOLS_LABEL = TOTAL_FREE_TOOLS.toLocaleString("en-US");
