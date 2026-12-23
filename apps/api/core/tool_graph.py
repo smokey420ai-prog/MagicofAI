@@ -4,7 +4,7 @@ Dec 23, 2026 mega-wire: the 49,539 external-only directory tools cannot
 literally be API-wired into Magic of AI; 186 embedded-verified
 free apps run in the in-app viewer (deep integration Dec 23). This module wires them as a
 SYSTEM: directory entries <-> categories/skills <-> in-app
-equivalents (409 in-app tools, makers, studios, Real Tools) <-> search
+equivalents (428 in-app tools, makers, studios, Real Tools) <-> search
 engine <-> brain cores <-> Gody/agents/workforce, with honest labels
 per step (Dec 23, 2026: every action inside Magic of AI costs
 credits — open-inside/launch/download handoff 1 credit for the

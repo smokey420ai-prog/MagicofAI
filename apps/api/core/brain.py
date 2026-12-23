@@ -81,7 +81,7 @@ ROSTER
 63  music_maker              Music Maker Core
 64  knowledge_graph          Knowledge Graph Core
 65  agent_orchestration      Agent Orchestration Core
-66  tool_graph               Tool Graph Core (50,134-tool unified registry, 595 run inside)
+66  tool_graph               Tool Graph Core (50,153-tool unified registry, 614 run inside)
 67  search_synthesis         Search Synthesis Core
 68  workflow_composition     Workflow Composition Core
 69  provider_health_quota    Provider Health & Quota Core

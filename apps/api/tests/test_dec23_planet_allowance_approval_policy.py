@@ -122,6 +122,46 @@ def test_owner_unlimited_explore_many_and_credit_cost_zero(db):
         assert credits.cost_for(db, owner, action) == 0
 
 
+def test_owner_gets_all_planets_no_meter_lock_or_charge(db):
+    """James Dec 23, 2026: owner gets ALL planets, current + future."""
+    owner = make_user(db, role="owner")
+    before_balance = credits.balance(db, owner)
+    before_ledger = db.query(m.CreditLedgerEntry).filter(
+        m.CreditLedgerEntry.user_id == owner.id).count()
+    st = planet_access.status(db, owner)
+    assert st["all_planets"] is True
+    assert st["owner_all_planets"] is True
+    assert st["meter_visible"] is False
+    assert st["lock_applies"] is False
+    assert st["credit_cost"] == 0
+    assert st["allowance"] is None and st["remaining"] is None
+    # Sample planets across galaxies, incl. ones a lower tier would
+    # hit as locked after its monthly allowance, plus a future planet.
+    samples = [
+        "image-galaxy/sample-planet", "video-galaxy/sample-planet",
+        "music-galaxy/sample-planet", "coding-galaxy/sample-planet",
+        "companion-galaxy/sample-planet", "future-galaxy/not-yet-built",
+    ]
+    for planet_id in samples:
+        out = planet_access.explore(db, owner, planet_id)
+        assert out["owner_all_planets"] is True
+        assert out["meter_visible"] is False
+        assert out["lock_applies"] is False
+        assert out["credit_cost"] == 0
+    # Tier gates: present and not-yet-invented future features pass.
+    assert plans.has_feature(db, owner, "creator_tools") is True
+    assert plans.has_feature(db, owner, "future_planet_feature_xyz") is True
+    assert plans.get_user_tier(db, owner) == "owner"
+    # Actions charge 0 and write no credit-ledger rows.
+    for action in ("tool_launch", "chat", "maker_image", "studio_job",
+                   "video", "tv_movie"):
+        assert credits.cost_for(db, owner, action) == 0
+        assert credits.spend(db, owner, action) == 0
+    assert credits.balance(db, owner) == before_balance
+    assert db.query(m.CreditLedgerEntry).filter(
+        m.CreditLedgerEntry.user_id == owner.id).count() == before_ledger
+
+
 def test_multiverse_unlimited(db):
     user = make_user(db, plan="multiverse")
     for i in range(10):

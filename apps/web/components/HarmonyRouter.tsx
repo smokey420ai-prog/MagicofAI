@@ -77,7 +77,7 @@ const RULES: { keys: RegExp; steps: Step[] }[] = [
 ];
 const FALLBACK: Step[] = [
   { icon: "🔍", name: "Search + research", href: "/search", where: "Runs inside", cost: "1 base", why: "Cited answers + tool recommendations for your goal" },
-  { icon: "🧰", name: "All 50,134 tools", href: "/tools", where: "595 inside · rest launch", cost: "1 handoff", why: "Skill-filtered directory with Pathweaver planner" },
+  { icon: "🧰", name: "All 50,153 tools", href: "/tools", where: "614 inside · rest launch", cost: "1 handoff", why: "Skill-filtered directory with Pathweaver planner" },
   { icon: "👑", name: "My Realm agent team", href: "/my-realm", where: "Runs inside", cost: "Estimate first", why: "Your assistant/avatar/team plans and executes with approvals" },
 ];
 
@@ -99,7 +99,7 @@ export default function HarmonyRouter() {
   }
   return (
     <Card title="🌌 Dreamweave Router — one dream, every tool in harmony"
-      sub="Describe anything you want to make or achieve. Magic of AI assembles the chain across studios, makers, Workbench, the 50,134-tool directory and your agent team — each step labeled with where it runs and what it costs. Planning preview is free; you approve before any spend in each studio.">
+      sub="Describe anything you want to make or achieve. Magic of AI assembles the chain across studios, makers, Workbench, the 50,153-tool directory and your agent team — each step labeled with where it runs and what it costs. Planning preview is free; you approve before any spend in each studio.">
       <div className="flex flex-wrap gap-2">
         <input value={dream} onChange={(e) => setDream(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") plan(); }}

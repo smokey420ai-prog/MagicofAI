@@ -110,6 +110,8 @@ const GROUPS: { heading: string; items: { href: string; icon: string; name: stri
   {
     heading: "Work & learn (Galaxy Workbench)",
     items: [
+      { href: "/mirrorforge", icon: "🪞", name: "Mirrorforge App Planets", blurb: "Magic-made similar apps for paid categories: marketing, docs, data, language, games, prototypes, research, money, wellness, legal explainers" },
+      { href: "/starquest", icon: "🌌", name: "Starquest Nexus", blurb: "Flagship playable game planet: avatar, 8 zones, three Star Keys quest, mini-games, room decorating, Star Circles" },
       { href: "/orbit-life", icon: "🛰️", name: "Orbit Life", blurb: "Life OS, tutor, meeting notes, second brain, recipes, journey planner, family-safe, what-if simulator" },
       { href: "/workbench", icon: "🌌", name: "Galaxy Workbench", blurb: "Writing canvas, slide deck, data charts, study deck, campaign kit, code playground, access pack, templates" },
       { href: "/workbench", icon: "✍️", name: "Inkstar Canvas", blurb: "Select text → AI rewrite/shorten/expand/tone, version history, read-aloud, export" },

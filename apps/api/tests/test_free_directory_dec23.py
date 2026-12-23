@@ -79,8 +79,8 @@ def test_web_count_constant_matches_data():
     directory = int(re.search(r"DIRECTORY_FREE_TOOLS = (\d+)", ts).group(1))
     in_app = int(re.search(r"IN_APP_CATALOG_TOOLS = (\d+)", ts).group(1))
     assert directory == free_directory.counts()["directory_total"]
-    # in-app = 401 catalog + 8 new own/ported Real Tools (Dec 23 deep integration)
-    assert in_app == free_ai_sweep.catalog()["count"] + 8 == 409
+    # in-app = 401 catalog + 8 Real Tools + 18 Mirrorforge + 1 Starquest Nexus
+    assert in_app == free_ai_sweep.catalog()["count"] + 27 == 428
     embedded = int(re.search(r"EMBEDDED_VERIFIED_TOOLS = (\d+)", ts).group(1))
     assert embedded == free_directory.counts()["embedded_verified"]
     # public surfaces carry the same grand total, no stale 401-only claim

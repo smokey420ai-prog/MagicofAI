@@ -203,7 +203,7 @@ export function AiNetworkClient({ owner = false }: { owner?: boolean }) {
 }
 
 
-/** Skill picker from the 57-skill tool taxonomy (Dec 23, 2026).
+/** Skill picker from the 66-skill tool taxonomy (Dec 23, 2026).
  * Browsing skills is free; creating/chatting costs credits as labeled. */
 function SkillPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const [skills, setSkills] = useState<{ id: string; label: string; tools: number }[]>([]);
@@ -216,7 +216,7 @@ function SkillPicker({ value, onChange }: { value: string[]; onChange: (v: strin
   if (!skills.length) return null;
   return (
     <div>
-      <label className="label">Skills (from all 50,134 tools — pick up to 12)</label>
+      <label className="label">Skills (from all 50,153 tools — pick up to 12)</label>
       <div className="flex flex-wrap gap-1.5">
         {skills.map((sk) => {
           const on = value.includes(sk.id);

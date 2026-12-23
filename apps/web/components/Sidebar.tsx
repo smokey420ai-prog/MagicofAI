@@ -79,6 +79,8 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/real-tools", label: "Wonder Tools", icon: "🧰" },
       { href: "/workbench", label: "Galaxy Workbench", icon: "🌌" },
       { href: "/orbit-life", label: "Orbit Life", icon: "🛰️" },
+      { href: "/mirrorforge", label: "Mirrorforge Apps", icon: "🪞" },
+      { href: "/starquest", label: "Starquest Nexus", icon: "🌌" },
       { href: "/videos", label: "Starframe Cinema", icon: "🎬", creatorOnly: true },
       { href: "/music", label: "Nebula Songforge", icon: "🎵" },
       { href: "/voice", label: "Starvoice Studio", icon: "🎙️" },

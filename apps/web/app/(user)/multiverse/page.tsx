@@ -42,9 +42,9 @@ export default function MultiversePage() {
           <span className="galaxy-heading">world</span>
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-slate-400">
-          Every studio and all 50,134 tools live as their own world inside the one
+          Every studio and all 50,153 tools live as their own world inside the one
           Magic of AI app and website — our version of each kind of app, working
-          together through portals. 595 worlds run inside; the rest open clearly
+          together through portals. 614 worlds run inside; the rest open clearly
           labeled launch portals to their free official homes.
         </p>
         <div className="relative mx-auto mt-6 h-44 w-44" aria-hidden="true">
@@ -90,7 +90,7 @@ export default function MultiversePage() {
           </section>
           <section aria-label="Tool world clusters">
             <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">
-              Tool-world clusters — all 50,134 tools, each with its own planet
+              Tool-world clusters — all 50,153 tools, each with its own planet
             </h2>
             <div className="flex snap-x gap-4 overflow-x-auto pb-3 lg:grid lg:grid-cols-5 lg:overflow-visible">
               {CLUSTERS.map((c) => (
@@ -136,7 +136,7 @@ export default function MultiversePage() {
         </section>
       )}
       <p className="text-center text-sm text-slate-400">
-        Prefer searching? <Link href="/tools" className="text-violet-300 underline">All 50,134 tools with skill filters</Link>
+        Prefer searching? <Link href="/tools" className="text-violet-300 underline">All 50,153 tools with skill filters</Link>
         {" · "}<Link href="/search" className="text-violet-300 underline">Cited search</Link>
         {" · "}<Link href="/create" className="text-violet-300 underline">Dreamweave Router</Link>
       </p>

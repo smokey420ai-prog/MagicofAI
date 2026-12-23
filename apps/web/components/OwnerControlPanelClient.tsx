@@ -265,6 +265,8 @@ export default function OwnerControlPanelClient() {
         <h1 className="page-title">Owner Control Panel</h1>
         <p className="page-sub">
           Total command center — money, controls, systems, people. Owner-only.
+          You get ALL planets: every current and future planet/galaxy/world,
+          unlimited exploration, no allowance meter or lock, 0 credits.
           {data?.generated_at ? ` Updated ${when(data.generated_at)} UTC.` : ""}
           {data?.health?.status ? ` Health: ${data.health.status}.` : ""}
           {data?.version_label ? ` ${data.version_label}.` : ""}
@@ -852,7 +854,7 @@ export default function OwnerControlPanelClient() {
                 <Stat
                   label="Tools (catalog)"
                   value={num(systems.directory?.grand_total)}
-                  sub={`${num(systems.directory?.in_app_tools)} in-app + ${num(systems.directory?.directory_total)} directory. Runs inside: ${num(systems.directory?.runs_inside_total)} (in-app + embed-verified). External launch: ${num(systems.directory?.external_only)}.`}
+                  sub={`${num(systems.directory?.in_app_tools)} in-app + ${num(systems.directory?.directory_total)} directory. Runs inside: ${num(systems.directory?.runs_inside_total)} (in-app + embed-verified). External launch: ${num(systems.directory?.external_only)}. Planet types: ${num(systems.directory?.grand_by_planet_type?.ai_app)} AI apps · ${num(systems.directory?.grand_by_planet_type?.ai_tool)} AI tools · ${num(systems.directory?.grand_by_planet_type?.tool)} tools. Cast: ${num(systems.directory?.cast_coverage?.planets_with_cast)}/${num(systems.directory?.cast_coverage?.planets)} directory planets, ${num(systems.directory?.cast_coverage?.total_characters)} characters, missing ${num(systems.directory?.cast_coverage?.missing_cast)}. You get ALL planets.`}
                 />
                 <Stat
                   label="Skills taxonomy"

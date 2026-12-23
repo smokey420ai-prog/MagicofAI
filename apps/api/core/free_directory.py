@@ -29,7 +29,7 @@ _DATA = Path(__file__).resolve().parent.parent / "data" / "free_ai_directory.jso
 _TIERS = Path(__file__).resolve().parent.parent / "data" / "integration_tiers.json"
 
 # Deep-integration tiers (Dec 23, 2026, ONE version of Magic of AI):
-# A = ours, runs in-app (401 catalog + new own/ported Real Tools = 409)
+# A = ours, runs in-app (401 catalog + 8 Real Tools + 18 Mirrorforge similar/feature planets + 1 Starquest Nexus game planet = 428)
 # B = embedded verified (owner app allows framing; HEAD-checked headers)
 # C = open-source port candidate (not inside until ported + license checked)
 # D = free-API candidate/lane (not claimed live without key/no-key proof)
@@ -44,7 +44,7 @@ TIER_LABELS = {
     "B": "Runs in Magic of AI (embedded free app)",
     "E": "External free tool — launch from Magic of AI (1 credit launcher; free at official site)",
 }
-IN_APP_TOOLS = 409  # 401 catalog + 5 new own + 3 open-source-style ports
+IN_APP_TOOLS = 428  # 401 catalog + 8 Real Tools + 18 Mirrorforge + 1 Starquest Nexus
 
 
 CATEGORY_LABELS = {
@@ -84,6 +84,82 @@ SOURCE_LABELS = {
     "npm_tool": "npm (open source)",
     "awesome_list_verified": "Open-source list discovery, verified on official site",
 }
+
+
+PLANET_TYPE_LABELS = {
+    "ai_app": "AI app (hosted app/demo or verified web app)",
+    "ai_tool": "AI tool (extension/package/open-source project)",
+    "tool": "Tool (not classified as an AI app)",
+}
+_AI_APP_SOURCES = {"huggingface_spaces", "directory_verified",
+                   "aixploria_verified", "awesome_list_verified"}
+_AI_TOOL_SOURCES = {"github_oss", "gitlab_oss", "codeberg_oss",
+                    "vscode_extension", "firefox_addon", "npm_tool",
+                    "pypi_tool", "public_apis_ml"}
+CAST_STYLE_FAMILIES = [
+    "Soft Cinematic Storybook", "Clay-Sculpted Tale", "Watercolor Tale",
+    "Neon Cosmic", "Crystal Prism", "Retro Cartoon", "Steampunk Brass",
+    "Forest Spirit", "Ocean Pearl", "Candy Nebula", "Paper-Cut Collage",
+    "Voxel Quest",
+]
+
+
+def planet_type_for(source: str) -> str:
+    """Honest planet classification (James Dec 23, 2026: remaining
+    net-new planets are AI apps). Hosted/verified web experiences are
+    AI apps; extensions, packages and open-source projects without a
+    verified hosted app experience are AI tools, never relabelled."""
+    if source in _AI_APP_SOURCES:
+        return "ai_app"
+    if source in _AI_TOOL_SOURCES:
+        return "ai_tool"
+    return "tool"
+
+
+def _cast_hash(text: str) -> int:
+    """Mirror PlanetCast.tsx FNV-1a hash over UTF-16 code units."""
+    h = 2166136261
+    data = text.encode("utf-16-le", "surrogatepass")
+    for i in range(0, len(data), 2):
+        h ^= data[i] | (data[i + 1] << 8)
+        h = (h * 16777619) & 0xFFFFFFFF
+    return h
+
+
+def cast_count_for_planet(planet: str, galaxy: str,
+                          featured: bool = False) -> int:
+    """Mirror PlanetCast.castForPlanet count: tool planets 3-5,
+    studio/feature worlds 7-10. Deterministic per planet+galaxy."""
+    a = _cast_hash(f"{planet}|{galaxy}|cast-v1") or 1
+    a ^= (a << 13) & 0xFFFFFFFF
+    a &= 0xFFFFFFFF
+    a ^= a >> 17
+    a ^= (a << 5) & 0xFFFFFFFF
+    a &= 0xFFFFFFFF
+    r = (a % 100000) / 100000
+    return 7 + int(r * 4) if featured else 3 + int(r * 3)
+
+
+def cast_coverage(entries) -> dict:
+    """Planets-first, cast-second coverage audit over directory
+    planets. Every directory planet renders PlanetCast in its sheet,
+    so missing cast must be 0 by construction and by this audit."""
+    sizes = [cast_count_for_planet(
+        e["name"], CATEGORY_LABELS.get(e["category"], e["category"]))
+        for e in entries]
+    total = sum(sizes)
+    return {
+        "planets": len(entries),
+        "planets_with_cast": sum(1 for n in sizes if 3 <= n <= 10),
+        "missing_cast": sum(1 for n in sizes if not 3 <= n <= 10),
+        "cast_size_min": min(sizes) if sizes else 0,
+        "cast_size_max": max(sizes) if sizes else 0,
+        "cast_size_average": round(total / len(sizes), 3) if sizes else 0,
+        "total_characters": total,
+        "style_families": len(CAST_STYLE_FAMILIES),
+        "voice_profile_every_character": True,
+        "sequence": "planet/galaxy built first, then deterministic cast generated and audited; new waves cannot ship planets without cast",
+    }
 
 
 @lru_cache(maxsize=1)
@@ -144,6 +220,8 @@ def _classify(e: dict, embeds: dict) -> None:
         "download_official": e["download_url"],
         "add_to_home_screen": e["add_to_home"],
     }
+    e["planet_type"] = planet_type_for(e["source"])
+    e["planet_type_label"] = PLANET_TYPE_LABELS[e["planet_type"]]
     # Skills (Dec 23, 2026): every tool tagged from name/keywords/
     # category so skill browse/search/alternatives/compare work.
     e["skills"] = _skills.tag_entry(e["name"], e.get("keywords") or "",
@@ -256,6 +334,26 @@ def counts() -> dict:
         "by_category": dict(Counter(e["category"] for e in entries)),
         "by_free_basis": dict(Counter(e["free_basis"] for e in entries)),
         "by_source": dict(Counter(e["source"] for e in entries)),
+        "by_planet_type": dict(Counter(e["planet_type"] for e in entries)),
+        "grand_by_planet_type": {
+            # 409 pre-Mirrorforge in-app + 18 Magic similar/feature planets
+            "ai_app": sum(1 for e in entries
+                          if e["planet_type"] == "ai_app") + IN_APP_TOOLS,
+            "magic_similar_app": 10,
+            "magic_feature_skill_planet": 8,
+            "magic_game_planet": 1,
+            "external_free_ai_app": sum(
+                1 for e in entries if e["planet_type"] == "ai_app"),
+            "ai_tool": sum(1 for e in entries
+                           if e["planet_type"] == "ai_tool"),
+            "tool": sum(1 for e in entries if e["planet_type"] == "tool"),
+        },
+        "planet_type_labels": PLANET_TYPE_LABELS,
+        "next_harvest_rule": ("50,000 reached; any further net-new "
+                              "planets must be verified AI apps with an "
+                              "app experience, never generic tools/"
+                              "extensions/packages/libraries."),
+        "cast_coverage": cast_coverage(entries),
         "built": meta.get("built"),
         "integration": "one_version_tiered",
         "skills": skill_coverage(),

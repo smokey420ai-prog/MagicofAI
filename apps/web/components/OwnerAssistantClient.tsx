@@ -400,7 +400,7 @@ export default function OwnerAssistantClient() {
 
       {/* ------------------------------------------------ identity + voice */}
       <Card title="Sovereign Steward — call him Sovereign"
-        sub="Your owner-only personal assistant. Gody serves the public; Sovereign serves you alone.">
+        sub="Your owner-only personal assistant. Gody serves the public; Sovereign serves you alone. You get ALL planets — unlimited, no meter/lock, 0 credits.">
         <div className="flex flex-col gap-5 sm:flex-row">
           <SovereignMedallion speaking={speaking} />
           <div className="min-w-0 flex-1 space-y-3 text-sm text-slate-300">
@@ -624,6 +624,8 @@ export default function OwnerAssistantClient() {
                   <div>Directory: {systems?.directory_total?.toLocaleString?.() ?? "—"}
                     {" "}+ in-app {systems?.in_app_tools ?? "—"} ={" "}
                     <strong>{systems?.grand_total?.toLocaleString?.() ?? "—"}</strong></div>
+                  <div>Planet types: {systems?.grand_by_planet_type?.ai_app?.toLocaleString?.() ?? "—"} AI apps · {systems?.grand_by_planet_type?.ai_tool?.toLocaleString?.() ?? "—"} AI tools · {systems?.grand_by_planet_type?.tool ?? "—"} tools</div>
+                  <div>Cast coverage: {systems?.cast_coverage?.planets_with_cast?.toLocaleString?.() ?? "—"}/{systems?.cast_coverage?.planets?.toLocaleString?.() ?? "—"} directory planets · {systems?.cast_coverage?.total_characters?.toLocaleString?.() ?? "—"} characters · missing {systems?.cast_coverage?.missing_cast ?? "—"} · {systems?.cast_coverage?.style_families ?? "—"} style families. Planets first, then cast. You get ALL planets.</div>
                   <div>Skills taxonomy: {systems?.skills_taxonomy_count ?? "—"} ·
                     Roster: {systems?.roster_agents?.toLocaleString?.() ?? "—"} agents
                     in {systems?.divisions ?? "—"} divisions</div>

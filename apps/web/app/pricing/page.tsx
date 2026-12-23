@@ -169,7 +169,6 @@ export default function PricingPage() {
             Higher plans pay fewer credits per action — Starter 100% of base, Creator 90%, Pro 75%,
             Studio 50%, Universe (and trial) 25%, Multiverse only 15% — always minimum 1 credit,
             charged only on success. {PLANET_CREDIT_POLICY.rollover}
-            The owner gets unlimited planets and unlimited credits, free forever (everything costs 0).
           </p>
           <p className="mt-3 rounded-xl border border-cyan-400/25 bg-cyan-500/5 p-3 text-sm text-slate-200">
             ✅ <b className="text-white">No waiting on approval for credit actions.</b>{" "}
@@ -179,7 +178,7 @@ export default function PricingPage() {
           <p className="mt-3 text-sm text-slate-300">
             <b className="text-white">Make an app/website here and sell it?</b> You keep 90% —
             Magic of AI receives 10% commission on revenue from apps/websites published/
-            monetized through Magic of AI (Stripe fees/tax shown separately; owner exempt).
+            monetized through Magic of AI (Stripe fees/tax shown separately).
             External revenue must be reported and the 10% paid in-app.{" "}
             <Link href="/legal/creator-commission" className="underline">Creator Commission Terms</Link>
           </p>
@@ -202,15 +201,6 @@ export default function PricingPage() {
           <p className="mt-3 text-xs text-slate-500">
             Credits roll over with no expiry. Locked after your trial? Subscribe first — a locked
             account can't buy or spend credits until a plan is active.
-          </p>
-        </div>
-
-        <div className="galaxy-panel mx-auto mt-8 max-w-3xl p-5 text-center">
-          <p className="text-sm font-semibold text-white">👑 Platform owner — free forever</p>
-          <p className="mt-1 text-sm text-slate-400">
-            The designated owner account (James) gets unlimited planets and everything unlocked free
-            forever — every action costs 0 credits — with no payment method required. Owner access is provisioned
-            through a trusted process — an email address alone never grants owner rights.
           </p>
         </div>
 

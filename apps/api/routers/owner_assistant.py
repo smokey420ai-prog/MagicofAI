@@ -69,7 +69,7 @@ HARVEST_GOAL = 50_000
 ROSTER_TOTAL = 5_000
 
 # --------------------------------------------------------------- divisions
-# (code, name, count, specialties, skill ids from the 57-skill taxonomy)
+# (code, name, count, specialties, skill ids from the 66-skill taxonomy)
 DIVISIONS: list[dict] = [
     {"code": "CMD", "name": "Command & Briefing", "count": 100,
      "specialties": ["morning briefing", "priority triage", "approval read-back",
@@ -415,6 +415,10 @@ def _systems_section() -> dict:
             "grand_total": counts.get("grand_total"),
             "embedded_verified": counts.get("embedded_verified"),
             "runs_inside_total": counts.get("runs_inside_total"),
+            "by_planet_type": counts.get("by_planet_type"),
+            "grand_by_planet_type": counts.get("grand_by_planet_type"),
+            "cast_coverage": counts.get("cast_coverage"),
+            "owner_all_planets": True,
             "skills_taxonomy_count": len(tool_skills.SKILLS),
             "roster_agents": ROSTER_TOTAL, "divisions": len(DIVISIONS)}
 
@@ -422,10 +426,16 @@ def _systems_section() -> dict:
 def _harvest_section() -> dict:
     from core import free_directory
     grand = int(free_directory.counts().get("grand_total") or 0)
+    counts = free_directory.counts()
     return {"goal": HARVEST_GOAL, "grand_total": grand,
             "remaining": max(0, HARVEST_GOAL - grand),
             "percent": round(100.0 * grand / HARVEST_GOAL, 2) if HARVEST_GOAL else None,
-            "note": "Grand total = directory entries + in-app tools (free_directory.counts)."}
+            "by_planet_type": counts.get("by_planet_type"),
+            "grand_by_planet_type": counts.get("grand_by_planet_type"),
+            "cast_coverage": counts.get("cast_coverage"),
+            "owner_all_planets": True,
+            "next_harvest_rule": counts.get("next_harvest_rule"),
+            "note": "Grand total = directory entries + in-app tools (free_directory.counts). Planets first, then cast; further net-new planets are verified AI apps only."}
 
 
 def _blockers_section(db: Session) -> dict:

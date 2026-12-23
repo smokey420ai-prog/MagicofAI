@@ -74,7 +74,7 @@ export default function UpdatePage() {
         <p className="mt-3 text-sm leading-relaxed text-slate-300">
           Clearing the old saved copy from this phone and loading the newest
           version — <strong className="text-white">{APP_VERSION_LABEL}</strong>,
-          all 50,134 tools (595 run inside, 49,539 launch out), My Realm,
+          all 50,153 tools (614 run inside, 49,539 launch out), My Realm,
           Multiverse $100. Your account, login, creations and credits are
           not touched.
         </p>

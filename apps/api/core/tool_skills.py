@@ -94,6 +94,17 @@ _s("travel_local", "Travel & local planning", "life", r"travel plan|trip plan|it
 _s("family_safe", "Family & kids-safe creation", "learning", r"kids stor|children stor|family safe|parental control|bedtime stor|kids learn|child safe", "/orbit-life")
 _s("simulation_whatif", "Simulation & what-if modeling", "data_ml", r"simulation|what[- ]if|scenario model|monte carlo|forecast model|simulator", "/orbit-life")
 _s("accessibility_tools", "Accessibility tools", "utility", r"accessibility|screen reader|alt text|color contrast|dyslexia|sign language|accessible", "/workbench")
+# Feature/skill planets (Dec 23, 2026 — capability patterns researched
+# across free + non-free AI apps, similar-not-exact original planets)
+_s("remix_extend", "Remix, extend & cover", "voice_audio", r"remix|extend song|cover version|variation generat|restyle", "/mirrorforge")
+_s("voice_emotion", "Voice emotion & direction", "voice_audio", r"voice emotion|emotional tts|voice direction|prosody|expressive voice", "/mirrorforge")
+_s("spaced_repetition", "Flashcards & spaced repetition", "learning", r"flashcard|spaced repetition|anki|memory deck|recall practice", "/mirrorforge")
+_s("brand_identity", "Brand identity systems", "design", r"brand identity|brand guidelines|style guide|brand voice|visual identity", "/mirrorforge")
+_s("citation_trail", "Citations & source trail", "chat_llm", r"citation|source trail|bibliography|fact check|evidence table", "/mirrorforge")
+_s("audio_mastering", "Stems & audio mastering", "voice_audio", r"mastering|stem split|vocal isolation|loudness|mixing console", "/mirrorforge")
+_s("avatar_performance", "Avatar performance & talk scenes", "image", r"talking avatar|lip sync|avatar video|presenter avatar|digital presenter", "/mirrorforge")
+_s("storyboard_direction", "Storyboard & shot direction", "video", r"storyboard|shot list|camera direction|scene breakdown|animatic", "/mirrorforge")
+_s("virtual_world_quests", "Virtual worlds & quests", "games", r"virtual world|metaverse|quest world|avatar world|online world|game planet", "/starquest")
 
 CATEGORY_DEFAULT_SKILLS = {
     "image": ["text_to_image", "image_editing"],

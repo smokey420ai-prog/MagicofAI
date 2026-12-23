@@ -13,10 +13,10 @@ NEW = ["tool_graph", "search_synthesis", "workflow_composition",
 def test_tool_graph_counts_exact():
     s = tool_graph.graph_summary()
     assert s["directory_total"] == 49725
-    assert s["in_app_catalog"] == 409
-    assert s["grand_total"] == 50134
+    assert s["in_app_catalog"] == 428
+    assert s["grand_total"] == 50153
     assert s["embedded_verified"] == 186
-    assert s["runs_inside_total"] == 595
+    assert s["runs_inside_total"] == 614
     assert s["external_only"] == 49539
     assert all(c["in_app_surfaces"] and c["skills"] for c in s["categories"])
     assert "ONE version" in s["honesty"]

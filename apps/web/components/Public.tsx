@@ -125,7 +125,7 @@ export function PublicFooter() {
       </div>
       <div className="border-t divider py-5 text-center text-xs text-slate-500">
         © 2026 Magic of AI · 24 studios · 154 AI makers · companions · TV &amp; movie makers · talk-to-talk
-        <span className="mt-1 block text-slate-400">{APP_VERSION_LABEL} · 595 run inside · 49,539 launch out · 57 skills</span>
+        <span className="mt-1 block text-slate-400">{APP_VERSION_LABEL} · 614 run inside · 49,539 launch out · 66 skills</span>
       </div>
     </footer>
   );

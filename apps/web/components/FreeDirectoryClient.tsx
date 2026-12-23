@@ -57,6 +57,8 @@ interface ChargeResult { ok: boolean; credits_charged: number;
  * unlimited: Multiverse ALL planets, owner). */
 interface PlanetAllowance {
   tier?: string; allowance: number | null; explored_count: number;
+  all_planets?: boolean; owner_all_planets?: boolean;
+  meter_visible?: boolean; lock_applies?: boolean; credit_cost?: number | null;
   remaining: number | null; period?: string;
   reset_date?: string | null; unlimited?: boolean;
   credits?: { balance?: number | null;
@@ -609,9 +611,9 @@ export default function FreeDirectoryClient() {
       <p className="mt-0.5 text-xs text-slate-400">
         One app, honest badges:{" "}
         <span className="text-slate-200">
-          {(meta?.runs_inside_total ?? 595).toLocaleString("en-US")} run inside
+          {(meta?.runs_inside_total ?? 614).toLocaleString("en-US")} run inside
         </span>{" "}
-        ({(meta?.in_app_tools ?? 409).toLocaleString("en-US")} ours +{" "}
+        ({(meta?.in_app_tools ?? 428).toLocaleString("en-US")} ours +{" "}
         {(meta?.embedded_verified ?? 186).toLocaleString("en-US")} embedded-verified free apps), and{" "}
         {(meta?.external_only ?? count).toLocaleString("en-US")} verified external free tools.
         Browsing and searching cards is free. Every action inside Magic of AI costs credits:
@@ -625,7 +627,8 @@ export default function FreeDirectoryClient() {
       {notice && <p className="mt-2 rounded-lg border border-emerald-400/30 bg-emerald-500/10 p-2 text-xs text-emerald-100" aria-live="polite">{notice}</p>}
 
       <div className="mt-3 rounded-xl border border-cyan-400/25 bg-cyan-500/5 p-3" aria-live="polite">
-        {allowanceState === "ready" && allowance ? (
+        {allowanceState === "ready" && allowance?.owner_all_planets ? null
+        : allowanceState === "ready" && allowance ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-slate-200">

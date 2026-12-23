@@ -120,7 +120,7 @@ ORCHESTRATION_LAYERS = [
     {"id": "core_registry", "name": "Core registry (72 cores)",
      "module": "core/brain_cores/__init__.py + core/blueprint.py",
      "note": "Every core plugs in here; counts derive from code, never copy."},
-    {"id": "tool_graph", "name": "Tool graph (50,134 tools, 595 inside)",
+    {"id": "tool_graph", "name": "Tool graph (50,153 tools, 614 inside)",
      "module": "core/tool_graph.py",
      "note": "Directory <-> categories/skills <-> in-app equivalents <-> search/Gody/agents/workforce; external steps labeled free/no-credits."},
     {"id": "provider_fabric", "name": "Provider fabric + fallback chains",

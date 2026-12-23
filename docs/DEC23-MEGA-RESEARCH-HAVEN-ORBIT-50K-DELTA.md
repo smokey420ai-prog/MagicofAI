@@ -143,3 +143,157 @@ Never pad: free usable only, no paid/trial/adult/dead/duplicate.
   first real subscription charge; billing-core fixes queued for
   explicit approval; HQ public sync is James tap; no spending,
   charges, withdrawals, data deletion, or public posting done.
+
+## Owner all-planets + cast sequence + AI-app classification
+- James Dec 23, 2026 4:52 PM EST: "And I get all the planets too."
+  Owner status contract now explicit: `all_planets=true`,
+  `owner_all_planets=true`, `meter_visible=false`,
+  `lock_applies=false`, `credit_cost=0`; directory UI hides the
+  allowance meter for owner; tier gates pass present + future
+  features; sample planets across image/video/music/coding/
+  companion/future galaxies explored in tests with credit balance
+  and ledger rows unchanged. Owner panel + Sovereign state
+  all-planets status. Public pricing/FAQ/features no longer
+  advertise the owner arrangement; Multiverse ($100) is the public
+  all-planets plan.
+- Sequence guarantee: planets/galaxies built first each wave,
+  then deterministic character cast generated/verified. Coverage
+  audit over live catalog data: 49,725 directory planets, 49,725
+  with cast, missing 0, cast size 3–5 (avg 4.000), 198,886
+  directory characters; 14 studio worlds cast 7–10 (118 more
+  characters; 199,004 total audited characters). Broad sample of
+  1,344 planets: 0 within-planet duplicate character names; all
+  12 style families present. Every character has role, traits,
+  species, outfit/accessory/effect and voice pitch/rate/label;
+  speech-to-speech via browser STT/TTS + text fallback.
+- Planet type classification (honest by source/experience):
+  AI app = hosted HF Space demo or verified web app
+  (directory 27,112; grand with 409 in-app = 27,521, 54.9%);
+  AI tool = extension/package/open-source project without a
+  verified hosted app experience (22,613, 45.1%); generic tool 0.
+  Existing catalog kept, nothing removed for type. 50,000 already
+  reached (50,134), remaining 0; any further net-new planets must
+  be verified AI apps with an interface/experience — generic
+  tools/extensions/packages/libraries do not count.
+- Internet AI-app research funnel feeding this catalog: 142 apps
+  deep-listed + 22,659 catalog-mined; harvest waves scanned HF
+  111,000 rows to likes floor, GitHub 398 planned queries across
+  waves, VS Code AI/ML/Chat categories, Firefox, npm; verified
+  net-new 27,066 after safety cleanup (27,144 added, 78 removed).
+  Top rejects: HF runtime/paused/build errors, likes=1 without
+  description/tags, duplicates, npm not-AI/tool-like, Firefox
+  not-AI-relevant, GitHub no-license. Category coverage final:
+  utility 13,661, coding 7,915, chat 6,525, image 6,356, voice/
+  audio 3,921, data/ML 2,770, video 2,535, writing 1,993,
+  learning 1,858, business 760, 3D 655, design 438, games 338.
+  Gaps for next AI-app-only sweeps: companion/avatar, design,
+  games, business, 3D, travel/local, family, accessibility.
+  Reserve (AI-app relevant, upper bounds): HF 1,620 quality tail
+  + 1,121 author-capped; GitHub deeper AI-app-with-demo pages;
+  AI directories/Product Hunt/app stores as discovery only with
+  per-entry free-usable verification. Next queue in daily cycle:
+  HF AI demos deeper, directory discovery verification, GitHub
+  live-demo AI apps, Streamlit/Gradio galleries — planet first,
+  cast second, audit zero missing before shipping.
+
+## Mirrorforge similar-app planets (paid categories, Magic originals)
+James Dec 23, 2026 4:55 PM EST: non-free AI apps get similar
+Magic of AI apps as planets; paid apps themselves stay out (not
+listed/launched, no copied UI/copy/assets/templates/branding, no
+competitor names in UI).
+- Existing deepened coverage: Nebula Songforge (music), Starframe
+  Cinema (video), Lunachapter Tales (audiobooks), Echo Orbit +
+  Starvoice (voice/podcast), Nebula Canvas (image/design),
+  Heartlight Haven (companions/avatars), Galaxy Workbench
+  (writing/slides/data/study/campaign/code/access), Orbit Life
+  (tutor/life/meetings/journeys/family/sim), Dreamweave/My Realm
+  (agents/automation), AI Search (research), Spellcode/App Forge
+  + Game Maker (builders).
+- Net-new Mirrorforge planets `/mirrorforge` (10 distinct usable
+  mini-apps, local/free-lane generation, 1 credit, owner 0,
+  planet-allowance exploration recorded, 7–10 cast each after
+  planet built, export/copy/library, publish 90/10 portal):
+  Brandwave Campaign Studio (marketing/social), DocuNebula Brief
+  Builder (business/docs), DataComet Analyst (data/charts),
+  LinguaOrbit Access Studio (translation/accessibility),
+  Questforge Game Builder (games), AppSpark Prototype Builder
+  (app builder), ResearchRaven Deep Brief (deep research),
+  MoneyMoon School (finance education), FitStar Wellness Coach
+  (wellness only), LegalLantern Explainer (legal education).
+- Honest gaps vs paid: local deterministic drafting/arithmetic,
+  not paid-grade model quality; no live posting/ads, no certified
+  translation/legal/financial/medical advice, no database
+  connectors, text-quest not engine export, research synthesis
+  scaffold with live citations only via Magic Search. Key-pending
+  free lanes (16 keys James paste) deepen generation when live;
+  owner-spend gate unchanged — never use the paid service itself.
+- Counting: +10 Magic similar-app planets. In-app 409 → 419,
+  runs-inside 595 → 605, grand total 50,134 → 50,153. Type split:
+  external free AI apps 27,112 + Magic in-app/similar 419
+  (incl. 10 Mirrorforge) = AI apps 27,540; AI tools 22,613;
+  generic tools 0. Studio worlds 14 → 15 with Mirrorforge cast.
+- Roadmap daily cycle: deepen each Mirrorforge planet toward
+  paid-category workflow depth (templates library, richer editors,
+  free-lane AI generation when keys land), add remaining clusters
+  (3D scene builder, social scheduler drafts, CRM-lite, science
+  lab notebook) as distinct planets only when truly usable.
+
+## Feature/skill planets + Starquest Nexus flagship (final counts)
+James Dec 23, 2026 4:56 PM EST: research all AI app types and
+make similar features/skills as planets. 4:58 PM EST: one flagship
+virtual-world game planet with similar features/skills researched
+from public summaries — original Magic of AI world only, no film
+title/names/plot/scenes/IP in UI (grep verified clean).
+
+- Feature/skill planets added to Mirrorforge (8 distinct usable
+  workflows, 1 credit generation, owner 0, allowance recorded,
+  featured cast 7–9 each): Remix Relay Studio (remix/extend/cover),
+  Emotion Voice Booth (voice emotion/direction), Flashcard Comet
+  (spaced repetition), Brand Kit Nebula (brand identity), Citation
+  Trail Keeper (source trail, never invents citations), Stem &
+  Mastering Dock, Avatar Talk Stage (honest not photoreal
+  lip-sync), Storyboard Starframe Desk.
+- Skills taxonomy 57 → 66: remix_extend, voice_emotion,
+  spaced_repetition, brand_identity, citation_trail,
+  audio_mastering, avatar_performance, storyboard_direction,
+  virtual_world_quests — tagged patterns + surfaces, counts
+  updated everywhere.
+- Starquest Nexus `/starquest` flagship game planet: avatar
+  creator (body/outfit/color/effect/pet/emotes, local save),
+  8 zones (Nexus Hub, Racing Nebula, Arcade Crystal, Library
+  Planet, Music Arena, Creator Workshop, Companion Grove,
+  Marketplace Plaza), main quest = three original Star Keys
+  (Creativity/Knowledge/Kindness), daily quest, hidden stars,
+  XP/levels/stars earned by play, inventory relics, achievements,
+  Star Circles (guilds), creator marketplace 90/10 cosmetics only,
+  portals to studios/Haven/My Realm, cast 10 speech-to-speech.
+  Playable mini-games: hover-race dodge/collect (30 ticks),
+  star-shooter timing (5 shots), memory constellation (5-star
+  pattern), rhythm tap arena. Personal bests + labelled NPC ghost
+  targets (not fake players). Relic claim 1 credit success-only,
+  owner 0; no gambling/loot boxes/pay-to-win; no stranger voice
+  chat. Honest limit: browser game planet, local save — live
+  multiplayer/shared rooms/deeper 3D roadmap, never faked.
+- FINAL COUNTS this wave: directory 49,725 + in-app 428
+  (401 catalog + 8 Real Tools + 10 Mirrorforge similar-app +
+  8 feature/skill planets + 1 Starquest Nexus) = grand 50,153.
+  Runs inside 614 (428 ours + 186 embedded-verified); external
+  launch-only 49,539. Type split: external free AI apps 27,112,
+  Magic in-app AI apps 428 (subsets: similar 10, feature/skill 8,
+  game 1), AI apps total 27,540, AI tools 22,613, generic tools 0.
+  Remaining to 50,000 = 0 (153 over). Future net-new = verified
+  AI apps / distinct Magic similar/feature planets only.
+- Cast audit: directory 49,725 planets, 49,725 with cast,
+  missing 0, size 3–5 avg 4.0, 198,886 characters, 12 style
+  families, voice profile every character. Featured Mirrorforge
+  18 planets cast 7–10 (150 characters), Starquest Nexus cast 10,
+  16 studio worlds cast 7–10 (134 characters). Planets first,
+  cast second, per James sequencing.
+- Verification this wave: targeted API suite 107 passed + 1
+  count-constant failure found/fixed (manifest stale count) and
+  re-run passed; web TypeScript clean; production build passed
+  incl. /starquest (8.36 kB) and /mirrorforge routes; competitor/
+  film-IP UI grep clean; public pricing/FAQ/features carry
+  Multiverse all-planets, owner arrangement not advertised.
+  SW bumped v11-2026-12-23-starquest, marker
+  "v2026.12.23 Starquest · 50,153 tools · 66 skills".

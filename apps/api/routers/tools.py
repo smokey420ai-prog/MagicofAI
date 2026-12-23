@@ -513,6 +513,15 @@ REAL_TOOL_IDS = {
     "haven-companion", "haven-scene",
     "orbit-life", "orbit-tutor", "orbit-meeting", "orbit-journey",
     "orbit-sim",
+    # Mirrorforge similar-app planets (Dec 23, 2026): paid-category
+    # workflows rebuilt as Magic originals, 1 credit, owner 0.
+    "mirror-brandwave", "mirror-docunebula", "mirror-datacomet",
+    "mirror-linguaorbit", "mirror-questforge", "mirror-appspark",
+    "mirror-researchraven", "mirror-moneymoon", "mirror-fitstar",
+    "mirror-legallantern",
+    "mirror-remixrelay", "mirror-voicebooth", "mirror-flashcomet",
+    "mirror-brandnebula", "mirror-citationtrail", "mirror-masterdock",
+    "mirror-avatartalk", "mirror-storyboard", "starquest-relic",
 }
 
 

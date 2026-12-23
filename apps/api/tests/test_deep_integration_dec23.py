@@ -16,16 +16,48 @@ ROOT = Path(__file__).resolve().parents[3]
 def test_tier_counts_exact_one_version():
     c = free_directory.counts()
     assert c["directory_total"] == 49725
-    assert c["in_app_tools"] == 409
+    assert c["in_app_tools"] == 428
     assert c["embedded_verified"] == 186
     assert c["external_only"] == 49539
-    assert c["runs_inside_total"] == 595
-    assert c["grand_total"] == 50134
-    # A(409) + B(186) + E(49539) = grand total; D lanes not double-counted
-    assert 409 + c["embedded_verified"] + c["external_only"] == c["grand_total"]
+    assert c["runs_inside_total"] == 614
+    assert c["grand_total"] == 50153
+    # A(428) + B(186) + E(49539) = grand total; D lanes not double-counted
+    assert 428 + c["embedded_verified"] + c["external_only"] == c["grand_total"]
     assert c["by_candidate"]["C_open_source_port_candidate"] == 18014
     assert c["by_candidate"]["D_free_api_candidate_unverified"] == 2
     assert "ONE version" in c["note"]
+
+
+def test_planet_types_ai_apps_and_cast_coverage():
+    """James Dec 23: planets first, then cast; further net-new
+    planets are AI apps. Classification stays honest by source."""
+    c = free_directory.counts()
+    assert c["by_planet_type"] == {"ai_app": 27112, "ai_tool": 22613}
+    assert c["grand_by_planet_type"] == {
+        "ai_app": 27540, "magic_similar_app": 10, "magic_feature_skill_planet": 8, "magic_game_planet": 1,
+        "external_free_ai_app": 27112, "ai_tool": 22613, "tool": 0}
+    assert "verified AI apps" in c["next_harvest_rule"]
+    cov = c["cast_coverage"]
+    assert cov["planets"] == 49725
+    assert cov["planets_with_cast"] == 49725
+    assert cov["missing_cast"] == 0
+    assert cov["cast_size_min"] == 3 and cov["cast_size_max"] == 5
+    assert cov["cast_size_average"] == 4.0
+    assert cov["total_characters"] == 198886
+    assert cov["style_families"] == 12
+    assert cov["voice_profile_every_character"] is True
+    assert free_directory.planet_type_for("huggingface_spaces") == "ai_app"
+    assert free_directory.planet_type_for("directory_verified") == "ai_app"
+    assert free_directory.planet_type_for("vscode_extension") == "ai_tool"
+    assert free_directory.planet_type_for("npm_tool") == "ai_tool"
+    assert free_directory.planet_type_for("unknown_source") == "tool"
+    # Featured studio worlds: 7-10 cast, deterministic.
+    assert 7 <= free_directory.cast_count_for_planet(
+        "Heartlight Haven", "Companion & avatar world", True) <= 10
+    assert free_directory.cast_count_for_planet(
+        "Heartlight Haven", "Companion & avatar world", True) == \
+        free_directory.cast_count_for_planet(
+            "Heartlight Haven", "Companion & avatar world", True)
 
 
 def test_embedded_only_with_evidence():

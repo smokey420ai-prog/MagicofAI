@@ -124,8 +124,17 @@ def status(db: Session, user: m.User) -> dict:
         monthly = grant.get("monthly_allowance")
         if monthly is None:
             monthly = credits.MONTHLY_CREDITS.get(tier, 0)
+    owner = tier == "owner"
     return {
         "tier": tier,
+        # James/owner entitlement (Dec 23, 2026): ALL current and
+        # future planets/galaxies/worlds, unlimited exploration,
+        # no allowance meter/lock/teaser, every action 0 credits.
+        "all_planets": unlimited,
+        "owner_all_planets": owner,
+        "meter_visible": not owner,
+        "lock_applies": not owner,
+        "credit_cost": 0 if owner else None,
         "allowance": allowance,
         "explored_count": explored_count,
         "remaining": (None if unlimited

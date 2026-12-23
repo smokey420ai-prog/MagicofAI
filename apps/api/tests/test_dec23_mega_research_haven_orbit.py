@@ -1,7 +1,7 @@
 """Dec 23, 2026 mega research cycle: 100+ deep / 1,000+ catalog AI
 apps mapped similar-not-exact; Heartlight Haven + Orbit Life build.
 
-Checks: 57-skill taxonomy with genuinely new clusters pointing at
+Checks: 66-skill taxonomy with genuinely new clusters pointing at
 the new worlds, plain-language need routing, credit-charge ids for
 the new local generations, and preserved pricing/packs contract.
 """
@@ -29,7 +29,7 @@ NEW_SKILLS = {
 
 
 def test_taxonomy_57_with_new_clusters_and_surfaces():
-    assert len(SKILLS) == 57
+    assert len(SKILLS) == 66
     for sid, surface in NEW_SKILLS.items():
         assert SKILLS[sid]["in_app_surface"] == surface, sid
 
@@ -58,4 +58,4 @@ def test_pricing_and_packs_preserved():
         25000: 5000, 50000: 9000, 75000: 12500, 100000: 16000,
         200000: 30000}
     for tier in plans.PLANS.values():
-        assert "57 skills" in " ".join(tier["features"])
+        assert "66 skills" in " ".join(tier["features"])
