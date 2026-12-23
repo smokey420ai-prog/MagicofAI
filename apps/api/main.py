@@ -32,7 +32,7 @@ from fastapi.responses import JSONResponse  # noqa: E402
 
 import db_models as m  # noqa: E402
 from core.config import settings  # noqa: E402
-from core.deps import SessionLocal, effective_env, init_db, is_prod_or_serverless, maybe_seed, should_init_db  # noqa: E402
+from core.deps import SessionLocal, effective_env, init_db, is_explicit_local_dev, is_prod_or_serverless, maybe_seed, should_init_db  # noqa: E402
 from core.tracing import CorrelationIdMiddleware  # noqa: E402
 from routers import agent_factory, brain_runtime, blueprint, companions, crypto_agents, credits, agents, analytics, assistant, auth, billing, brain, brain_learning, characters, cloudmine, code, consent, cost, cron, evals, feed, finance, free_ai, gateway, graph, keyforge, learning, makers, marketplace, mcp, music, mfa, n8n, news, nexus, owner, pipeline, planning, promo, qwen, cerebras, kimi, rag, rd, rules, sap, search, self_repair, services, share, storage, studios, subscriptions, support, tools, trading, tv_movie, users, v11, v11_gaps, vision, voice, wallpapers, weather, worlds  # noqa: E402
 import ws  # noqa: E402
@@ -80,8 +80,18 @@ def create_app() -> FastAPI:
     # overridden here — see the rebrand follow-up for config.py.
     # Debug never on in prod / on Vercel, even if DEBUG is left unset
     # (settings default is True for local dev).
+    # Public API docs/schema are local-dev only. In production (and
+    # whenever local dev was not explicitly opted into) /docs, /redoc
+    # and /openapi.json do not exist, so owner-only surfaces (agents,
+    # brain/cores, controls, financials, KeyForge) are not advertised
+    # to outsiders. This changes docs exposure only; every API route
+    # keeps working exactly as before.
+    _docs_enabled = is_explicit_local_dev()
     app = FastAPI(title="Magic of AI API",
                   debug=settings.DEBUG and not is_prod_or_serverless(),
+                  docs_url="/docs" if _docs_enabled else None,
+                  redoc_url="/redoc" if _docs_enabled else None,
+                  openapi_url="/openapi.json" if _docs_enabled else None,
                   lifespan=lifespan)
 
     app.add_middleware(
