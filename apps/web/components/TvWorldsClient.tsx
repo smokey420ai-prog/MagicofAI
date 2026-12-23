@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import Card from "@/components/Card";
 import PlanetCast from "@/components/PlanetCast";
+import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetQuestLayer from "@/components/PlanetQuestLayer";
 
 export const TV_GENRES = [
@@ -159,6 +160,8 @@ export default function TvWorldsClient() {
             })}
           </ol>
           <div className="mt-4"><PlanetCast planet={selected.name} galaxy={selected.genre} featured /></div>
+          <PlanetPackagePanel cls="tv" name={selected.name} genre={selected.genre}
+            setting={`${selected.era} ${selected.setting}`} coreLabel={selected.core.name} />
           <div className="mt-4"><PlanetQuestLayer planet={selected.name} galaxy={selected.genre} /></div>
           <p className="mt-3 text-[11px] text-slate-400">
             Reruns/new seasons rotate rivals, festivals and episode quests. CGI episode cutscenes via

@@ -12,6 +12,7 @@
  * financial access. Family-safe defaults + crisis-safe completion. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { brainForCharacter, loadBrainMemory } from "@/lib/characterBrain";
 
 export const CAST_STYLE_FAMILIES = [
   "Soft Cinematic Storybook", "Clay-Sculpted Tale", "Watercolor Tale",
@@ -265,6 +266,16 @@ export default function PlanetCast({ planet, galaxy, skills = [], description = 
                 {active.species} · {active.style} · {active.outfit} + {active.accessory} · voice: {active.voice.label}.
                 Planet guide replies run in-app; talking is free.
               </p>
+              {(() => { const brain = brainForCharacter({ planet, name: active.name, role: active.role, theme: galaxy });
+                const memory = loadBrainMemory(brain.id);
+                return (
+                  <p className="mt-1 text-[11px] leading-relaxed text-fuchsia-200">
+                    🧠 {active.name.split(" ")[0]}&apos;s personal AI brain: {brain.traits.join(" · ")} ·
+                    values {brain.values.join("; ")} · quirk: {brain.quirk} · goal: {brain.goal} ·
+                    dream: {brain.dream} · decides {brain.decisionStyle} · home: {brain.home}, {brain.family} ·
+                    catchphrase: “{brain.catchphrase}”
+                    {memory.visits > 0 ? ` · remembers you (${memory.visits} chats, friendship ${memory.friendship})` : ""}
+                  </p>); })()}
             </div>
             <label className="flex items-center gap-1.5 text-xs text-slate-300">
               <input type="checkbox" checked={speak} onChange={(e) => { setSpeak(e.target.checked); if (!e.target.checked) window.speechSynthesis?.cancel(); }} /> 🔊 Spoken replies

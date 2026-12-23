@@ -89,6 +89,7 @@ CREDIT_COSTS = {
     "hologram_redesign": 5, "robot_agent_create": 10,
     "ship_travel": 1, "surprise_jump": 1, "planet_enter": 1,
     "quest_play": 1, "minigame_play": 1, "boss_fight": 2,
+    "character_brain_chat": 1,  # per-message personal-brain activation (owner 0)
     "party_host": 2, "marketplace_list": 1,
 }
 #: Higher tiers pay fewer credits per action (more money, more you get):

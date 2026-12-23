@@ -10,6 +10,7 @@
  * owner approval. */
 import { useEffect, useMemo, useState } from "react";
 import Card from "@/components/Card";
+import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetQuestLayer from "@/components/PlanetQuestLayer";
 
 const INGREDIENTS = [
@@ -325,6 +326,7 @@ export default function MagicPotWorldClient() {
           </article>
         ))}
       </section>
+      <PlanetPackagePanel cls="featured" featured name="Magic Pot World" genre="Wizard Fantasy" setting="floating castle academy above nebula clouds" coreLabel="Potion Lab + Spellbook" castNames={["Headmistress Luma Starwell","Professor Thistledown","Rival Rowan"]} />
       <PlanetQuestLayer planet="Magic Pot World" galaxy="Story"
         skills={["potion brewing", "spellcraft", "creature care"]} coreLabel="Potion Lab + Spellbook" />
     </Card>

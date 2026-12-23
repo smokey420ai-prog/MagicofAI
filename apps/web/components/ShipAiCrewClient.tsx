@@ -12,6 +12,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import Card from "@/components/Card";
+import { brainForCharacter } from "@/lib/characterBrain";
 
 const BOT_BODIES = ["Hover Bot", "Wheeled Buddy", "Mini Mech", "Drone", "Crystal Bot", "Animal Bot", "Humanoid Android", "Floating Orb"];
 const FACES = ["Round Eyes", "Star Eyes", "Heart Eyes", "Visor Smile", "Pixel Face", "Cat Face", "Sleepy Eyes", "Hero Mask"];
@@ -211,6 +212,16 @@ export default function ShipAiCrewClient() {
                     className="mt-1 h-[48px] w-full rounded-2xl border border-white/15 bg-black/60" aria-label="Hologram light color" /></label>
               </div>
             </div>
+            {(() => { const brain = brainForCharacter({ planet: "Your Spaceship", name: holo.name || "Aurora", role: "hologram personal assistant", personality: holo.personality, theme: "ship command, travel, quests, tools" });
+              return (
+                <p className="mt-2 rounded-2xl border border-cyan-300/25 bg-cyan-500/5 p-3 text-[11px] leading-relaxed text-cyan-100">
+                  🧠 {holo.name || "Your assistant"}&apos;s personal AI brain — customized by you above
+                  (name, form, personality, voice) and completed by their brain profile: {brain.traits.join(" · ")} ·
+                  values {brain.values.join("; ")} · quirk: {brain.quirk} · goal: {brain.goal} ·
+                  decides {brain.decisionStyle} · catchphrase: “{brain.catchphrase}”. Every robot agent
+                  likewise carries its own brain seeded from its name, role and personality. Personal
+                  brains never access owner finances/users/systems.
+                </p>); })()}
             <p className="mt-2 text-[11px] text-slate-400">
               Look like whatever you want — face, outfit, colors, projection. Same assistant across ship,
               planets and studios (My Realm integration), memory under your control (view/forget/export).

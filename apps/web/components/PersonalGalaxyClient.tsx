@@ -331,6 +331,27 @@ export default function PersonalGalaxyClient() {
 
             <section aria-label="Quest builder" className="rounded-3xl border border-fuchsia-300/25 bg-fuchsia-500/5 p-4">
               <p className="text-sm font-black text-white">📜 Quest Builder — your own quests on your home planets</p>
+              <p className="mt-1 text-xs text-slate-300">
+                🧑‍🤝‍🧑 Citizen mini-quest templates — tap one to draft a quest your planet&apos;s citizens
+                give invited guests (deliveries, lost companions, repairs, festival prep…). Edit freely;
+                publishing still costs 10 credits, guests pay 1 credit to accept a mini-quest.
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {[
+                  { label: "📦 Citizen delivery", title: "Parcel for the Market Row", objective: "Exploration/mapping", dialogue: "\"Explorer, could you deliver this moonberry parcel to my sister by the harbor? Mind the friendly rival on the bridge!\"", reward: 10 },
+                  { label: "🐾 Lost companion", title: "Lost Companion at the Docks", objective: "Creature care", dialogue: "\"My young comet cat slipped toward the ship docks — follow the sparkle pawprints and guide her home gently, please.\"", reward: 15 },
+                  { label: "🔧 Repair help", title: "Fix the Festival Lanterns", objective: "Crafting/forging", dialogue: "\"The lantern line went dark before the festival. Help me fetch the spare crystal and relight the street!\"", reward: 10 },
+                  { label: "🎪 Festival prep", title: "Festival Prep at the Plaza", objective: "Festival", dialogue: "\"We need hands and ideas — pick our colors, hang lanterns with the citizens, and choose the opening song!\"", reward: 10 },
+                  { label: "🤝 Neighbor mediation", title: "The Lantern Color Feud", objective: "Diplomacy", dialogue: "\"Two households can't agree on lantern colors. Hear both sides and help us blend a compromise.\"", reward: 15 },
+                  { label: "🎓 Teach apprentices", title: "Teach the Apprentices", objective: "App/tool creation", dialogue: "\"My apprentices dream of creating with this planet's core. Show them a first small result and celebrate it!\"", reward: 15 },
+                ].map((t) => (
+                  <button key={t.label} type="button"
+                    onClick={() => { setQuest({ ...quest, title: t.title, objective: t.objective, dialogue: t.dialogue, reward: t.reward, villain: "", planet: quest.planet || active[0]?.name || "" }); say(`🧑‍🤝‍🧑 Citizen mini-quest template loaded: "${t.title}". Edit the giver, steps and reward, playtest, then publish to invited guests (10 credits).`); }}
+                    className="min-h-[44px] rounded-full bg-teal-500/15 px-3 text-xs font-bold text-teal-100 hover:bg-teal-500/30">
+                    {t.label}
+                  </button>
+                ))}
+              </div>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 <label className={labelCls}>Quest title / story idea
                   <input value={quest.title} onChange={(e) => setQuest({ ...quest, title: e.target.value })} placeholder="The Lantern Festival Rescue" className={inputCls} /></label>

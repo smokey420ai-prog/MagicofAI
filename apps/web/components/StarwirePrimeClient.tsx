@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import Card from "@/components/Card";
 import PlanetCast from "@/components/PlanetCast";
+import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetQuestLayer from "@/components/PlanetQuestLayer";
 
 type UniqueItem = {
@@ -298,6 +299,7 @@ export default function StarwirePrimeClient() {
         </div>
       )}
       <PlanetCast planet="Starwire Prime" galaxy="News Capital" featured />
+      <PlanetPackagePanel cls="featured" featured name="Starwire Prime" genre="Newsroom Live" setting="screen districts of the news capital" coreLabel="News Studio report maker" />
       <PlanetQuestLayer planet="Starwire Prime" galaxy="News Capital" coreLabel="News Studio report maker" />
       <p className="text-[11px] text-slate-400">
         Reporter quests vs the Rumor Trickster (family-safe media-literacy boss: verify before you

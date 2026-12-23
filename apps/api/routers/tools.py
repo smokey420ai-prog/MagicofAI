@@ -589,7 +589,7 @@ ACTION_KINDS = {
     "character_create", "villain_create", "hologram_redesign",
     "robot_agent_create", "ship_travel", "surprise_jump",
     "planet_enter", "quest_play", "minigame_play", "boss_fight",
-    "party_host", "marketplace_list", "publish_creation",
+    "party_host", "marketplace_list", "publish_creation", "character_brain_chat",
     "agent_create", "assistant_create",
 }
 

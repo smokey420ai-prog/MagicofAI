@@ -21,6 +21,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import Card from "@/components/Card";
+import PlanetCast from "@/components/PlanetCast";
+import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetQuestLayer from "@/components/PlanetQuestLayer";
 
 export const MOVIE_WORLD_COUNT = 50000;
@@ -214,18 +216,16 @@ export default function SceneWorldsClient() {
             </Link>
             <p className="mt-1 text-[11px] text-slate-300">Fully usable without playing. Scene, cast, quest and mini-game below are the bonus layer on top — multiple AI apps, features, skills and tools orbit every planet.</p>
           </div>
-          <p className="mt-4 text-sm font-bold text-white">🎭 Cast — speech-to-speech ready</p>
-          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-            {selected.cast.map((c) => (
-              <li key={c.name} className="rounded-2xl border border-white/10 bg-black/40 p-3">
-                <p className="text-sm font-bold text-white">{c.name}</p>
-                <p className="text-[11px] text-slate-300">{c.role} · voice: {c.voice}</p>
-              </li>
-            ))}
-          </ul>
           <p className="mt-3 rounded-2xl border border-amber-300/25 bg-amber-500/10 p-3 text-sm text-amber-50">
             📜 {selected.cls === "movie" ? "Scene quest" : "Level quest"}: <b>{selected.objective}</b> — solo or with your team (avatar + companion + cast). XP, stars, achievements and inventory rewards across the whole game universe.
           </p>
+          <PlanetCast planet={selected.name} galaxy={selected.genre}
+            skills={[selected.genre, selected.setting]} description={selected.flavor}
+            runsInside equivalent={selected.core.href} />
+          <PlanetPackagePanel cls={selected.cls} name={selected.name}
+            genre={selected.genre} setting={selected.setting}
+            coreLabel={selected.core.label}
+            castNames={selected.cast.map((c) => c.name)} />
           <PlanetQuestLayer planet={selected.name} galaxy={selected.genre}
             skills={[selected.genre, selected.setting]} coreLabel={selected.core.label} />
         </div>

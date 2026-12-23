@@ -19,6 +19,7 @@ import { godGet, godPost } from "@/lib/god";
 import { DIRECTORY_FREE_TOOLS, TOTAL_FREE_TOOLS_LABEL } from "@/lib/toolCatalog";
 import { PlanetVisual, seedHue } from "@/components/Worlds";
 import PlanetCast from "@/components/PlanetCast";
+import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetQuestLayer from "@/components/PlanetQuestLayer";
 
 interface DirTool {
@@ -958,6 +959,9 @@ export default function FreeDirectoryClient() {
             <PlanetCast planet={sheet.name} galaxy={galaxy}
               skills={sheet.skill_labels ?? []} description={sheet.description}
               runsInside={sheet.runs_inside} equivalent={sheet.equivalent} />
+            <PlanetPackagePanel cls={sheet.runs_inside ? "app" : "tool"}
+              name={sheet.name} genre={prettyCategory(sheet.category)} setting={galaxy}
+              coreLabel={sheet.name} skillLabels={sheet.skill_labels ?? []} />
             <p className="mt-3 rounded-lg border border-amber-400/25 bg-amber-500/10 p-2.5 text-[11px] text-amber-100">
               {DISCLOSURE} No charge if the handoff/viewer fails. Higher tiers pay less on
               higher-cost actions (Multiverse lowest); 1-credit actions stay 1 credit.
