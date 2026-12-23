@@ -20,7 +20,7 @@ import db_models as m
 from core import plans, rag
 from core.deps import get_db
 from core.ids import as_uuid
-from core.security import get_current_user
+from core.security import get_current_user, require_owner
 
 router = APIRouter(prefix="/rag", tags=["rag"])
 
@@ -156,7 +156,7 @@ def _get_entity(db: Session, entity_id: str) -> m.CanonEntity:
 
 
 @router.post("/canon/entities", response_model=CanonEntityOut, status_code=201)
-def create_entity(payload: CanonEntityIn, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_entity(payload: CanonEntityIn, user: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     plans.require_feature(db, user, "rag_basic")
     if payload.entity_type not in ("character", "world", "fact", "object"):
         raise HTTPException(status_code=422, detail="entity_type must be character | world | fact | object")
@@ -194,7 +194,7 @@ def get_entity(entity_id: str, user: m.User = Depends(get_current_user), db: Ses
 
 
 @router.patch("/canon/entities/{entity_id}", response_model=CanonEntityOut)
-def update_entity(entity_id: str, payload: CanonEntityIn, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def update_entity(entity_id: str, payload: CanonEntityIn, user: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     plans.require_feature(db, user, "rag_basic")
     row = _get_entity(db, entity_id)
     if payload.canonical_id != row.canonical_id and db.query(m.CanonEntity).filter(
@@ -210,14 +210,14 @@ def update_entity(entity_id: str, payload: CanonEntityIn, user: m.User = Depends
 
 
 @router.delete("/canon/entities/{entity_id}", status_code=204)
-def delete_entity(entity_id: str, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_entity(entity_id: str, user: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     plans.require_feature(db, user, "rag_basic")
     db.delete(_get_entity(db, entity_id))
     db.commit()
 
 
 @router.post("/canon/relations", response_model=CanonRelationOut, status_code=201)
-def create_relation(payload: CanonRelationIn, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_relation(payload: CanonRelationIn, user: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     plans.require_feature(db, user, "rag_basic")
     _get_entity(db, payload.source_id)
     _get_entity(db, payload.target_id)
@@ -257,7 +257,7 @@ def list_relations(
 
 
 @router.delete("/canon/relations/{relation_id}", status_code=204)
-def delete_relation(relation_id: str, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def delete_relation(relation_id: str, user: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     plans.require_feature(db, user, "rag_basic")
     try:
         rid = as_uuid(relation_id)

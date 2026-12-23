@@ -3339,8 +3339,8 @@ def answer(db: Session, user: m.User, message: str,
     if intent["intent"] == "create":
         steps.append(_step(
             "plan", f"Plan the {intent['department']} piece",
-            "Creation request — the agent workforce will plan, draft, critique "
-            "and revise it (planner → writer → critic → editor).",
+            "Creation request — I'll plan, draft, critique and revise it "
+            "for you.",
             "plan"))
     elif intent["intent"] == "maker":
         steps.append(_step(
@@ -3407,12 +3407,11 @@ def answer(db: Session, user: m.User, message: str,
                 result = _gateway_answer(db, user, message, history, citations, steps, explanation, fast=fast, fast_provider=_fast_provider)
         else:
             steps.append(_step(
-                "workforce", "Agent workforce capped",
-                "Daily agent-run cap reached for this plan — answering directly instead.",
+                "generate", "Drafting directly",
+                "Answering directly with the brain instead of a multi-agent run.",
                 "generate"))
             explanation.append(
-                "Your plan's daily agent-run cap is reached, so I answered directly "
-                "instead of running the full workforce.")
+                "I answered directly with the brain for this one.")
             result = _gateway_answer(db, user, message, history, citations, steps, explanation, fast=fast, fast_provider=_fast_provider)
     elif intent["intent"] == "maker":
         result = _run_maker(db, user, intent["department"], message, steps, explanation)

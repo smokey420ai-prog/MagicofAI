@@ -5,7 +5,7 @@ export default function Page() {
     <div className="space-y-6">
       <div>
         <h1 className="page-title">🛠️ AI App Builder</h1>
-        <p className="page-sub">Code Factory + workforce build real code through approval bounds</p>
+        <p className="page-sub">Code Factory builds real code through approval bounds</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <a href="/makers" className="galaxy-panel block p-4"><span className="font-bold text-white">✨ AI Makers</span><span className="block text-sm text-slate-300">App/website maker tools</span></a>

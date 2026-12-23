@@ -33,6 +33,14 @@ from schemas.studio import STUDIO_TYPES, StudioJobCreate, StudioJobListOut, Stud
 
 router = APIRouter(prefix="/studios", tags=["studios"])
 
+
+def _job_out(job: m.StudioJob) -> StudioJobOut:
+    out = StudioJobOut.model_validate(job)
+    # Real only when a real audio data URI was produced; mock URLs
+    # and unfinished jobs are labelled stub/simulated.
+    out.stub = not (job.result_url or "").startswith("data:audio/")
+    return out
+
 #: studio_type -> required entitlement feature (server-side tier gate).
 STUDIO_FEATURES: dict[str, str] = {
     "text": "story_studio",
@@ -189,7 +197,11 @@ def create_job(
         raise HTTPException(status_code=422, detail=f"studio_type must be one of {STUDIO_TYPES}")
     # Server-side tier gate (canonical two-tier split).
     plans.require_feature(db, user, STUDIO_FEATURES[payload.studio_type])
-    credits.precheck(db, user, "studio_job")
+    # Dec 23, 2026 integrity fix: simulated jobs are never charged.
+    # Only real generation may spend credits; every current studio
+    # path except owner voice TTS is a labelled simulation, and the
+    # owner is free — so no studio_job spend happens here. Charging
+    # returns only when a real user generation path lands.
     job = m.StudioJob(
         user_id=user.id,
         studio_type=payload.studio_type,
@@ -199,13 +211,12 @@ def create_job(
     )
     db.add(job)
     db.commit()
-    credits.spend(db, user, "studio_job")
     db.refresh(job)
     if payload.studio_type in ("voice", "audiobook"):
         background.add_task(_run_voice_job, job.id)
     else:
         background.add_task(_simulate_job_progress, job.id)
-    return StudioJobOut.model_validate(job)
+    return _job_out(job)
 
 
 @router.get("/jobs", response_model=StudioJobListOut)
@@ -221,7 +232,7 @@ def list_jobs(
         query = query.filter(m.StudioJob.studio_type == studio_type)
     total = query.count()
     jobs = query.order_by(m.StudioJob.created_at.desc()).offset(offset).limit(limit).all()
-    return StudioJobListOut(items=[StudioJobOut.model_validate(j) for j in jobs], total=total)
+    return StudioJobListOut(items=[_job_out(j) for j in jobs], total=total)
 
 
 @router.get("/jobs/{job_id}", response_model=StudioJobOut)
@@ -233,4 +244,4 @@ def get_job(job_id: str, user: m.User = Depends(get_current_user), db: Session =
     job = db.query(m.StudioJob).filter(m.StudioJob.id == jid, m.StudioJob.user_id == user.id).first()
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
-    return StudioJobOut.model_validate(job)
+    return _job_out(job)

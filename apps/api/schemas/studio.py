@@ -29,6 +29,8 @@ class StudioJobOut(BaseModel):
     # Spend for this job in integer cents (None = not yet costed;
     # 0 = completed as a stub / free-tier call with no charge).
     cost_cents: int | None = None
+    # True when the result is a labelled simulation, not real generation.
+    stub: bool = True
     created_at: dt.datetime
     updated_at: dt.datetime
 

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSession } from "@/lib/auth";
+import { serverBackendBase } from "@/lib/backend";
 
 export const dynamic = "force-dynamic";
 
@@ -26,14 +28,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "empty_audio" }, { status: 400 });
   }
 
-  const api = process.env.NEXT_PUBLIC_API_URL || "";
+  const api = serverBackendBase();
   if (api) {
     try {
+      // Dec 23, 2026 fix: forward the httpOnly acol_token as Bearer
+      // (raw cookie forwarding never authenticated — backend session
+      // cookie has a different name; same pattern as assistant chat).
+      const session = getSession();
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      const cookie = request.headers.get("cookie");
-      if (cookie) headers.cookie = cookie;
-      const auth = request.headers.get("authorization");
-      if (auth) headers.authorization = auth;
+      if (session.token) headers["Authorization"] = `Bearer ${session.token}`;
       const res = await fetch(`${api}/voice/transcribe`, {
         method: "POST",
         headers,

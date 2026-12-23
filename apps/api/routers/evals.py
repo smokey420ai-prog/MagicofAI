@@ -60,7 +60,7 @@ def _stub_baseline(db: Session, job_type: str, prompt: str) -> str | None:
 
 
 @router.post("/prompts", response_model=GoldenPromptOut, status_code=201)
-def create_prompt(payload: GoldenPromptIn, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_prompt(payload: GoldenPromptIn, user: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     if payload.studio not in STUDIO_JOB_TYPES:
         raise HTTPException(status_code=422, detail=f"studio must be one of {sorted(STUDIO_JOB_TYPES)}")
     row = m.GoldenPrompt(
@@ -81,7 +81,7 @@ def create_prompt(payload: GoldenPromptIn, user: m.User = Depends(get_current_us
 def list_prompts(
     studio: str | None = None,
     limit: int = Query(default=50, le=200),
-    user: m.User = Depends(get_current_user),
+    user: m.User = Depends(require_owner),
     db: Session = Depends(get_db),
 ):
     query = db.query(m.GoldenPrompt).filter(m.GoldenPrompt.is_active.is_(True))
@@ -91,7 +91,7 @@ def list_prompts(
 
 
 @router.post("/runs", response_model=EvalRunOut)
-def create_run(payload: EvalRunIn, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def create_run(payload: EvalRunIn, user: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     if payload.studio and payload.studio not in STUDIO_JOB_TYPES:
         raise HTTPException(status_code=422, detail=f"studio must be one of {sorted(STUDIO_JOB_TYPES)}")
     query = db.query(m.GoldenPrompt).filter(m.GoldenPrompt.is_active.is_(True))
@@ -162,14 +162,14 @@ def create_run(payload: EvalRunIn, user: m.User = Depends(get_current_user), db:
 @router.get("/runs", response_model=list[EvalRunOut])
 def list_runs(
     limit: int = Query(default=20, le=100),
-    user: m.User = Depends(get_current_user),
+    user: m.User = Depends(require_owner),
     db: Session = Depends(get_db),
 ):
     return db.query(m.EvalRun).order_by(m.EvalRun.started_at.desc()).limit(limit).all()
 
 
 @router.get("/runs/{run_id}", response_model=EvalRunDetailOut)
-def get_run(run_id: str, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_run(run_id: str, user: m.User = Depends(require_owner), db: Session = Depends(get_db)):
     try:
         rid = as_uuid(run_id)
     except ValueError:
@@ -187,7 +187,7 @@ def get_run(run_id: str, user: m.User = Depends(get_current_user), db: Session =
 def list_results(
     run_id: str | None = None,
     limit: int = Query(default=50, le=200),
-    user: m.User = Depends(get_current_user),
+    user: m.User = Depends(require_owner),
     db: Session = Depends(get_db),
 ):
     query = db.query(m.EvalResult)

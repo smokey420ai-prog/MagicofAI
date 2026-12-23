@@ -42,3 +42,30 @@ def test_eval_suite_includes_integrity_gate():
     assert names["system_integrity_audit"]["ok"], names["system_integrity_audit"]
     assert names["tool_wiring_387"]["ok"]
     assert names["makers_catalog_count"]["ok"]
+
+
+def test_studio_simulated_jobs_never_charged_and_labelled_stub():
+    import inspect
+    from routers import studios
+    src = inspect.getsource(studios.create_job)
+    assert "credits.spend" not in src and "credits.precheck" not in src
+    job = type("J", (), {"result_url": "https://cdn.magicofai.app/mock/text/x.bin",
+                         "id": "00000000-0000-0000-0000-000000000001",
+                         "studio_type": "text", "prompt": "hi", "status": "done",
+                         "progress": 100, "error_message": None,
+                         "cost_cents": 0,
+                         "created_at": __import__("datetime").datetime.now(),
+                         "updated_at": __import__("datetime").datetime.now()})()
+    assert studios._job_out(job).stub is True
+
+
+def test_canon_mutations_and_evals_are_owner_only():
+    import inspect
+    from routers import evals, rag
+    for fn in (rag.create_entity, rag.update_entity, rag.delete_entity,
+               rag.create_relation, rag.delete_relation,
+               evals.create_prompt, evals.create_run, evals.list_runs):
+        deps = [p.default.dependency.__name__
+                for p in inspect.signature(fn).parameters.values()
+                if hasattr(p.default, "dependency")]
+        assert "require_owner" in deps, fn.__name__

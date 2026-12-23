@@ -3,7 +3,7 @@
 /**
  * Brain Core — the app's brain (owner-only, Dec 8, 2026 build).
  *
- * Fifty-four subsystems in one panel — the Brain Core front door (this
+ * Sixty-five subsystems in one panel — the Brain Core front door (this
  * panel's header, wizard as its face) + three coding engines + fifty cores,
  * all plugged into the big AI Motherboard at the center of the panel
  * (model gateway + smart routing, RAG + canon graph, memory, NEXUS jobs,
@@ -214,7 +214,7 @@
  *   Plus the 2-hour core update cycle: every 2 hours while the app is
  *   running, the CORE updates and the CORES upgrade themselves —
  *   detect → propose → verify → apply-or-queue — covering all
- *   fifty-four subsystems. Auto-apply only inside the pre-approval
+ *   sixty-five subsystems. Auto-apply only inside the pre-approval
  *   window and hard bounds.
  *   Plus the 24-hour app upgrade cycle: every 24 hours while the app
  *   is running, verified self-upgrades from the cores are turned into
@@ -4897,7 +4897,7 @@ export function BrainCoreSummary() {
         <div>
           <p className="font-semibold text-white">🧠 Brain Core — one big AI brain</p>
           <p className="mt-1 text-sm text-slate-400">
-            Fifty-four subsystems (Brain Core front door, 3 coding engines, 50 cores) working together
+            Sixty-five subsystems (Brain Core front door, 3 coding engines, 65 cores) working together
             as one brain — nothing is called &ldquo;working&rdquo; without a passing verification run.
           </p>
           {live === null ? (

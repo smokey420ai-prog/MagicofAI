@@ -54,3 +54,22 @@ never routed or faked; face tools consent-only; crypto paper-only.
   redeploy — key-pending providers join automatically.
 - Tap "Approve everything low-risk" in-app (owner sign-in).
 - Sellvia login-link tap; Shopify store owner email.
+
+## Second upgrade pass — repo audit P1/P2 fixes (same cycle)
+- **Charged mock studio jobs fixed:** simulated studio jobs are never
+  charged (spend/precheck removed; charging returns only with a real
+  user generation path) and `StudioJobOut.stub` now labels simulated
+  results honestly.
+- **Global canon graph:** create/update/delete entities + relations
+  are owner-only (reads stay tier-gated); **evals** (golden prompts,
+  runs, results) are owner-only — regular users can no longer
+  overwrite/delete canon or pollute the regression suite.
+- **Workforce leak closed:** Gody chat no longer names/mislabels the
+  owner-only workforce to regular users; tools/app-builder copy fixed.
+- **Voice transcription fixed:** route forwards the httpOnly session
+  token as Bearer via `serverBackendBase()` (raw-cookie forwarding
+  never authenticated in prod).
+- Stale copy: brain counts 65 subsystems/cores in owner UI, MRR
+  equation includes all five tiers, Universe (not Studio) = everything.
+- Tests: Dec 23 evolution suite now 4 tests incl. studio-no-charge +
+  canon/evals owner-gate; upgrade-cycle + depth-live 14 passed; tsc clean.
