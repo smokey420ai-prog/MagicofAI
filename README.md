@@ -5,7 +5,7 @@
 > Stripe-only payments, five tiers $5/$10/$20/$50/$70 (Universe = everything
 > included), 7-day free trial (everything, same as Universe, 15,000
 > credits, then the account locks until a subscription is paid), all sales final — no refunds,
-> charge-on-success only. 153 AI makers, 3D companions, TV/movie
+> charge-on-success only. 154 AI makers, 3D companions, TV/movie
 > makers, crypto agents (paper only). Free/cloud providers only.
 > Sections below that describe mocks/stubs/two tiers are historical.
 

@@ -64,7 +64,7 @@ def run_eval_suite(db=None) -> dict:
     # --- Round 2 checks (Dec 19, 2026) ---
     try:
         from core import makers as _mk
-        check("makers_catalog_count", len(_mk.MAKERS) >= 153,
+        check("makers_catalog_count", len(_mk.MAKERS) >= 154,
               f"{len(_mk.MAKERS)} makers")
         static = _mk._catalog_static("studio")
         check("makers_catalog_cache",
@@ -190,6 +190,15 @@ def run_eval_suite(db=None) -> dict:
     except Exception as exc:  # noqa: BLE001
         check("monthly_credits_exact", False, str(exc)[:120])
         check("gody_realistic_not_3d", False, str(exc)[:120])
+
+    # Daily workforce cycle (Dec 22, 2026): brain core count gate so
+    # public/owner copy (65 cores) cannot silently drift from code.
+    try:
+        from core import blueprint as _bp
+        check("brain_cores_65", len(_bp.CORES) == 65,
+              f"{len(_bp.CORES)} brain cores")
+    except Exception as exc:  # noqa: BLE001
+        check("brain_cores_65", False, str(exc)[:120])
 
     # Research + learning pipeline (Dec 21, 2026): multi-source
     # dedupe/rank, distillation citations + originality gate, secret
