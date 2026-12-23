@@ -558,12 +558,16 @@ class OpenRouterAdapter(OpenAICompatibleAdapter):
     live Dec 19, 2026 (18 zero-priced models on /models; the old
     ``meta/muse-ember-1.1:free`` slug now 404s "unavailable for free",
     while ``z-ai/glm-5.3:free`` answered a real generation, cost 0).
+    Dec 23, 2026: the GLM default returned 429 "Provider returned
+    error" in the provider health check while the ``openrouter/free``
+    auto router answered 200 at cost 0, so James approved switching
+    the default to ``openrouter/free``; GLM stays a fallback model.
     """
 
     name = "openrouter"
     display_name = "OpenRouter"
     capabilities = frozenset({"text"})
-    default_models = {"text": "z-ai/glm-5.3:free"}
+    default_models = {"text": "openrouter/free"}
     paid_only = False
     free_tier = ("Free :free models: 20 req/min, 50 req/day, no card. "
                  "1,000/day needs a one-time $10 top-up — never spent by this build")
@@ -578,7 +582,7 @@ class OpenRouterAdapter(OpenAICompatibleAdapter):
         return bool(settings.OPENROUTER_API_KEY)
 
     def generate_text(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
-        # The current free default is a reasoning model: on structured
+        # The free auto router can serve a reasoning model: on structured
         # prompts it can spend >4k completion tokens reasoning before it
         # emits any visible content (verified Dec 11, 2026 — the resume
         # prompt returned empty content at both 2048 and 4096 caps, and

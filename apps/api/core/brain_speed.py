@@ -46,7 +46,7 @@ SPEED_PROVIDERS: tuple[str, ...] = ("gemini", "cerebras", "cloudflare_workers_ai
 SPEED_PROVIDER_LABELS = {
     "gemini": "Gemini (gemini-2.5-flash, free, no card)",
     "cloudflare_workers_ai": "Cloudflare Workers AI (@cf/qwen/qwen2.5-coder-32b-instruct, free 10,000 Neurons/day)",
-    "openrouter": "OpenRouter free models (z-ai/glm-5.3:free, 20/min, 50/day)",
+    "openrouter": "OpenRouter free models (openrouter/free auto router default since Dec 23, 2026; z-ai/glm-5.3:free fallback, 20/min, 50/day)",
     "cerebras": "Cerebras (gpt-oss-120b, very fast; free tier card-required, key-pending)",
 }
 PUBLISHED_LIMIT = ("Gemini free tier (Flash), no card, limits per project in AI Studio; "

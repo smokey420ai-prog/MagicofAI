@@ -83,7 +83,8 @@ QUALITY: dict[tuple[str, str], float] = {
     ("openai", "gpt-4o"): 0.95, ("openai", "gpt-4o-mini"): 0.78,
     ("gemini", "gemini-3.5-flash-lite"): 0.80,
     ("gemini", "gemini-3.8-flash"): 0.92,
-    ("openrouter", "z-ai/glm-5.3:free"): 0.85,
+    ("openrouter", "openrouter/free"): 0.70,  # default since Dec 23, 2026 (owner-approved)
+    ("openrouter", "z-ai/glm-5.3:free"): 0.85,  # fallback; 429 Dec 23, 2026
     ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"): 0.60,  # upstream degraded Dec 20, 2026
     ("cloudflare_workers_ai", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"): 0.74,
     ("cloudflare_workers_ai", "@cf/qwen/qwen2.5-coder-32b-instruct"): 0.72,

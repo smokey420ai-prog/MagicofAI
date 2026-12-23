@@ -222,6 +222,11 @@ CATALOG: list[dict] = [
      "scopes": ["search"],
      "pricing_terms": "Free: $10 credit/mo resets monthly, no card (~2,500 lite searches). Wired Dec 19, 2026 as research fallback (EXA_API_KEY).",
      "region": "global", "status": "discovered"},
+    {"provider": "brave", "display_name": "Brave Search API", "category": "research",
+     "auth_type": "api_key", "docs_url": "https://brave.com/search/api/",
+     "scopes": ["search"],
+     "pricing_terms": "No standalone free plan: Search $5/1,000 requests prepaid, $5/month credit included (~1,000 searches, resets), card required to activate. Keep prepaid amount at $0 to use only monthly credit; never top up. Verified Dec 21, 2026 (one search 200/3 results); wired as search fallback (BRAVE_SEARCH_API_KEY). Presence-only health so checks never burn credit.",
+     "region": "global", "status": "discovered"},
     {"provider": "supabase", "display_name": "Supabase", "category": "dev",
      "auth_type": "api_key", "docs_url": "https://supabase.com/docs",
      "scopes": ["database", "auth", "storage"],
@@ -279,7 +284,7 @@ CATALOG: list[dict] = [
      "region": "global", "status": "discovered"},
     {"provider": "pixabay", "display_name": "Pixabay stock media", "category": "image",
      "auth_type": "api_key", "docs_url": "https://pixabay.com/api/docs/", "scopes": ["stock_media"],
-     "pricing_terms": "Free stock photo/video/music API, commercial OK, cache 24h. Set PIXABAY_API_KEY.",
+     "pricing_terms": "Free stock photo/video/music API, commercial OK, cache 24h. Set PIXABAY_API_KEY. Dec 21, 2026 secure-entry key rejected 400 invalid/missing; do not paste until a fresh key verifies.",
      "region": "global", "status": "discovered"},
     {"provider": "geoapify", "display_name": "Geoapify maps/places", "category": "data",
      "auth_type": "api_key", "docs_url": "https://geoapify.com", "scopes": ["geocoding", "places"],
@@ -534,8 +539,10 @@ for _tid, _name, _cat, _access, _env, _lim, _caution, _docs, _wired in _KF_TOOLS
                     "region": "global", "status": "discovered"})
 
 MODEL_CATALOG_SEED: list[dict] = [
+    {"provider": "openrouter", "model": "openrouter/free", "capability": "chat", "tier": "free",
+     "status": "verified", "cost_notes": "Free auto router, DEFAULT since Dec 23, 2026 (owner-approved switch after z-ai/glm-5.3:free 429ed in health check; router answered 200 cost 0). Served model varies by upstream availability.", "context_window": None},
     {"provider": "openrouter", "model": "z-ai/glm-5.3:free", "capability": "chat", "tier": "free",
-     "status": "verified", "cost_notes": "Free :free model, 20 RPM / 50 req/day; roster read live, generation verified Dec 19, 2026 (replaces dead muse-ember slug).", "context_window": 1048576},
+     "status": "verified", "cost_notes": "Free :free model, 20 RPM / 50 req/day; roster read live, generation verified Dec 19, 2026 (replaces dead muse-ember slug). Fallback since Dec 23, 2026 after a 429 in the health check.", "context_window": 1048576},
     {"provider": "openrouter", "model": "google/gemma-4-31b-it:free", "capability": "chat", "tier": "free",
      "status": "verified", "cost_notes": "Free :free model, 20 RPM / 50 req/day; roster read live, verified Dec 10, 2026.", "context_window": 262144},
     {"provider": "nvidia-nim", "model": "nvidia/nemotron-3.5-lightning-30b-a3b", "capability": "chat", "tier": "free",

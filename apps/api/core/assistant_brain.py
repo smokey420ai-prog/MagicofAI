@@ -46,7 +46,7 @@ WIZARD_NAME = "Gody"
 FAST_PROVIDERS: tuple[str, ...] = ("gemini", "openrouter", "cloudflare_workers_ai", "pollinations")  # cloud network only
 FAST_MODELS: dict[str, str] = {
     "gemini": "gemini-3.5-flash-lite",
-    "openrouter": "z-ai/glm-5.3:free",
+    "openrouter": "openrouter/free",  # Dec 23, 2026: GLM 429ed, router is default; GLM fallback
     "cloudflare_workers_ai": "@cf/qwen/qwen2.5-coder-32b-instruct",
     "nvidia-nim": "nvidia/nemotron-3.5-lightning-30b-a3b",
     "cohere": "command-a-03-2025",

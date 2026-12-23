@@ -696,7 +696,7 @@ def test_new_free_adapters_registered():
     assert not hasattr(_providers, "GroqAdapter")
     assert _providers.OpenRouterAdapter().is_configured() is False
     assert _providers.NvidiaNimAdapter().is_configured() is False
-    assert _providers.OpenRouterAdapter().default_models["text"] == "z-ai/glm-5.3:free"
+    assert _providers.OpenRouterAdapter().default_models["text"] == "openrouter/free"  # Dec 23, 2026 owner-approved switch (GLM 429)
     assert _providers.NvidiaNimAdapter().default_models["text"] == "nvidia/nemotron-3.5-lightning-30b-a3b"
     status = {p["provider"]: p for p in _providers.provider_status()}
     assert status["openrouter"]["configured"] is False
@@ -5308,7 +5308,7 @@ def test_intelligence_gateway_cascade_and_models():
     # Reasoning tier escalates to strongest free models (live-verified).
     assert gateway._real_model_for("gemini", "draft", "reasoning") == "gemini-3.8-flash"
     assert gateway._real_model_for("openrouter", "draft", "reasoning") == \
-        "z-ai/glm-5.3:free"
+        "openrouter/free"  # Dec 23, 2026 owner-approved default; GLM fallback
     assert gateway._real_model_for("gemini", "draft", "standard") == "gemini-3.5-flash-lite"
     assert providers.get_adapter("gemini").default_models["text"] == "gemini-3.5-flash-lite"
     assert providers.get_adapter("cloudflare_workers_ai").default_models["text"] == \

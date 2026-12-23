@@ -20,7 +20,7 @@ FREE_MODELS: list[dict] = [
     {"provider": "gemini", "model": "gemini-2.5-flash-image", "capability": "image", "quality": 0.85, "note": "image"},
     # OpenRouter :free (existing key, verified Dec 19 2026 public list)
     {"provider": "openrouter", "model": "nvidia/nemotron-3-ultra-550b-a55b:free", "capability": "text", "quality": 0.60, "note": "reasoning; upstream DEGRADED Dec 20 2026 health check (400), demoted until healthy again"},
-    {"provider": "openrouter", "model": "z-ai/glm-5.3:free", "capability": "text", "quality": 0.85, "note": "default"},
+    {"provider": "openrouter", "model": "z-ai/glm-5.3:free", "capability": "text", "quality": 0.85, "note": "fallback; 429 in Dec 23 2026 health check, demoted from default"},
     {"provider": "openrouter", "model": "~z-ai/glm-latest:free", "capability": "text", "quality": 0.85, "note": "latest alias"},
     {"provider": "openrouter", "model": "prime-intellect/intellect-4:free", "capability": "text", "quality": 0.84, "note": "1M context"},
     {"provider": "openrouter", "model": "nvidia/nemotron-3.5-super-vl:free", "capability": "text", "quality": 0.83, "note": "vision-language"},
@@ -33,7 +33,7 @@ FREE_MODELS: list[dict] = [
     {"provider": "openrouter", "model": "scaledown/toolcall:free", "capability": "text", "quality": 0.72, "note": "tool calling"},
     {"provider": "openrouter", "model": "scaledown/toolcall-fast:free", "capability": "text", "quality": 0.68, "note": "tool calling fast"},
     {"provider": "openrouter", "model": "liquid/lfm-3-1.7b:free", "capability": "text", "quality": 0.55, "note": "tiny fast"},
-    {"provider": "openrouter", "model": "openrouter/free", "capability": "text", "quality": 0.70, "note": "auto free router"},
+    {"provider": "openrouter", "model": "openrouter/free", "capability": "text", "quality": 0.70, "note": "default auto free router since Dec 23 2026 (owner-approved switch after GLM 429)"},
     # Cloudflare Workers AI (existing key, free neurons/day)
     {"provider": "cloudflare_workers_ai", "model": "@cf/openai/gpt-oss-120b", "capability": "text", "quality": 0.84, "note": "reasoning"},
     {"provider": "cloudflare_workers_ai", "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "capability": "text", "quality": 0.74, "note": "default"},
@@ -163,7 +163,7 @@ QUALITY_MAP: dict[tuple[str, str], float] = {
 # Best free model per provider for a job flavour.
 REASONING_MODELS = {
     "gemini": "gemini-3.8-flash",
-    "openrouter": "z-ai/glm-5.3:free",  # nemotron upstream degraded Dec 20, 2026; glm verified via openrouter/free fallback
+    "openrouter": "openrouter/free",  # Dec 23, 2026 owner-approved: GLM default 429ed, auto router answered; GLM stays fallback
     "cloudflare_workers_ai": "@cf/openai/gpt-oss-120b",
     "siliconflow": "Qwen/Qwen3-8B",
     "kilo": "kilo-auto/free",

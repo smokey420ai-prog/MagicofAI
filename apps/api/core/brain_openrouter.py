@@ -55,12 +55,18 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
             "missing": ["OpenRouter API key (free) — add it in KeyForge."],
             "verification": "needs_setup",
         }
-    # Prefer the verified default when it is on the live roster (the
-    # alphabetical first :free model may be upstream rate-limited).
-    model = "z-ai/glm-5.3:free" if "z-ai/glm-5.3:free" in free_models else (free_models[0] if free_models else "z-ai/glm-5.3:free")
+    # Default is the openrouter/free auto router (Dec 23, 2026
+    # owner-approved switch: the previous z-ai/glm-5.3:free default
+    # returned 429 in the health check while the router answered).
+    # GLM stays the fallback when it is on the live roster.
+    model = "openrouter/free"
     # The chat call goes through the motherboard (one brain) — this core
     # module holds no provider HTTP of its own.
     result = motherboard.openrouter_chat(model, prompt)
+    if not result.get("ok") and "z-ai/glm-5.3:free" in free_models:
+        fallback = motherboard.openrouter_chat("z-ai/glm-5.3:free", prompt)
+        if fallback.get("ok"):
+            model, result = "z-ai/glm-5.3:free", fallback
     if not result.get("ok"):
         if result.get("rate_limited"):
             return {"openrouter": {**base, "status": "degraded", "model": model,
