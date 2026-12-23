@@ -1,0 +1,12 @@
+import SceneWorldsClient from "@/components/SceneWorldsClient";
+import ThreeStarsClient from "@/components/ThreeStarsClient";
+
+export const metadata = {
+  title: "100,000 Scene Worlds — Magic of AI",
+  description:
+    "50,000 movie-scene worlds + 50,000 game-scene planets on top of 50,153 app/tool planets = 150,153 planets in one open game universe. Every world: usable AI app/tool core first, original cast, quest and mini-game on top. Similar scene spirit, never copied.",
+};
+
+export default function SceneWorldsPage() {
+  return (<div className="space-y-4"><ThreeStarsClient /><SceneWorldsClient /></div>);
+}

@@ -551,6 +551,79 @@ def real_tool_charge(body: RealToolChargeBody,
             "disclosure": "Real Tools run inside Magic of AI: 1 credit per run, owner free."}
 
 
+SHIP_KINDS = {"ship_scout", "ship_cruiser", "ship_royal",
+              "ship_legend", "ship_mythic", "ship_build_own"}
+
+
+class ShipChargeBody(_BaseModel):
+    kind: str
+    ship_id: str
+    idempotency_key: str
+
+
+@router.post("/ship/charge")
+def ship_charge(body: ShipChargeBody,
+                user: m.User = Depends(get_current_user),
+                db: Session = Depends(get_db)):
+    """Buy a prebuilt ship with credits, or unlock build-your-own
+    shipyard for fewer credits (10 < cheapest prebuilt 25). Owner:
+    all 50 ships free + build free (cost 0 via credits engine).
+    Idempotent per purchase key — re-taps never double-charge.
+    Cosmetics/rooms/convenience only, no pay-to-win."""
+    _guard(db, user)
+    if body.kind not in SHIP_KINDS or not body.ship_id.strip():
+        raise HTTPException(status_code=422, detail="unknown ship kind")
+    from core import credits as _credits
+    charge = _credits.spend_idempotent(
+        db, user, body.kind, body.idempotency_key,
+        note=f"ship:{body.kind}:{body.ship_id.strip()[:80]}")
+    return {**charge, "ok": True, "kind": body.kind,
+            "ship_id": body.ship_id,
+            "disclosure": ("Ships are cosmetics/rooms/convenience, never "
+                           "pay-to-win. Owner: all ships + building free.")}
+
+
+@router.get("/three-stars/status")
+def three_stars_status(user: m.User = Depends(get_current_user),
+                       db: Session = Depends(get_db)):
+    """Three Stars progress for the signed-in user. Star of Creation
+    profit is verified from the creator commission ledger only.
+    Hidden moon locations are never exposed by this or any API."""
+    _guard(db, user)
+    from core import creator_commission as _cc
+    from core import three_stars as _ts
+    dash = _cc.dashboard(db, user)
+    profit = _ts.verify_profit(
+        dash.get("ledger") or [], creator_id=str(user.id),
+        creator_email=getattr(user, "email", "") or "")
+    creations = dash.get("creations") or []
+    return {
+        "stars": _ts.STARS,
+        "creation": {
+            "creations_registered": len(creations),
+            "published": sum(1 for c in creations
+                             if c.get("status") == "published"),
+            "profit": profit,
+            "stages": [
+                "Find the hidden moon (clues across planets/characters)",
+                "Design your own app (originality check)",
+                "Build it in Magic of AI (App Builder + studios + agents)",
+                "Publish/monetize under creator 90/10 terms",
+                "Market it (promo kit, showcase, quests)",
+                "Earn first genuine verified net profit",
+                "Advance: $100 profit, then $1,000 profit milestones",
+            ],
+        },
+        "hidden_moons": "Locations are secret by design and never "
+                        "returned by any API, search or sitemap. Clues "
+                        "live with planet characters and quest moons.",
+        "rewards": "Legendary titles, unique ship/planet cosmetics, "
+                   "avatar effects, creator spotlight, guild honors, "
+                   "secret galaxy access. Digital rewards only — no "
+                   "cash prizes without James's explicit approval.",
+    }
+
+
 @router.get("/skills")
 def tool_skills(user: m.User = Depends(get_current_user),
                 db: Session = Depends(get_db)):

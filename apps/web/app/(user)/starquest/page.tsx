@@ -2,13 +2,17 @@ import StarquestNexusClient from "@/components/StarquestNexusClient";
 import StarquestGalaxyClient from "@/components/StarquestGalaxyClient";
 import OpenUniverseClient from "@/components/OpenUniverseClient";
 import ShipBuilderClient from "@/components/ShipBuilderClient";
+import ShipFleetClient from "@/components/ShipFleetClient";
+import MoviePlanetsClient from "@/components/MoviePlanetsClient";
+import ThreeStarsClient from "@/components/ThreeStarsClient";
+import SceneWorldsClient from "@/components/SceneWorldsClient";
 
 export const metadata = {
   title: "Starquest Nexus — Center Galaxy Game World",
   description:
-    "Center galaxy game world inside Magic of AI: avatar creator, 64 game planets, 1,250-quest catalog with 184,320 completable quests, 112,000 mini-game variants, 10,240 characters with brains and voices, movie/CGI cutscene studio, open-universe avatar travel with talking avatar + companion, spaceship builder with 1.27 billion combinations, Star Circles and creator marketplace 90/10. Original Magic of AI world.",
+    "Center galaxy game world inside Magic of AI: avatar creator, 64 game planets, 1,250-quest catalog with 184,320 completable quests, 112,000 mini-game variants, 10,240 characters with brains and voices, movie/CGI cutscene studio, open-universe avatar travel with talking avatar + companion, fifty-ship fleet buyable with credits or build your own for less (owner all free), spaceship builder with 1.27 billion combinations, movie-scene custom planets with cast/quests/mini-games on top of usable AI cores, every planet carrying its own quest + mini-game moons, Star Circles and creator marketplace 90/10. Original Magic of AI world.",
 };
 
 export default function StarquestPage() {
-  return (<div className="space-y-4"><StarquestNexusClient /><OpenUniverseClient /><ShipBuilderClient /><StarquestGalaxyClient /></div>);
+  return (<div className="space-y-4"><StarquestNexusClient /><OpenUniverseClient /><ShipFleetClient /><div id="shipyard"><ShipBuilderClient /></div><ThreeStarsClient /><SceneWorldsClient /><MoviePlanetsClient /><StarquestGalaxyClient /></div>);
 }

@@ -369,3 +369,66 @@ population → 10,240 persona characters.
   stars, dock at 8 destinations (allowance recorded), fast-travel
   skip, crew aboard, docking voice line. Upgrades earned/optional
   credit cosmetics, no pay-to-win.
+
+## Recovery + Fifty Ships + Movie Planets + 150K Worlds (5:20–5:23 PM EST)
+Recovery audit: previous coordinator ended without final answer, but
+work had landed live — home verified 50,153 tools / 614 inside / 66
+skills, Starquest/Haven/Mirrorforge/owner panel/Sovereign/5,000
+roster/planet allowance per sections above. Local tree had no .git;
+deploys via GitHub push-files to smokey420ai-prog/MagicofAI main.
+- Fifty Ships `/starquest` + `/movie-planets`: 50 original prebuilt
+  ships, 5 classes × 10 (Scout 25 / Cruiser 50 / Royal 100 / Legend
+  175 / Mythic 250 credits base, tier discounts server-side), buy
+  success-only idempotent via POST /tools/ship/charge; build-your-own
+  Shipyard unlock 10 credits (lower than cheapest prebuilt 25);
+  owner all 50 free + build free. Cosmetics/rooms only, no
+  pay-to-win, no exact movie ship designs/names. Tests: 2 passed
+  (prices/build-lower, purchase idempotency, unknown never charged).
+- Movie-Scene Planets `/movie-planets`: 16 flagship custom planets
+  from generic scene archetypes (wizard school, dino park, superhero
+  city, pirate seas, desert epic, neon cyber, haunted manor, candy
+  kingdom, undersea, jungle temple, Wild West, spy lair, robot city,
+  fairy forest, space station, illusion theatre) — original names/
+  cast/quests, no film IP in UI (grep clean). Each wraps a usable
+  AI core linked FIRST; scene/cast/quest/mini-game on top.
+- Every-planet quest+mini-game ON TOP of core app/tool (James
+  clarification): PlanetQuestLayer deterministic per planet (12 quest
+  themes × 3 playable mini-game engines: reaction/memory/word, solo
+  or team avatar+companion+cast, stars/XP rewards, progress saved).
+  Directory planet sheet now shows primary core portal in 1 tap at
+  top; cast/quest/mini-game orbit below, never gate core function.
+  Coverage by construction: 50,153/50,153 planets quest+mini-game,
+  missing 0; cast 3–5 directory / 7–10 featured (prior audit).
+- 150,000-planet target reached as catalog: +50,000 movie-scene
+  worlds +50,000 game-scene planets (`/scene-worlds`), procedural
+  seed-addressable generators, mixed-radix distinctness audited
+  50,000/50,000 unique scene cores per class (20 genres × 25
+  settings/biomes × 10 eras/mechanics × 10 moods/challenges).
+  Each world: core AI app/tool first, cast 3–5, quest + mini-game
+  moons, cluster browsing/search/random, allowance counts distinct
+  planets across classes, Multiverse+owner all. Honest split:
+  50,153 app/tool planets (49,725 directory + 428 in-app) + 100,000
+  generated scene worlds (16 handcrafted movie flagships + Starquest
+  zones separate). Total 150,153 planets.
+- Whole-universe game layer: avatar+companion+ship travel (prior),
+  quest stars/XP/inventory/achievements, party play, discovery via
+  random/cluster browsing; deeper guild events/leaderboards roadmap.
+- Version v2026.12.23 Ships & 150K Worlds, SW v12. Preserved:
+  subscriptions/planet allowances/credits/packs/Stripe/keys,
+  owner all-planets free/0, credit-paid actions no owner approval,
+  owner-spend gate, creator 90/10, free/cloud, no paid tools.
+- Queued/daily: deepen generated worlds toward handcrafted density
+  per archetype, server-persisted ship garage/quest progress
+  (device-local today, labelled), guild events, 3D zones,
+  multiplayer, 16-key paste (James), Stripe Connect (James).
+- Three Stars legendary quests (5:25 PM EST): Star of Creation
+  (design→build→publish 90/10→market→first VERIFIED net profit,
+  advanced $100/epic $1,000; core/three_stars.py verify_profit:
+  only collected/paid platform sales, self-purchases/refunds/
+  chargebacks/self-reported excluded, tests pass), Star of
+  Exploration, Star of Harmony. Hidden small moons with riddle
+  locks + Keeper, locations never in API/search/sitemap, free
+  progressive hints + accessibility path, per-explorer variants/
+  seasonal rotation roadmap, digital rewards only, owner free +
+  owner-panel control. UI ThreeStarsClient on /starquest +
+  /scene-worlds; GET /tools/three-stars/status ledger-verified.

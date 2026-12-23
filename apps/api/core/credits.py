@@ -73,6 +73,11 @@ CREDIT_COSTS = {
     "tool_open_inside": 1, "tool_launch": 1, "tool_download": 1,
     "real_tool": 1, "creator_tool": 1, "workflow_plan": 2, "launch_kit": 5,
     "publish_creation": 1,
+    # Fifty Ships fleet (Dec 23, 2026): prebuilt ships by class;
+    # build-your-own shipyard unlock is LOWER than cheapest prebuilt.
+    # Owner 0 / all ships free. Cosmetics only, no pay-to-win.
+    "ship_scout": 25, "ship_cruiser": 50, "ship_royal": 100,
+    "ship_legend": 175, "ship_mythic": 250, "ship_build_own": 10,
 }
 #: Higher tiers pay fewer credits per action (more money, more you get):
 #: fraction of base cost charged. Trial = Universe rate. Owner = 0.

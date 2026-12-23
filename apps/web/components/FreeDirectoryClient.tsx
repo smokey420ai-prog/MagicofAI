@@ -19,6 +19,7 @@ import { godGet, godPost } from "@/lib/god";
 import { DIRECTORY_FREE_TOOLS, TOTAL_FREE_TOOLS_LABEL } from "@/lib/toolCatalog";
 import { PlanetVisual, seedHue } from "@/components/Worlds";
 import PlanetCast from "@/components/PlanetCast";
+import PlanetQuestLayer from "@/components/PlanetQuestLayer";
 
 interface DirTool {
   name: string; url: string; category: string; free_basis: string;
@@ -878,6 +879,29 @@ export default function FreeDirectoryClient() {
                     : "an external free tool by its maker; this planet is your launch portal to its official site"}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">{sheet.description}</p>
+                {/* CORE FIRST (James: quest/mini-game/cast sit ON TOP OF
+                    the app/tool, never bury or gate it) — primary portal
+                    reachable in 1 tap from planet entry. */}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {sheet.runs_inside && sheet.embed_url ? (
+                    <button type="button" disabled={sheetLocked}
+                      className="btn-primary min-h-[52px] flex-1 px-4 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
+                      onClick={() => { openViewer({ name: sheet.name, embed_url: sheet.embed_url!, url: sheet.url, key: newKey("open_inside") }); setSheet(null); }}>
+                      ▶ Use {sheet.name} now — open inside · 1 credit{sheetLocked ? " · 🔒 allowance" : ""}
+                    </button>
+                  ) : (
+                    <button type="button" disabled={sheetLocked || launching === sheet.url + "launch"}
+                      className="btn-primary min-h-[52px] flex-1 px-4 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
+                      onClick={() => void launchExternal(sheet, "launch")}>
+                      🚀 Use {sheet.name} now — launch official site · 1 credit ↗{sheetLocked ? " · 🔒 allowance" : ""}
+                    </button>
+                  )}
+                  <Link href={sheet.equivalent} onClick={() => setSheet(null)}
+                    className="btn-ghost inline-flex min-h-[52px] items-center px-4 text-sm font-semibold">
+                    ✨ In-app equivalent
+                  </Link>
+                </div>
+                <p className="mt-1 text-[11px] text-slate-400">Core app/tool first — cast, quest and mini-game moons orbit below as an optional bonus layer.</p>
               </div>
             </div>
             <ul aria-label="World stats"
@@ -1016,6 +1040,8 @@ export default function FreeDirectoryClient() {
                 </button>
               </div>
             </div>
+            <PlanetQuestLayer planet={sheet.name} galaxy={galaxy}
+              skills={sheet.skill_labels ?? []} coreLabel={sheet.name} />
             <div className="mt-6">
               <p className="text-sm font-bold text-white">🪐 Related planets in nearby orbit</p>
               <p className="mt-0.5 text-[11px] text-slate-400">

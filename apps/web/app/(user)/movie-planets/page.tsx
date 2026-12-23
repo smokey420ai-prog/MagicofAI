@@ -1,0 +1,13 @@
+import MoviePlanetsClient from "@/components/MoviePlanetsClient";
+import ShipFleetClient from "@/components/ShipFleetClient";
+import SceneWorldsClient from "@/components/SceneWorldsClient";
+
+export const metadata = {
+  title: "Movie-Scene Planets — Magic of AI",
+  description:
+    "Custom movie-scene planets inside Magic of AI: original worlds inspired by beloved scene archetypes, each with a usable AI app core front and center, its own character cast, scene quest and mini-game on top. Plus the Fifty Ships fleet — buy with credits or build your own for less, owner all free.",
+};
+
+export default function MoviePlanetsPage() {
+  return (<div className="space-y-4"><MoviePlanetsClient /><SceneWorldsClient /><ShipFleetClient /></div>);
+}
