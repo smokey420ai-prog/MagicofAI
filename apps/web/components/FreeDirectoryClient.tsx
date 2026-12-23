@@ -79,7 +79,7 @@ export default function FreeDirectoryClient() {
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <input className="input min-w-[200px] flex-1" value={q}
-          placeholder="Search 5,000+ free AI tools… (e.g. image upscale, voice clone, logo)"
+          placeholder="Search verified free AI tools… (e.g. image upscale, voice clone, logo)"
           aria-label="Search free AI tools directory"
           onChange={(e) => onSearch(e.target.value)} />
         <select className="input" value={category} aria-label="Category"

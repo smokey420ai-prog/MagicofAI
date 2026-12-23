@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
 
-export const metadata = { title: "Features", description: "24 studios, 154 AI makers, 5,872 free AI tools (5,471 verified external free + 401 in-app cataloged), companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
+export const metadata = { title: "Features", description: "24 studios, 154 AI makers, 9,897 free AI tools (9,496 verified external free + 401 in-app cataloged), companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
 
 const GROUPS = [
   {

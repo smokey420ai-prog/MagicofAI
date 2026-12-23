@@ -38,6 +38,7 @@ _CAT_PHRASE = {
 }
 FREE_BASIS_LABELS = {
     "fully_free_hosted": "Fully free hosted app",
+    "fully_free": "Fully free",
     "open_source": "Open source (free)",
     "free_api": "Free public API",
     "free_tier": "Free tier",
