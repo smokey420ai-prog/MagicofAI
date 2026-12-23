@@ -195,13 +195,15 @@ def search(db: Session, user: m.User, query: str, mode: str = "web",
                 "note": (f"Live {mode} results from free providers."
                          if sources else
                          f"No live {mode} source returned — not charged.")}
-    from core import brain_research
+    from core import brain_research, free_directory
+    catalog_tools = free_directory.recommend(query, limit=5)
     brief = brain_research.research_brief(db, user, expanded)
     sources = [s for s in brief.get("sources", []) if s.get("url")]
     sources = _read_top(sources[:10])
     for s in sources:
         s.setdefault("snippet", (s.get("summary") or s.get("content") or "")[:600])
-    return {**base, "engine_mode": brief.get("mode"),
+    return {**base, "catalog_tools": catalog_tools,
+            "engine_mode": brief.get("mode"),
             "confidence": brief.get("confidence"),
             "answer": brief.get("distillation", {}).get("synthesis") or "",
             "findings": brief.get("findings", []),

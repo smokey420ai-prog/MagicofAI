@@ -52,7 +52,7 @@ def surfaces_for(category: str, explicit: list[str] | None = None) -> list[str]:
 
 
 def audit() -> dict:
-    """Offline deterministic audit of all 401 free catalog entries + 84 shown free
+    """Offline deterministic audit of the in-app free catalog + 84 shown free
     tools. No network, no spending; honest counts only."""
     from . import free_ai_sweep, free_tools, provider_universe
 
@@ -79,8 +79,13 @@ def audit() -> dict:
             problems.append(f"paid/skipped entry not slot-labelled: {e['id']}")
 
     coverage = Counter(s for t in routed for s in t["connected_to"])
-    from . import search_engine
+    from . import free_directory, search_engine
+    directory = free_directory.counts()
     return {
+        "directory_total": directory["directory_total"],
+        "directory_by_source": directory["by_source"],
+        "directory_by_free_basis": directory["by_free_basis"],
+        "grand_catalog_total": catalog["count"] + directory["directory_total"],
         "search_engine": {"modes": search_engine.available_modes(),
                           "degraded_keyless_only": search_engine.degraded(),
                           "providers": search_engine.provider_status()},

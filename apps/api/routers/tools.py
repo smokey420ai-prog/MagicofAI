@@ -205,6 +205,34 @@ def free_tools_invoke(body: FreeToolInvoke,
     return result
 
 
+# --- Free AI tools directory (Dec 23, 2026: 5,000+ verified external
+# free tools; launch is external + free, no credits, honest labels) ---
+from core import free_directory as _free_directory  # noqa: E402
+
+
+@router.get("/directory")
+def free_directory_search(q: str = "", category: str = "",
+                          free_basis: str = "", source: str = "",
+                          page: int = Query(default=1, ge=1),
+                          page_size: int = Query(default=24, ge=1, le=60),
+                          user: m.User = Depends(get_current_user),
+                          db: Session = Depends(get_db)):
+    _guard(db, user)
+    return _free_directory.search(q=q, category=category,
+                                  free_basis=free_basis, source=source,
+                                  page=page, page_size=page_size)
+
+
+@router.get("/directory/meta")
+def free_directory_meta(user: m.User = Depends(get_current_user),
+                        db: Session = Depends(get_db)):
+    _guard(db, user)
+    return {**_free_directory.counts(),
+            "categories": _free_directory.categories(),
+            "free_basis_labels": _free_directory.FREE_BASIS_LABELS,
+            "source_labels": _free_directory.SOURCE_LABELS}
+
+
 # --- Creator Launch Kit (Cycle 5 new feature) ------------------------
 # QR + palette + promo-holiday timing + local NLP + CC media in one
 # pack, saved to the Universe. Free tools only, no credits.

@@ -5,6 +5,7 @@ import Logo from "@/components/Logo";
 import ShaderBackground from "@/components/ShaderBackground";
 import ShareButton from "@/components/ShareButton";
 import InstallAppButton from "@/components/InstallAppButton";
+import { TOTAL_FREE_TOOLS_LABEL } from "@/lib/toolCatalog";
 
 export const metadata = {
   alternates: { canonical: "/" },
@@ -21,7 +22,7 @@ const FEATURES = [
   { icon: "🌌", title: "Social feed", text: "Publish, like, comment and discover what the galaxy of creators is making right now." },
   { icon: "💳", title: "Five simple plans", text: "7-day free trial with 15,000 credits, then Starter $5, Creator $10, Pro $20, Studio $50 or Universe $70/month (Universe = everything included) — each with monthly free credits. All sales final, no refunds." },
   { icon: "🕸️", title: "AI Network", text: "Connected AIs, smart routing and agent collaboration — plus your own personal agents from 18 templates." },
-  { icon: "🌐", title: "401 free AI tools + AI internet search", text: "Search anything on the internet with cited sources, edit your own photos and videos in the Media Editor, and use skills distilled from 401 free cataloged AI tools — wired into the brain, honest labels, free equivalents in-app." },
+  { icon: "🌐", title: `${TOTAL_FREE_TOOLS_LABEL} free AI tools + AI internet search`, text: "Search anything on the internet with cited sources, browse 5,471 verified external free AI tools (launch free, no credits) plus 401 in-app cataloged tools wired into the brain — honest labels, free equivalents in-app." },
   { icon: "🎆", title: "New Year makers", text: "Goodbye 2026 and Welcome 2027 greeting cards and transition clips with downloads — in the makers, ready for the countdown." },
   { icon: "🐉", title: "20 backgrounds + 16 theme packs", text: "Dragon Sky, Wizard Orb, Eclipse Gold, Candy Cosmos and more galaxy backgrounds and matching theme packs — plus AI-generate your own background." },
   { icon: "🛡️", title: "Consent-gated AI", text: "Voice cloning and publishing run through consent checks and audit trails by design." },
@@ -29,7 +30,7 @@ const FEATURES = [
 
 const STATS = [
   { value: "154", label: "AI makers" },
-  { value: "401", label: "Free AI tools cataloged" },
+  { value: TOTAL_FREE_TOOLS_LABEL, label: "Free AI tools cataloged" },
   { value: "24", label: "creator studios" },
   { value: "7 days", label: "free trial" },
   { value: "$5", label: "starting price / month" },

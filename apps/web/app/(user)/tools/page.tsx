@@ -22,6 +22,7 @@ import {
 } from "@/lib/nonai";
 import LinkedInToolsClient from "@/components/LinkedInToolsClient";
 import FreeToolsClient from "@/components/FreeToolsClient";
+import FreeDirectoryClient from "@/components/FreeDirectoryClient";
 import LaunchKitClient from "@/components/LaunchKitClient";
 
 function Section({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
@@ -131,6 +132,7 @@ export default function ToolsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
+      <FreeDirectoryClient />
       <FreeToolsClient />
       <LaunchKitClient />
       <LinkedInToolsClient />
