@@ -603,3 +603,17 @@ deploys via GitHub push-files to smokey420ai-prog/MagicofAI main.
   90/10, (c) cash creator monetization 90/10. Credits in-app only,
   no cash value/withdrawal; no refunds. Tests: 3 pass (100% ship,
   90/10 app, insufficient+index).
+- Personal block semantics (6:18 PM EST): block = mutual
+  invisibility/silence ONLY — pair cannot see/hear/talk (avatar/
+  companion/ship/nameplate/emotes/chat/voice/DMs/invites/party/
+  trade/search/profile/marketplace listings/news screens), no
+  notification; NOT a kick from server/planet/instance, NOT a ban/
+  restriction on account/subscription/credits/creations, blocked
+  user remains visible/functional for everyone else. Existing
+  /v1/social/blocks storage + follow severing kept; added filtering
+  gaps: user search, followers/following, marketplace unique index
+  + buy denial; semantics note in block response; BlockManagerClient
+  in Settings (free, reversible); multiplayer copy corrected.
+  Report/moderation + host kick/revoke remain separate. Tests:
+  pair invisible both ways, third user sees both, blocked account
+  functional, listing hidden to blocker only, unblock restores.

@@ -459,7 +459,12 @@ def block_user(payload: BlockIn,
         removed = social_safety.remove_follows_both_ways(
             db, user.id, target_id)
         db.commit()
-    return {"blocked_user_ids": blocked, "follows_removed": removed}
+    return {"blocked_user_ids": blocked, "follows_removed": removed,
+            "semantics": ("Personal block only: you two can no longer see, "
+                          "hear or talk to each other. They are NOT kicked "
+                          "off any server/planet and NOT banned/restricted "
+                          "in the app or website; everyone else still sees "
+                          "them normally. No notification was sent.")}
 
 
 @router.delete("/social/blocks/{blocked_user_id}")

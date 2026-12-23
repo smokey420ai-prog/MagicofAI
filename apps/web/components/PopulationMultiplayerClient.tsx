@@ -157,7 +157,7 @@ export default function PopulationMultiplayerClient({ planet = "Starquest Nexus"
               className="btn-ghost min-h-[44px] px-3">🎙️ Party voice: {voiceOptIn ? "ON (friends/party only)" : "OFF"}</button>
             <button type="button" aria-pressed={appearOffline} onClick={() => setAppearOffline(!appearOffline)}
               className="btn-ghost min-h-[44px] px-3">🫥 Appear offline: {appearOffline ? "ON" : "OFF"}</button>
-            <button type="button" onClick={() => setChat([...chat, { who: "🛡️ Safety", text: "Report/block ready: tap any nameplate → Block, Report, or Mute. Moderation queue goes to owner panel in aggregate.", real: false }])}
+            <button type="button" onClick={() => setChat([...chat, { who: "🛡️ Safety", text: "Block = you two become invisible/silent to each other only (avatar, chat, voice, invites hidden both ways) — nobody is kicked off the planet or banned from the app; everyone else still sees them. Report is separate and goes to moderation review.", real: false }])}
               className="btn-ghost min-h-[44px] px-3">🚩 Report / block</button>
           </div>
           <p className="mt-2 text-[11px] text-slate-400">

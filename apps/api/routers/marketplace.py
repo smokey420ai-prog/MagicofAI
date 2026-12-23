@@ -24,7 +24,7 @@ import db_models as m
 from core import marketplace_delivery
 from core.deps import get_db, stripe_mock_enabled
 from core.ids import as_uuid
-from core.security import get_current_user
+from core.security import get_current_user, get_optional_user
 from schemas.marketplace import CheckoutIn, CheckoutOut, OrderOut, ProductOut
 
 router = APIRouter(tags=["marketplace"])
@@ -343,6 +343,7 @@ def unique_list(payload: UniqueListIn,
 
 @router.get("/marketplace/unique")
 def unique_index(db: Session = Depends(get_db),
+                 viewer: m.User | None = Depends(get_optional_user),
                  status_filter: str = Query(default="all", alias="status"),
                  limit: int = Query(default=100, ge=1, le=500)):
     """Universal published index feed for Starwire Prime screens:
@@ -352,6 +353,13 @@ def unique_index(db: Session = Depends(get_db),
             .filter(m.Product.status.in_(("active", "sold")))
             .order_by(m.Product.created_at.desc()).limit(limit * 2).all())
     items = [_unique_out(p) for p in rows if (p.meta or {}).get("unique")]
+    if viewer is not None:
+        # Personal block: blocked sellers' listings hidden to blocker
+        # only; completed transactions/provenance unaffected, seller
+        # remains fully visible/functional for everyone else.
+        from core.social_safety import hidden_author_ids
+        hidden = {str(x) for x in hidden_author_ids(db, viewer.id)}
+        items = [i for i in items if i.get("seller_id") not in hidden]
     if status_filter in ("active", "sold"):
         items = [i for i in items if i["status"] == status_filter]
     return {"items": items[:limit], "total": len(items[:limit]),
@@ -378,6 +386,9 @@ def unique_buy(product_id: str, payload: UniqueBuyIn,
         raise HTTPException(status_code=409,
                             detail="Already sold — this is a one-of-one original; no copies exist.")
     seller_id = meta.get("seller_id")
+    from core.social_safety import is_blocked_either as _blocked_either
+    if seller_id and _blocked_either(db, user.id, seller_id):
+        raise HTTPException(status_code=404, detail="Unique item not found")
     if str(user.id) == seller_id:
         raise HTTPException(status_code=422, detail="You cannot buy your own item (self-buy blocked).")
     if _plans.get_user_tier(db, user) == "locked":

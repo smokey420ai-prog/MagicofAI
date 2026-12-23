@@ -1,4 +1,12 @@
-"""Social safety enforcement — blocks.
+"""Social safety enforcement — personal blocks (James, Dec 23, 2026
+6:18 PM EST): block = mutual invisibility/silence ONLY. Blocker and
+blocked cannot see/hear/talk to each other (avatar/companion/ship/
+nameplate/emotes, chat/voice/quick phrases, DMs, invites, party/
+trade, search/profile, marketplace listings, news screens). Block
+does NOT kick anyone off a server/planet/instance, does NOT ban/
+suspend/restrict the blocked account, subscription, credits,
+creations or visibility to other users, and sends NO notification.
+Host kick/revoke and report/moderation are separate tools.
 
 Blocks are stored in the blocker's ``UserPreference`` JSON
 (``blocked_user_ids``, written by the /v1/social/blocks endpoints in

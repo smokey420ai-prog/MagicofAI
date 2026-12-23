@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Card from "@/components/Card";
 import BackgroundPicker from "@/components/BackgroundPicker";
+import BlockManagerClient from "@/components/BlockManagerClient";
 import {
   displayName, errorText, getAccountExport, getMe, listVoiceClones,
   updateMe, type RealUser,
@@ -155,6 +156,8 @@ export default function SettingsPage() {
           <Toggle on={prefs.sensitiveFilter} onChange={setPref("sensitiveFilter")} label="Sensitive content filter" sub="Blur flagged creations" />
         </div>
       </Card>
+
+      <BlockManagerClient />
 
       <Card title="Voice & data">
         <p className="text-sm text-slate-400">

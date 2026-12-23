@@ -15,7 +15,7 @@ import db_models as m
 
 from core.deps import get_db
 from core.ids import as_uuid
-from core.social_safety import is_blocked_either
+from core.social_safety import hidden_author_ids, is_blocked_either
 from core.security import get_current_user, get_optional_user
 from schemas.user import FollowOut, PublicUserOut, UserOut, UserProfileOut, UserUpdate
 
@@ -90,8 +90,10 @@ def list_users(
         if user.role == "owner":
             match = match | m.User.email.ilike(like)
         query = query.filter(match)
-    users = query.order_by(m.User.created_at.desc()).offset(offset).limit(limit).all()
-    return [PublicUserOut.model_validate(u) for u in users]
+    hidden = hidden_author_ids(db, user.id)
+    users = [u for u in query.order_by(m.User.created_at.desc()).all()
+             if u.id not in hidden]
+    return [PublicUserOut.model_validate(u) for u in users[offset:offset + limit]]
 
 
 @router.get("/users/{user_id}", response_model=UserProfileOut)
@@ -144,8 +146,11 @@ def unfollow(user_id: str, user: m.User = Depends(get_current_user), db: Session
 
 
 @router.get("/users/{user_id}/followers", response_model=list[PublicUserOut])
-def followers(user_id: str, db: Session = Depends(get_db), limit: int = Query(default=50, le=200)):
+def followers(user_id: str, db: Session = Depends(get_db), limit: int = Query(default=50, le=200),
+              viewer: m.User | None = Depends(get_optional_user)):
     target = _get_user_or_404(db, user_id)
+    if viewer is not None and is_blocked_either(db, viewer.id, target.id):
+        raise HTTPException(status_code=404, detail="User not found")
     rows = (
         db.query(m.User)
         .join(m.Follow, m.Follow.follower_id == m.User.id)
@@ -154,12 +159,16 @@ def followers(user_id: str, db: Session = Depends(get_db), limit: int = Query(de
         .limit(limit)
         .all()
     )
-    return [PublicUserOut.model_validate(u) for u in rows]
+    hidden = hidden_author_ids(db, viewer.id) if viewer else set()
+    return [PublicUserOut.model_validate(u) for u in rows if u.id not in hidden]
 
 
 @router.get("/users/{user_id}/following", response_model=list[PublicUserOut])
-def following(user_id: str, db: Session = Depends(get_db), limit: int = Query(default=50, le=200)):
+def following(user_id: str, db: Session = Depends(get_db), limit: int = Query(default=50, le=200),
+              viewer: m.User | None = Depends(get_optional_user)):
     target = _get_user_or_404(db, user_id)
+    if viewer is not None and is_blocked_either(db, viewer.id, target.id):
+        raise HTTPException(status_code=404, detail="User not found")
     rows = (
         db.query(m.User)
         .join(m.Follow, m.Follow.following_id == m.User.id)
@@ -168,4 +177,5 @@ def following(user_id: str, db: Session = Depends(get_db), limit: int = Query(de
         .limit(limit)
         .all()
     )
-    return [PublicUserOut.model_validate(u) for u in rows]
+    hidden = hidden_author_ids(db, viewer.id) if viewer else set()
+    return [PublicUserOut.model_validate(u) for u in rows if u.id not in hidden]
