@@ -23,7 +23,11 @@ def test_no_fake_modes_without_provider(monkeypatch):
 
 def test_news_keyless_real_rows_deduped(monkeypatch):
     monkeypatch.setattr(se, "_configured", lambda env: False)
-    from core import free_tools
+    from core import free_providers, free_tools, serper_search
+    # Hermetic: _mode_rows checks these directly — a real local key
+    # must not turn this keyless test into a live provider call.
+    monkeypatch.setattr(serper_search, "serper_configured", lambda: False)
+    monkeypatch.setattr(free_providers, "brave_configured", lambda: False)
     monkeypatch.setattr(free_tools, "hackernews_search", lambda q, max_results=5: [
         {"title":"A","url":"https://example.com/a","summary":"s","source":"hackernews"},
         {"title":"A dup","url":"https://example.com/a/","summary":"s","source":"hackernews"},

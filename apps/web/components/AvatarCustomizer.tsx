@@ -304,7 +304,7 @@ export default function AvatarCustomizer({
               {canCloneVoice ? (
                 <>
                   <p className="mt-1 text-xs text-slate-400">
-                    Voice cloning is a stub until an ElevenLabs key is connected — no audio is uploaded or cloned in this build.
+                    Voice cloning is not connected yet — it activates when a cloning lane is connected — no audio is uploaded or cloned in this build.
                   </p>
                   <label className="mt-3 flex items-center gap-2 text-sm text-slate-200">
                     <input

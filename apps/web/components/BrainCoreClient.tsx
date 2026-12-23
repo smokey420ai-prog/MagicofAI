@@ -2180,8 +2180,8 @@ function TaskCoreExtras({ d }: { d: BrainTaskDetail }) {
             </p>
           ) : (
             <p className="mt-1 text-xs text-slate-500">
-              Stripe-only checkout — $5 Starter / $10 Creator, 7-day free trial with full
-              Creator access. Nothing here is a fake charge or receipt.
+              Stripe-only checkout — six tiers $5–$100 (Multiverse highest), 7-day free
+              trial = Universe everything. Nothing here is a fake charge or receipt.
             </p>
           )}
           <div className="mt-2 rounded-lg bg-black/30 p-3 text-sm text-slate-300">

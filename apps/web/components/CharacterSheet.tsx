@@ -77,7 +77,7 @@ export default function CharacterSheet({ character }: { character: CharacterItem
           <p className="mt-3 text-xs text-slate-400">
             Style preset: <span className="text-violet-300">{character.style_preset}</span> · Voice:{" "}
             <span className="text-cyan-300">{character.appearance?.voice.preset ?? "—"}</span>
-            {character.appearance?.voice.clone_requested ? " · voice clone requested (stub — needs ElevenLabs key)" : ""}
+            {character.appearance?.voice.clone_requested ? " · voice clone requested (not connected yet — needs a voice-cloning lane)" : ""}
           </p>
         </div>
       </section>

@@ -84,7 +84,18 @@ Bugs found + fixed this cycle:
 3. **Trademark wording in visible UI**: honest-lane copy said
    "Sora-grade" — now "photoreal cinematic". Suno/Sora/Okudu appear
    only in code comments/research docs, not UI.
-4. Sign-in what's-new + version marker updated (SW
+4. Stale money copy: Universe/Creator "highest caps" (Multiverse is
+   highest now), owner Brain Core "$5/$10, trial = Creator" (now six
+   tiers $5–$100, trial = Universe), pricing grammar, user-facing
+   "stub" → "not connected yet" wording.
+5. Non-hermetic search test burned real provider quota (keyless test
+   bypassed mocks via serper/brave configured checks) — test now
+   monkeypatches both; product behavior was correct. Search suite
+   4 passed after fix. Independent QA pass also verified: pricing/
+   packs/counts arithmetic, 170 internal link targets 0 broken,
+   studio credit badges match backend costs, 9 anon financial/owner
+   endpoints 401, plans API all live.
+6. Sign-in what's-new + version marker updated (SW
    `v7-2026-12-23-workbench`, label "v2026.12.23 Workbench ·
    23,068 tools"); /update rescue intact.
 Verification: typecheck clean; production build passes (/workbench
