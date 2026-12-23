@@ -37,7 +37,7 @@ def test_catalog_shape_and_bounds():
     assert len(keyless) >= 10 and all(r["configured"] for r in keyless)
     assert all(r["connected_to"] for r in keyless)
     never = {r["id"] for r in rows if not r["routed"]}
-    assert {"open_meteo", "modelscope", "chutes"} <= never
+    assert {"open_meteo", "modelscope"} <= never and "chutes" not in {r["id"] for r in rows}  # paid/rejected removed Dec 23 2026
     banned = ("groq", "sambanova", "nvidia", "pexels", "freesound", "deepl")
     assert not any(b in r["id"] for r in rows for b in banned)
 

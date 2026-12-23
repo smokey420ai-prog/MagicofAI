@@ -458,17 +458,131 @@ _ROWS_WAVE4 = [
     ('google_ai_edge_gallery', 'Google AI Edge Gallery', 'model', 'catalog_only_no_api', '', 'on-device model gallery; cloud-only rule stands, free model catalog in-app'),
 ]
 
+# Wave 5 — James's Dec 23, 2026 list (92 names; paid-only names
+# skipped entirely per James Dec 23 'skip the pay ones' (Stable Audio
+# 2.5, Grok Code Fast 1, Claude for Chrome, Neo Norton, Grok companion,
+# MirageLSD Decart, Midjourney Video); CapCut, Kimi K2,
+# Qwen-TTS, AI Calendar ClickUp, Notion Business and image generator
+# n8n already cataloged/slotted, so 79 new free entries).
+# cataloging is NOT integration, paid/catalog/unverified never routed,
+# free in-app equivalent per entry, no new keys queued in this wave.
+_ROWS_WAVE5 = [
+    ('ai_quests_google', 'AI Quests (Google)', 'learning', 'catalog_only_no_api', '', 'Google learning surface, no public API for our app; study/flashcard makers + Universe Library in-app'),
+    ('seedream_4_0', 'Seedream 4.0', 'image', 'model_catalog', '', 'ByteDance image model (4.5 already cataloged wave 3); no free route proven, catalog only, image makers meanwhile'),
+    ('genkit_google', 'Genkit (Google)', 'coding', 'open_source_catalog', '', 'documented open-source AI app framework; not installed/run in cloud app, license/host check before use, coding agents in-app'),
+    ('lipsync_video', 'lipsync.video', 'video', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup, consent-only faces/voices, avatar/video makers in-app meanwhile'),
+    ('refont_ai', 'Refont AI', 'design_slides', 'unverified_name', '', 'font-identification name as given; design makers + typography skills in-app meanwhile, no font files copied'),
+    ('tat_ink', 'Tat Ink', 'image', 'unverified_name', '', 'tattoo-design name as given; image/character makers in-app meanwhile, design ideas only, not tattooing/medical advice'),
+    ('nerdytips', 'NerdyTips', 'utility_tool', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup'),
+    ('perch_2_0', 'Perch 2.0', 'model', 'model_catalog', '', 'audio/bioacoustics model name as given; no wired free lane proven, catalog only, voice/audio skills in-app meanwhile'),
+    ('fastvlm_apple', 'FastVLM (Apple)', 'model', 'open_source_catalog', '', 'Apple vision-language research model; not installed/run in cloud app (cloud-only rule), license/host check before use, vision skills over free lanes meanwhile'),
+    ('waver_1_0', 'Waver 1.0', 'video', 'model_catalog', '', 'video model name as given; no free hosted route proven, catalog only, video studio meanwhile'),
+    ('hermes_4', 'Hermes 4', 'model', 'model_catalog', '', 'Nous Hermes model family (Hermes Agent cataloged wave 2 separately); served only if a wired free lane offers it'),
+    ('hunyuan_video_foley', 'HunyuanVideo-Foley', 'video', 'model_catalog', '', 'video-sound model name as given; no free hosted route proven, catalog only, voice/music studios meanwhile'),
+    ('vibevoice_1_5b_microsoft', 'VibeVoice 1.5B (Microsoft)', 'voice_audio', 'open_source_catalog', '', 'documented open-source voice model; not installed/run in cloud app, license/host check before use, consent for voices, voice studio meanwhile'),
+    ('nano_banana_gemini', 'Nano Banana (Gemini image)', 'image', 'model_catalog', '', 'Gemini image-model nickname as given; Gemini provider wired, this exact image model only if the wired lane serves it within free quota, image makers meanwhile'),
+    ('guided_learning_gemini', 'Guided Learning (Gemini)', 'learning', 'catalog_only_no_api', '', 'Gemini consumer learning surface, no public API; study/flashcard/lesson makers in-app, Gemini provider wired separately'),
+    ('mirage_2', 'Mirage 2', 'world_model', 'unverified_name', '', 'world-model name as given; may overlap Mirage (Dynamics Lab) below, identify before any use, world-builder makers in-app, persistent worlds labeled gap'),
+    ('magic_cue', 'Magic Cue', 'productivity', 'catalog_only_no_api', '', 'Google on-device assistant surface, no public API; cloud-only rule stands, no personal-data access claimed, planning/memory surfaces owner-controlled in-app'),
+    ('deepseek_v3_1', 'DeepSeek V3.1', 'model', 'model_catalog', '', 'official API needs balance; served only via wired free lanes that offer it (V3.2 cataloged wave 4)'),
+    ('canary_1b_v2', 'Canary-1B-v2 (NVIDIA)', 'voice_audio', 'owner_skipped', '', 'James skipped NVIDIA Dec 19 2026 (use something different); never routed/re-offered, STT wired via AssemblyAI/Speechmatics/Soniox'),
+    ('qwen_image_edit', 'Qwen Image Edit', 'image', 'model_catalog', '', 'Qwen image-editing model; served only if a wired free lane offers it, Media Editor + image makers meanwhile'),
+    ('huhu_ai', 'Huhu AI', 'utility_tool', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup'),
+    ('open_lovable', 'Open Lovable', 'coding', 'open_source_catalog', '', "documented open-source app-builder project; not installed/run in cloud app, license/host check before use, Lovable itself stays in James's key queue, app-builder makers in-app"),
+    ('ezremove_ai', 'EZRemove AI', 'image', 'unverified_name', '', 'background/object-removal name as given; own/licensed media only, Media Editor + background skills in-app meanwhile'),
+    ('hunyuan_gamecraft', 'Hunyuan GameCraft', 'gaming', 'model_catalog', '', 'game-generation model name as given; no free hosted route proven, catalog only, game/story/world makers in-app'),
+    ('kittentts_web', 'KittenTTS (web, as given: wab)', 'voice_audio', 'open_source_catalog', '', 'small open TTS family documented; not installed/run in cloud app, license/host check before use, voice studio meanwhile'),
+    ('yan_ai', 'Yan AI', 'utility_tool', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup'),
+    ('stableavatar', 'StableAvatar', 'avatar_companion', 'model_catalog', '', 'talking-avatar research model name as given; no free hosted route proven, consent-only faces/voices, 3D companions/avatar makers in-app'),
+    ('matrix_game_2_0', 'Matrix-Game 2.0', 'gaming', 'model_catalog', '', 'interactive world/game model name as given; no free hosted route proven, catalog only, game/world makers in-app'),
+    ('ai_video_generator_generic', 'AI Video Generator', 'video', 'catalog_only_no_api', '', 'generic capability, not a provider; video studio + storyboard/ads makers in-app, persistent rendering labeled paid gap'),
+    ('pixnova_ai', 'Pixnova AI', 'image', 'unverified_name', '', 'name as given Dec 23 2026; image makers on free lanes in-app meanwhile, consent-only faces'),
+    ('genie_3_google', 'Genie 3 (Google DeepMind)', 'world_model', 'catalog_only_no_api', '', 'world-model research, no public API (Genie 4 + Project Genie already cataloged); world-builder/storyboard makers in-app, persistent worlds labeled gap'),
+    ('ai_hairstyle', 'AI Hairstyle', 'image', 'catalog_only_no_api', '', 'generic capability, not a provider; own-photo hairstyle/avatar styling skills in-app, consent-only'),
+    ('open_models_openai', 'Open Models (OpenAI)', 'model', 'model_catalog', '', 'OpenAI open-weights model family as given; served only if a wired free lane offers the exact model, OpenAI API paid slot already cataloged separately'),
+    ('qwen_image', 'Qwen Image', 'image', 'model_catalog', '', 'Qwen image model; served only if a wired free lane offers it, image makers meanwhile'),
+    ('hunyuan_world_1_0', 'Hunyuan World 1.0', 'world_model', 'model_catalog', '', 'world-model name as given; no free hosted route proven, catalog only, world-builder makers in-app'),
+    ('producer_ai', 'Producer.ai', 'music', 'catalog_only_no_api', '', 'consumer music surface, no public API verified; Music Studio generated WAV in-app, no singing claimed'),
+    ('memories_ai', 'Memories.ai', 'productivity', 'unverified_name', '', 'memory name as given; no personal-data import claimed, owner-controlled brain memory + my-memory in-app meanwhile'),
+    ('glm_4_5_zai', 'GLM-4.5 (Z.ai)', 'model', 'model_catalog', '', 'GLM model; Z.ai free Flash lane wired, this exact version only if that lane serves it (GLM-4.6/4.7 Flash cataloged earlier)'),
+    ('aristotle_x1_verify', 'Aristotle X1 Verify (as given)', 'math', 'unverified_name', '', 'math-verification name as given; step-by-step math + exact calculator checks in-app, proof correctness never guaranteed'),
+    ('free_subtitles_generator', 'Free Subtitles Generator', 'meeting', 'catalog_only_no_api', '', 'generic capability, not a provider; transcription makers wired via AssemblyAI/Speechmatics/Soniox for own/licensed media subtitles'),
+    ('chatgpt_study_mode', 'ChatGPT Study Mode', 'learning', 'catalog_only_no_api', '', 'OpenAI consumer study surface, no public API; ChatGPT paid slot already cataloged, study/flashcard makers in-app, never claim connected'),
+    ('decopy_ai', 'Decopy AI', 'image', 'unverified_name', '', "name as given; own/licensed media only, never remove others' watermarks or rights marks, Media Editor in-app meanwhile"),
+    ('wan_2_2', 'Wan 2.2', 'video', 'model_catalog', '', 'video model (Wan 2.2 Animate + Wan 2.5 cataloged wave 4); no free hosted route proven, catalog only, video studio meanwhile'),
+    ('remaker_background_remover', 'Remaker Background Remover', 'image', 'unverified_name', '', 'background-removal name as given; own/licensed media only, Media Editor + background skills in-app meanwhile'),
+    ('aeneas_deepmind', 'Aeneas (Google DeepMind)', 'learning', 'catalog_only_no_api', '', 'DeepMind research surface, no public API; document/history reading + RAG skills in-app meanwhile'),
+    ('opal_google', 'Opal (Google)', 'automation', 'catalog_only_no_api', '', 'Google Labs mini-app builder surface, no public API; app-builder/agent makers in-app, publishing approval-gated'),
+    ('talkit', 'Talkit', 'voice_audio', 'unverified_name', '', 'voice/chat name as given; voice studio + talk-to-talk in-app meanwhile, consent for voices'),
+    ('exists_ai', 'Exists AI', 'utility_tool', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup, 3D/game makers in-app meanwhile'),
+    ('qwen3_coder', 'Qwen3-Coder', 'coding', 'model_catalog', '', 'Qwen coding model; served only if a wired free lane offers it, coding agents in-app meanwhile'),
+    ('ai_make_song', 'AI Make Song', 'music', 'catalog_only_no_api', '', 'generic capability, not a provider; Music Studio generated WAV in-app, no singing claimed'),
+    ('tar_bytedance', 'TAR (ByteDance, as given)', 'model', 'unverified_name', '', 'name as given Dec 23 2026; identify exact model before any use, catalog only'),
+    ('kiro_ai', 'Kiro AI', 'coding', 'catalog_only_no_api', '', 'AI IDE surface, no inference API to call; coding agents over free lanes in-app'),
+    ('video_face_swap_arting', 'Video Face Swap (Arting)', 'face_swap', 'unverified_name', '', 'face-swap name as given; consent-only avatar/video makers in-app, no impersonation'),
+    ('bioemu_microsoft', 'BioEmu (Microsoft)', 'utility_tool', 'catalog_only_no_api', '', 'Microsoft protein-research surface, no public API; no medical/drug claims, catalog only'),
+    ('tidio_copilot', 'Tidio Copilot', 'business', 'catalog_only_no_api', '', 'customer-support copilot surface, no public API claimed; support/promo draft skills approval-gated in-app, no customer messages sent'),
+    ('blackrock_ai_labs', 'BlackRock AI Labs (as given)', 'business', 'unverified_name', '', 'name as given Dec 23 2026; identify before any use, no investment advice or trading claims, crypto paper-only in-app'),
+    ('mirage_dynamics_lab', 'Mirage (Dynamics Lab)', 'world_model', 'catalog_only_no_api', '', 'world-model surface, no public API verified; world-builder/storyboard makers in-app, persistent worlds labeled gap'),
+    ('thinksound', 'ThinkSound', 'music', 'model_catalog', '', 'audio-generation model name as given; no free hosted route proven, catalog only, Music/voice studios meanwhile'),
+    ('gemini_cli', 'Gemini CLI', 'coding', 'open_source_catalog', '', 'documented open-source CLI; not installed/run in cloud app, Gemini provider wired separately, keys never in chat, coding agents in-app'),
+    ('ai_pdf_reader', 'AI PDF Reader', 'document_pdf', 'catalog_only_no_api', '', 'generic capability, not a provider; document makers + Universe Library read/summarize skills in-app'),
+    ('orchids_ai', 'Orchids AI', 'coding', 'catalog_only_no_api', '', 'AI app-builder surface, no public API verified; app-builder makers in-app, publishing approval-gated'),
+    ('ai_text_summarize', 'AI Text Summarize', 'writing', 'catalog_only_no_api', '', 'generic capability, not a provider; summarize skills in Gody/writing makers over free lanes in-app'),
+    ('ai_chatting', 'AI Chatting', 'llm_chat', 'catalog_only_no_api', '', 'generic capability, not a provider; Gody chat + brain runtime over wired free lanes in-app'),
+    ('wizgenerator', 'WizGenerator', 'utility_tool', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup, maker suite in-app meanwhile'),
+    ('cluely', 'Cluely', 'meeting', 'catalog_only_no_api', '', 'meeting-overlay assistant surface, no public API; consent-based transcription + meeting summaries in-app only, no covert recording or exam/interview cheating use'),
+    ('hunyuan_a13b', 'Hunyuan-A13B', 'model', 'model_catalog', '', 'Hunyuan model; served only if a wired free lane offers it, free lanes meanwhile'),
+    ('gemma_3n', 'Gemma 3n', 'model', 'model_catalog', '', 'Google open-weights on-device model family; cloud-only rule stands, served only via a wired free lane that offers it'),
+    ('doppl_google', 'Doppl (Google)', 'image', 'catalog_only_no_api', '', 'Google Labs virtual try-on surface, no public API; own-photo consent-only styling/avatar makers in-app'),
+    ('video_background_remover', 'Video Background Remover', 'media_editing', 'catalog_only_no_api', '', 'generic capability, not a provider; own/licensed media only, Media Editor + video studio skills in-app, honest browser limits'),
+    ('ai_agent_minimax', 'AI Agent (MiniMax)', 'automation', 'model_catalog', '', 'MiniMax agent surface; MiniMax trial cataloged separately in free_ai_sweep, agent route not proven free, agent workforce in-app meanwhile'),
+    ('sparc3d', 'Sparc3D', 'three_d', 'model_catalog', '', '3D-generation model name as given; no free hosted route proven, catalog only, image-to-3D/character makers in-app, rigging labeled gap'),
+    ('hatch_ai', 'Hatch (as given)', 'utility_tool', 'unverified_name', '', 'ambiguous name as given Dec 23 2026; identify before any signup'),
+    ('song_generation_tencent', 'Song Generation (Tencent, as given: tencen)', 'music', 'model_catalog', '', 'Tencent song-generation model name as given; no free hosted route proven, catalog only, Music Studio generated WAV meanwhile'),
+    ('minimax_m1', 'MiniMax M1', 'model', 'model_catalog', '', 'MiniMax model (M2/M2.1 cataloged earlier); trial cataloged separately, M1 not proven free, catalog only'),
+    ('proactive_ai', 'Proactive AI', 'productivity', 'catalog_only_no_api', '', 'generic capability, not a provider; planning/reminder/agent skills in-app with approval gates, no autonomous consequential actions'),
+    ('things_ai', 'Things AI', 'utility_tool', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup'),
+    ('seedance_1_0', 'Seedance 1.0', 'video', 'model_catalog', '', 'ByteDance video model (Seedance 1.5 Pro cataloged wave 3); no free route proven, catalog only, video studio meanwhile'),
+    ('genspark_ai_browser', 'Genspark AI Browser', 'browser_agent', 'catalog_only_no_api', '', 'AI browser/agent surface, no public API claimed; AI internet search with citations + approval-gated browser planning in-app'),
+    ('article_summarize_ai', 'Article Summarize AI', 'writing', 'catalog_only_no_api', '', 'generic capability, not a provider; article summary skills with source links in-app, respect publisher rights/paywalls'),
+]
+
 # Key queue: James's prior six first (Dec 21 ~1:57 AM EST), then this
 # list's api_key_pending entries in his order. Paid/catalog entries are
 # never queued for signup.
 PRIOR_QUEUE = ["Monday.com", "HubSpot", "Wrike", "GoDaddy", "Lovable", "Krisp"]
+
+# Dec 23, 2026 (James: "skip the pay ones and take the pay ones off
+# my app and website"): paid-only entries are removed from the
+# user-facing catalog/counts. Rows stay in this file only as an
+# internal do-not-paste/do-not-route registry; entries() never
+# returns them. Free/freemium-$0, open-source, model-via-free-lane,
+# generic-capability and genuinely-free key-pending entries stay.
+PAID_REMOVED_IDS = {
+    # paid-provider model rows (only route requires payment)
+    "mistral_large_4", "mistral_medium_3_5", "mistral_small4",
+    "devstral_2_mistral", "stable_audio3", "grok_4_20", "grok_4_1",
+    "gpt_5_3_codex",
+    # paid-only consumer surfaces
+    "replika_pro", "adobe_acrobat_student", "grok_build",
+}
+
+def paid_removed_ids() -> set:
+    rows = _ROWS + _ROWS_WAVE2 + _ROWS_WAVE3 + _ROWS_WAVE4 + _ROWS_WAVE5
+    return {r[0] for r in rows if _is_paid_removed(r)}
+
+def _is_paid_removed(row) -> bool:
+    return row[3] == "paid_api_slot" or row[0] in PAID_REMOVED_IDS
 
 def entries():
     out = []
     rows = [(r, "james_list_dec21_2026") for r in _ROWS] + \
            [(r, "james_list_dec21_2026_wave2") for r in _ROWS_WAVE2] + \
            [(r, "james_list_dec22_2026_wave3") for r in _ROWS_WAVE3] + \
-           [(r, "james_list_dec22_2026_wave4") for r in _ROWS_WAVE4]
+           [(r, "james_list_dec22_2026_wave4") for r in _ROWS_WAVE4] + \
+           [(r, "james_list_dec23_2026_wave5") for r in _ROWS_WAVE5]
+    rows = [(r, src) for r, src in rows if not _is_paid_removed(r)]
     for i, ((pid, name, cat, status, slot, terms), source) in enumerate(rows):
         equivalent = EQUIVALENTS.get(cat, EQUIVALENTS["utility_tool"])
         out.append({
@@ -491,12 +605,19 @@ def key_queue():
 
 def counts():
     from collections import Counter
-    es = entries()
+    es = entries()  # public, paid-removed (Dec 23, 2026)
+    def wave(src):
+        w = [e for e in es if e["source"] == src]
+        return len(w), dict(Counter(e["status"] for e in w))
+    w2, w2s = wave("james_list_dec21_2026_wave2")
+    w3, w3s = wave("james_list_dec22_2026_wave3")
+    w4, w4s = wave("james_list_dec22_2026_wave4")
+    w5, w5s = wave("james_list_dec23_2026_wave5")
     return {"count": len(es), "by_status": dict(Counter(e["status"] for e in es)),
             "by_category": dict(Counter(e["category"] for e in es)),
-            "wave1_count": len(_ROWS), "wave2_count": len(_ROWS_WAVE2),
-            "wave2_by_status": dict(Counter(r[3] for r in _ROWS_WAVE2)),
-            "wave3_count": len(_ROWS_WAVE3),
-            "wave3_by_status": dict(Counter(r[3] for r in _ROWS_WAVE3)),
-            "wave4_count": len(_ROWS_WAVE4),
-            "wave4_by_status": dict(Counter(r[3] for r in _ROWS_WAVE4))}
+            "wave1_count": wave("james_list_dec21_2026")[0],
+            "wave2_count": w2, "wave2_by_status": w2s,
+            "wave3_count": w3, "wave3_by_status": w3s,
+            "wave4_count": w4, "wave4_by_status": w4s,
+            "wave5_count": w5, "wave5_by_status": w5s,
+            "paid_removed": "paid-only entries removed Dec 23 2026 per James; internal registry only, never user-facing"}

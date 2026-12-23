@@ -494,7 +494,7 @@ def approve_low_risk_approvals(
 
 @router.get("/tool-wiring/audit")
 def owner_tool_wiring_audit(owner: m.User = Depends(require_owner)):
-    """Dec 22, 2026: every tool wired/tested audit (387 catalog,
+    """Dec 22, 2026: every tool wired/tested audit (428 catalog,
     74 routed adapters, surface coverage). Owner-only, offline."""
     from core import tool_wiring
     return tool_wiring.audit()

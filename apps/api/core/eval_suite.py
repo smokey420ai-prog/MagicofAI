@@ -64,14 +64,14 @@ def run_eval_suite(db=None) -> dict:
     try:
         from core import tool_wiring as _tw
         _a = _tw.audit()
-        check("tool_wiring_387", _a["ok"] and _a["catalog_total"] >= 387
+        check("tool_wiring_428", _a["ok"] and _a["catalog_total"] >= 428
               and _a["routed_tools"] >= 74
               and _a["surface_coverage"]["makers"] == _a["routed_tools"]
               and _a["surface_coverage"]["brain"] == _a["routed_tools"],
               f"{_a['catalog_total']} catalog, {_a['routed_tools']} routed, "
               f"coverage {_a['surface_coverage']}")
     except Exception as exc:  # noqa: BLE001
-        check("tool_wiring_387", False, str(exc)[:120])
+        check("tool_wiring_428", False, str(exc)[:120])
 
     try:
         from core import owner_evolution as _oe

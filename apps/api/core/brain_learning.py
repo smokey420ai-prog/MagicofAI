@@ -90,6 +90,7 @@ LEARN_SOURCES = (
     # models, face/avatar, career and editor tools — same briefs.
     "provider_universe_dec22_wave3",
     "provider_universe_dec22_wave4",
+    "provider_universe_dec23_wave5",
     "web", "user", "eval",
 )
 
@@ -154,6 +155,7 @@ PROVIDER_SKILLS = {
     "provider_universe_dec21_wave2": ("documented capabilities of wave2 cataloged models tools and free in-app equivalents humanize transcribe face world 3d messaging editing", "howto"),
     "provider_universe_dec22_wave3": ("documented capabilities of wave3 cataloged models tools and free in-app equivalents image video voice coding face avatar career photo vector interview resume", "howto"),
     "provider_universe_dec22_wave4": ("documented capabilities of wave4 cataloged models tools and free in-app equivalents tax search media editor photo video background grammar dubbing landing page game world", "howto"),
+    "provider_universe_dec23_wave5": ("documented capabilities of wave5 cataloged models tools and free in-app equivalents audio image video voice coding world game avatar subtitles pdf summarize hairstyle background remover song companion browser study", "howto"),
 }
 _KEYFORGE_ALIASES = {"gemini": "google_ai", "cloudflare": "cloudflare_workers_ai",
                      "youcom": "youcom", "zai": "zai", "gonka": "gonka"}

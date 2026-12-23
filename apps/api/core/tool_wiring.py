@@ -52,7 +52,7 @@ def surfaces_for(category: str, explicit: list[str] | None = None) -> list[str]:
 
 
 def audit() -> dict:
-    """Offline deterministic audit of all 387 catalog entries + 87 free
+    """Offline deterministic audit of all 428 free catalog entries + 84 shown free
     tools. No network, no spending; honest counts only."""
     from . import free_ai_sweep, free_tools, provider_universe
 

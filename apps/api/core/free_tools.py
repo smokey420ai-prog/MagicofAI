@@ -368,6 +368,8 @@ def tool_min_tier(tool_id: str) -> str | None:
 def catalog(user_tier: str | None = None) -> list[dict]:
     out = []
     for entry in TOOLS:
+        if entry[3] == "rejected":
+            continue  # Dec 23, 2026: not-free/rejected off user surfaces; invoke() still refuses
         tid, name, cat, access, env, limits, caution, docs, wired = entry
         configured = access == "keyless" or bool(env and env_or_setting(env))
         min_tier = min_tier_for(entry)

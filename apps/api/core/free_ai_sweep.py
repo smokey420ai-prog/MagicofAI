@@ -120,10 +120,20 @@ def _catalog():
 CATALOG=_catalog()
 SLOTS=sorted({r[5] for r in _ROWS if r[5]})
 
+def _all_entries():
+    """Internal registry incl. paid/retired rows (refusal + do-not-paste
+    only). Never returned to users — see catalog()."""
+    from core import provider_universe as pu
+    base=_catalog(); seen={c["id"] for c in base}
+    return base+[e for e in pu.entries() if e["id"] not in seen]
+
 def catalog():
     from collections import Counter
     from core import provider_universe as pu
-    base=_catalog(); seen={c["id"] for c in base}
+    # Dec 23, 2026 (James: take the pay ones off): paid_no_free and
+    # retired rows are removed from the user-facing catalog/count.
+    base=[c for c in _catalog() if c["free_kind"] not in ("paid_no_free","retired")]
+    seen={c["id"] for c in base}
     universe=[e for e in pu.entries() if e["id"] not in seen]
     CATALOG=base+universe
     return {"entries":CATALOG,"count":len(CATALOG),
@@ -132,12 +142,16 @@ def catalog():
       "configured":[c["id"] for c in CATALOG if c["configured"]],
       "excluded_paid":["SAP Joule/Business AI production (enterprise paid)","n8n Cloud paid plans (trial only)","Groq/SambaNova/NVIDIA/Pexels/Freesound/DeepL (owner direction)"],
       "provider_universe":pu.counts(),"key_queue":pu.key_queue(),
-      "honest":"Free means free tier/trial credits/self-host/sandbox as labeled — trial credits run out and are fallback-only. Dec 21 2026 provider universe: cataloging is NOT integration; paid_api_slot never routed, catalog_only_no_api has no API to call (free equivalent in-app), api_key_pending queued after Monday/HubSpot/Wrike/GoDaddy/Lovable/Krisp. Nothing signed up or bought; keys go in Vercel env by James, never chat. Verify commercial terms at signup."}
+      "honest":"Paid-only tools removed Dec 23 2026 per James (free-only catalog). Free means free tier/trial credits/self-host/sandbox as labeled — trial credits run out and are fallback-only. Dec 21 2026 provider universe: cataloging is NOT integration; paid_api_slot never routed, catalog_only_no_api has no API to call (free equivalent in-app), api_key_pending queued after Monday/HubSpot/Wrike/GoDaddy/Lovable/Krisp. Nothing signed up or bought; keys go in Vercel env by James, never chat. Verify commercial terms at signup."}
 
 def chat(provider_id, model, prompt, max_tokens=512):
     """OpenAI-compatible adapter; honest not_configured without key."""
-    e=next((c for c in catalog()["entries"] if c["id"]==provider_id),None)
-    if not e: return {"ok":False,"state":"unknown_provider"}
+    e=next((c for c in _all_entries() if c["id"]==provider_id),None)
+    if not e:
+        from core import provider_universe as pu
+        if provider_id in pu.paid_removed_ids():
+            return {"ok":False,"state":"paid_removed","detail":"Paid-only tool removed Dec 23 2026 per James; never routed.","free_equivalent":"Free in-app equivalent via makers/Gody/brain over wired free lanes"}
+        return {"ok":False,"state":"unknown_provider"}
     if e["free_kind"]=="retired": return {"ok":False,"state":"retired","detail":"Provider retired; do not paste a key or route traffic."}
     if e["free_kind"]=="paid_no_free": return {"ok":False,"state":"paid_no_free","detail":"No free route (verified Dec 20, 2026); slot only, never routed, do not paste/top up."}
     if e["free_kind"] in ("paid_api_slot","catalog_only_no_api","unverified_name","owner_skipped","model_catalog","already_cataloged","open_source_catalog"):
