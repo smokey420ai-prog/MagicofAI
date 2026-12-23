@@ -89,3 +89,18 @@ Echochime, Bloomara, Snugwarm.
 - Roadmap: owner-panel character search/counts, full-registry
   duplicate sweep across scene-world citizens, character quest
   chains per featured planet.
+
+## Villains (original roster + generator)
+Featured: The Shard Collector + Masked Ruler (Team Magic Avenge),
+Rival Rowan + tournament rivals (Magic Pot World), center-galaxy
+nemesis arc (Starquest). Procedural per planet: 12 villain types
+(Trickster, Collector, Corrupted Guardian, Rival Champion, Shadow
+Echo, Greedy Merchant, Rogue Robot, Storm Spirit, Puzzle Keeper,
+Jealous Creator, Cosmic Tyrant, Misunderstood Creature) × 3 coined
+names each = 36 named villain personas, seeded per planet with
+motivation/weakness/boss pattern; 26 quest objective types
+(rescue→boss battle) combined with 12 quest themes × 3 mini-game
+engines so objective+villain+mechanic differ across planets.
+Family-safe sparkle duels with diplomacy/trickery alternatives,
+redemption paths for corrupted/misunderstood villains, team roles
+(shield/healer/scout/speaker), solo always completable.

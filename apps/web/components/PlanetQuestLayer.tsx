@@ -38,6 +38,51 @@ const GAME_KINDS = ["reaction", "memory", "word"] as const;
 const WORDS = ["planet", "galaxy", "nebula", "comet", "orbit", "wizard", "crystal", "voyage", "starlight", "moonberry", "quest", "harbor"];
 const GLYPHS = ["⭐", "🌙", "🪐", "☄️", "✨", "🔮"];
 
+
+/* Villain + objective diversity (Dec 23, 2026 — James: different
+ * villains to fight and different things to do on each quest/planet).
+ * Original villain generator: 12 archetypes with coined names,
+ * motivations, powers/weaknesses and boss patterns; 24 objective
+ * types. Combination is seeded per planet so quests differ across
+ * the 150,153 catalog; featured planets carry handcrafted villains
+ * (Shard Collector, Masked Ruler, Rival Rowan...). Family-safe
+ * magic duels, diplomacy/trickery alternatives always rewarded. */
+export const VILLAIN_TYPES = [
+  { type: "Trickster", names: ["Puckish Marlowe", "Madame Misdirection", "Trickster Tumble"], motivation: "steals spotlight and shiny quest items for applause", weakness: "being out-tricked or genuinely applauded", pattern: "mirror decoys + riddle taunts" },
+  { type: "Collector", names: ["Baron Vaultmore", "The Gilded Hoarder", "Countess Keepsake"], motivation: "collects rare planet treasures and locks them away", weakness: "generosity — gifts melt the vault heart", pattern: "shield vaults + minion waves" },
+  { type: "Corrupted Guardian", names: ["Warden Ashfall", "Guardian Gloam", "Sentinel Sorrow"], motivation: "once protected this planet, now overprotects it from everyone", weakness: "reminders of who they protected and why", pattern: "rotating shield phases" },
+  { type: "Rival Champion", names: ["Champion Vexley", "Rival Rook", "Golden Gloat"], motivation: "must be the best at this planet's craft, at any cost", weakness: "fair defeat and honest praise", pattern: "skill-duel combos" },
+  { type: "Shadow Echo", names: ["Echo of Doubt", "The Hollow Double", "Umbra Whisper"], motivation: "feeds on explorers giving up", weakness: "confidence, companions, finishing small steps", pattern: "copies your last move" },
+  { type: "Greedy Merchant", names: ["Merchant Midas-Moss", "Pennypinch Petra", "Baron Bargain"], motivation: "charges tolls on every portal and bridge", weakness: "fair-trade deals and market competition", pattern: "price-shield + contract puzzles" },
+  { type: "Rogue Robot", names: ["Unit GLITCH-9", "Sergeant Static", "Overlord Toaster"], motivation: "misread its orders and now tidies the planet by force", weakness: "kindness patch + logic loops", pattern: "laser grid + reboot windows" },
+  { type: "Storm Spirit", names: ["Tempest Tova", "Howling Haze", "Cyclone Cousin"], motivation: "lonely weather that wants attention", weakness: "music, rhythm and being invited to festivals", pattern: "wind gusts + rhythm dodges" },
+  { type: "Puzzle Keeper", names: ["Keeper of Locks", "Madame Labyrinth", "The Riddle Baron"], motivation: "tests every visitor, never lets anyone pass easily", weakness: "clever answers and asking for hints politely", pattern: "lock phases + pattern tracing" },
+  { type: "Jealous Creator", names: ["Maestro Envy", "The Copycat Curator", "Vandal Violet"], motivation: "sabotages other creators' work to shine alone", weakness: "collaboration and shared credit", pattern: "creation-copy summons" },
+  { type: "Cosmic Tyrant", names: ["Emperor Voidreign", "The Star Taxer", "Queen Eclipse"], motivation: "would rule this galaxy's planets by fear", weakness: "united team + freed planets rallying", pattern: "multi-phase boss, weak-point windows" },
+  { type: "Misunderstood Creature", names: ["Grumbletusk", "The Shy Leviathan", "Brambleback"], motivation: "scared and hungry, blocking the path by accident", weakness: "food, patience and creature care — fully redeemable", pattern: "calming rhythm + feeding" },
+] as const;
+export const QUEST_OBJECTIVES = [
+  "rescue", "escort", "race", "mystery detective work", "puzzle locks",
+  "crafting and forging", "potion and recipe brewing", "building and decorating",
+  "planet defense", "stealth and sneaking", "diplomacy and negotiation",
+  "trading and market deals", "teaching and tutoring", "creature care",
+  "exploration and mapping", "hidden-object hunt", "rhythm and music performance",
+  "story choices", "app and tool creation", "research and citation hunt",
+  "repair and heal the planet", "festival event", "tournament",
+  "heroic recovery mission", "time trial", "boss battle",
+] as const;
+
+export function villainForPlanet(planet: string, galaxy: string) {
+  const h = hash(planet + "|" + galaxy + "|villain");
+  const v = VILLAIN_TYPES[h % VILLAIN_TYPES.length];
+  return {
+    ...v,
+    name: v.names[Math.floor(h / 12) % v.names.length],
+    objective: QUEST_OBJECTIVES[Math.floor(h / 36) % QUEST_OBJECTIVES.length],
+    power: 40 + (h % 55),
+  };
+}
+
 export interface PlanetQuest {
   title: string; objective: string; steps: string[];
   gameKind: (typeof GAME_KINDS)[number]; gameName: string; reward: number;
@@ -50,7 +95,7 @@ export function questForPlanet(planet: string, galaxy: string, skills: string[] 
   const kind = GAME_KINDS[h % GAME_KINDS.length];
   return {
     title: theme.title,
-    objective: `On ${planet} Planet, ${theme.verb} — using your ${skill} skills, solo or with your team.`,
+    objective: `On ${planet} Planet, ${theme.verb} — a ${villainForPlanet(planet, galaxy).objective} quest using your ${skill} skills, solo or with your team. Villain: ${villainForPlanet(planet, galaxy).name} the ${villainForPlanet(planet, galaxy).type}.`,
     steps: [
       `Use the core app/tool on this planet once (the portal above — that's the real work, the quest just celebrates it)`,
       `Talk with a member of the planet cast and ask for a hint`,
@@ -138,6 +183,33 @@ export default function PlanetQuestLayer({ planet, galaxy, skills = [], coreLabe
     const w = (window as unknown as { __pqWord?: string }).__pqWord || "";
     if (answer.trim().toLowerCase() === w) winGame();
     else { setPhase("lost"); setMsg("Not quite — unscramble the moonword and try again."); }
+  };
+  const villain = useMemo(() => villainForPlanet(planet, galaxy), [planet, galaxy]);
+  const [bossHp, setBossHp] = useState(100);
+  const [heroHp, setHeroHp] = useState(100);
+  const [duelMsg, setDuelMsg] = useState("");
+  const duel = (move: "spark" | "shield" | "heal" | "talk") => {
+    if (bossHp <= 0) return;
+    if (move === "talk") {
+      setBossHp(0);
+      setDuelMsg(`🕊️ Diplomacy wins! You used ${villain.name}'s weakness — ${villain.weakness}. ${villain.type === "Misunderstood Creature" || villain.type === "Corrupted Guardian" ? "Redeemed and befriended!" : "They stand down, impressed."} Nonviolent path rewarded equally.`);
+      return;
+    }
+    const dmg = move === "spark" ? 18 + Math.floor(Math.random() * 14) : 0;
+    const nextBoss = Math.max(0, bossHp - dmg);
+    setBossHp(nextBoss);
+    if (move === "heal") setHeroHp((h) => Math.min(100, h + 25));
+    if (nextBoss <= 0) {
+      setDuelMsg(`🏆 ${villain.name} defeated in a family-safe sparkle duel! Trophy added to your hall; they may return as a rival — or a friend.`);
+      return;
+    }
+    const counter = move === "shield" ? 0 : 6 + Math.floor(Math.random() * 12);
+    setHeroHp((h) => Math.max(10, h - counter));
+    setDuelMsg(move === "spark"
+      ? `✨ Sparkle hit for ${dmg}! ${villain.name} counters with ${villain.pattern} (−${counter} HP). Weakness hint: ${villain.weakness}.`
+      : move === "shield"
+        ? `🛡️ Shield up — ${villain.name}'s ${villain.pattern} splashes harmlessly.`
+        : `💖 Companion heals you. ${villain.name} watches, puzzled by kindness (−${counter} HP).`);
   };
   const allDone = stepsDone.every(Boolean);
   const claim = () => {
@@ -237,6 +309,31 @@ export default function PlanetQuestLayer({ planet, galaxy, skills = [], coreLabe
           </>
         )}
         {msg && <p className="mt-2 text-xs font-semibold text-amber-100" aria-live="polite">{msg}</p>}
+      </div>
+
+      <div className="mt-3 rounded-2xl border border-rose-300/25 bg-rose-500/5 p-3">
+        <p className="text-sm font-bold text-white">⚔️ Villain duel: {villain.name} <span className="text-rose-200">the {villain.type}</span></p>
+        <p className="mt-0.5 text-[11px] text-slate-300">
+          Motivation: {villain.motivation}. Boss pattern: {villain.pattern}. Objective type: {villain.objective}.
+          Family-safe magic duel — or win by diplomacy. Defeat means retry and learn, never harsh punishment.
+        </p>
+        <div className="mt-2 space-y-1 text-[11px] font-bold">
+          <p className="text-rose-200">Villain HP {bossHp}/100</p>
+          <div className="h-2.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-rose-400 transition-all" style={{ width: `${bossHp}%` }} /></div>
+          <p className="text-emerald-200">Your team HP {heroHp}/100 (avatar + companion + cast roles: shield, healer, scout, speaker)</p>
+          <div className="h-2.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-400 transition-all" style={{ width: `${heroHp}%` }} /></div>
+        </div>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" onClick={() => duel("spark")} disabled={bossHp <= 0} className="btn-primary min-h-[44px] px-3 text-sm font-bold disabled:opacity-40">✨ Sparkle strike</button>
+          <button type="button" onClick={() => duel("shield")} disabled={bossHp <= 0} className="btn-ghost min-h-[44px] px-3 text-sm disabled:opacity-40">🛡️ Shield</button>
+          <button type="button" onClick={() => duel("heal")} disabled={bossHp <= 0} className="btn-ghost min-h-[44px] px-3 text-sm disabled:opacity-40">💖 Companion heal</button>
+          <button type="button" onClick={() => duel("talk")} disabled={bossHp <= 0} className="btn-ghost min-h-[44px] px-3 text-sm disabled:opacity-40">🕊️ Talk / diplomacy</button>
+          {bossHp <= 0 && (
+            <button type="button" onClick={() => { setBossHp(100); setHeroHp(100); setDuelMsg(""); }}
+              className="btn-ghost min-h-[44px] px-3 text-sm">↻ Rematch</button>
+          )}
+        </div>
+        {duelMsg && <p className="mt-2 text-xs font-semibold text-rose-100" aria-live="polite">{duelMsg}</p>}
       </div>
     </section>
   );
