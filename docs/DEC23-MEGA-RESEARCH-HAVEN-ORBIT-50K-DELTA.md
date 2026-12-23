@@ -540,3 +540,28 @@ deploys via GitHub push-files to smokey420ai-prog/MagicofAI main.
   default, uninvited = undiscoverable, separate from 200,000,
   visits don't consume main allowance. Device-local persistence
   slice; server sync/guest presence queued.
+- Home galaxy CORRECTED 15/3/2 (5:56-5:58 PM EST): capacity 15,
+  host makes max 3, each invited co-builder max 2 active
+  contributed (host-approved placement, pending queue, archive
+  frees slots, creator keeps copy, revoke stops visits/edits).
+  Guest tour/explore/play quests+mini-games. Quest Builder:
+  objectives/villains/dialogue/mini-games/difficulty/reward cap,
+  AI draft, playtest stages, publish invited-only, analytics,
+  host removal. Full planet customization: biome/climate/places/
+  core/cast/population/sky + AI prompt-to-planet draft.
+- Credits everything (5:58 PM EST): new kinds home_planet_create
+  25, contribute 25, planet_customize 5, planet_generate_ai 10,
+  quest_create 10, minigame_create 10, character/villain 5,
+  hologram_redesign 5, robot_agent_create 10, ship_travel/
+  surprise_jump/planet_enter/quest_play/minigame_play 1,
+  boss_fight/party_host 2, marketplace_list 1. Generic allowlisted
+  POST /tools/action/charge success-only idempotent; UI shows cost
+  before action, blocks on 402/403 without creating. Free
+  exceptions stated (sign-in/pricing/legal/balance/library/
+  checkout/support/report/export-delete/map previews).
+- Owner-only-free audit (5:58 PM EST): owner role only via
+  OWNER_EMAIL at registration; demo sign-in impossible in prod;
+  demo user is role=user; no comp/staff/promo free path found in
+  code. Trial = temporary Universe, charged within grant, locks
+  after; no owner-system access. Tests: planet creation charges +
+  idempotent + unknown/forged denied; owner cost 0; gateway matrix.

@@ -78,6 +78,18 @@ CREDIT_COSTS = {
     # Owner 0 / all ships free. Cosmetics only, no pay-to-win.
     "ship_scout": 25, "ship_cruiser": 50, "ship_royal": 100,
     "ship_legend": 175, "ship_mythic": 250, "ship_build_own": 10,
+    # Home galaxy + quest builder + customization (Dec 23, 2026
+    # 5:56-5:58 PM EST): EVERYTHING user actions do costs credits,
+    # including making planets. Owner James always 0 — the only
+    # everything-free account. Charge on success only, idempotent.
+    "home_planet_create": 25, "home_planet_contribute": 25,
+    "planet_customize": 5, "planet_generate_ai": 10,
+    "quest_create": 10, "minigame_create": 10,
+    "character_create": 5, "villain_create": 5,
+    "hologram_redesign": 5, "robot_agent_create": 10,
+    "ship_travel": 1, "surprise_jump": 1, "planet_enter": 1,
+    "quest_play": 1, "minigame_play": 1, "boss_fight": 2,
+    "party_host": 2, "marketplace_list": 1,
 }
 #: Higher tiers pay fewer credits per action (more money, more you get):
 #: fraction of base cost charged. Trial = Universe rate. Owner = 0.

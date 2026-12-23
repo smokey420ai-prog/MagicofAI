@@ -583,6 +583,49 @@ def ship_charge(body: ShipChargeBody,
                            "pay-to-win. Owner: all ships + building free.")}
 
 
+ACTION_KINDS = {
+    "home_planet_create", "home_planet_contribute", "planet_customize",
+    "planet_generate_ai", "quest_create", "minigame_create",
+    "character_create", "villain_create", "hologram_redesign",
+    "robot_agent_create", "ship_travel", "surprise_jump",
+    "planet_enter", "quest_play", "minigame_play", "boss_fight",
+    "party_host", "marketplace_list", "publish_creation",
+    "agent_create", "assistant_create",
+}
+
+
+class ActionChargeBody(_BaseModel):
+    kind: str
+    ref: str = ""
+    idempotency_key: str
+
+
+@router.post("/action/charge")
+def action_charge(body: ActionChargeBody,
+                  user: m.User = Depends(get_current_user),
+                  db: Session = Depends(get_db)):
+    """Generic credit gate (James, Dec 23, 2026: everything users do
+    costs credits, including making planets; owner James is the ONLY
+    everything-free account, always 0). Allowlisted kinds only,
+    success-only + idempotent via spend_idempotent; locked accounts
+    403, insufficient balance 402, unknown kind 422 never charged.
+    Free exceptions (sign-in, pricing/legal, own balance/library,
+    checkout, support, report/block, export/delete own data, map
+    previews) never call this endpoint."""
+    _guard(db, user)
+    if body.kind not in ACTION_KINDS:
+        raise HTTPException(status_code=422, detail="unknown action kind")
+    from core import credits as _credits
+    charge = _credits.spend_idempotent(
+        db, user, body.kind, body.idempotency_key,
+        note=f"action:{body.kind}:{body.ref.strip()[:80]}")
+    return {**charge, "ok": True, "kind": body.kind,
+            "base_cost": _credits.CREDIT_COSTS.get(body.kind),
+            "disclosure": ("Charged on success only; retries with the "
+                           "same key never double-charge. No refunds; "
+                           "failed actions are not charged. Owner: 0.")}
+
+
 @router.get("/three-stars/status")
 def three_stars_status(user: m.User = Depends(get_current_user),
                        db: Session = Depends(get_db)):
