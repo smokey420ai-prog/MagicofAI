@@ -8,6 +8,8 @@ import ThreeStarsClient from "@/components/ThreeStarsClient";
 import SceneWorldsClient from "@/components/SceneWorldsClient";
 import AvatarCompanionCreatorClient from "@/components/AvatarCompanionCreatorClient";
 import MagicRoyaleClient from "@/components/MagicRoyaleClient";
+import LivingWorldClient from "@/components/LivingWorldClient";
+import PopulationMultiplayerClient from "@/components/PopulationMultiplayerClient";
 
 export const metadata = {
   title: "Starquest Nexus — Center Galaxy Game World",
@@ -16,5 +18,5 @@ export const metadata = {
 };
 
 export default function StarquestPage() {
-  return (<div className="space-y-4"><StarquestNexusClient /><OpenUniverseClient /><ShipFleetClient /><div id="shipyard"><ShipBuilderClient /></div><MagicRoyaleClient /><AvatarCompanionCreatorClient /><ThreeStarsClient /><SceneWorldsClient /><MoviePlanetsClient /><StarquestGalaxyClient /></div>);
+  return (<div className="space-y-4"><StarquestNexusClient /><OpenUniverseClient /><ShipFleetClient /><div id="shipyard"><ShipBuilderClient /></div><PopulationMultiplayerClient planet="Starquest Nexus" population={50000} /><LivingWorldClient planet="Starquest Nexus" galaxy="Center" /><MagicRoyaleClient /><AvatarCompanionCreatorClient /><ThreeStarsClient /><SceneWorldsClient /><MoviePlanetsClient /><StarquestGalaxyClient /></div>);
 }

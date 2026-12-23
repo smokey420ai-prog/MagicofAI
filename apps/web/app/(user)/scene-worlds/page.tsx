@@ -1,4 +1,6 @@
 import SceneWorldsClient from "@/components/SceneWorldsClient";
+import LivingWorldClient from "@/components/LivingWorldClient";
+import PopulationMultiplayerClient from "@/components/PopulationMultiplayerClient";
 import ThreeStarsClient from "@/components/ThreeStarsClient";
 
 export const metadata = {
