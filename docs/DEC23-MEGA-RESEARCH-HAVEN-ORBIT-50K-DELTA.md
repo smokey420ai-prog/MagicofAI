@@ -520,3 +520,23 @@ deploys via GitHub push-files to smokey420ai-prog/MagicofAI main.
   User agents/assistants isolated, no owner-system path. Original
   designs only. Persistence device-local this slice; server sync +
   marketplace designs 90/10 queued.
+- Owner-assistant-only gateway (5:52 PM EST): core/owner_gateway.py
+  capability matrix + 15-min owner-bound assistant-scope tokens
+  minted only inside Sovereign after explicit confirm
+  (POST /owner-assistant/scope, audit-logged). Gated server-side:
+  all /finance/*, /owner/revenue, /owner/withdrawals*,
+  /owner/users*, /owner/overview, /owner/analytics,
+  /analytics/earnings + scope=all platform analytics. Owner direct
+  without scope = 403 step-up; user assistants/agents/companions/
+  characters/Gody/workforce have NO capability (matrix + tests).
+  Standalone /owner/revenue|withdrawals|users pages replaced with
+  Sovereign-only notice; gateway cards embedded in /owner/assistant.
+  Withdrawals still approval + passkey; voice never moves money.
+- Planet governance + home galaxy (5:53 PM EST): main multiverse
+  creation owner-assistant/workforce-under-approval only; users
+  propose only. Personal invite-only 5-planet home galaxy
+  /my-galaxy: builder, invite permissions view/play/co-build,
+  expiring codes, revoke/kick, pause visits, link invites off by
+  default, uninvited = undiscoverable, separate from 200,000,
+  visits don't consume main allowance. Device-local persistence
+  slice; server sync/guest presence queued.

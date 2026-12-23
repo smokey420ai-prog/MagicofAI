@@ -1,4 +1,5 @@
 import OwnerAssistantClient from "@/components/OwnerAssistantClient";
+import OwnerGatewayClient from "@/components/OwnerGatewayClient";
 
 export const metadata = { title: "Sovereign — Owner Assistant" };
 
@@ -25,9 +26,10 @@ export default function Page() {
           done, approve the low-risk batch, and dispatch squads from your
           5,000-agent team. Hard bounds — money, credentials, billing,
           security, deletion, publishing, pricing — always stay on their
-          explicit panels, withdrawals behind your passkey.
+          explicit confirmation through Sovereign only — finances, revenue, all users and withdrawals live in his gateway below, withdrawals behind your passkey.
         </p>
       </section>
+      <OwnerGatewayClient />
       <OwnerAssistantClient />
     </div>
   );

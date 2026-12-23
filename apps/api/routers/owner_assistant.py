@@ -901,3 +901,53 @@ def _handle_command(db: Session, owner: m.User, text: str, lower: str,
         "“What needs done?”, “What approvals are waiting?”, “Approve the "
         "low-risk batch”, “Tell the harvest squad to keep going to 50,000”, "
         "or “What's my revenue and what's pending?”")
+
+
+# ------------------------------------------------- owner-assistant gateway
+# James (Dec 23, 2026 5:52 PM EST): withdrawals/finances/all-users/
+# revenue ONLY through his AI assistant. Scope tokens are minted here,
+# inside the assistant session, after explicit confirmation; finance/
+# revenue/users/withdrawal routes require them (core.owner_gateway).
+class ScopeIn(BaseModel):
+    confirm: bool = False
+    scopes: list[str] = Field(default_factory=lambda: ["finance", "revenue", "users", "withdrawals"])
+
+
+@router.post("/scope")
+def mint_scope(payload: ScopeIn, owner: m.User = Depends(require_owner),
+               db: Session = Depends(get_db)):
+    """Step-up: James confirms in the assistant conversation; Sovereign
+    presents finance/users/withdrawal cards for 15 minutes. Voice alone
+    never moves money — withdrawals still need approval + passkey."""
+    if not payload.confirm:
+        raise HTTPException(status_code=422,
+                            detail="Explicit confirmation required inside the owner assistant.")
+    from core.owner_gateway import SCOPE_TTL_SECONDS, mint_scope_token
+    token = mint_scope_token(owner, payload.scopes)
+    _audit(db, owner, "owner_assistant.scope_minted",
+           details={"scopes": payload.scopes, "ttl_seconds": SCOPE_TTL_SECONDS})
+    return {"scope_token": token, "header": "X-Owner-Assistant-Scope",
+            "expires_in_seconds": SCOPE_TTL_SECONDS, "scopes": payload.scopes,
+            "note": ("Finance/revenue/all-users/withdrawals now reachable "
+                     "through Sovereign's cards only. No user assistant, "
+                     "robot agent, character or Gody can mint or use this.")}
+
+
+@router.get("/gateway-policy")
+def gateway_policy(owner: m.User = Depends(require_owner)):
+    from core.owner_gateway import CAPABILITY_MATRIX
+    return {
+        "rule": ("Withdrawals, finances, revenue and all-users are "
+                 "owner-assistant-only. Main-multiverse planets: James "
+                 "(via Sovereign + workforce under approval) only; users "
+                 "get invite-only personal 5-planet home galaxies + "
+                 "proposal submissions."),
+        "capability_matrix": {k: sorted(v) for k, v in CAPABILITY_MATRIX.items()},
+        "example_commands": [
+            "Sovereign, show me revenue this month",
+            "Sovereign, list new users on trial",
+            "Sovereign, prepare a withdrawal to my business account",
+            "Sovereign, review planet proposals",
+            "Sovereign, build a new main-multiverse planet: …",
+        ],
+    }

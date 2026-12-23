@@ -1,32 +1,20 @@
-import Card from "@/components/Card";
-import { fetchOwnerJson } from "@/lib/ownerApi";
-import LiveDataPanel from "@/components/LiveDataPanel";
-import BackendUnavailable from "@/components/BackendUnavailable";
-import DataTable from "@/components/DataTable";
-import SvgChart from "@/components/SvgChart";
+import Link from "next/link";
 
-export const metadata = { title: "Revenue" };
-
-/**
- * Wired to the real API: when the backend answers, live records
- * render; otherwise an honest unavailable state renders (no invented figures).
- */
-export default async function Page() {
-  const data = await fetchOwnerJson("/owner/revenue");
-  if (data !== null) {
-    return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="page-title">Revenue</h1>
-          <p className="page-sub">Ledger of every settled & pending transaction — live from the backend</p>
-        </div>
-        <LiveDataPanel endpoint="GET /owner/revenue" title="Revenue ledger" data={data} />
-      </div>
-    );
-  }
+/** Owner-assistant-only (James, Dec 23, 2026): finances, revenue,
+ * all-users and withdrawals exist ONLY inside Sovereign's gateway.
+ * This standalone route intentionally shows no data. */
+export default function Page() {
   return (
-    <div className="space-y-6">
-      <BackendUnavailable what="owner/revenue" />
+    <div className="mx-auto max-w-xl space-y-4 p-6 text-center">
+      <h1 className="text-2xl font-black text-white">👑 Through Sovereign only</h1>
+      <p className="text-sm text-slate-300">
+        Finances, revenue, all users and withdrawals are available only
+        through your owner AI assistant, Sovereign — no standalone pages,
+        and no user assistant or agent can reach them.
+      </p>
+      <Link href="/owner/assistant" className="btn-primary inline-flex min-h-[52px] items-center px-5 text-sm font-bold">
+        🎙️ Open Sovereign's gateway
+      </Link>
     </div>
   );
 }

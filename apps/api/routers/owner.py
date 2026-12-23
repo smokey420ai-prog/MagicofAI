@@ -16,6 +16,7 @@ import db_models as m
 
 from core.deps import get_db
 from core.ids import as_uuid
+from core.owner_gateway import require_owner_assistant_scope
 from core.security import require_owner
 from schemas import owner as s
 from schemas.user import UserAdminUpdate, UserOut
@@ -36,7 +37,7 @@ def _uuid_or_404(raw: str):
 
 # ---------------------------------------------------------------- overview ---
 @router.get("/overview", response_model=s.OverviewOut)
-def overview(db: Session = Depends(get_db), _owner: m.User = Depends(require_owner)):
+def overview(db: Session = Depends(get_db), _owner: m.User = Depends(require_owner_assistant_scope("revenue"))):
     total_revenue = db.query(func.coalesce(func.sum(m.LedgerEntry.amount_cents), 0)).scalar() or 0
     pending_withdrawals = (
         db.query(func.coalesce(func.sum(m.Withdrawal.amount_cents), 0))
@@ -74,7 +75,7 @@ def revenue(
     limit: int = Query(default=50, le=500),
     offset: int = 0,
     db: Session = Depends(get_db),
-    _owner: m.User = Depends(require_owner),
+    _owner: m.User = Depends(require_owner_assistant_scope("revenue")),
 ):
     query = db.query(m.LedgerEntry)
     if kind:
@@ -91,7 +92,7 @@ def revenue(
 def list_withdrawals(
     status_: str | None = Query(default=None, alias="status"),
     db: Session = Depends(get_db),
-    _owner: m.User = Depends(require_owner),
+    _owner: m.User = Depends(require_owner_assistant_scope("withdrawals")),
 ):
     query = db.query(m.Withdrawal)
     if status_:
@@ -103,7 +104,7 @@ def list_withdrawals(
 @router.post("/withdrawals", response_model=s.WithdrawalOut)
 def create_withdrawal(
     payload: s.WithdrawalCreate,
-    owner: m.User = Depends(require_owner),
+    owner: m.User = Depends(require_owner_assistant_scope("withdrawals")),
     db: Session = Depends(get_db),
 ):
     if payload.destination_type not in ("stripe_business", "debit_card"):
@@ -135,7 +136,7 @@ def create_withdrawal(
 def update_withdrawal(
     withdrawal_id: str,
     payload: s.WithdrawalUpdate,
-    owner: m.User = Depends(require_owner),
+    owner: m.User = Depends(require_owner_assistant_scope("withdrawals")),
     db: Session = Depends(get_db),
 ):
     w = db.get(m.Withdrawal, _uuid_or_404(withdrawal_id))
@@ -167,7 +168,7 @@ def update_withdrawal(
 
 # --------------------------------------------------------------- analytics ---
 @router.get("/analytics", response_model=s.AnalyticsOut)
-def analytics(db: Session = Depends(get_db), _owner: m.User = Depends(require_owner)):
+def analytics(db: Session = Depends(get_db), _owner: m.User = Depends(require_owner_assistant_scope("revenue"))):
     def per_day(model, date_col, days: int = 14):
         since = _utcnow() - dt.timedelta(days=days)
         rows = (
@@ -207,7 +208,7 @@ def owner_list_users(
     limit: int = Query(default=50, le=500),
     offset: int = 0,
     db: Session = Depends(get_db),
-    _owner: m.User = Depends(require_owner),
+    _owner: m.User = Depends(require_owner_assistant_scope("users")),
 ):
     query = db.query(m.User)
     if role:
@@ -219,7 +220,7 @@ def owner_list_users(
 def owner_update_user(
     user_id: str,
     payload: UserAdminUpdate,
-    owner: m.User = Depends(require_owner),
+    owner: m.User = Depends(require_owner_assistant_scope("users")),
     db: Session = Depends(get_db),
 ):
     target = db.get(m.User, _uuid_or_404(user_id))

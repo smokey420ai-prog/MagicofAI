@@ -25,9 +25,11 @@ import db_models as m
 from core import finance_agent
 from core.deps import get_db
 from core.ids import as_uuid
+from core.owner_gateway import require_owner_assistant_scope
 from core.security import require_owner
 
-router = APIRouter(prefix="/finance", tags=["finance"])
+router = APIRouter(prefix="/finance", tags=["finance"],
+                   dependencies=[Depends(require_owner_assistant_scope("finance"))])
 
 
 class AskIn(BaseModel):

@@ -105,6 +105,13 @@ async function forward(req: NextRequest, path: string[]) {
     headers["X-User-Email"] =
       session.user?.email ?? (session.role === "owner" ? "smokey420ai@gmail.com" : "dev-user@example.com");
   }
+  // Owner-assistant gateway: forward the short-lived scope token only
+  // for the verified owner session (backend verifies it server-side;
+  // finance/revenue/users/withdrawals require it — Dec 23, 2026).
+  const scopeHeader = req.headers.get("x-owner-assistant-scope");
+  if (scopeHeader && session.role === "owner") {
+    headers["X-Owner-Assistant-Scope"] = scopeHeader;
+  }
   let res: Response;
   try {
     if (req.method === "POST" || req.method === "PATCH" || req.method === "PUT" || req.method === "DELETE") {
