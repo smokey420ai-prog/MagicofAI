@@ -84,6 +84,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/movie-planets", label: "Movie-Scene Planets", icon: "🎬" },
       { href: "/scene-worlds", label: "100K Scene Worlds", icon: "🌌" },
       { href: "/avatar-creator", label: "Avatar Creator", icon: "🧑‍🚀" },
+      { href: "/magic-royale", label: "Magic Royale AI", icon: "👑" },
       { href: "/videos", label: "Starframe Cinema", icon: "🎬", creatorOnly: true },
       { href: "/music", label: "Nebula Songforge", icon: "🎵" },
       { href: "/voice", label: "Starvoice Studio", icon: "🎙️" },

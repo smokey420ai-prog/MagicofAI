@@ -7,6 +7,7 @@ import MoviePlanetsClient from "@/components/MoviePlanetsClient";
 import ThreeStarsClient from "@/components/ThreeStarsClient";
 import SceneWorldsClient from "@/components/SceneWorldsClient";
 import AvatarCompanionCreatorClient from "@/components/AvatarCompanionCreatorClient";
+import MagicRoyaleClient from "@/components/MagicRoyaleClient";
 
 export const metadata = {
   title: "Starquest Nexus — Center Galaxy Game World",
@@ -15,5 +16,5 @@ export const metadata = {
 };
 
 export default function StarquestPage() {
-  return (<div className="space-y-4"><StarquestNexusClient /><OpenUniverseClient /><ShipFleetClient /><div id="shipyard"><ShipBuilderClient /></div><AvatarCompanionCreatorClient /><ThreeStarsClient /><SceneWorldsClient /><MoviePlanetsClient /><StarquestGalaxyClient /></div>);
+  return (<div className="space-y-4"><StarquestNexusClient /><OpenUniverseClient /><ShipFleetClient /><div id="shipyard"><ShipBuilderClient /></div><MagicRoyaleClient /><AvatarCompanionCreatorClient /><ThreeStarsClient /><SceneWorldsClient /><MoviePlanetsClient /><StarquestGalaxyClient /></div>);
 }

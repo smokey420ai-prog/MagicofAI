@@ -444,3 +444,11 @@ deploys via GitHub push-files to smokey420ai-prog/MagicofAI main.
   presets, randomize, undo, save 24 looks, export card, marketplace
   90/10 note, trademark name moderation, family-safe, owner all
   free. Original designs only, no film/game character copies.
+- Magic Royale AI battle royale planet `/magic-royale` (5:30 PM EST,
+  James's name): drop/loot/build/Nebula Collapse/last-standing,
+  solo/duo/squad/rumble-respawn, 6 rotating original maps, loadout
+  creator, companion assist, labeled AI bots (24-fighter slice;
+  real-time 100-player instanced roadmap, never faked), free casual
+  entry, cosmetics only/no pay-to-win/loot boxes, family-safe,
+  quick-chat only, cast hosts + quest/mini-game moons on top of core
+  battle tool, stats/stars saved on device.
