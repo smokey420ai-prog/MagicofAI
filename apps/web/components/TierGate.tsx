@@ -18,7 +18,7 @@ export function UpgradePrompt({ featureName, locked = false }: { featureName: st
         <p className="mt-2 text-sm leading-relaxed text-slate-400">
           Your 7-day free trial (everything, same as Universe $70) has ended.
           Subscribe — Starter $5, Creator $10, Pro $20, Studio $50 or
-          Universe $70/mo (everything) — to unlock <b className="text-slate-200">{featureName}</b> and
+          Universe $70/mo (all features) or Multiverse $100/mo (all features + most credits/lowest costs/highest caps) — to unlock <b className="text-slate-200">{featureName}</b> and
           the whole app. It unlocks immediately when payment succeeds.
         </p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">

@@ -40,6 +40,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/ai-network", label: "AI Network", icon: "🕸️" },
       { href: "/my-agents", label: "Agent Maker", icon: "🤖" },
       { href: "/assistant-maker", label: "Assistant Maker", icon: "🧑‍🤝‍🧑" },
+      { href: "/my-realm", label: "My Realm", icon: "🌌" },
       { href: "/my-memory", label: "Personal Memory", icon: "💭" },
       { href: "/search", label: "Search", icon: "🔎" },
       { href: "/rag", label: "Memory Search (RAG)", icon: "🧠" },
@@ -84,6 +85,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/learning", label: "Learning Companions", icon: "🎓" },
       { href: "/learning-sets", label: "Flashcards & Quizzes", icon: "🃏" },
       { href: "/app-builder", label: "AI App Builder", icon: "🛠️", creatorOnly: true },
+      { href: "/creator-commission", label: "Creator 90/10", icon: "💸", creatorOnly: true },
     ],
   },
   {

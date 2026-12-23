@@ -79,10 +79,12 @@ def default_sheet(appearance: dict[str, Any] | None, name: str) -> dict[str, Any
     """Build a sheet from an appearance (palette/gear follow the colors and
     outfit actually chosen — never hardcoded to one character)."""
     app = appearance or {}
-    colors = app.get("colors", {}) or {}
-    outfit = app.get("outfit", {}) or {}
-    shoes = app.get("shoes", {}) or {}
-    accessories = app.get("accessories", []) or []
+    def _dict(v):
+        return v if isinstance(v, dict) else {}
+    colors = _dict(app.get("colors"))
+    outfit = _dict(app.get("outfit"))
+    shoes = _dict(app.get("shoes"))
+    accessories = app.get("accessories") if isinstance(app.get("accessories"), list) else []
     palette = [
         {"name": "primary", "hex": colors.get("primary", "#1F1B2E")},
         {"name": "secondary", "hex": colors.get("secondary", "#6B5B7A")},

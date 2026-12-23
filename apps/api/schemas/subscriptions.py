@@ -18,14 +18,17 @@ class PlanOut(BaseModel):
     trial_days: int
     features: list[str] = []
     caps: list[dict] = []
-    credits: dict = {}
-    ladder: dict = {}  # current tier's designs/features/skills split  # {monthly, monthly_allowance, trial, trial_days} (Dec 19, 2026)
+    credits: dict = {}  # {monthly, monthly_allowance, trial, trial_days}
     purchasable: bool = True
-    ladder: dict = {}  # {rank, designs, features, skills} tier split (Dec 21, 2026)
+    # Honest Stripe state (Dec 23, 2026): Multiverse/new packs show
+    # "activating" until their Price ID is installed in Vercel.
+    checkout_available: bool = False
+    checkout_state: str = "activating"  # live | activating
+    ladder: dict = {}  # {rank, designs, features, skills} tier split
 
 
 class CheckoutIn(BaseModel):
-    plan: str = "starter"  # starter | creator
+    plan: str = "starter"  # starter|creator|pro|studio|universe|multiverse
     success_url: str = "https://app.magicofai.app/billing/success"
     cancel_url: str = "https://app.magicofai.app/billing"
     # Stripe only (Dec 16, 2026). Kept for request compatibility;

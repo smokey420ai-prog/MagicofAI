@@ -82,7 +82,7 @@ def test_pricing_trial_and_seven_packs():
     assert plans.LIMITS["trial"] == plans.LIMITS["universe"]
     assert credits.CREDIT_PACKS == {500: 300, 1000: 500, 3000: 1000, 5000: 1500,
                                      10000: 2500, 25000: 5000, 50000: 9000}
-    assert len(credits.CREDIT_PACKS) == 7
+    assert len(credits.CREDIT_PACKS) == 10
     for amount in credits.CREDIT_PACKS:  # every pack has a Stripe price slot
         assert hasattr(settings, f"STRIPE_PRICE_CREDITS_{amount}"), amount
     env_example = (REPO / ".env.example").read_text()
@@ -100,7 +100,7 @@ def test_trial_then_lock_blocks_spend_and_pack_checkout():
     # Leftover trial credits are kept but cannot be spent while locked.
     st = client.get("/v1/credits", headers=h).json()
     assert st["tier"] == "locked" and st["balance"] == 15000, st
-    assert len(st["packs"]) == 7
+    assert len(st["packs"]) == 10
     db = SessionLocal()
     try:
         user = db.query(m.User).filter(m.User.email == _email).first()

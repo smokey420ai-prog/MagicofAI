@@ -118,7 +118,7 @@ POLICY_TEXT = (
     "Magic of AI Agent Workforce risk policy (owner-only workforce; "
     "free/cloud only, no paid services, no refunds, pricing Starter "
     "$5/mo, Creator $10/mo, Pro $20/mo, Studio $50/mo, Universe $70/mo "
-    "with Universe = everything, 7-day free trial, owner free forever).\n"
+    "with Universe = all features; Multiverse $100 = all features + most credits/lowest costs/highest caps, 7-day free trial, owner free forever).\n"
     "LOW RISK — do it now without asking: " + "; ".join(LOW_RISK_AUTO_DO) + ".\n"
     "APPROVAL REQUIRED — queue an ApprovalItem and wait for the owner's "
     "explicit per-item approval, even inside the pre-approval window "

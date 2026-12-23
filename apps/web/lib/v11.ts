@@ -20,7 +20,7 @@ export interface NetworkNode {
 export interface MemberAgent {
   id: string; name: string; template: string; role: string | null;
   description: string | null; personality: string | null;
-  instructions: string; skills: string[]; memory_scope: string;
+  instructions: string; skills: string[]; skill_labels?: string[]; memory_scope: string;
   autonomy_mode: string; status: string; version: number; run_count: number;
 }
 

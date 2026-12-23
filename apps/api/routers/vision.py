@@ -45,10 +45,18 @@ def analyze(
     db: Session = Depends(get_db),
 ):
     plans.require_feature(db, user, "image_studio")
+    from core import credits
+    credits.precheck(db, user, "maker_image")  # owner 0, locked blocked
     try:
-        return vision.analyze_image(
+        result = vision.analyze_image(
             db, user, payload.image_b64,
             mime_type=payload.mime_type, prompt=payload.prompt)
+        if isinstance(result, dict) and result.get("analyzed"):
+            result = {**result,
+                      "credits_charged": credits.spend(db, user, "maker_image")}
+        elif isinstance(result, dict):
+            result = {**result, "credits_charged": 0}
+        return result
     except ValueError as exc:
         from fastapi import HTTPException
 

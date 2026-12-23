@@ -2,7 +2,8 @@
 
 /*
  * Creator tools — calculators, converters and reference data, all
- * pure local math. No AI, no cost, available on every plan (even free).
+ * pure local math. Each explicit calculator run costs 1 credit (owner free);
+ * reference/story-beats browsing is free.
  * Each tool calls the matching /tools endpoint; results are computed
  * server-side from the same pure functions.
  */
@@ -138,7 +139,7 @@ export default function ToolsPage() {
       <LinkedInToolsClient />
       <div>
         <h1 className="page-title">Creator tools</h1>
-        <p className="page-sub">Calculators, converters and reference data — pure math, free on every plan, no AI involved.</p>
+        <p className="page-sub">Calculators, converters and reference data — each calculator run costs 1 credit (owner free; failed runs not charged). Reference and story-beats browsing is free.</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -155,7 +156,7 @@ export default function ToolsPage() {
             </select>
             <input className="input w-24" type="number" min={1} value={videoDur} onChange={(e) => setVideoDur(Number(e.target.value))} aria-label="Duration in seconds" />
             <span className="self-center text-sm text-slate-400">sec</span>
-            <button className="btn-primary btn-sm" onClick={calcVideo}>Estimate</button>
+            <button className="btn-primary btn-sm" onClick={calcVideo}>Estimate · 1 credit</button>
           </div>
           {video && <p className="text-sm text-slate-200">~{video.bitrate_mbps} Mbps · about {video.estimated_size_mb} MB ({video.estimated_size_gb} GB)</p>}
         </Section>
@@ -168,7 +169,7 @@ export default function ToolsPage() {
             <span className="self-center text-sm text-slate-400">px @</span>
             <input className="input w-20" type="number" min={1} value={printDpi} onChange={(e) => setPrintDpi(Number(e.target.value))} aria-label="DPI" />
             <span className="self-center text-sm text-slate-400">dpi</span>
-            <button className="btn-primary btn-sm" onClick={calcPrint}>Calculate</button>
+            <button className="btn-primary btn-sm" onClick={calcPrint}>Calculate · 1 credit</button>
           </div>
           {print && <p className="text-sm text-slate-200">{print.width_in}″ × {print.height_in}″ ({print.width_cm} × {print.height_cm} cm) · {print.aspect_ratio}</p>}
         </Section>
@@ -177,7 +178,7 @@ export default function ToolsPage() {
           <div className="flex flex-wrap gap-2">
             <input className="input w-24" type="number" min={1} value={audioDur} onChange={(e) => setAudioDur(Number(e.target.value))} aria-label="Duration in seconds" />
             <span className="self-center text-sm text-slate-400">sec · 44.1 kHz · 16-bit · stereo</span>
-            <button className="btn-primary btn-sm" onClick={calcAudio}>Estimate</button>
+            <button className="btn-primary btn-sm" onClick={calcAudio}>Estimate · 1 credit</button>
           </div>
           {audio && <p className="text-sm text-slate-200">~{audio.size_mb} MB · {audio.bitrate_kbps} kbps uncompressed</p>}
         </Section>
@@ -191,7 +192,7 @@ export default function ToolsPage() {
             <input className="input w-20" value={convFrom} onChange={(e) => setConvFrom(e.target.value)} aria-label="From unit" />
             <span className="self-center text-sm text-slate-400">→</span>
             <input className="input w-20" value={convTo} onChange={(e) => setConvTo(e.target.value)} aria-label="To unit" />
-            <button className="btn-primary btn-sm" onClick={calcConvert}>Convert</button>
+            <button className="btn-primary btn-sm" onClick={calcConvert}>Convert · 1 credit</button>
           </div>
           {converted !== null && <p className="text-sm text-slate-200">{convValue} {convFrom} = {converted} {convTo}</p>}
           <p className="text-xs text-slate-500">Length: mm, cm, m, km, in, ft, yd, mi · Weight: g, kg, oz, lb · Time: ms, s, min, h, d</p>
@@ -201,7 +202,7 @@ export default function ToolsPage() {
           <div className="flex flex-wrap gap-2">
             <input className="input w-28" type="number" step="0.1" min={0} value={tcSeconds} onChange={(e) => setTcSeconds(Number(e.target.value))} aria-label="Seconds" />
             <span className="self-center text-sm text-slate-400">seconds</span>
-            <button className="btn-primary btn-sm" onClick={calcTimecode}>To timecode</button>
+            <button className="btn-primary btn-sm" onClick={calcTimecode}>To timecode · 1 credit</button>
           </div>
           {timecode && <p className="text-sm text-slate-200">{tcSeconds}s = <span className="font-mono">{timecode}</span></p>}
         </Section>
@@ -210,7 +211,7 @@ export default function ToolsPage() {
           <div className="flex flex-wrap items-center gap-2">
             <input className="input w-28" value={hex} onChange={(e) => setHex(e.target.value)} aria-label="Base hex color" />
             <span className="h-8 w-8 rounded-full border border-white/20" style={{ background: hex }} aria-hidden="true" />
-            <button className="btn-primary btn-sm" onClick={calcHarmony}>Build palettes</button>
+            <button className="btn-primary btn-sm" onClick={calcHarmony}>Build palettes · 1 credit</button>
           </div>
           {harmony && (
             <div className="space-y-2 text-sm">
@@ -249,7 +250,7 @@ export default function ToolsPage() {
             <select className="input" value={scaleName} onChange={(e) => setScaleName(e.target.value)} aria-label="Scale">
               {["major", "natural_minor", "major_pentatonic", "minor_pentatonic", "blues", "dorian"].map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
-            <button className="btn-primary btn-sm" onClick={calcScale}>Show scale</button>
+            <button className="btn-primary btn-sm" onClick={calcScale}>Show scale · 1 credit</button>
           </div>
           {scale.length > 0 && <p className="text-sm text-slate-200">{scaleRoot} {scaleName}: {scale.join(" – ")}</p>}
           <div className="flex flex-wrap gap-2">
@@ -259,7 +260,7 @@ export default function ToolsPage() {
             <select className="input" value={chordName} onChange={(e) => setChordName(e.target.value)} aria-label="Chord">
               {["major", "minor", "diminished", "augmented", "major7", "minor7", "dominant7", "sus4"].map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <button className="btn-primary btn-sm" onClick={calcChord}>Show chord</button>
+            <button className="btn-primary btn-sm" onClick={calcChord}>Show chord · 1 credit</button>
           </div>
           {chordNotes.length > 0 && <p className="text-sm text-slate-200">{chordRoot} {chordName}: {chordNotes.join(" – ")}</p>}
           <p className="text-xs text-slate-500">Circle of fifths: C – G – D – A – E – B – F# – C# – Ab – Eb – Bb – F</p>

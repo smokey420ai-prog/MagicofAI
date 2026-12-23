@@ -10,11 +10,12 @@ def test_cost_table_and_value():
     for a in ("chat","maker_text","maker_image","music","video","tv_movie","agent_run"):
         assert credits.CREDIT_COSTS[a] >= 1
     assert credits.CREDIT_COSTS["video"] > credits.CREDIT_COSTS["maker_image"]
-    assert len(credits.CREDIT_PACKS) == 7 and credits.CREDIT_PACKS[50000] == 9000
-    assert credits.MONTHLY_CREDITS == {"free":0,"starter":500,"creator":1500,"pro":4000,"studio":10000,"universe":15000,"trial":15000}
-    assert [plans.PLANS[t]["price_cents"] for t in plans.PURCHASABLE_PLAN_IDS] == [500,1000,2000,5000,7000]
+    assert len(credits.CREDIT_PACKS) == 10 and credits.CREDIT_PACKS[50000] == 9000
+    assert credits.CREDIT_PACKS[75000] == 12500 and credits.CREDIT_PACKS[100000] == 16000 and credits.CREDIT_PACKS[200000] == 30000
+    assert credits.MONTHLY_CREDITS == {"free":0,"starter":500,"creator":1500,"pro":4000,"studio":10000,"universe":15000,"multiverse":30000,"trial":15000}
+    assert [plans.PLANS[t]["price_cents"] for t in plans.PURCHASABLE_PLAN_IDS] == [500,1000,2000,5000,7000,10000]
     assert plans.TRIAL_DAYS == 7
-    rates = [credits.TIER_CREDIT_RATE[t] for t in ("starter","creator","pro","studio","universe")]
+    rates = [credits.TIER_CREDIT_RATE[t] for t in ("starter","creator","pro","studio","universe","multiverse")]
     assert rates == sorted(rates, reverse=True) and credits.TIER_CREDIT_RATE["owner"] == 0
 
 def test_trial_everything_and_lock():

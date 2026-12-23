@@ -29,7 +29,7 @@ function demoTierFromCookie(): { tier: TierId; trialDaysLeft: number } {
     };
     if (user.role === "owner") return { tier: "owner", trialDaysLeft: 0 };
     if (user.plan === "trial") return { tier: "trial", trialDaysLeft: user.trialDaysLeft ?? 7 };
-    if (user.plan === "creator" || user.plan === "pro" || user.plan === "studio" || user.plan === "universe") return { tier: user.plan, trialDaysLeft: 0 };
+    if (user.plan === "creator" || user.plan === "pro" || user.plan === "studio" || user.plan === "universe" || user.plan === "multiverse") return { tier: user.plan, trialDaysLeft: 0 };
     if (user.plan === "free" || user.plan === "locked") return { tier: "locked", trialDaysLeft: 0 };
     return { tier: "starter", trialDaysLeft: 0 };
   } catch {
@@ -54,7 +54,7 @@ export default function SubscriptionManager() {
     // Plan preselected on /pricing -> /register?plan=… -> here. Highlight
     // only: landing here never charges or switches anything by itself.
     const picked = new URLSearchParams(window.location.search).get("plan");
-    if (picked && ["starter", "creator", "pro", "studio", "universe"].includes(picked)) {
+    if (picked && ["starter", "creator", "pro", "studio", "universe", "multiverse"].includes(picked)) {
       setPickedPlan(picked);
     }
     let cancelled = false;
@@ -184,7 +184,7 @@ export default function SubscriptionManager() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="page-title">Subscription</h1>
-        <p className="page-sub">Your plan, trial & billing — Starter $5 · Creator $10 · Pro $20 · Studio $50 · Universe $70/mo (everything) · cloud network, no device connected</p>
+        <p className="page-sub">Your plan, trial & billing — Starter $5 · Creator $10 · Pro $20 · Studio $50 · Universe $70 (all features) · Multiverse $100/mo (all features + most credits/lowest costs/highest caps) · cloud network, no device connected</p>
       </div>
 
       {!live && !loading && (
@@ -209,7 +209,7 @@ export default function SubscriptionManager() {
         {isTrial && (
           <p className="mt-2 text-sm text-amber-200">
             ⏳ Trial: {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} left of EVERYTHING (same as Universe $70).
-            When it ends your account locks until you pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo) or Universe ($70/mo — everything).
+            When it ends your account locks until you pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo), Universe ($70/mo — all features) or Multiverse ($100/mo — all features + most credits/lowest costs/highest caps).
           </p>
         )}
         {tier === "locked" && (
@@ -276,7 +276,7 @@ export default function SubscriptionManager() {
           <p className="mt-3 text-xs text-slate-500">
             Free accounts get background presets, Phone Studio theme packs and
             1 AI background generation a day. Starter ($5/mo), Creator
-            ($10/mo), Pro ($20/mo), Studio ($50/mo) and Universe ($70/mo — everything, highest caps) raise every cap; the owner account is uncapped, free forever.
+            ($10/mo), Pro ($20/mo), Studio ($50/mo) and Universe ($70/mo — all features) and Multiverse ($100/mo — highest caps) raise every cap; the owner account is uncapped, free forever.
           </p>
         </Card>
       )}
@@ -292,7 +292,7 @@ export default function SubscriptionManager() {
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        {(["starter", "creator", "pro", "studio", "universe"] as const).map((id) => {
+        {(["starter", "creator", "pro", "studio", "universe", "multiverse"] as const).map((id) => {
           const def = TIERS[id];
           const isCurrent = tier === id;
           const livePlan = plans?.find((p) => p.id === id || p.name?.toLowerCase().includes(id));
@@ -316,18 +316,20 @@ export default function SubscriptionManager() {
               </ul>
               <button
                 onClick={() =>
-                  ["starter", "creator", "pro", "studio", "universe"].includes(tier)
+                  ["starter", "creator", "pro", "studio", "universe", "multiverse"].includes(tier)
                     ? void changePlan(livePlan?.id ?? id)
                     : void checkout(livePlan?.id ?? id)
                 }
-                disabled={isCurrent || busy === (livePlan?.id ?? id)}
+                disabled={isCurrent || busy === (livePlan?.id ?? id) || livePlan?.checkout_available === false}
                 className={isCurrent ? "btn-ghost mt-5 w-full disabled:opacity-50" : "btn-primary mt-5 w-full disabled:opacity-50"}
               >
-                {isCurrent
+                {livePlan?.checkout_available === false && !isCurrent
+                  ? `${def.name} activating — checkout opening soon`
+                  : isCurrent
                   ? "Current plan"
                   : busy === (livePlan?.id ?? id)
                     ? "Working…"
-                    : ["starter", "creator", "pro", "studio", "universe"].includes(tier)
+                    : ["starter", "creator", "pro", "studio", "universe", "multiverse"].includes(tier)
                       ? `Switch to ${def.name} — ${def.priceLabel}`
                       : `Choose ${def.name} — ${def.priceLabel}`}
               </button>
@@ -342,7 +344,7 @@ export default function SubscriptionManager() {
       <Card title="Free trial" sub={`${TRIAL.priceLabel} · EVERYTHING (same as Universe $70)`}>
         <p className="text-sm text-slate-300">
           Every new account starts with a 7-day free trial with EVERYTHING (same as Universe $70) and 15,000 credits — no card
-          required. When the trial ends your account locks until you pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo) or Universe ($70/mo — everything). The owner
+          required. When the trial ends your account locks until you pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo), Universe ($70/mo — all features) or Multiverse ($100/mo — all features + most credits/lowest costs/highest caps). The owner
           account is free forever with everything unlocked.
         </p>
       </Card>

@@ -76,7 +76,7 @@ ANGLES: dict[str, dict] = {
         "hook": "7 days free + 10,000 credits 🎁",
     },
     "tiers": {
-        "label": "Plans $5/$10/$20/$50/$70",
+        "label": "Plans $5/$10/$20/$50/$70/$100",
         "topic": "Simple plans: Starter $5, Creator $10, Pro $20, Studio $50, Universe $70 (everything) a month, each with monthly free credits, cancel anytime",
         "hook": "Plans from $5/month 💫",
     },
@@ -97,7 +97,7 @@ ANGLES: dict[str, dict] = {
     },
     "buy_credits": {
         "label": "Buy Credits in-app",
-        "topic": "Need more credits mid-month? Buy Credits right in the menu — seven packs from 500/$3 to 50,000/$90, added after verified payment",
+        "topic": "Need more credits mid-month? Buy Credits right in the menu — ten packs from 500/$3 to 200,000/$300, added after verified payment",
         "hook": "Top up credits in-app 🪙",
     },
 }
@@ -687,7 +687,7 @@ AD_FORMATS = ("image_post", "video_ad")
 def _ad_links_block() -> str:
     return (f"\n\n📱 App: {app_url()}"
             f"\n🌐 Website: {app_url()}"
-            "\n7-day free trial with 15,000 credits · Plans $5/$10/$20/$50/$70 · All sales final (no-refund policy)")
+            "\n7-day free trial with 15,000 credits · Plans $5/$10/$20/$50/$70/$100 · All sales final (no-refund policy)")
 
 
 def _storyboard(angle: str) -> list[dict]:

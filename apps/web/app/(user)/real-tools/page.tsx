@@ -7,9 +7,12 @@
  * Magic of AI tools, not the third-party services in the catalog.
  * Honest limits labeled per tool. Own/licensed media only. */
 import { useRef, useState } from "react";
+import { godPost } from "@/lib/god";
 import Link from "next/link";
 import { summarizeText, makeSubtitles, grammarCheck, optimizePrompt,
-  makeFlashcards, makeIcs, makeStoryboard, textStats, extractPdfText, STYLED_TEXT_STYLES } from "../../../lib/realTools";
+  makeFlashcards, makeIcs, makeStoryboard, textStats, extractPdfText, STYLED_TEXT_STYLES,
+  keywordHashtags, readabilityTone, markdownTable, colorPalette, passphrase,
+  formatJson, testRegex, csvJsonConvert } from "../../../lib/realTools";
 
 const TOOLS = [
   ["summarize", "📝 Text & Article Summarizer", "Extractive summary — picks the key sentences from your text. For AI-written summaries use Gody."],
@@ -23,6 +26,14 @@ const TOOLS = [
   ["briefs", "🎵 Song & Tattoo Brief Builder", "Structured briefs to paste into Music Studio or image makers. Design ideas only."],
   ["reader", "📄 PDF & Text Reader", "Reads your PDF/text file in-browser: stats + summary. Scanned PDFs may extract little — labeled honestly."],
   ["styled", "🔤 Styled Text & Tattoo Lettering", "Your words in script/gothic/poster styles → transparent PNG. System fonts only; design ideas only, talk to a licensed artist before anything permanent."],
+  ["keywords", "🏷️ Keyword & Hashtag Builder", "Topic or post text → ranked keywords and hashtags for posts and listings. Built into Magic of AI."],
+  ["readability", "📖 Readability & Tone Checker", "Reading-ease score, sentence stats and tone signals for your draft. Estimate only."],
+  ["mdtable", "🧾 Markdown Table Builder", "Comma-separated lines → clean markdown table. First line is the header."],
+  ["palette", "🎨 Color Palette Generator", "One brand hex → tints, shades, complementary, triadic and analogous colors."],
+  ["passphrase", "🔐 Passphrase Generator", "Strong word passphrase generated locally in your browser — never sent anywhere."],
+  ["json", "🧩 JSON Formatter & Validator", "Paste JSON → validated and pretty-printed, or the exact parse error."],
+  ["regex", "🔎 Regex Tester", "Pattern in the extra field, sample text in the main box → every match with position."],
+  ["csvjson", "🔁 CSV ↔ JSON Converter", "CSV with header row → JSON, or a JSON array → CSV. First 500 rows."],
 ] as const;
 
 function download(name: string, content: string | Blob, type = "text/plain") {
@@ -40,10 +51,38 @@ export default function RealToolsPage() {
   const [flip, setFlip] = useState(-1);
   const [tol, setTol] = useState(40);
   const [bgUrl, setBgUrl] = useState("");
+  const [chargeMsg, setChargeMsg] = useState("");
+  const [charging, setCharging] = useState(false);
+  // Everything inside costs credits (Dec 23, 2026): 1 credit per Real
+  // Tool run, owner free, locked blocked, idempotent per run click.
+  // Input is validated first so empty/failed runs are never charged.
+  async function chargeRun(toolId: string): Promise<boolean> {
+    setCharging(true);
+    const key = `real:${toolId}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
+    const r = await godPost<{ ok: boolean; credits_charged: number }>(
+      "tools/real-tool/charge", { tool: toolId, idempotency_key: key }, true);
+    setCharging(false);
+    if (r.live && r.data?.ok) {
+      setChargeMsg(r.data.credits_charged > 0
+        ? "1 credit charged for this Real Tool run."
+        : "Owner/free: 0 credits charged.");
+      return true;
+    }
+    setChargeMsg("");
+    setOut(r.error || "Could not charge credits — sign in, check your balance/subscription, then retry. Nothing was charged.");
+    return false;
+  }
+  function needsInput(toolId: string): boolean {
+    if (toolId === "passphrase" || toolId === "palette") return false;
+    if (toolId === "regex") return !extra.trim() || !input.trim();
+    return !input.trim();
+  }
   const imgRef = useRef<HTMLImageElement>(null);
   const active = TOOLS.find(t => t[0] === tool)!;
 
-  function run() {
+  async function run() {
+    if (needsInput(tool)) { setOut("Add your text/input first — empty runs are never charged."); return; }
+    if (!(await chargeRun(tool))) return;
     setCards([]); setFlip(-1);
     if (tool === "summarize") setOut(summarizeText(input, 5) || "Paste some text first (a few sentences or more).");
     else if (tool === "subtitles") setOut(makeSubtitles(input.split(/\n+/), Math.max(1, Number(extra) || 3)));
@@ -52,12 +91,21 @@ export default function RealToolsPage() {
     else if (tool === "study") { const c = makeFlashcards(input); setCards(c); setOut(c.length ? `${c.length} flashcards — tap one to flip.` : "No cards found. Try lines like: Photosynthesis: how plants turn light into energy"); }
     else if (tool === "calendar") setOut(makeIcs(input.split(/\n+/), extra || new Date().toISOString().slice(0, 10)));
     else if (tool === "storyboard") setOut(makeStoryboard(input, Math.max(10, Number(extra) || 30)));
+    else if (tool === "keywords") setOut(keywordHashtags(input, extra));
+    else if (tool === "readability") setOut(readabilityTone(input));
+    else if (tool === "mdtable") setOut(markdownTable(input));
+    else if (tool === "palette") setOut(colorPalette(input || extra));
+    else if (tool === "passphrase") setOut(passphrase(Math.max(3, Number(extra) || 4)));
+    else if (tool === "json") setOut(formatJson(input));
+    else if (tool === "regex") setOut(testRegex(extra, input));
+    else if (tool === "csvjson") setOut(csvJsonConvert(input));
     else if (tool === "briefs") setOut(
       `SONG BRIEF\nTheme: ${input}\nMood/genre: ${extra || "uplifting cosmic pop"}\nStructure: intro → verse → chorus → verse → chorus → bridge → final chorus\nPaste into Music Studio; generated WAV, no singing claimed.\n\nTATTOO DESIGN BRIEF\nIdea: ${input}\nStyle/placement: ${extra || "fine-line, forearm"}\nAsk image makers for: clean line art, black on white, tattoo flash sheet, no text.\nDesign ideas only — talk to a licensed artist before anything permanent.`);
   }
 
-  function removeBg() {
+  async function removeBg() {
     const img = imgRef.current; if (!img || !bgUrl) return;
+    if (!(await chargeRun("background"))) return;
     const c = document.createElement("canvas");
     c.width = img.naturalWidth; c.height = img.naturalHeight;
     const ctx = c.getContext("2d"); if (!ctx) return;
@@ -75,7 +123,8 @@ export default function RealToolsPage() {
   }
 
   const [styleId, setStyleId] = useState<string>("script");
-  function renderStyled() {
+  async function renderStyled() {
+    if (!(await chargeRun("styled"))) return;
     const text = (input.trim() || "Magic of AI").slice(0, 80);
     const style = STYLED_TEXT_STYLES.find(x => x.id === styleId) ?? STYLED_TEXT_STYLES[0];
     const px = 120;
@@ -97,6 +146,7 @@ export default function RealToolsPage() {
   }
 
   async function readFile(f: File) {
+    if (!(await chargeRun("reader"))) return;
     if (/\.pdf$/i.test(f.name)) {
       const text = await extractPdfText(await f.arrayBuffer());
       setOut(text.length > 40
@@ -113,13 +163,16 @@ export default function RealToolsPage() {
     subtitles: "Seconds per subtitle (e.g. 3)", prompt: "Style (optional, e.g. funny, formal)",
     calendar: "Date (YYYY-MM-DD)", storyboard: "Video length in seconds (e.g. 30)",
     briefs: "Mood/genre or tattoo style/placement (optional)",
+    keywords: "Extra words (optional)", palette: "Or type hex here, e.g. #7c3aed",
+    passphrase: "Words in passphrase (3-8, e.g. 4)", regex: "Regex pattern, e.g. \\b\\w+@\\w+\\.\\w+\\b",
   };
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-6 pb-28">
       <h1 className="text-3xl font-bold">🧰 Real Tools</h1>
       <p className="mt-2 opacity-80">Working tools built into Magic of AI — they run in your browser on your own
-        text and files. Cataloged third-party names stay honestly labeled in the tool catalog;
+        text and files. Every run costs 1 credit (owner free forever; empty/failed runs
+        are never charged; browsing this page is free). Cataloged third-party names stay honestly labeled in the tool catalog;
         these are the real in-app equivalents. More: <Link className="underline" href="/tools">Creator Tools</Link>,{" "}
         <Link className="underline" href="/media-editor">Media Editor</Link>, <Link className="underline" href="/search">AI Search</Link>,{" "}
         <Link className="underline" href="/assistant">Ask Gody</Link>.</p>
@@ -140,7 +193,7 @@ export default function RealToolsPage() {
           <label className="block text-sm">Tolerance {tol}
             <input type="range" min={5} max={120} value={tol} onChange={e => setTol(Number(e.target.value))} className="w-full" /></label>
           <button onClick={removeBg} disabled={!bgUrl} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white disabled:opacity-40">
-            Remove background &amp; download PNG</button>
+            Remove background &amp; download PNG · 1 credit</button>
         </div>
       ) : tool === "styled" ? (
         <div className="mt-4 space-y-3">
@@ -153,7 +206,7 @@ export default function RealToolsPage() {
             ))}
           </div>
           <button onClick={renderStyled} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white">
-            Render &amp; download PNG</button>
+            Render &amp; download PNG · 1 credit</button>
         </div>
       ) : tool === "reader" ? (
         <div className="mt-4 space-y-3">
@@ -162,19 +215,23 @@ export default function RealToolsPage() {
           <p className="text-sm opacity-70">Or paste text below and use the Summarizer.</p>
           <textarea value={input} onChange={e => setInput(e.target.value)} rows={6}
             className="w-full rounded-lg border bg-transparent p-3" placeholder="Paste text…" />
-          <button onClick={() => setOut(`${textStats(input)}\n\n${summarizeText(input, 6)}`)}
-            className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white">Read &amp; summarize</button>
+          <button onClick={async () => { if (!input.trim()) { setOut("Paste text first — empty runs are never charged."); return; } if (await chargeRun("reader")) setOut(`${textStats(input)}\n\n${summarizeText(input, 6)}`); }}
+            className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white">Read &amp; summarize · 1 credit</button>
         </div>
       ) : (
         <div className="mt-4 space-y-3">
           <textarea value={input} onChange={e => setInput(e.target.value)} rows={8}
             className="w-full rounded-lg border bg-transparent p-3"
             placeholder={tool === "subtitles" || tool === "calendar" ? "One item per line…" :
-              tool === "study" ? "Term: definition — one per line…" : "Type or paste here…"} />
+              tool === "study" ? "Term: definition — one per line…" :
+              tool === "mdtable" ? "Name, Price, Stock\nWidget, 9.99, 40" :
+              tool === "palette" ? "#7c3aed" :
+              tool === "passphrase" ? "Press Run — generated locally, nothing to type" :
+              tool === "regex" ? "Sample text to test the pattern against…" : "Type or paste here…"} />
           {extraLabel[tool] && <input value={extra} onChange={e => setExtra(e.target.value)}
             placeholder={extraLabel[tool]} className="w-full rounded-lg border bg-transparent p-3" />}
           <div className="flex flex-wrap gap-2">
-            <button onClick={run} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white">Run tool</button>
+            <button onClick={() => void run()} disabled={charging} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white disabled:opacity-50">{charging ? "Charging…" : "Run tool · 1 credit"}</button>
             {tool === "subtitles" && out && <>
               <button onClick={() => download("subtitles.srt", out)} className="rounded-lg border px-4 py-2">Download .srt</button>
               <button onClick={() => download("subtitles.vtt", makeSubtitles(input.split(/\n+/), Math.max(1, Number(extra) || 3), true))} className="rounded-lg border px-4 py-2">Download .vtt</button></>}
@@ -194,6 +251,7 @@ export default function RealToolsPage() {
             </button>))}
         </div>
       )}
+      {chargeMsg && <p className="mt-3 text-sm opacity-80" aria-live="polite">{chargeMsg}</p>}
       {out && <pre className="mt-5 whitespace-pre-wrap rounded-xl border p-4 text-sm">{out}</pre>}
     </main>
   );

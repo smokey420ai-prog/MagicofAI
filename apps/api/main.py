@@ -34,7 +34,7 @@ import db_models as m  # noqa: E402
 from core.config import settings  # noqa: E402
 from core.deps import SessionLocal, effective_env, init_db, is_explicit_local_dev, is_prod_or_serverless, maybe_seed, should_init_db  # noqa: E402
 from core.tracing import CorrelationIdMiddleware  # noqa: E402
-from routers import agent_factory, brain_runtime, blueprint, companions, crypto_agents, credits, agents, analytics, assistant, auth, billing, brain, brain_learning, characters, cloudmine, code, consent, cost, cron, evals, feed, finance, free_ai, gateway, graph, keyforge, learning, makers, marketplace, mcp, music, mfa, n8n, news, nexus, owner, pipeline, planning, promo, qwen, cerebras, kimi, rag, rd, rules, sap, search, self_repair, services, share, storage, studios, subscriptions, support, tools, trading, tv_movie, users, v11, v11_gaps, vision, voice, wallpapers, weather, worlds  # noqa: E402
+from routers import agent_factory, brain_runtime, blueprint, companions, creator_commission, crypto_agents, credits, agents, analytics, assistant, auth, billing, brain, brain_learning, characters, cloudmine, code, consent, cost, cron, evals, feed, finance, free_ai, gateway, graph, keyforge, learning, makers, marketplace, mcp, music, mfa, n8n, news, nexus, owner, pipeline, planning, promo, qwen, cerebras, kimi, rag, rd, rules, sap, search, self_repair, services, share, storage, studios, subscriptions, support, tools, trading, tv_movie, users, v11, v11_gaps, vision, voice, wallpapers, weather, worlds  # noqa: E402
 import ws  # noqa: E402
 
 
@@ -171,6 +171,7 @@ def create_app() -> FastAPI:
     app.include_router(billing.router)
     app.include_router(subscriptions.router)
     app.include_router(credits.router)
+    app.include_router(creator_commission.router)
     app.include_router(gateway.router)
     app.include_router(characters.router)
     app.include_router(evals.router)

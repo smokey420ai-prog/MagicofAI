@@ -31,8 +31,8 @@ export default function CreditsPage() {
         <h1 className="page-title mt-2">Buy Credits</h1>
         <p className="page-sub">
           Every subscription includes free credits every month — Starter 500 ·
-          Creator 1,500 · Pro 4,000 · Studio 10,000 · Universe 15,000.
-          Seven packs from 500/$3 to 50,000/$90. The 7-day free trial
+          Creator 1,500 · Pro 4,000 · Studio 10,000 · Universe 15,000 · Multiverse 30,000.
+          Ten packs from 500/$3 to 200,000/$300. The 7-day free trial
           includes 15,000 credits, the same as Universe ($70). Need more this month?
           Buy a pack right here in the app.
         </p>
@@ -45,13 +45,13 @@ export default function CreditsPage() {
             <p className="text-lg">Your balance: <strong>{(st.balance ?? 0).toLocaleString()} credits</strong>
               {st.monthly_allowance ? <> · monthly allowance {st.monthly_allowance.toLocaleString()}</> : null}</p>
             <p className="mt-1 text-sm opacity-80">{st.note}</p>
-            <p className="mt-1 text-sm opacity-80">Costs: image maker 5 credits · text maker 1 · AI job 1.</p>
+            <p className="mt-1 text-sm opacity-80">Costs: launcher handoff 1 · Real Tool 1 · workflow plan 2 · text 1 · image maker 5 · music 10 · video 25 (base; higher tiers pay less, Multiverse 15%, owner free). Browsing is free.</p>
           </>
         )}
       </Card>
       {st?.tier === "locked" && (
         <p className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
-          🔒 Account locked — your trial ended. <Link href="/subscription" className="font-semibold underline">Subscribe ($5–$70/mo)</Link> to
+          🔒 Account locked — your trial ended. <Link href="/subscription" className="font-semibold underline">Subscribe ($5–$100/mo)</Link> to
           unlock first; credit packs can be bought once your subscription is active. Your balance is kept.
         </p>
       )}
@@ -62,10 +62,12 @@ export default function CreditsPage() {
             <Card key={pack.credits}>
               <p className="text-2xl font-bold">{pack.credits.toLocaleString()} credits</p>
               <p className="mt-1 text-xl">${(pack.price_cents / 100).toFixed(0)}</p>
-              <button className="btn-primary mt-4 w-full" disabled={busy === pack.credits || st.tier === "locked"}
+              <p className="mt-1 text-sm opacity-80">{pack.credits_per_dollar.toLocaleString()} credits per $1 — bigger packs, better value</p>
+              <button className="btn-primary mt-4 w-full" disabled={busy === pack.credits || st.tier === "locked" || pack.checkout_available === false}
                 onClick={() => buy(pack.credits)}>
-                {busy === pack.credits ? "Opening checkout…" : "Buy in app"}
+                {pack.checkout_available === false ? "Activating — checkout opening soon" : busy === pack.credits ? "Opening checkout…" : "Buy in app"}
               </button>
+              {pack.checkout_available === false && <p className="mt-1 text-xs opacity-70">This new pack is being activated in Stripe — no fake checkout, nothing charged.</p>}
             </Card>
           ))}
         </div>

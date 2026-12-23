@@ -97,7 +97,7 @@ def invoke(server_id:str,tool:str,arguments:dict,approved:bool=False,url:str="")
       "result":_rpc(target,"tools/call",{"name":tool,"arguments":arguments or {}},(srv or {}).get("env",""))}
 # ---- Magic of AI as MCP server ----
 OWN_TOOLS=[
- {"name":"magic_pricing","description":"Magic of AI plans $5/$10/$20/$50/$70 (Universe = everything), 7-day trial, no refunds","inputSchema":{"type":"object","properties":{}}},
+ {"name":"magic_pricing","description":"Magic of AI plans $5/$10/$20/$50/$70/$100 (Universe = all features; Multiverse $100 = all features + most credits/lowest costs/highest caps), 7-day trial, no refunds","inputSchema":{"type":"object","properties":{}}},
  {"name":"magic_god_plan","description":"GOD AI plan for a request","inputSchema":{"type":"object","properties":{"request":{"type":"string"}},"required":["request"]}},
  {"name":"magic_free_tools","description":"Free tools catalog","inputSchema":{"type":"object","properties":{}}},
  {"name":"magic_mcp_catalog","description":"MCP servers catalog","inputSchema":{"type":"object","properties":{}}},

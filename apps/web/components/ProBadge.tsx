@@ -27,7 +27,7 @@ export default function ProBadge() {
 
   if (tierRank(tier) >= 2) {
     return (
-      <span className="pro-badge" title={tier === "owner" ? "Owner — everything unlocked, free forever" : tier === "trial" ? "Free trial — EVERYTHING (same as Universe $70)" : tier === "universe" ? "Universe — $70/mo, everything" : tier === "studio" ? "Studio — $50/mo" : tier === "pro" ? "Pro — $20/mo" : "Creator — $10/mo"}>
+      <span className="pro-badge" title={tier === "owner" ? "Owner — everything unlocked, free forever" : tier === "trial" ? "Free trial — EVERYTHING (same as Universe $70)" : tier === "multiverse" ? "Multiverse — $100/mo, all features + most credits/lowest costs/highest caps" : tier === "universe" ? "Universe — $70/mo, all features" : tier === "studio" ? "Studio — $50/mo" : tier === "pro" ? "Pro — $20/mo" : "Creator — $10/mo"}>
         <CrownIcon />
         PRO
       </span>
@@ -35,7 +35,7 @@ export default function ProBadge() {
   }
 
   return (
-    <Link href="/pricing" className="upgrade-pill" title="Upgrade — Creator $10/mo, Pro $20/mo, Studio $50/mo, Universe $70/mo (everything)">
+    <Link href="/pricing" className="upgrade-pill" title="Upgrade — Creator $10/mo, Pro $20/mo, Studio $50/mo, Universe $70/mo (all features), Multiverse $100/mo (most credits/lowest costs/highest caps)">
       <CrownIcon />
       Upgrade
     </Link>

@@ -143,7 +143,7 @@ _SEED_IDEAS = (
               "+ CC media + caption drafts + share card, saved to Universe.",
      "effort": "medium", "impact": "high", "risk": "low",
      "evidence": "Seed idea (Dec 20 cycle 5); Launch Kit v1 shipped on "
-                 "free tools, no credits."},
+                 "free external tools launched through Magic of AI for a 1-credit launcher handoff (free at their official sites)."},
     {"title": "Companion Memory Journal — visible, editable memories",
      "pitch": "Companions keep a journal page of memory facts the user "
               "can view, pin, edit or delete; chat uses pinned facts first.",
@@ -329,7 +329,7 @@ def generate_ideas(db: Session, owner: m.User, topic: str = "",
     prompt = (
         f"You are {AGENT_NAME} for Magic of AI (Galaxy-themed AI creator app + "
         f"website; makers for movies/stories/music/comics/games/characters; "
-        f"pricing $5/$10/$20/$50/$70, Universe = everything, 7-day trial, no refunds, "
+        f"pricing $5/$10/$20/$50/$70/$100, Universe = all features, Multiverse = all features + most credits/lowest costs/highest caps, 7-day trial, no refunds, "
         f"free/cloud only).\n{risk_policy.POLICY_TEXT}\n"
         f"Research topic: {query}\nEvidence:\n{evidence_text}\n"
         f"Owner's past idea choices (learn from these):\n{pref_text}\n"

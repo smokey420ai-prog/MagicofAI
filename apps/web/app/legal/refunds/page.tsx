@@ -8,14 +8,14 @@ export default function RefundsPage() {
       <PublicHeader />
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <h1 className="page-title">No-Refunds Policy</h1>
-        <p className="page-sub">Last updated: December 19, 2026</p>
+        <p className="page-sub">Last updated: December 23, 2026</p>
         <div className="glass mt-8 space-y-6 p-6 text-sm leading-relaxed text-slate-300 sm:p-8">
           <section>
             <h2 className="font-semibold text-white">All sales are final</h2>
             <p className="mt-2">
               Magic of AI has a no-refunds policy for everything paid in the app and on the
               website: subscriptions on every plan (Starter $5/mo, Creator $10/mo, Pro $20/mo,
-              Studio $50/mo, Universe $70/mo), marketplace purchases, credits and packs, themes, and any other
+              Studio $50/mo, Universe $70/mo, Multiverse $100/mo), marketplace purchases, all ten credit packs, themes, and any other
               one-time or recurring payment. There is no refund-request flow, and payments are
               not refunded for unused time, unused credits, or a change of mind. Credits spent on a completed generation or action are final and are never credited back; a generation that fails is not charged in the first place.
             </p>

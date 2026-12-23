@@ -337,7 +337,7 @@ _UA = {"User-Agent": "MagicOfAI/1.0 (free-tools; contact owner)"}
 #: more money, more tools. Starter basics, Creator research/media,
 #: Pro code/vision/documents, Studio model/crypto/moderation.
 #: Key-pending tools are at least Pro; catalog-only/rejected are never
-#: routed at any tier. Trial = Universe (everything), owner = all.
+#: routed at any tier. Trial = Universe (all features), owner = all.
 CATEGORY_MIN_TIER = {
     "language": "starter", "knowledge": "starter", "utilities": "starter",
     "calendar": "starter", "maps": "starter", "data": "starter",

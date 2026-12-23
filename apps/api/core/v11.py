@@ -565,12 +565,36 @@ def is_assistant(a: m.MemberAgent) -> bool:
     return (a.template or "").startswith(ASSISTANT_PREFIX)
 
 
+
+_SKILL_ALIASES = {"planning": "productivity", "research": "research_search",
+                  "writing": "writing", "coding": "code_generation",
+                  "images": "text_to_image", "voice": "text_to_speech",
+                  "music": "music_generation", "video": "text_to_video",
+                  "study": "tutoring_study", "marketing": "marketing_seo"}
+
+
+def _clean_skills(raw) -> list[str]:
+    """Agent/Assistant skills come from the tool skill taxonomy
+    (Dec 23, 2026); legacy labels map to taxonomy ids, unknown
+    values are dropped rather than stored as fake skills."""
+    from core import tool_skills as _ts
+    mapped = [_SKILL_ALIASES.get(str(x).strip().lower(), str(x).strip())
+              for x in (raw or [])]
+    return _ts.valid_skill_ids(mapped)
+
+
+def _skill_label(sid: str) -> str:
+    from core import tool_skills as _ts
+    return _ts.skill_label(sid)
+
+
 def agent_out(a: m.MemberAgent) -> dict:
     return {
         "id": str(a.id), "name": a.name, "kind": "assistant" if is_assistant(a) else "agent",
         "template": a.template.removeprefix(ASSISTANT_PREFIX), "role": a.role,
         "description": a.description, "personality": a.personality,
         "instructions": a.instructions, "skills": a.skills or [],
+        "skill_labels": [_skill_label(x) for x in (a.skills or [])],
         "memory_scope": a.memory_scope, "autonomy_mode": a.autonomy_mode,
         "status": a.status, "version": a.version, "run_count": a.run_count,
         "created_at": a.created_at.isoformat() if a.created_at else None,
@@ -604,7 +628,7 @@ def create_member_agent(db: Session, user: m.User, payload: dict, kind: str = "a
     if cap is not None and len(existing) >= cap:
         raise HTTPException(status_code=429,
                             detail=f"Your plan includes up to {cap} personal {kind}s. "
-                                   "Creator ($10/mo) raises the cap to 20.")
+                                   "Higher plans raise the cap (Creator 20, Pro 50, Studio 200, Universe 500, Multiverse 1,000).")
     # Credits (Dec 21): creating costs credits; owner free/unlimited.
     # Pre-check only — final charge after the row is saved (no refunds).
     credits.precheck(db, user, "assistant_create" if kind == "assistant" else "agent_create")
@@ -616,7 +640,7 @@ def create_member_agent(db: Session, user: m.User, payload: dict, kind: str = "a
         description=(payload.get("description") or desc)[:1000],
         personality=(payload.get("personality") or "")[:200] or None,
         instructions=payload["instructions"].strip()[:4000],
-        skills=[str(s)[:60] for s in (payload.get("skills") or [])][:12],
+        skills=_clean_skills(payload.get("skills")),
         memory_scope=payload.get("memory_scope") or "agent_private",
         autonomy_mode=payload.get("autonomy_mode") or "ask_first",
     )
@@ -655,7 +679,7 @@ def update_member_agent(db: Session, user: m.User, agent_id: str, payload: dict,
         if payload.get(field) is not None:
             setattr(agent, field, str(payload[field])[:4000])
     if payload.get("skills") is not None:
-        agent.skills = [str(s)[:60] for s in payload["skills"]][:12]
+        agent.skills = _clean_skills(payload["skills"])
     agent.version += 1
     db.commit()
     return agent_out(agent)
@@ -733,6 +757,10 @@ def chat_with_agent(db: Session, user: m.User, agent_id: str, message: str, kind
                       for h in history)
     prompt = (f"You are {agent.name}, a personal AI agent inside Magic of AI. "
               f"Role: {agent.role}. Personality: {agent.personality or 'helpful and clear'}. "
+              f"Skills: {', '.join(_skill_label(x) for x in (agent.skills or [])) or 'general'}. "
+              f"Route work to Magic of AI tools/surfaces for these skills; "
+              f"launcher handoffs cost 1 credit, external tools are free at "
+              f"their official sites. "
               f"Owner instructions: {agent.instructions}{memory_ctx}\n"
               f"You are an AI agent, never claim to be human.\n"
               f"{('Conversation so far:\n' + convo + chr(10)) if convo else ''}"

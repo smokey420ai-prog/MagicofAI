@@ -50,7 +50,7 @@ export default function Page() {
         <p className="page-sub">
           Every studio is real — generate, save to Universe, download, share.
           Talk to Gody (corner) to control any studio by voice.
-          Universe ($70/mo) includes everything; the 7-day trial is the same as Universe.
+          Universe ($70/mo) includes all features and Multiverse ($100/mo) adds the most credits, lowest costs and highest caps; the 7-day trial is the same as Universe. Actions cost credits on success; owner free.
         </p>
       </div>
       {GROUPS.map((group) => (

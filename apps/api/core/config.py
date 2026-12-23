@@ -115,8 +115,16 @@ class Settings(BaseSettings):
     STRIPE_PRICE_PRO: str = ""
     STRIPE_PRICE_STUDIO: str = ""
     STRIPE_PRICE_UNIVERSE: str = ""
-    # Credit pack one-time Prices (seven packs): 500/$3, 1,000/$5,
-    # 3,000/$10, 5,000/$15, 10,000/$25, 25,000/$50, 50,000/$90.
+    # Multiverse $100/mo (Dec 23, 2026): set STRIPE_PRICE_MULTIVERSE
+    # (alias STRIPE_PRICE_MULTIVERSE_MONTHLY also read) in Vercel
+    # Production once the price exists in the LIVE Stripe account;
+    # until then checkout shows honest "activating", never fake.
+    STRIPE_PRICE_MULTIVERSE: str = ""
+    STRIPE_PRICE_MULTIVERSE_MONTHLY: str = ""
+    # Credit pack one-time Prices (ten packs, Dec 23, 2026): 500/$3,
+    # 1,000/$5, 3,000/$10, 5,000/$15, 10,000/$25, 25,000/$50,
+    # 50,000/$90, 75,000/$125, 100,000/$160, 200,000/$300. New-pack
+    # checkout stays "activating" until its env price ID is pasted.
     STRIPE_PRICE_CREDITS_500: str = ""
     STRIPE_PRICE_CREDITS_1000: str = ""
     STRIPE_PRICE_CREDITS_5000: str = ""
@@ -124,6 +132,16 @@ class Settings(BaseSettings):
     STRIPE_PRICE_CREDITS_50000: str = ""
     STRIPE_PRICE_CREDITS_3000: str = ""
     STRIPE_PRICE_CREDITS_10000: str = ""
+    STRIPE_PRICE_CREDITS_75000: str = ""
+    STRIPE_PRICE_CREDITS_100000: str = ""
+    STRIPE_PRICE_CREDITS_200000: str = ""
+    # Creator commission (Dec 23, 2026): 10% to Magic of AI on
+    # creator apps/websites. Connect split/payout activates only
+    # when James enables Stripe Connect and sets this true in
+    # Vercel; until then platform checkout + payable ledger is used
+    # and labeled honestly (no fake transfers).
+    STRIPE_CONNECT_ENABLED: str = ""
+    STRIPE_CONNECT_CLIENT_ID: str = ""
     # Withdrawal passkey: salted scrypt hash only (scrypt$salt$hash),
     # installed from the PIN James chose. Never the PIN itself.
     WITHDRAWAL_PASSKEY_HASH: str = ""

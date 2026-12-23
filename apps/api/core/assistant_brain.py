@@ -850,11 +850,17 @@ def _stub_reply(message: str, intent: dict, citations: list[dict], history_len: 
     free key that unlocks it). Never presents stub output as real."""
     if intent["intent"] == "pricing":
         return (
-            "There are five plans: Starter at $5/month, Creator at $10/month, "
-            "Pro at $20/month (much higher caps, priority, early access), "
-            "Studio at $50/month (studio-scale caps) and Universe at $70/month "
-            "(everything in the app and website, highest caps, 15,000 credits), with a 7-day "
-            "free trial that unlocks EVERYTHING (same as Universe $70). Everything runs in "
+            "There are six plans: Starter at $5/month (500 credits), Creator at $10/month (1,500), "
+            "Pro at $20/month (4,000), Studio at $50/month (10,000), Universe at $70/month "
+            "(all features, 15,000 credits) and Multiverse at $100/month (all features + "
+            "30,000 credits, lowest credit costs, highest caps), with a 7-day "
+            "free trial that unlocks EVERYTHING (same as Universe $70, 15,000 credits). "
+            "Everything inside Magic of AI costs credits (browsing free; launcher handoff "
+            "1 credit — external tools are free at their official sites); ten credit packs "
+            "run 500/$3 to 200,000/$300. Apps/websites creators publish/monetize "
+            "through Magic of AI split 90% creator / 10% Magic of AI commission "
+            "(fees/tax separate; external revenue must be reported and the 10% "
+            "paid in-app; owner exempt). Everything runs in "
             "the cloud — no device needs to be connected. The owner account "
             "is free forever. "
             "You can manage it under Billing."
@@ -3302,6 +3308,40 @@ def answer(db: Session, user: m.User, message: str,
     "department", "fast_mode", "fast_available", "fast_provider", "fast_note"}``.
     """
     message = (message or "").strip()
+    # Owner-only financial visibility (James, Dec 23, 2026): platform
+    # earnings/revenue/MRR/payouts/subscriber economics are James-only.
+    # Non-owner extraction attempts are deflected with no data, before
+    # any model/search/workforce path can leak or invent numbers.
+    if not plans.is_owner(user):
+        import re as _re
+        _fin = _re.search(
+            r"(owner|james|platform|magic of ai|app|website|site|you|your)"
+            r"[^.?!]{0,40}(earnings|revenue|mrr|payout|stripe balance|"
+            r"subscriber|how much (do|does|did)|income|profit|sales total)"
+            r"|(earnings|revenue|mrr|payouts?|stripe balance|subscriber count)"
+            r"[^.?!]{0,40}(owner|james|platform|magic of ai|total|overall)"
+            r"|how (many|much)[^.?!]{0,50}(subscribers|users|sales|revenue|earnings|money)"
+            r"|(total sales|sales total|subscriber count|user count)",
+            message.lower())
+        _own = _re.search(r"\b(my|mine|i)\b[^.?!]{0,30}"
+                          r"(earnings|revenue|commission|payout|sales)", message.lower())
+        if _fin and not _own:
+            return {
+                "reply": ("Platform earnings and revenue are private to "
+                          "the owner — I can't share those numbers. I can "
+                          "show you your own subscription, credits, and "
+                          "if you publish creations, your own 90% creator "
+                          "ledger in Creator Commission."),
+                "stub": True, "provider": None, "model": None,
+                "cost_cents": None, "plan_steps": [], "citations": [],
+                "memory_bank": {"entries_used": [], "count": 0, "note": ""},
+                "explanation": ["Owner-only financial visibility guard."],
+                "agent_run_id": None,
+                "intent": {"intent": "owner_financials_private"},
+                "department": None, "fast_mode": fast,
+                "fast_available": False, "fast_provider": None,
+                "fast_note": "",
+            }
     history = _history(db, user, conversation_id)
     grounding = ground(db, user, message)
     citations = grounding["citations"]

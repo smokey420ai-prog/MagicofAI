@@ -1,12 +1,16 @@
 """Unified tool graph + provider fabric + privacy-safe learning signals.
 
-Dec 23, 2026 mega-wire: the 22,659 external directory tools cannot
-literally be API-wired into Magic of AI. This module wires them as a
+Dec 23, 2026 mega-wire: the 22,473 external-only directory tools cannot
+literally be API-wired into Magic of AI; 186 embedded-verified
+free apps run in the in-app viewer (deep integration Dec 23). This module wires them as a
 SYSTEM: directory entries <-> categories/skills <-> in-app
-equivalents (401 catalog, makers, studios, Real Tools) <-> search
+equivalents (409 in-app tools, makers, studios, Real Tools) <-> search
 engine <-> brain cores <-> Gody/agents/workforce, with honest labels
-per step (external Launch = free/no credits; in-app execution =
-credits on real success, owner free). Provider fabric is env-driven:
+per step (Dec 23, 2026: every action inside Magic of AI costs
+credits — open-inside/launch/download handoff 1 credit for the
+launcher/inside experience, workflow plan 2 credits, in-app
+execution credits on real success, owner free; external tools
+remain free at their official sites, disclosed to users). Provider fabric is env-driven:
 a verified free key activates automatically when James pastes it into
 Vercel; until then it reports key_pending and is never claimed live.
 Key VALUES are never read out, logged, or returned — presence only.
@@ -141,8 +145,13 @@ def graph_summary() -> dict:
     cats = free_directory.categories()
     return {
         "directory_total": counts["directory_total"],
-        "in_app_catalog": 401,
-        "grand_total": counts["directory_total"] + 401,
+        "in_app_catalog": counts["in_app_tools"],
+        "grand_total": counts["grand_total"],
+        "embedded_verified": counts["embedded_verified"],
+        "external_only": counts["external_only"],
+        "runs_inside_total": counts["runs_inside_total"],
+        "by_tier": counts["by_tier"],
+        "by_candidate": counts["by_candidate"],
         "categories": [{"id": c["id"], "label": c["label"], "count": c["count"],
                         "skills": CATEGORY_SKILLS.get(c["id"], []),
                         "in_app_surfaces": CATEGORY_SURFACES.get(c["id"], ["/tools"])}
@@ -153,10 +162,17 @@ def graph_summary() -> dict:
                    "search engine", "brain cores", "Gody",
                    "user Agent/Assistant Maker", "owner workforce (owner-only)",
                    "research"],
-        "honesty": ("External directory tools launch the official site "
-                    "free/no credits and do not run inside Magic of AI; "
-                    "in-app equivalents execute inside Magic of AI with "
-                    "credits on real success, owner free."),
+        "skills": counts.get("skills"),
+        "credit_costs": {"open_inside": 1, "launch": 1, "download": 1,
+                         "workflow_plan": 2, "real_tool": 1,
+                         "disclosure": counts.get("launcher_disclosure")},
+        "honesty": ("ONE version: A ours + B embedded-verified run inside "
+                    "Magic of AI; C/D candidates and E external tools "
+                    "launch the official site until actually ported/"
+                    "API-wired and verified. Every action inside Magic "
+                    "of AI costs credits (launcher handoff 1 credit; "
+                    "external tool free at its official site — go there "
+                    "directly if you prefer). Browsing is free; owner 0."),
     }
 
 def recommend_tools(goal: str, limit: int = 5) -> dict:
@@ -171,15 +187,23 @@ def recommend_tools(goal: str, limit: int = 5) -> dict:
         eq = t.get("equivalent")
         if eq and eq not in surfaces:
             surfaces.append(eq)
+    from core import tool_skills as _skills
+    need = _skills.skills_for_need(goal)
     return {"goal": goal, "external_free": external,
             "in_app_surfaces": surfaces[:6],
-            "external_cost": "free, no credits (official site)",
+            "skills": [{"id": x, "label": _skills.skill_label(x),
+                        "in_app_surface": _skills.SKILLS[x]["in_app_surface"]}
+                       for x in need],
+            "external_cost": ("1 credit launcher handoff inside Magic of AI; "
+                              "the external tool itself is free at its "
+                              "official site (go there directly if you prefer)"),
             "in_app_cost": "credits only on real success; owner free; tier-gated"}
 
 def plan_workflow(goal: str) -> dict:
     """Compose a multi-tool workflow mixing in-app + external steps,
-    each step labeled. Planning is free; execution charges only real
-    in-app successes upstream. External steps are never auto-run."""
+    each step labeled. Planning costs 2 credits (charged by the
+    router on success; owner free); execution charges per step.
+    External steps are never auto-run."""
     goal = (goal or "").strip()
     if not goal:
         raise ValueError("goal required")
@@ -198,16 +222,38 @@ def plan_workflow(goal: str) -> dict:
                       "cost": "credits only on real success; owner free; tier-gated"})
         n += 1
     for t in rec["external_free"][:3]:
-        steps.append({"step": n, "kind": "external_free", "surface": t["url"],
-                      "action": f"Optional external free tool: {t['name']} "
-                                f"({t['category']}) — or its in-app equivalent {t['equivalent']}",
-                      "label": "external free tool, opens official site, not run in-app",
-                      "cost": "free, no credits"})
+        if t.get("runs_inside") and t.get("embed_url"):
+            from urllib.parse import quote
+            steps.append({"step": n, "kind": "embedded_free",
+                          "surface": "/tools?embed=" + quote(t["embed_url"], safe="")
+                                     + "&name=" + quote(t["name"], safe="")
+                                     + "&official=" + quote(t["url"], safe=""),
+                          "action": f"Run {t['name']} ({t['category']}) embedded "
+                                    "inside Magic of AI (maker's free app), "
+                                    f"or its in-app equivalent {t['equivalent']}",
+                          "label": "B embedded-verified — runs in Magic of AI viewer",
+                          "cost": "1 credit to open inside Magic of AI (inside experience, owner free); maker's app is free at its official page"})
+        else:
+            steps.append({"step": n, "kind": "external_free", "surface": t["url"],
+                          "action": f"Optional external free tool: {t['name']} "
+                                    f"({t['category']}) — or its in-app equivalent {t['equivalent']}",
+                          "label": "E external free tool, opens official site, not run in-app",
+                          "cost": "1 credit launcher handoff (owner free); external tool free at its official site"})
         n += 1
     steps.append({"step": n, "kind": "verify", "surface": "/search",
                   "action": "Verify the result against cited sources before publishing/sharing",
-                  "label": "quality gate", "cost": "free planning; search rules apply if run"})
+                  "label": "quality gate", "cost": "search rules apply if run (1 credit on real results; owner free)"})
+    checklist = "\n".join(
+        f"[ ] Step {st['step']}: {st['action']} ({st['label']}; {st['cost']})"
+        for st in steps)
     return {"goal": goal, "steps": steps,
+            "skills": rec.get("skills", []),
+            "plan_credit_cost": 2,
+            "export_checklist": (f"Magic of AI workflow: {goal}\n"
+                                 f"{checklist}\n"
+                                 "Credits pay for Magic of AI actions/launcher "
+                                 "handoffs; external tools are free at their "
+                                 "official sites."),
             "approval_bounds": ("Low-risk planning/drafts auto; spending, "
                                 "credentials, publishing, deletion and "
                                 "money movement always need James's approval."),

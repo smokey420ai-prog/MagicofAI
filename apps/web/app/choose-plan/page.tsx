@@ -16,7 +16,7 @@ export default function ChoosePlanPage() {
           <p className="mt-1 text-sm font-semibold text-fuchsia-300">{TRIAL.monthlyCredits?.toLocaleString()} credits · everything</p>
           <Link href="/home" className="btn-primary mt-6 w-full">Start free trial</Link>
         </Card>
-        {(["starter","creator","pro","studio","universe"] as const).map((id) => (
+        {(["starter","creator","pro","studio","universe","multiverse"] as const).map((id) => (
           <Card key={id} title={TIERS[id].name} sub={TIERS[id].blurb} className="epic-card">
             <p className="text-4xl font-bold text-white">${TIERS[id].price}<span className="text-base font-normal text-slate-400">/mo</span></p>
             <p className="mt-1 text-sm font-semibold text-fuchsia-300">{TIERS[id].monthlyCredits?.toLocaleString()} credits / month</p>

@@ -313,6 +313,8 @@ export interface Plan {
   interval?: string;
   features?: string[];
   [key: string]: unknown;
+  checkout_available?: boolean;
+  checkout_state?: string;
 }
 
 export interface Entitlements {
@@ -508,7 +510,7 @@ export async function getCostQuotas(): Promise<Record<string, unknown> | null> {
 export interface CreditsStatus {
   tier: string; unlimited: boolean; balance: number | null;
   monthly_allowance: number | null;
-  packs: { credits: number; price_cents: number }[];
+  packs: { credits: number; price_cents: number; credits_per_dollar: number; checkout_available?: boolean; checkout_state?: string }[];
   costs: Record<string, number>;
   history: { amount: number; kind: string; note: string | null; created_at: string | null }[];
   note: string;

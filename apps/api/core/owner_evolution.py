@@ -94,11 +94,11 @@ def integrity_audit() -> dict:
          "detail": f"{len(blueprint.CORES)} brain cores, owner-only"},
         {"name": "workforce_20", "ok": len(builder_team.TEAM) >= 20,
          "detail": f"{len(builder_team.TEAM)} owner-only workforce agents"},
-        {"name": "pricing_tiers", "ok": prices == [500, 1000, 2000, 5000, 7000],
+        {"name": "pricing_tiers", "ok": prices == [500, 1000, 2000, 5000, 7000, 10000],
          "detail": f"tier prices (cents) {prices}"},
         {"name": "owner_internals_not_in_universe",
          "ok": not (plans.UNIVERSE_FEATURES & plans.OWNER_ONLY_FEATURES),
-         "detail": "Universe = everything except owner-only internals"},
+         "detail": "Universe = all features; Multiverse $100 = all features + most credits/lowest costs/highest caps except owner-only internals"},
     ]
     return {"ok": all(c["ok"] for c in checks), "checks": checks,
             "counts": {"tools_catalog": wiring["catalog_total"],

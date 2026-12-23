@@ -42,7 +42,7 @@ export default function RegisterPage({ searchParams }: { searchParams?: { next?:
             <Logo size="md" withWordmark={false} animated={false} />
             <h1 className="mt-4 text-2xl font-bold text-white">Create your account</h1>
             <p className="mt-1 text-sm text-slate-400">
-              7-day free trial with EVERYTHING (same as Universe $70) · no card required · then Starter $5, Creator $10, Pro $20, Studio $50 or Universe $70/mo (Universe = everything).
+              7-day free trial with EVERYTHING (same as Universe $70) · no card required · then Starter $5, Creator $10, Pro $20, Studio $50, Universe $70/mo (all features) or Multiverse $100/mo (all features + most credits/lowest costs/highest caps).
               Gody the wizard guides you from your first creation.
             </p>
             {plan && planLabel && (

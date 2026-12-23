@@ -2,7 +2,7 @@
 
 /** Creator Launch Kit (Cycle 5): QR + palette + promo holidays +
  * keywords/sentiment + CC media in one pack, saved to Universe.
- * Free tools only, no credits. Starter+ (Universe = everything). */
+ * 5 credits on success, owner free. Starter+ (Universe = all features; Multiverse = all features + most credits/lowest costs/highest caps). */
 import { useState } from "react";
 import { godPost } from "@/lib/god";
 
@@ -39,7 +39,7 @@ export default function LaunchKitClient() {
     setBusy(false);
     if (r.live && r.data && !r.data.detail) setKit(r.data);
     else setError(r.data?.detail ||
-      "Launch Kit not reachable — it is on Starter and up (Universe gets everything). Nothing was faked.");
+      "Launch Kit not reachable — it is on Starter and up (Universe gets all features and Multiverse gets all features plus the most credits, lowest costs and highest caps). Nothing was faked.");
   }
 
   return (
@@ -49,7 +49,7 @@ export default function LaunchKitClient() {
         One pack for a launch: share QR code, color palette, upcoming
         holidays for promo timing, keywords + sentiment, and
         commercial-license media ideas — saved to your Universe.
-        Free tools, no credits.
+        Costs 5 credits when the kit is built (owner free; no charge on failure).
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <input className="input min-w-[200px] flex-1" value={title}
@@ -61,7 +61,7 @@ export default function LaunchKitClient() {
           aria-label="Share link" onChange={(e) => setShareUrl(e.target.value)} />
         <button className="btn-primary btn-sm" disabled={busy}
           onClick={() => void run()}>
-          {busy ? "Building…" : "Build launch kit"}
+          {busy ? "Building…" : "Build launch kit · 5 credits"}
         </button>
       </div>
       {error && <p className="mt-2 text-sm text-red-300">{error}</p>}

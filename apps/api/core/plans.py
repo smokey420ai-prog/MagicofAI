@@ -11,7 +11,7 @@ The two-tier split — implemented identically on the web side — is:
 - ``owner`` (``smokey420ai@gmail.com`` only): free forever, everything unlocked
 - trial: 7-day free trial with EVERYTHING (same as Universe $70), then pick $5/$10/$20/$50/$70
   (owner direction Dec 19, 2026: add $20 + $50, keep $5/$10/trial/owner;
-  Dec 21, 2026: add $70 Universe = everything, keep the rest unchanged)
+  Dec 21, 2026: add $70 Universe = all features; Multiverse $100 = all features + most credits/lowest costs/highest caps, keep the rest unchanged)
 
 TIER LADDER (owner direction Dec 21, 2026 — more money, more you get):
 designs, features and skills split by tier, each tier keeping everything
@@ -54,7 +54,8 @@ CREATOR_PRICE_CENTS = 1000
 PRO_PRICE_CENTS = 2000
 STUDIO_PRICE_CENTS = 5000
 UNIVERSE_PRICE_CENTS = 7000
-PURCHASABLE_PLAN_IDS = ("starter", "creator", "pro", "studio", "universe")
+MULTIVERSE_PRICE_CENTS = 10000  # Dec 23, 2026: sixth tier, James-approved
+PURCHASABLE_PLAN_IDS = ("starter", "creator", "pro", "studio", "universe", "multiverse")
 
 #: Tier ladder (Dec 21, 2026): designs / features / skills split by tier —
 #: more money, more you get. Each tier keeps everything below it and adds
@@ -90,8 +91,14 @@ TIER_LADDER: dict[str, dict] = {
     "universe": {
         "rank": 5,
         "designs": "EVERY design — all design packs incl. future designs day one, 1,000 backgrounds/wallpapers a day",
-        "features": "EVERYTHING in the app + website — every maker, studio, companion & feature, highest caps",
-        "skills": "EVERY skill — all skill packs incl. future skills day one, Agent Maker (500 agents) + Assistant Maker (500 assistants) · 5,000 personal agent runs/day, highest priority queue",
+        "features": "ALL features in the app + website — every maker, studio, companion & feature, Universe caps",
+        "skills": "EVERY skill — all skill packs incl. future skills day one, Agent Maker (500 agents) + Assistant Maker (500 assistants) · 5,000 personal agent runs/day, Universe priority queue (Multiverse is higher)",
+    },
+    "multiverse": {
+        "rank": 6,
+        "designs": "EVERY design — all design packs incl. future designs day one, 2,000 backgrounds/wallpapers a day",
+        "features": "ALL features in the app + website (same everything-access as Universe) + most credits (30,000/mo), lowest per-action credit costs (15% of base, min 1), highest directory/workflow limits, fastest priority lanes where routing supports it",
+        "skills": "EVERY skill — all skill packs incl. future skills day one, Agent Maker (1,000 agents) + Assistant Maker (1,000 assistants) · 10,000 personal agent runs/day, highest priority queue",
     },
     "trial": {
         "rank": 5,
@@ -101,11 +108,11 @@ TIER_LADDER: dict[str, dict] = {
     },
     "locked": {
         "rank": 0, "designs": "Locked — trial ended",
-        "features": "Account locked until a subscription ($5-$70) is paid; unlocks immediately on payment",
+        "features": "Account locked until a subscription ($5-$100) is paid; unlocks immediately on payment",
         "skills": "Locked — subscribe to unlock",
     },
     "owner": {
-        "rank": 6,
+        "rank": 7,
         "designs": "Everything, free forever (incl. owner-only internals)",
         "features": "Everything, free forever, uncapped",
         "skills": "Everything, free forever",
@@ -258,7 +265,7 @@ PLANS: dict[str, dict] = {
         "id": "universe", "name": "Universe", "price_cents": UNIVERSE_PRICE_CENTS,
         "currency": "usd", "interval": "month", "trial_days": TRIAL_DAYS,
         "features": [
-            "EVERYTHING in Magic of AI — every design pack, feature & skill in the app and on the website, highest caps",
+            "ALL features in Magic of AI — every design pack, feature & skill in the app and on the website (Multiverse adds more credits, lower costs, higher caps)",
             "15,000 free credits every month",
             "AI 3D + 2D Companions — interactive companions with memory, chat & talk-to-talk voice",
             "Talk-to-talk voice everywhere — speech-to-speech with Gody & companions",
@@ -275,7 +282,43 @@ PLANS: dict[str, dict] = {
             "Every future maker & feature included day one (owner-only internals stay owner-only)",
         ],
     },
+    "multiverse": {
+        "id": "multiverse", "name": "Multiverse", "price_cents": MULTIVERSE_PRICE_CENTS,
+        "currency": "usd", "interval": "month", "trial_days": TRIAL_DAYS,
+        "features": [
+            "ALL features in Magic of AI — same everything-access as Universe, every design pack, feature & skill in the app and on the website",
+            "30,000 free credits every month — the most of any plan",
+            "Lowest per-action credit costs — 15% of base cost (minimum 1 credit on 1-credit actions; owner-only internals stay owner-only)",
+            "Agent Maker — up to 1,000 personal AI agents · 10,000 personal agent runs/day",
+            "Assistant Maker — up to 1,000 personal AI assistants",
+            "Highest priority queue / fastest lanes where routing supports it — ahead of Universe",
+            "Highest directory/workflow limits — skills, compare, collections and workflow planning at Multiverse caps",
+            "2,000 AI image + 4,000 AI text maker generations/day",
+            "Team workspace + bulk generation + API access for your own apps",
+            "Commercial-use license for your generated assets",
+            "2,000 AI background/wallpaper generations/day",
+            "100,000 personal memory items",
+            "Every future maker & feature included day one (owner-only brain/workforce/financials stay James-only, never in any tier)",
+        ],
+    },
 }
+
+
+# Dec 23, 2026 subscription upgrade: every purchasable tier covers the
+# new one-version features (caps/discounts scale by tier; 90/10 creator
+# commission is the same 10% on every tier). No promised benefit removed.
+_DEC23_SHARED_FEATURES = [
+    "23,068-tool universe — 595 run inside (409 ours + 186 embedded-verified), 22,473 launch to official free sites; open-inside/launch/download handoff 1 credit, browsing free, external tool free at its official site",
+    "49 skills across all tools — skill search/filter, compare, alternatives, collections, favorites/recent/personal library (caps scale by tier)",
+    "My Realm — your own AI assistant + Avatar/companion + agent team with approvals inbox, trust levels and scheduled goals; direct tools equally powerful",
+    "Workflow planner — plan 2 base credits, steps charge on success, brain fallback reroutes failures",
+    "Creator publishing/monetization — keep 90%, Magic of AI 10% commission (same on every tier; Stripe fees/tax shown separately)",
+    "Brain fallback — if a tool/provider/embed fails, alternate lane/equivalent/alternative is offered; failed attempts free, charge once on success",
+]
+for _pid in PURCHASABLE_PLAN_IDS:
+    for _line in _DEC23_SHARED_FEATURES:
+        if _line not in PLANS[_pid]["features"]:
+            PLANS[_pid]["features"].append(_line)
 
 # -------------------------------------------------------------- feature flags
 #: Features included in Starter ($5/mo, partial).
@@ -307,7 +350,10 @@ STARTER_FEATURES: frozenset[str] = frozenset({
     "recommendations_basic",  # up to 3 recommendations
     "planning_basic",  # up to 3 active plans, basic templates
     "analytics_basic",  # own usage dashboard, last 30 days
-    "creator_tools",  # calculators, converters, reference data (free tools)
+    "creator_tools",  # calculators, converters, reference data (actions cost credits, owner free)
+    "tool_directory",  # 23,068 tools, launcher/skills/compare/collections (Dec 23)
+    "my_realm",  # own assistant/avatar/agent team, approvals, schedules (Dec 23)
+    "creator_commission",  # publish/monetize creations, 90/10 split (Dec 23)
     "creator_launch_kit",  # Cycle 5: QR + palette + promo timing + CC media kit
     # --- AI backgrounds + Wallpaper Maker (Dec 11 build) ---
     "backgrounds",  # preset gallery + reset + set own wallpaper (all users, incl. free)
@@ -600,9 +646,17 @@ UNIVERSE_FEATURES: frozenset[str] = (
     STUDIO_FEATURES | FREE_FEATURES | UNIVERSE_ONLY_FEATURES
 )
 
+#: Multiverse ($100/mo, Dec 23, 2026) = same everything-access as
+#: Universe + priority marker; the extra value is credits/costs/caps.
+#: Owner-only internals are never included.
+MULTIVERSE_ONLY_FEATURES: frozenset[str] = frozenset({
+    "priority_queue_multiverse", "designs_multiverse", "skills_multiverse",
+})
+MULTIVERSE_FEATURES: frozenset[str] = UNIVERSE_FEATURES | MULTIVERSE_ONLY_FEATURES
+
 #: Owner = Universe + owner-only internals (and, via has_feature's
 #: short-circuit, every future flag too), free forever.
-OWNER_FEATURES = UNIVERSE_FEATURES | OWNER_ONLY_FEATURES  # type: ignore[no-redef]
+OWNER_FEATURES = MULTIVERSE_FEATURES | OWNER_ONLY_FEATURES  # type: ignore[no-redef]
 
 ALL_FEATURES: list[str] = sorted(OWNER_FEATURES | FREE_FEATURES)
 
@@ -696,6 +750,22 @@ LIMITS: dict[str, dict[str, int | None]] = {
         "member_agents_limit": 500, "member_assistants_limit": 500, "member_agent_runs_per_day": 5000,
         "ai_network_collaborations_per_day": 1000, "learning_sets_per_day": 1000,
         "memory_items_limit": 50000,
+        "directory_page_size_max": 60, "workflow_steps_max": 16,
+        "compare_tools_max": 4, "saved_collections_max": 50,
+    },
+    "multiverse": {  # $100/mo: all features + most credits/lowest costs/highest caps
+        "characters": 400, "worlds": None, "projects": None,
+        "daily_jobs": 6000, "daily_cost_cents": 10000,
+        "image_generations_per_day": 6000, "music_generations_per_day": 6000,
+        "rag_top_k": 200, "agent_runs_per_day": 0, "pipeline_runs_per_day": 1200,
+        "voice_tts_per_day": 6000, "search_top_k": 400, "recommendations_limit": 200,
+        "plans_limit": None, "wallpaper_generations_per_day": 2000,
+        "maker_image_generations_per_day": 2000, "maker_text_generations_per_day": 4000,
+        "member_agents_limit": 1000, "member_assistants_limit": 1000, "member_agent_runs_per_day": 10000,
+        "ai_network_collaborations_per_day": 2000, "learning_sets_per_day": 2000,
+        "memory_items_limit": 100000,
+        "directory_page_size_max": 60, "workflow_steps_max": 24,
+        "compare_tools_max": 6, "saved_collections_max": 100,
     },
     # EVERYTHING (same as Universe $70) during the 7-day trial: identical caps.
     "trial": None,  # filled from "creator" below
@@ -800,6 +870,8 @@ TIER_DEFINITIONS: list[dict] = [
      "purchasable": True, "features": STUDIO_FEATURES, "limits": LIMITS["studio"]},
     {"id": "universe", "name": "Universe", "price_cents": UNIVERSE_PRICE_CENTS,
      "purchasable": True, "features": UNIVERSE_FEATURES, "limits": LIMITS["universe"]},
+    {"id": "multiverse", "name": "Multiverse", "price_cents": MULTIVERSE_PRICE_CENTS,
+     "purchasable": True, "features": MULTIVERSE_FEATURES, "limits": LIMITS["multiverse"]},
     {"id": "owner", "name": "Owner", "price_cents": 0, "purchasable": False,
      "features": OWNER_FEATURES, "limits": LIMITS["owner"]},
 ]
@@ -919,7 +991,7 @@ def entitlements_for(db: Session, user: m.User) -> dict:
                     "unlimited": _c["unlimited"]},
         "tier": tier,
         "locked": tier == "locked",
-        "unlock": ("Subscribe ($5-$70/mo) to unlock — unlocks immediately on payment." if tier == "locked" else None),
+        "unlock": ("Subscribe ($5-$100/mo) to unlock — unlocks immediately on payment." if tier == "locked" else None),
         "tier_name": tier_definition(tier)["name"],
         "purchasable_tiers": [t["id"] for t in TIER_DEFINITIONS if t["purchasable"]],
         "caps": caps_summary(tier),
@@ -960,10 +1032,11 @@ def has_feature(db: Session, user: m.User, feature: str) -> bool:
 #: owner above all (everything free forever), locked/free = none.
 TIER_RANK: dict[str, int] = {"locked": 0, "free": 0, "starter": 1,
                              "creator": 2, "pro": 3, "studio": 4,
-                             "universe": 5, "trial": 5, "owner": 6}
+                             "universe": 5, "trial": 5, "multiverse": 6, "owner": 7}
 TIER_PRICE_LABEL = {"starter": "Starter ($5/mo)", "creator": "Creator ($10/mo)",
                     "pro": "Pro ($20/mo)", "studio": "Studio ($50/mo)",
-                    "universe": "Universe ($70/mo)"}
+                    "universe": "Universe ($70/mo)",
+                    "multiverse": "Multiverse ($100/mo)"}
 
 
 def tier_rank(tier: str) -> int:
@@ -978,7 +1051,7 @@ def require_min_tier(db: Session, user: m.User, min_tier: str,
         return
     if tier == "locked":
         detail = ("Your 7-day free trial ended and your account is locked. "
-                  "Subscribe ($5-$70/mo) to unlock — it unlocks immediately "
+                  "Subscribe ($5-$100/mo) to unlock — it unlocks immediately "
                   "when payment succeeds.")
     else:
         detail = (f"{what} requires the {TIER_PRICE_LABEL.get(min_tier, min_tier)} "
@@ -998,16 +1071,18 @@ def require_feature(db: Session, user: m.User, feature: str) -> None:
     if get_user_tier(db, user) == "locked":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=(
             "Your 7-day free trial ended and your account is locked. "
-            "Subscribe ($5-$70/mo) to unlock everything — it unlocks "
+            "Subscribe ($5-$100/mo) to unlock everything — it unlocks "
             "immediately when payment succeeds."))
     if feature in OWNER_ONLY_FEATURES:
         detail = f"Feature '{feature}' is available only to the platform owner."
+    elif feature in MULTIVERSE_ONLY_FEATURES:
+        detail = f"Feature '{feature}' requires the Multiverse plan ($100/mo)."
     elif feature in UNIVERSE_ONLY_FEATURES:
-        detail = f"Feature '{feature}' requires the Universe plan ($70/mo)."
+        detail = f"Feature '{feature}' requires the Universe plan ($70/mo) or Multiverse ($100/mo)."
     elif feature in STUDIO_ONLY_FEATURES:
-        detail = f"Feature '{feature}' requires the Studio plan ($50/mo) or Universe ($70/mo)."
+        detail = f"Feature '{feature}' requires the Studio plan ($50/mo), Universe ($70/mo) or Multiverse ($100/mo)."
     elif feature in PRO_ONLY_FEATURES:
-        detail = f"Feature '{feature}' requires the Pro plan ($20/mo), Studio ($50/mo) or Universe ($70/mo)."
+        detail = f"Feature '{feature}' requires the Pro plan ($20/mo), Studio ($50/mo), Universe ($70/mo) or Multiverse ($100/mo)."
     elif feature in CREATOR_ONLY_FEATURES:
         detail = f"Feature '{feature}' requires the Creator plan ($10/mo) or the 7-day free trial."
     else:
@@ -1023,6 +1098,14 @@ def plan_or_404(plan_id: str) -> dict:
             detail=f"plan must be one of {sorted(PLANS)}",
         )
     return plan
+
+
+def _checkout_available(plan_id: str) -> bool:
+    try:
+        from core import stripe_client as _stripe
+        return _stripe.checkout_available(plan_id)
+    except Exception:
+        return False
 
 
 def plan_out(plan_id: str) -> dict:
@@ -1045,6 +1128,11 @@ def plan_out(plan_id: str) -> dict:
                     "trial": _credits.MONTHLY_CREDITS.get("trial", 0),
                     "trial_days": plan["trial_days"]},
         "purchasable": tier_definition(plan_id)["purchasable"],
+        # Honest checkout state: live only when this deployment has
+        # the plan's Stripe Price ID; Multiverse shows "activating"
+        # until James pastes STRIPE_PRICE_MULTIVERSE into Vercel.
+        "checkout_available": _checkout_available(plan_id),
+        "checkout_state": "live" if _checkout_available(plan_id) else "activating",
         # Tier ladder split (designs/features/skills) for pricing UI.
         "ladder": dict(TIER_LADDER.get(plan_id, {})),
     }

@@ -65,7 +65,7 @@ CAPABILITIES: dict[str, tuple[str, str]] = {
     "fetch": ("fetch", "Fetch/extract a URL (TinyFish/Diffbot)"),
     "tool": ("tool", "Free AI/data tool (translate, grammar, papers…)"),
     "nonai": ("nonai", "Non-AI deterministic creator tool"),
-    "tool_graph": ("tool_graph", "23,060-tool graph recommendations (directory + in-app equivalents)"),
+    "tool_graph": ("tool_graph", "23,068-tool graph recommendations (inside-first) (directory + in-app equivalents)"),
     "workflow": ("workflow", "Multi-tool workflow plan (in-app + external free steps, labeled)"),
 }
 
@@ -219,21 +219,24 @@ def execute(db: Session, user: m.User, capability: str,
     kind = CAPABILITIES[capability][0]
     t0 = time.monotonic()
     if kind in ("tool_graph", "workflow"):
-        # Planning/recommendation only: no provider call, no credits,
-        # no quota to bypass. Executing in-app steps charges upstream
-        # only on real success; external steps launch free manually.
+        # Dec 23, 2026: no free bypass via brain — recommendations
+        # cost search (1), workflow planning costs workflow_plan (2),
+        # charged on success; owner always 0; locked blocked.
         plans.require_feature(db, user, "creator_tools")
         from . import tool_graph as _tg
         goal = prompt or str(params.get("goal") or params.get("q") or "")
         if not goal.strip():
             raise ValueError(f"{capability} needs a goal/query")
+        action = "workflow_plan" if kind == "workflow" else "search"
+        credits.precheck(db, user, action)
         result = (_tg.recommend_tools(goal, limit=5) if kind == "tool_graph"
                   else _tg.plan_workflow(goal))
+        charged = credits.spend(db, user, action)
         _learn(db, user, capability=capability, provider="tool_graph",
                ok=True, ms=int((time.monotonic() - t0) * 1000))
         return {"capability": capability, "via": "brain",
                 "provider": "tool_graph", "result": result,
-                "credits_charged": 0}
+                "credits_charged": charged}
 
     if kind == "search":
         return _search(db, user, prompt or str(params.get("q", "")))
@@ -291,6 +294,7 @@ def execute(db: Session, user: m.User, capability: str,
                 f"must be one of {sorted(NONAI_TOOLS)}")
         args = {k: v for k, v in (params.get("params") or {}).items()
                 if k in fn.__code__.co_varnames}
+        credits.precheck(db, user, "creator_tool")  # owner 0, locked blocked
         try:
             result = fn(**args)
         except TypeError as exc:  # missing/wrong params -> 422, not 500
@@ -298,7 +302,8 @@ def execute(db: Session, user: m.User, capability: str,
         _learn(db, user, capability=capability, provider=f"nonai:{tool_id}",
                ok=True, ms=int((time.monotonic() - t0) * 1000))
         return {"capability": capability, "via": "brain",
-                "provider": f"nonai:{tool_id}", "result": result}
+                "provider": f"nonai:{tool_id}", "result": result,
+                "credits_charged": credits.spend(db, user, "creator_tool")}
 
     # Gateway job: tier gate + credits + provider routing/fallback
     # all enforced inside route_job (charge only on real success).

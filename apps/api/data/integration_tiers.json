@@ -1,0 +1,1539 @@
+{
+ "meta": {
+  "built": "2026-12-23",
+  "one_version": true,
+  "method": "Phase 0 audit: HF top 240 by likes HEAD-checked on direct hf.space URLs for status + CSP frame-ancestors/X-Frame-Options; B only where framing allowed. Brand-confusing/biometric entries excluded from B. Unverified HF stays E. C/D are candidates only until license/API verified per entry.",
+  "checked_hf_top": 240,
+  "embed_blocked_or_dead": 50,
+  "tiers": {
+   "A_ours_in_app": 409,
+   "A_existing": 401,
+   "A_new_own_functions": 5,
+   "C_ports_shipped": 3,
+   "B_embedded_verified": 186,
+   "C_open_source_port_candidates": 9704,
+   "D_free_api_directory_candidates_unverified": 2,
+   "D_provider_lanes": "see provider fabric: configured vs key_pending, not double-counted in tool total",
+   "E_external_only": 22473,
+   "directory_total": 22659,
+   "grand_total": 23068,
+   "runs_inside_total": 595
+  },
+  "by_category_demand": {
+   "utility": 4419,
+   "image": 4360,
+   "coding": 3549,
+   "chat_llm": 3323,
+   "voice_audio": 2190,
+   "data_ml": 1646,
+   "video": 1362,
+   "writing": 795,
+   "learning": 366,
+   "3d": 213,
+   "business": 206,
+   "design": 167,
+   "games": 63
+  },
+  "by_source": {
+   "npm_tool": 9,
+   "pypi_tool": 16,
+   "vscode_extension": 1376,
+   "firefox_addon": 428,
+   "github_oss": 9662,
+   "huggingface_spaces": 10266,
+   "gitlab_oss": 17,
+   "aixploria_verified": 365,
+   "directory_verified": 520
+  }
+ },
+ "verified_embeds": [
+  {
+   "name": "DeepSite v4",
+   "url": "https://huggingface.co/spaces/enzostvs/deepsite",
+   "embed_url": "https://enzostvs-deepsite.hf.space",
+   "category": "utility",
+   "signal": 16551,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "AI Comic Factory",
+   "url": "https://huggingface.co/spaces/jbilcke-hf/ai-comic-factory",
+   "embed_url": "https://jbilcke-hf-ai-comic-factory.hf.space",
+   "category": "utility",
+   "signal": 11366,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX.1 [dev]",
+   "url": "https://huggingface.co/spaces/black-forest-labs/FLUX.1-dev",
+   "embed_url": "https://black-forest-labs-flux-1-dev.hf.space",
+   "category": "image",
+   "signal": 9595,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX.1 [Schnell]",
+   "url": "https://huggingface.co/spaces/black-forest-labs/FLUX.1-schnell",
+   "embed_url": "https://black-forest-labs-flux-1-schnell.hf.space",
+   "category": "image",
+   "signal": 5187,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Wan2.2 14B Fast",
+   "url": "https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti-faster",
+   "embed_url": "https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space",
+   "category": "video",
+   "signal": 4065,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Z Image Turbo",
+   "url": "https://huggingface.co/spaces/mrfakename/Z-Image-Turbo",
+   "embed_url": "https://mrfakename-z-image-turbo.hf.space",
+   "category": "image",
+   "signal": 3926,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "The Smol Training Playbook",
+   "url": "https://huggingface.co/spaces/HuggingFaceTB/smol-training-playbook",
+   "embed_url": "https://huggingfacetb-smol-training-playbook.hf.space",
+   "category": "image",
+   "signal": 3556,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Hunyuan3D-2.0",
+   "url": "https://huggingface.co/spaces/tencent/Hunyuan3D-2",
+   "embed_url": "https://tencent-hunyuan3d-2.hf.space",
+   "category": "3d",
+   "signal": 3482,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Wan2.2 14B Preview",
+   "url": "https://huggingface.co/spaces/r3gm/wan2-2-fp8da-aoti-preview",
+   "embed_url": "https://r3gm-wan2-2-fp8da-aoti-preview.hf.space",
+   "category": "video",
+   "signal": 3369,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "AnyCoder",
+   "url": "https://huggingface.co/spaces/akhaliq/anycoder",
+   "embed_url": "https://akhaliq-anycoder.hf.space",
+   "category": "coding",
+   "signal": 3329,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Omni Image Editor",
+   "url": "https://huggingface.co/spaces/selfit-camera/Omni-Image-Editor",
+   "embed_url": "https://selfit-camera-omni-image-editor.hf.space",
+   "category": "image",
+   "signal": 3063,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Background Removal",
+   "url": "https://huggingface.co/spaces/not-lain/background-removal",
+   "embed_url": "https://not-lain-background-removal.hf.space",
+   "category": "image",
+   "signal": 3021,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "CLIP Interrogator",
+   "url": "https://huggingface.co/spaces/pharmapsychotic/CLIP-Interrogator",
+   "embed_url": "https://pharmapsychotic-clip-interrogator.hf.space",
+   "category": "utility",
+   "signal": 2996,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "F5-TTS",
+   "url": "https://huggingface.co/spaces/mrfakename/E2-F5-TTS",
+   "embed_url": "https://mrfakename-e2-f5-tts.hf.space",
+   "category": "voice_audio",
+   "signal": 2945,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Whisper",
+   "url": "https://huggingface.co/spaces/openai/whisper",
+   "embed_url": "https://openai-whisper.hf.space",
+   "category": "voice_audio",
+   "signal": 2914,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "OutfitAnyone",
+   "url": "https://huggingface.co/spaces/HumanAIGC/OutfitAnyone",
+   "embed_url": "https://humanaigc-outfitanyone.hf.space",
+   "category": "utility",
+   "signal": 2826,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Qwen-Image-Edit-2511-LoRAs-Fast",
+   "url": "https://huggingface.co/spaces/prithivMLmods/Qwen-Image-Edit-2511-LoRAs-Fast",
+   "embed_url": "https://prithivmlmods-qwen-image-edit-2511-loras-fast.hf.space",
+   "category": "image",
+   "signal": 2733,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Qwen Image Multiple Angles 3D Camera",
+   "url": "https://huggingface.co/spaces/multimodalart/qwen-image-multiple-angles-3d-camera",
+   "embed_url": "https://multimodalart-qwen-image-multiple-angles-3d-camera.hf.space",
+   "category": "image",
+   "signal": 2714,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Diffusers Image Outpaint",
+   "url": "https://huggingface.co/spaces/fffiloni/diffusers-image-outpaint",
+   "embed_url": "https://fffiloni-diffusers-image-outpaint.hf.space",
+   "category": "image",
+   "signal": 2563,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Hunyuan3D-2.1",
+   "url": "https://huggingface.co/spaces/tencent/Hunyuan3D-2.1",
+   "embed_url": "https://tencent-hunyuan3d-2-1.hf.space",
+   "category": "3d",
+   "signal": 2544,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "CodeFormer",
+   "url": "https://huggingface.co/spaces/sczhou/CodeFormer",
+   "embed_url": "https://sczhou-codeformer.hf.space",
+   "category": "coding",
+   "signal": 2460,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Bark",
+   "url": "https://huggingface.co/spaces/suno/bark",
+   "embed_url": "https://suno-bark.hf.space",
+   "category": "voice_audio",
+   "signal": 2394,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Qwen Image Edit Camera Control",
+   "url": "https://huggingface.co/spaces/linoyts/Qwen-Image-Edit-Angles",
+   "embed_url": "https://linoyts-qwen-image-edit-angles.hf.space",
+   "category": "image",
+   "signal": 2273,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Finegrain Image Enhancer",
+   "url": "https://huggingface.co/spaces/finegrain/finegrain-image-enhancer",
+   "embed_url": "https://finegrain-finegrain-image-enhancer.hf.space",
+   "category": "image",
+   "signal": 2220,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "GGUF My Repo",
+   "url": "https://huggingface.co/spaces/ggml-org/gguf-my-repo",
+   "embed_url": "https://ggml-org-gguf-my-repo.hf.space",
+   "category": "utility",
+   "signal": 2152,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "IDM VTON",
+   "url": "https://huggingface.co/spaces/yisol/IDM-VTON",
+   "embed_url": "https://yisol-idm-vton.hf.space",
+   "category": "utility",
+   "signal": 2147,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "PuLID-FLUX",
+   "url": "https://huggingface.co/spaces/yanze/PuLID-FLUX",
+   "embed_url": "https://yanze-pulid-flux.hf.space",
+   "category": "image",
+   "signal": 2128,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Wan2.2 14B Slow Preview",
+   "url": "https://huggingface.co/spaces/r3gm/wan2-2-fp8da-aoti-preview2",
+   "embed_url": "https://r3gm-wan2-2-fp8da-aoti-preview2.hf.space",
+   "category": "video",
+   "signal": 2121,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Chat With Janus-Pro-7B",
+   "url": "https://huggingface.co/spaces/deepseek-ai/Janus-Pro-7B",
+   "embed_url": "https://deepseek-ai-janus-pro-7b.hf.space",
+   "category": "chat_llm",
+   "signal": 2038,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "PhotoMaker",
+   "url": "https://huggingface.co/spaces/TencentARC/PhotoMaker",
+   "embed_url": "https://tencentarc-photomaker.hf.space",
+   "category": "image",
+   "signal": 1970,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Joy Caption Alpha Two",
+   "url": "https://huggingface.co/spaces/fancyfeast/joy-caption-alpha-two",
+   "embed_url": "https://fancyfeast-joy-caption-alpha-two.hf.space",
+   "category": "utility",
+   "signal": 1832,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Omni Video Factory",
+   "url": "https://huggingface.co/spaces/FrameAI4687/Omni-Video-Factory",
+   "embed_url": "https://frameai4687-omni-video-factory.hf.space",
+   "category": "video",
+   "signal": 1788,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Chatterbox TTS",
+   "url": "https://huggingface.co/spaces/ResembleAI/Chatterbox",
+   "embed_url": "https://resembleai-chatterbox.hf.space",
+   "category": "voice_audio",
+   "signal": 1776,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Realistic Text To Speech Unlimited",
+   "url": "https://huggingface.co/spaces/NihalGazi/Text-To-Speech-Unlimited",
+   "embed_url": "https://nihalgazi-text-to-speech-unlimited.hf.space",
+   "category": "voice_audio",
+   "signal": 1771,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Flux.1-dev Upscaler",
+   "url": "https://huggingface.co/spaces/jasperai/Flux.1-dev-Controlnet-Upscaler",
+   "embed_url": "https://jasperai-flux-1-dev-controlnet-upscaler.hf.space",
+   "category": "image",
+   "signal": 1729,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX.1 Kontext",
+   "url": "https://huggingface.co/spaces/black-forest-labs/FLUX.1-Kontext-Dev",
+   "embed_url": "https://black-forest-labs-flux-1-kontext-dev.hf.space",
+   "category": "image",
+   "signal": 1696,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "LTX Video Fast",
+   "url": "https://huggingface.co/spaces/Lightricks/ltx-video-distilled",
+   "embed_url": "https://lightricks-ltx-video-distilled.hf.space",
+   "category": "video",
+   "signal": 1657,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Wan2.1 Fast",
+   "url": "https://huggingface.co/spaces/multimodalart/wan2-1-fast",
+   "embed_url": "https://multimodalart-wan2-1-fast.hf.space",
+   "category": "video",
+   "signal": 1642,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "InstantMesh",
+   "url": "https://huggingface.co/spaces/TencentARC/InstantMesh",
+   "embed_url": "https://tencentarc-instantmesh.hf.space",
+   "category": "3d",
+   "signal": 1623,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FireRed Image Edit 1.0 Fast",
+   "url": "https://huggingface.co/spaces/prithivMLmods/FireRed-Image-Edit-1.0-Fast",
+   "embed_url": "https://prithivmlmods-firered-image-edit-1-0-fast.hf.space",
+   "category": "image",
+   "signal": 1605,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX LoRa the Explorer",
+   "url": "https://huggingface.co/spaces/multimodalart/flux-lora-the-explorer",
+   "embed_url": "https://multimodalart-flux-lora-the-explorer.hf.space",
+   "category": "image",
+   "signal": 1576,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "C4AI Command Models",
+   "url": "https://huggingface.co/spaces/CohereLabs/c4ai-command",
+   "embed_url": "https://coherelabs-c4ai-command.hf.space",
+   "category": "utility",
+   "signal": 1547,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "InstructPix2Pix",
+   "url": "https://huggingface.co/spaces/timbrooks/instruct-pix2pix",
+   "embed_url": "https://timbrooks-instruct-pix2pix.hf.space",
+   "category": "chat_llm",
+   "signal": 1543,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "OmniVoice",
+   "url": "https://huggingface.co/spaces/k2-fsa/OmniVoice",
+   "embed_url": "https://k2-fsa-omnivoice.hf.space",
+   "category": "voice_audio",
+   "signal": 1528,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Chat-with-GPT4",
+   "url": "https://huggingface.co/spaces/ysharma/ChatGPT4",
+   "embed_url": "https://ysharma-chatgpt4.hf.space",
+   "category": "chat_llm",
+   "signal": 1494,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Joy Caption Pre Alpha",
+   "url": "https://huggingface.co/spaces/fancyfeast/joy-caption-pre-alpha",
+   "embed_url": "https://fancyfeast-joy-caption-pre-alpha.hf.space",
+   "category": "utility",
+   "signal": 1483,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "EasyControl Ghibli",
+   "url": "https://huggingface.co/spaces/jamesliu1217/EasyControl_Ghibli",
+   "embed_url": "https://jamesliu1217-easycontrol-ghibli.hf.space",
+   "category": "utility",
+   "signal": 1451,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Animagine XL 3.1",
+   "url": "https://huggingface.co/spaces/Asahina2K/animagine-xl-3.1",
+   "embed_url": "https://asahina2k-animagine-xl-3-1.hf.space",
+   "category": "utility",
+   "signal": 1422,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX Prompt Generator",
+   "url": "https://huggingface.co/spaces/gokaygokay/FLUX-Prompt-Generator",
+   "embed_url": "https://gokaygokay-flux-prompt-generator.hf.space",
+   "category": "image",
+   "signal": 1410,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "CLIP Interrogator 2",
+   "url": "https://huggingface.co/spaces/fffiloni/CLIP-Interrogator-2",
+   "embed_url": "https://fffiloni-clip-interrogator-2.hf.space",
+   "category": "utility",
+   "signal": 1379,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "IC Light",
+   "url": "https://huggingface.co/spaces/lllyasviel/IC-Light",
+   "embed_url": "https://lllyasviel-ic-light.hf.space",
+   "category": "utility",
+   "signal": 1369,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "AnimeGANv2",
+   "url": "https://huggingface.co/spaces/akhaliq/AnimeGANv2",
+   "embed_url": "https://akhaliq-animeganv2.hf.space",
+   "category": "utility",
+   "signal": 1351,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX.1 RealismLora",
+   "url": "https://huggingface.co/spaces/DamarJati/FLUX.1-RealismLora",
+   "embed_url": "https://damarjati-flux-1-realismlora.hf.space",
+   "category": "image",
+   "signal": 1341,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Edge TTS Text To Speech",
+   "url": "https://huggingface.co/spaces/innoai/Edge-TTS-Text-to-Speech",
+   "embed_url": "https://innoai-edge-tts-text-to-speech.hf.space",
+   "category": "voice_audio",
+   "signal": 1316,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX LoRA DLC",
+   "url": "https://huggingface.co/spaces/prithivMLmods/FLUX-LoRA-DLC",
+   "embed_url": "https://prithivmlmods-flux-lora-dlc.hf.space",
+   "category": "image",
+   "signal": 1282,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Stable Fast 3D",
+   "url": "https://huggingface.co/spaces/stabilityai/stable-fast-3d",
+   "embed_url": "https://stabilityai-stable-fast-3d.hf.space",
+   "category": "image",
+   "signal": 1256,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Joy Caption Beta One",
+   "url": "https://huggingface.co/spaces/fancyfeast/joy-caption-beta-one",
+   "embed_url": "https://fancyfeast-joy-caption-beta-one.hf.space",
+   "category": "utility",
+   "signal": 1248,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "ChatGPT Prompt Generator",
+   "url": "https://huggingface.co/spaces/merve/ChatGPT-prompt-generator",
+   "embed_url": "https://merve-chatgpt-prompt-generator.hf.space",
+   "category": "chat_llm",
+   "signal": 1242,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Qwen3 Coder WebDev",
+   "url": "https://huggingface.co/spaces/Qwen/Qwen3-Coder-WebDev",
+   "embed_url": "https://qwen-qwen3-coder-webdev.hf.space",
+   "category": "coding",
+   "signal": 1224,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "PhotoMaker V2",
+   "url": "https://huggingface.co/spaces/TencentARC/PhotoMaker-V2",
+   "embed_url": "https://tencentarc-photomaker-v2.hf.space",
+   "category": "image",
+   "signal": 1223,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX.2 [dev]",
+   "url": "https://huggingface.co/spaces/black-forest-labs/FLUX.2-dev",
+   "embed_url": "https://black-forest-labs-flux-2-dev.hf.space",
+   "category": "image",
+   "signal": 1219,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Playground V2.5",
+   "url": "https://huggingface.co/spaces/playgroundai/playground-v2.5",
+   "embed_url": "https://playgroundai-playground-v2-5.hf.space",
+   "category": "utility",
+   "signal": 1148,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "OOTDiffusion",
+   "url": "https://huggingface.co/spaces/levihsu/OOTDiffusion",
+   "embed_url": "https://levihsu-ootdiffusion.hf.space",
+   "category": "image",
+   "signal": 1137,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "ToonCrafter",
+   "url": "https://huggingface.co/spaces/Doubiiu/tooncrafter",
+   "embed_url": "https://doubiiu-tooncrafter.hf.space",
+   "category": "utility",
+   "signal": 1065,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "ProtectBirds",
+   "url": "https://huggingface.co/spaces/AimeeBingmouQu/ProtectBirds",
+   "embed_url": "https://aimeebingmouqu-protectbirds.hf.space",
+   "category": "utility",
+   "signal": 1065,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Can You Run It? LLM version",
+   "url": "https://huggingface.co/spaces/Vokturz/can-it-run-llm",
+   "embed_url": "https://vokturz-can-it-run-llm.hf.space",
+   "category": "chat_llm",
+   "signal": 1049,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Tile Upscaler",
+   "url": "https://huggingface.co/spaces/gokaygokay/Tile-Upscaler",
+   "embed_url": "https://gokaygokay-tile-upscaler.hf.space",
+   "category": "image",
+   "signal": 1020,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Model Memory Utility",
+   "url": "https://huggingface.co/spaces/hf-accelerate/model-memory-usage",
+   "embed_url": "https://hf-accelerate-model-memory-usage.hf.space",
+   "category": "utility",
+   "signal": 1017,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "MMAudio \u2014 generating synchronized audio from video/text",
+   "url": "https://huggingface.co/spaces/hkchengrex/MMAudio",
+   "embed_url": "https://hkchengrex-mmaudio.hf.space",
+   "category": "video",
+   "signal": 1010,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "TTS Arena V2",
+   "url": "https://huggingface.co/spaces/TTS-AGI/TTS-Arena-V2",
+   "embed_url": "https://tts-agi-tts-arena-v2.hf.space",
+   "category": "voice_audio",
+   "signal": 998,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "\u2014 Zero GPU Spaces \u2014",
+   "url": "https://huggingface.co/spaces/enzostvs/zero-gpu-spaces",
+   "embed_url": "https://enzostvs-zero-gpu-spaces.hf.space",
+   "category": "utility",
+   "signal": 990,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "BRIA RMBG 2.0",
+   "url": "https://huggingface.co/spaces/briaai/BRIA-RMBG-2.0",
+   "embed_url": "https://briaai-bria-rmbg-2-0.hf.space",
+   "category": "utility",
+   "signal": 990,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Qwen-Image-Edit-2509-LoRAs-Fast",
+   "url": "https://huggingface.co/spaces/prithivMLmods/Qwen-Image-Edit-2509-LoRAs-Fast",
+   "embed_url": "https://prithivmlmods-qwen-image-edit-2509-loras-fast.hf.space",
+   "category": "image",
+   "signal": 976,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "ReplaceAnything",
+   "url": "https://huggingface.co/spaces/modelscope/ReplaceAnything",
+   "embed_url": "https://modelscope-replaceanything.hf.space",
+   "category": "utility",
+   "signal": 953,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX.2 [Klein] 9B",
+   "url": "https://huggingface.co/spaces/black-forest-labs/FLUX.2-klein-9B",
+   "embed_url": "https://black-forest-labs-flux-2-klein-9b.hf.space",
+   "category": "image",
+   "signal": 953,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Screenshot to HTML",
+   "url": "https://huggingface.co/spaces/HuggingFaceM4/screenshot2html",
+   "embed_url": "https://huggingfacem4-screenshot2html.hf.space",
+   "category": "image",
+   "signal": 935,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "TRELLIS",
+   "url": "https://huggingface.co/spaces/trellis-community/TRELLIS",
+   "embed_url": "https://trellis-community-trellis.hf.space",
+   "category": "3d",
+   "signal": 917,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Flux Style Shaping",
+   "url": "https://huggingface.co/spaces/multimodalart/flux-style-shaping",
+   "embed_url": "https://multimodalart-flux-style-shaping.hf.space",
+   "category": "image",
+   "signal": 901,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "TripoSG",
+   "url": "https://huggingface.co/spaces/VAST-AI/TripoSG",
+   "embed_url": "https://vast-ai-triposg.hf.space",
+   "category": "utility",
+   "signal": 893,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "BRIA RMBG 1.4",
+   "url": "https://huggingface.co/spaces/briaai/BRIA-RMBG-1.4",
+   "embed_url": "https://briaai-bria-rmbg-1-4.hf.space",
+   "category": "utility",
+   "signal": 892,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Image Upscaling Playground",
+   "url": "https://huggingface.co/spaces/bookbot/Image-Upscaling-Playground",
+   "embed_url": "https://bookbot-image-upscaling-playground.hf.space",
+   "category": "image",
+   "signal": 876,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Whisper Large V3",
+   "url": "https://huggingface.co/spaces/hf-audio/whisper-large-v3",
+   "embed_url": "https://hf-audio-whisper-large-v3.hf.space",
+   "category": "voice_audio",
+   "signal": 876,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Sesame CSM",
+   "url": "https://huggingface.co/spaces/sesame/csm-1b",
+   "embed_url": "https://sesame-csm-1b.hf.space",
+   "category": "utility",
+   "signal": 866,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "IndexTTS 2 Demo",
+   "url": "https://huggingface.co/spaces/IndexTeam/IndexTTS-2-Demo",
+   "embed_url": "https://indexteam-indextts-2-demo.hf.space",
+   "category": "voice_audio",
+   "signal": 861,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Parler-TTS",
+   "url": "https://huggingface.co/spaces/parler-tts/parler_tts",
+   "embed_url": "https://parler-tts-parler-tts.hf.space",
+   "category": "voice_audio",
+   "signal": 851,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Florence 2",
+   "url": "https://huggingface.co/spaces/gokaygokay/Florence-2",
+   "embed_url": "https://gokaygokay-florence-2.hf.space",
+   "category": "utility",
+   "signal": 846,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "First Agent Template",
+   "url": "https://huggingface.co/spaces/agents-course/First_agent_template",
+   "embed_url": "https://agents-course-first-agent-template.hf.space",
+   "category": "chat_llm",
+   "signal": 844,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Image To Prompt",
+   "url": "https://huggingface.co/spaces/ovi054/image-to-prompt",
+   "embed_url": "https://ovi054-image-to-prompt.hf.space",
+   "category": "image",
+   "signal": 841,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "VoxCPM Demo",
+   "url": "https://huggingface.co/spaces/openbmb/VoxCPM-Demo",
+   "embed_url": "https://openbmb-voxcpm-demo.hf.space",
+   "category": "utility",
+   "signal": 836,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Microduck Sandbox",
+   "url": "https://huggingface.co/spaces/pollen-robotics/microduck-simulator",
+   "embed_url": "https://pollen-robotics-microduck-simulator.hf.space",
+   "category": "utility",
+   "signal": 827,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Visualize Dataset (v2.0+ latest dataset format)",
+   "url": "https://huggingface.co/spaces/lerobot/visualize_dataset",
+   "embed_url": "https://lerobot-visualize-dataset.hf.space",
+   "category": "data_ml",
+   "signal": 813,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Flux Fill Outpainting",
+   "url": "https://huggingface.co/spaces/multimodalart/flux-fill-outpaint",
+   "embed_url": "https://multimodalart-flux-fill-outpaint.hf.space",
+   "category": "image",
+   "signal": 800,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "UNO FLUX",
+   "url": "https://huggingface.co/spaces/bytedance-research/UNO-FLUX",
+   "embed_url": "https://bytedance-research-uno-flux.hf.space",
+   "category": "image",
+   "signal": 794,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "AI Deadlines",
+   "url": "https://huggingface.co/spaces/huggingface/ai-deadlines",
+   "embed_url": "https://huggingface-ai-deadlines.hf.space",
+   "category": "image",
+   "signal": 791,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "ArcaneGAN",
+   "url": "https://huggingface.co/spaces/akhaliq/ArcaneGAN",
+   "embed_url": "https://akhaliq-arcanegan.hf.space",
+   "category": "utility",
+   "signal": 769,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX Realtime",
+   "url": "https://huggingface.co/spaces/KingNish/Realtime-FLUX",
+   "embed_url": "https://kingnish-realtime-flux.hf.space",
+   "category": "image",
+   "signal": 766,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Hyper FLUX 8Steps LoRA",
+   "url": "https://huggingface.co/spaces/ByteDance/Hyper-FLUX-8Steps-LoRA",
+   "embed_url": "https://bytedance-hyper-flux-8steps-lora.hf.space",
+   "category": "image",
+   "signal": 761,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Song Prep",
+   "url": "https://huggingface.co/spaces/tencent/SongPrep",
+   "embed_url": "https://tencent-songprep.hf.space",
+   "category": "voice_audio",
+   "signal": 754,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Depth Anything V2",
+   "url": "https://huggingface.co/spaces/depth-anything/Depth-Anything-V2",
+   "embed_url": "https://depth-anything-depth-anything-v2.hf.space",
+   "category": "image",
+   "signal": 738,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "StyleTTS 2",
+   "url": "https://huggingface.co/spaces/styletts2/styletts2",
+   "embed_url": "https://styletts2-styletts2.hf.space",
+   "category": "voice_audio",
+   "signal": 734,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "MiniMax-H3-Image",
+   "url": "https://huggingface.co/spaces/MiniMaxAI/minimax-h3-image",
+   "embed_url": "https://minimaxai-minimax-h3-image.hf.space",
+   "category": "image",
+   "signal": 730,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Hi3DGen",
+   "url": "https://huggingface.co/spaces/Stable-X/Hi3DGen",
+   "embed_url": "https://stable-x-hi3dgen.hf.space",
+   "category": "image",
+   "signal": 722,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "ACE Step",
+   "url": "https://huggingface.co/spaces/ACE-Music/ACE-Step",
+   "embed_url": "https://ace-music-ace-step.hf.space",
+   "category": "voice_audio",
+   "signal": 695,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "MinerU Document Extraction Tools",
+   "url": "https://huggingface.co/spaces/opendatalab/MinerU",
+   "embed_url": "https://opendatalab-mineru.hf.space",
+   "category": "data_ml",
+   "signal": 690,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Di\u266a\u266aRhythm",
+   "url": "https://huggingface.co/spaces/ASLP-lab/DiffRhythm",
+   "embed_url": "https://aslp-lab-diffrhythm.hf.space",
+   "category": "image",
+   "signal": 688,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Moe TTS",
+   "url": "https://huggingface.co/spaces/skytnt/moe-tts",
+   "embed_url": "https://skytnt-moe-tts.hf.space",
+   "category": "voice_audio",
+   "signal": 682,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Pyramid Flow",
+   "url": "https://huggingface.co/spaces/Pyramid-Flow/pyramid-flow",
+   "embed_url": "https://pyramid-flow-pyramid-flow.hf.space",
+   "category": "utility",
+   "signal": 675,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "RWKV-Gradio-2",
+   "url": "https://huggingface.co/spaces/BlinkDL/RWKV-Gradio-2",
+   "embed_url": "https://blinkdl-rwkv-gradio-2.hf.space",
+   "category": "utility",
+   "signal": 670,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "OBLITERATUS",
+   "url": "https://huggingface.co/spaces/pliny-the-prompter/obliteratus",
+   "embed_url": "https://pliny-the-prompter-obliteratus.hf.space",
+   "category": "utility",
+   "signal": 668,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Video Background Removal",
+   "url": "https://huggingface.co/spaces/innova-ai/video-background-removal",
+   "embed_url": "https://innova-ai-video-background-removal.hf.space",
+   "category": "video",
+   "signal": 665,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Wan 2 2 First Last Frame",
+   "url": "https://huggingface.co/spaces/multimodalart/wan-2-2-first-last-frame",
+   "embed_url": "https://multimodalart-wan-2-2-first-last-frame.hf.space",
+   "category": "video",
+   "signal": 664,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "PR Puppet Sora",
+   "url": "https://huggingface.co/spaces/PR-Puppets/PR-Puppet-Sora",
+   "embed_url": "https://pr-puppets-pr-puppet-sora.hf.space",
+   "category": "utility",
+   "signal": 660,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "ImageEditPro",
+   "url": "https://huggingface.co/spaces/Selfit/ImageEditPro",
+   "embed_url": "https://selfit-imageeditpro.hf.space",
+   "category": "image",
+   "signal": 656,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "PhotoMaker Style",
+   "url": "https://huggingface.co/spaces/TencentARC/PhotoMaker-Style",
+   "embed_url": "https://tencentarc-photomaker-style.hf.space",
+   "category": "image",
+   "signal": 655,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Leffa",
+   "url": "https://huggingface.co/spaces/franciszzj/Leffa",
+   "embed_url": "https://franciszzj-leffa.hf.space",
+   "category": "utility",
+   "signal": 628,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "AuraSR-v2",
+   "url": "https://huggingface.co/spaces/gokaygokay/AuraSR-v2",
+   "embed_url": "https://gokaygokay-aurasr-v2.hf.space",
+   "category": "voice_audio",
+   "signal": 627,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "StoryDiffusion",
+   "url": "https://huggingface.co/spaces/YupengZhou/StoryDiffusion",
+   "embed_url": "https://yupengzhou-storydiffusion.hf.space",
+   "category": "image",
+   "signal": 620,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Multilingual Anime TTS",
+   "url": "https://huggingface.co/spaces/Plachta/VITS-Umamusume-voice-synthesizer",
+   "embed_url": "https://plachta-vits-umamusume-voice-synthesizer.hf.space",
+   "category": "voice_audio",
+   "signal": 615,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Chat with DeepSeek-VL2-small",
+   "url": "https://huggingface.co/spaces/deepseek-ai/deepseek-vl2-small",
+   "embed_url": "https://deepseek-ai-deepseek-vl2-small.hf.space",
+   "category": "chat_llm",
+   "signal": 612,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "ACE-Step v1.5",
+   "url": "https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5",
+   "embed_url": "https://ace-music-ace-step-v1-5.hf.space",
+   "category": "voice_audio",
+   "signal": 609,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Midi Music Generator",
+   "url": "https://huggingface.co/spaces/skytnt/midi-composer",
+   "embed_url": "https://skytnt-midi-composer.hf.space",
+   "category": "voice_audio",
+   "signal": 605,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "DreamO",
+   "url": "https://huggingface.co/spaces/ByteDance/DreamO",
+   "embed_url": "https://bytedance-dreamo.hf.space",
+   "category": "utility",
+   "signal": 605,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX LoRA DLC2",
+   "url": "https://huggingface.co/spaces/prithivMLmods/FLUX-LoRA-DLC2",
+   "embed_url": "https://prithivmlmods-flux-lora-dlc2.hf.space",
+   "category": "image",
+   "signal": 590,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "HF Realtime Voice",
+   "url": "https://huggingface.co/spaces/smolagents/hf-realtime-voice",
+   "embed_url": "https://smolagents-hf-realtime-voice.hf.space",
+   "category": "voice_audio",
+   "signal": 589,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Robot Learning: A Tutorial",
+   "url": "https://huggingface.co/spaces/lerobot/robot-learning-tutorial",
+   "embed_url": "https://lerobot-robot-learning-tutorial.hf.space",
+   "category": "data_ml",
+   "signal": 586,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Seed Voice Conversion",
+   "url": "https://huggingface.co/spaces/Plachta/Seed-VC",
+   "embed_url": "https://plachta-seed-vc.hf.space",
+   "category": "voice_audio",
+   "signal": 584,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Qwen-Image-2.1",
+   "url": "https://huggingface.co/spaces/Qwen/Qwen-Image-2.1",
+   "embed_url": "https://qwen-qwen-image-2-1.hf.space",
+   "category": "image",
+   "signal": 582,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "LevelBot",
+   "url": "https://huggingface.co/spaces/discord-community/LevelBot",
+   "embed_url": "https://discord-community-levelbot.hf.space",
+   "category": "utility",
+   "signal": 574,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "pi-H3",
+   "url": "https://huggingface.co/spaces/Lakonik/pi-H3",
+   "embed_url": "https://lakonik-pi-h3.hf.space",
+   "category": "utility",
+   "signal": 570,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "LTX-2 Video [Turbo]",
+   "url": "https://huggingface.co/spaces/alexnasa/ltx-2-TURBO",
+   "embed_url": "https://alexnasa-ltx-2-turbo.hf.space",
+   "category": "video",
+   "signal": 562,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Shap-E",
+   "url": "https://huggingface.co/spaces/hysts/Shap-E",
+   "embed_url": "https://hysts-shap-e.hf.space",
+   "category": "utility",
+   "signal": 560,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "WeShopAI Virtual Try On",
+   "url": "https://huggingface.co/spaces/WeShopAI/WeShopAI-Virtual-Try-On",
+   "embed_url": "https://weshopai-weshopai-virtual-try-on.hf.space",
+   "category": "image",
+   "signal": 556,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Qwen 2511 + Flux.2 Klein",
+   "url": "https://huggingface.co/spaces/AST-1320/Qwen-2511-Plus-Flux.2-klein",
+   "embed_url": "https://ast-1320-qwen-2511-plus-flux-2-klein.hf.space",
+   "category": "image",
+   "signal": 554,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Qwen Image Layered",
+   "url": "https://huggingface.co/spaces/Qwen/Qwen-Image-Layered",
+   "embed_url": "https://qwen-qwen-image-layered.hf.space",
+   "category": "image",
+   "signal": 550,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "AICoverGen",
+   "url": "https://huggingface.co/spaces/r3gm/AICoverGen",
+   "embed_url": "https://r3gm-aicovergen.hf.space",
+   "category": "utility",
+   "signal": 548,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Miragic Virtual Try On",
+   "url": "https://huggingface.co/spaces/Miragic-AI/Miragic-Virtual-Try-On",
+   "embed_url": "https://miragic-ai-miragic-virtual-try-on.hf.space",
+   "category": "image",
+   "signal": 548,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "SimReady Central",
+   "url": "https://huggingface.co/spaces/nvidia/simready-central",
+   "embed_url": "https://nvidia-simready-central.hf.space",
+   "category": "utility",
+   "signal": 544,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX.1 [merged]",
+   "url": "https://huggingface.co/spaces/multimodalart/FLUX.1-merged",
+   "embed_url": "https://multimodalart-flux-1-merged.hf.space",
+   "category": "image",
+   "signal": 542,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "HiDream I1 Dev",
+   "url": "https://huggingface.co/spaces/HiDream-ai/HiDream-I1-Dev",
+   "embed_url": "https://hidream-ai-hidream-i1-dev.hf.space",
+   "category": "image",
+   "signal": 541,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Anime Remove Background",
+   "url": "https://huggingface.co/spaces/skytnt/anime-remove-background",
+   "embed_url": "https://skytnt-anime-remove-background.hf.space",
+   "category": "image",
+   "signal": 539,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "tts Text To Speech",
+   "url": "https://huggingface.co/spaces/k2-fsa/text-to-speech",
+   "embed_url": "https://k2-fsa-text-to-speech.hf.space",
+   "category": "voice_audio",
+   "signal": 539,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "PuLID",
+   "url": "https://huggingface.co/spaces/yanze/PuLID",
+   "embed_url": "https://yanze-pulid.hf.space",
+   "category": "utility",
+   "signal": 539,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "GLM 130B",
+   "url": "https://huggingface.co/spaces/zai-org/GLM-130B",
+   "embed_url": "https://zai-org-glm-130b.hf.space",
+   "category": "utility",
+   "signal": 538,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "LTX 2.3 Distilled",
+   "url": "https://huggingface.co/spaces/Lightricks/LTX-2-3",
+   "embed_url": "https://lightricks-ltx-2-3.hf.space",
+   "category": "video",
+   "signal": 538,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "MiniMax H3 Turbo LoRA",
+   "url": "https://huggingface.co/spaces/MiniMaxAI/MiniMax-H3-Turbo-Lora",
+   "embed_url": "https://minimaxai-minimax-h3-turbo-lora.hf.space",
+   "category": "image",
+   "signal": 538,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Animagine XL 4.0",
+   "url": "https://huggingface.co/spaces/Asahina2K/animagine-xl-4.0",
+   "embed_url": "https://asahina2k-animagine-xl-4-0.hf.space",
+   "category": "utility",
+   "signal": 531,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "FLUX LoRa Lab",
+   "url": "https://huggingface.co/spaces/multimodalart/flux-lora-lab",
+   "embed_url": "https://multimodalart-flux-lora-lab.hf.space",
+   "category": "image",
+   "signal": 524,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "LocateAnything",
+   "url": "https://huggingface.co/spaces/nvidia/LocateAnything",
+   "embed_url": "https://nvidia-locateanything.hf.space",
+   "category": "utility",
+   "signal": 523,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Dreambooth Training",
+   "url": "https://huggingface.co/spaces/multimodalart/dreambooth-training",
+   "embed_url": "https://multimodalart-dreambooth-training.hf.space",
+   "category": "utility",
+   "signal": 522,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Latent Diffusion",
+   "url": "https://huggingface.co/spaces/mediasynthesismuseum/latentdiffusion",
+   "embed_url": "https://mediasynthesismuseum-latentdiffusion.hf.space",
+   "category": "image",
+   "signal": 521,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "InstantCharacter",
+   "url": "https://huggingface.co/spaces/InstantX/InstantCharacter",
+   "embed_url": "https://instantx-instantcharacter.hf.space",
+   "category": "utility",
+   "signal": 519,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Qwen Image Edit 2511",
+   "url": "https://huggingface.co/spaces/Qwen/Qwen-Image-Edit-2511",
+   "embed_url": "https://qwen-qwen-image-edit-2511.hf.space",
+   "category": "image",
+   "signal": 519,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "DeepSeek OCR 2 Demo",
+   "url": "https://huggingface.co/spaces/merterbak/DeepSeek-OCR-Demo",
+   "embed_url": "https://merterbak-deepseek-ocr-demo.hf.space",
+   "category": "image",
+   "signal": 517,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Marigold Depth Estimation",
+   "url": "https://huggingface.co/spaces/prs-eth/marigold",
+   "embed_url": "https://prs-eth-marigold.hf.space",
+   "category": "image",
+   "signal": 514,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Unlimited OCR",
+   "url": "https://huggingface.co/spaces/baidu/Unlimited-OCR",
+   "embed_url": "https://baidu-unlimited-ocr.hf.space",
+   "category": "image",
+   "signal": 512,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "InternVL",
+   "url": "https://huggingface.co/spaces/OpenGVLab/InternVL",
+   "embed_url": "https://opengvlab-internvl.hf.space",
+   "category": "utility",
+   "signal": 511,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "RWKV-Gradio-1",
+   "url": "https://huggingface.co/spaces/BlinkDL/RWKV-Gradio-1",
+   "embed_url": "https://blinkdl-rwkv-gradio-1.hf.space",
+   "category": "utility",
+   "signal": 506,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Guanaco Playground Tgi",
+   "url": "https://huggingface.co/spaces/uwnlp/guanaco-playground-tgi",
+   "embed_url": "https://uwnlp-guanaco-playground-tgi.hf.space",
+   "category": "utility",
+   "signal": 506,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Remove Silence From Audio",
+   "url": "https://huggingface.co/spaces/NeuralFalcon/Remove-Silence-From-Audio",
+   "embed_url": "https://neuralfalcon-remove-silence-from-audio.hf.space",
+   "category": "voice_audio",
+   "signal": 502,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "\u270f\ufe0fImage2Drawing",
+   "url": "https://huggingface.co/spaces/awacke1/Image-to-Line-Drawings",
+   "embed_url": "https://awacke1-image-to-line-drawings.hf.space",
+   "category": "image",
+   "signal": 501,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "TTS Spaces Arena",
+   "url": "https://huggingface.co/spaces/Pendrokar/TTS-Spaces-Arena",
+   "embed_url": "https://pendrokar-tts-spaces-arena.hf.space",
+   "category": "voice_audio",
+   "signal": 494,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Qwen Image Edit Fast!",
+   "url": "https://huggingface.co/spaces/multimodalart/Qwen-Image-Edit-Fast",
+   "embed_url": "https://multimodalart-qwen-image-edit-fast.hf.space",
+   "category": "image",
+   "signal": 494,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Llama 2 13b Chat",
+   "url": "https://huggingface.co/spaces/huggingface-projects/llama-2-13b-chat",
+   "embed_url": "https://huggingface-projects-llama-2-13b-chat.hf.space",
+   "category": "image",
+   "signal": 493,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Resemble Enhance",
+   "url": "https://huggingface.co/spaces/ResembleAI/resemble-enhance",
+   "embed_url": "https://resembleai-resemble-enhance.hf.space",
+   "category": "image",
+   "signal": 487,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Parakeet-TDT-0.6b-V2",
+   "url": "https://huggingface.co/spaces/nvidia/parakeet-tdt-0.6b-v2",
+   "embed_url": "https://nvidia-parakeet-tdt-0-6b-v2.hf.space",
+   "category": "utility",
+   "signal": 485,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "MeloTTS",
+   "url": "https://huggingface.co/spaces/mrfakename/MeloTTS",
+   "embed_url": "https://mrfakename-melotts.hf.space",
+   "category": "voice_audio",
+   "signal": 485,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Llama 2 7B Chat",
+   "url": "https://huggingface.co/spaces/huggingface-projects/llama-2-7b-chat",
+   "embed_url": "https://huggingface-projects-llama-2-7b-chat.hf.space",
+   "category": "image",
+   "signal": 483,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Qwen3 VL Demo",
+   "url": "https://huggingface.co/spaces/Qwen/Qwen3-VL-Demo",
+   "embed_url": "https://qwen-qwen3-vl-demo.hf.space",
+   "category": "chat_llm",
+   "signal": 483,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Animagine XL 3.0",
+   "url": "https://huggingface.co/spaces/Linaqruf/animagine-xl",
+   "embed_url": "https://linaqruf-animagine-xl.hf.space",
+   "category": "utility",
+   "signal": 482,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "UVR5 UI",
+   "url": "https://huggingface.co/spaces/TheStinger/UVR5_UI",
+   "embed_url": "https://thestinger-uvr5-ui.hf.space",
+   "category": "design",
+   "signal": 479,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "LEDITS++",
+   "url": "https://huggingface.co/spaces/editing-images/leditsplusplus",
+   "embed_url": "https://editing-images-leditsplusplus.hf.space",
+   "category": "image",
+   "signal": 479,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Stable Audio Open Zero",
+   "url": "https://huggingface.co/spaces/artificialguybr/Stable-Audio-Open-Zero",
+   "embed_url": "https://artificialguybr-stable-audio-open-zero.hf.space",
+   "category": "image",
+   "signal": 475,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "InvSR",
+   "url": "https://huggingface.co/spaces/OAOA/InvSR",
+   "embed_url": "https://oaoa-invsr.hf.space",
+   "category": "utility",
+   "signal": 474,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Kandinsky ImageSR 2.0",
+   "url": "https://huggingface.co/spaces/kandinskylab/Kandinsky-ImageSR-2.0-Demo",
+   "embed_url": "https://kandinskylab-kandinsky-imagesr-2-0-demo.hf.space",
+   "category": "image",
+   "signal": 472,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "SDXL Lightning",
+   "url": "https://huggingface.co/spaces/AP123/SDXL-Lightning",
+   "embed_url": "https://ap123-sdxl-lightning.hf.space",
+   "category": "image",
+   "signal": 468,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Instant Image",
+   "url": "https://huggingface.co/spaces/KingNish/Instant-Image",
+   "embed_url": "https://kingnish-instant-image.hf.space",
+   "category": "image",
+   "signal": 465,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "WAN2.2 I2V LIGHTNING-Video-4-8step",
+   "url": "https://huggingface.co/spaces/Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
+   "embed_url": "https://saravutw-wan2-2-i2v-lightning-4-8step-custom.hf.space",
+   "category": "video",
+   "signal": 464,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "OmniParser V2",
+   "url": "https://huggingface.co/spaces/microsoft/OmniParser-v2",
+   "embed_url": "https://microsoft-omniparser-v2.hf.space",
+   "category": "utility",
+   "signal": 463,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "PDF2Audio",
+   "url": "https://huggingface.co/spaces/lamm-mit/PDF2Audio",
+   "embed_url": "https://lamm-mit-pdf2audio.hf.space",
+   "category": "voice_audio",
+   "signal": 462,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Wan2.2 S2V",
+   "url": "https://huggingface.co/spaces/Wan-AI/Wan2.2-S2V",
+   "embed_url": "https://wan-ai-wan2-2-s2v.hf.space",
+   "category": "video",
+   "signal": 461,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "CogVideoX-2B",
+   "url": "https://huggingface.co/spaces/zai-org/CogVideoX-2B-Space",
+   "embed_url": "https://zai-org-cogvideox-2b-space.hf.space",
+   "category": "video",
+   "signal": 460,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Comparing Captioning Models",
+   "url": "https://huggingface.co/spaces/nielsr/comparing-captioning-models",
+   "embed_url": "https://nielsr-comparing-captioning-models.hf.space",
+   "category": "utility",
+   "signal": 460,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Shopify Image Background Replacement",
+   "url": "https://huggingface.co/spaces/Shopify/background-replacement",
+   "embed_url": "https://shopify-background-replacement.hf.space",
+   "category": "image",
+   "signal": 457,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "Viggle Turbo for Qwen-Image-2.1",
+   "url": "https://huggingface.co/spaces/Viggle/Qwen-Image-2.1-viggle-turbo",
+   "embed_url": "https://viggle-qwen-image-2-1-viggle-turbo.hf.space",
+   "category": "image",
+   "signal": 451,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "DeepDanbooru",
+   "url": "https://huggingface.co/spaces/hysts/DeepDanbooru",
+   "embed_url": "https://hysts-deepdanbooru.hf.space",
+   "category": "utility",
+   "signal": 448,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  },
+  {
+   "name": "RVC Genshin Impact",
+   "url": "https://huggingface.co/spaces/ArkanDash/rvc-genshin-impact",
+   "embed_url": "https://arkandash-rvc-genshin-impact.hf.space",
+   "category": "utility",
+   "signal": 448,
+   "evidence": "HEAD 200 on direct hf.space app URL Dec 23 2026; no CSP frame-ancestors/X-Frame-Options blocking third-party framing"
+  }
+ ]
+}

@@ -152,3 +152,136 @@ export const STYLED_TEXT_STYLES = [
   { id: "mono", label: "Typewriter", font: "700 {px}px 'Courier New',monospace", effect: "plain" },
   { id: "hand", label: "Handwritten", font: "600 {px}px 'Comic Sans MS','Segoe Print',cursive", effect: "shadow" },
 ] as const;
+
+/* Deep integration Dec 23, 2026 — Phase 2 own functions + Phase 3
+ * open-source-style utility ports, all original code written for
+ * Magic of AI (no third-party code copied; classic utility functions
+ * rebuilt from scratch). Run in-browser on the user's own text. */
+
+// Phase 2 (ours): keyword + hashtag builder for posts/listings.
+export function keywordHashtags(topic: string, extra = ""): string {
+  const words = (topic + " " + extra).toLowerCase().match(/[a-z][a-z0-9]+/g) ?? [];
+  const freq = new Map<string, number>();
+  for (const w of words) if (!STOP.has(w) && w.length > 2) freq.set(w, (freq.get(w) ?? 0) + 1);
+  const keys = Array.from(freq.entries()).sort((a, b) => b[1] - a[1]).slice(0, 15).map(x => x[0]);
+  if (!keys.length) return "Type a topic or paste your post text first.";
+  const tags = keys.slice(0, 10).map(k => "#" + k);
+  const pairs: string[] = [];
+  for (let i = 0; i + 1 < Math.min(keys.length, 8); i += 2) pairs.push("#" + keys[i] + keys[i + 1]);
+  return `Keywords: ${keys.join(", ")}\nHashtags: ${tags.join(" ")}\nCombo tags: ${pairs.join(" ")}\nTip: 5-10 focused tags beat 30 generic ones; put the strongest first.`;
+}
+
+// Phase 2 (ours): readability + tone checker (Flesch-style estimate).
+export function readabilityTone(text: string): string {
+  const clean = text.trim(); if (!clean) return "Paste some text first.";
+  const sentences = Math.max(1, (clean.match(/[.!?]+/g) ?? []).length);
+  const words = clean.match(/[A-Za-z']+/g) ?? [];
+  const syll = words.reduce((a, w) => a + Math.max(1, (w.toLowerCase().match(/[aeiouy]+/g) ?? []).length - (w.toLowerCase().endsWith("e") ? 1 : 0)), 0);
+  const flesch = Math.round(206.835 - 1.015 * (words.length / sentences) - 84.6 * (syll / Math.max(words.length, 1)));
+  const level = flesch >= 80 ? "very easy (general audience)" : flesch >= 60 ? "plain English" : flesch >= 40 ? "fairly hard" : "hard/academic — shorten sentences";
+  const pos = (clean.match(/\b(great|love|amazing|best|happy|win|free|new|easy|beautiful|magic)\b/gi) ?? []).length;
+  const neg = (clean.match(/\b(bad|hate|worst|fail|problem|hard|never|stop|wrong|broken)\b/gi) ?? []).length;
+  const tone = pos > neg ? "positive/upbeat" : neg > pos ? "negative/problem-focused" : "neutral";
+  return `Reading ease: ${flesch} (${level})\n${words.length} words · ${sentences} sentences · avg ${Math.round(words.length / sentences)} words/sentence\nTone signals: ${tone} (${pos} positive, ${neg} negative markers)\nEstimate only — read it aloud for the real test.`;
+}
+
+// Phase 2 (ours): markdown table builder from comma/tab lines.
+export function markdownTable(text: string): string {
+  const rows = text.split(/\n+/).map(l => l.trim()).filter(Boolean)
+    .map(l => l.split(/\t|,/).map(c => c.trim().replace(/\|/g, "\\|")));
+  if (!rows.length) return "One row per line, cells separated by commas. First line = headers.";
+  const width = Math.max(...rows.map(r => r.length));
+  const norm = rows.map(r => [...r, ...Array(width - r.length).fill("")]);
+  return [norm[0], Array(width).fill("---"), ...norm.slice(1)]
+    .map(r => "| " + r.join(" | ") + " |").join("\n");
+}
+
+// Phase 2 (ours): color palette from a base hex (harmonies + shades).
+export function colorPalette(hex: string): string {
+  const m = hex.trim().match(/^#?([0-9a-f]{6})$/i);
+  if (!m) return "Enter a 6-digit hex color, e.g. #7c3aed";
+  const n = parseInt(m[1], 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const toHex = (x: number, y: number, z: number) =>
+    "#" + [x, y, z].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+  const mix = (t: number) => toHex(r + (255 - r) * t, g + (255 - g) * t, b + (255 - b) * t);
+  const shade = (t: number) => toHex(r * (1 - t), g * (1 - t), b * (1 - t));
+  const rotate = (deg: number) => {
+    // hue rotation via YIQ-style matrix approximation, deterministic
+    const rad = deg * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
+    return toHex(
+      r * (0.299 + 0.701 * c + 0.168 * s) + g * (0.587 - 0.587 * c + 0.330 * s) + b * (0.114 - 0.114 * c - 0.5 * s),
+      r * (0.299 - 0.299 * c - 0.328 * s) + g * (0.587 + 0.413 * c + 0.035 * s) + b * (0.114 - 0.114 * c + 0.292 * s),
+      r * (0.299 - 0.3 * c + 1.25 * s) + g * (0.587 - 0.588 * c - 1.05 * s) + b * (0.114 + 0.886 * c - 0.203 * s));
+  };
+  return [`Base ${toHex(r, g, b)}`,
+    `Tints: ${[0.25, 0.5, 0.75].map(mix).join("  ")}`,
+    `Shades: ${[0.25, 0.5, 0.75].map(shade).join("  ")}`,
+    `Complementary: ${rotate(180)}`,
+    `Triadic: ${rotate(120)}  ${rotate(240)}`,
+    `Analogous: ${rotate(30)}  ${rotate(-30)}`,
+    "Paste into makers/studios as brand colors; check text contrast before publishing."].join("\n");
+}
+
+// Phase 2 (ours): strong passphrase generator (local crypto RNG only;
+// generated in your browser, never sent anywhere).
+export function passphrase(count = 4): string {
+  const words = "galaxy wizard dragon nebula comet orbit velvet harbor lantern meadow cipher ember willow quartz rocket saddle timber velvet cosmic lunar solar astral beacon canyon delta echo fjord glacier harbor island jungle karma lagoon magnet nectar onyx prairie quest ridge summit tundra umbra vortex whisper xenon yellow zephyr anchor breeze cobalt dune".split(" ");
+  const buf = new Uint32Array(Math.max(3, Math.min(8, count)) + 1);
+  crypto.getRandomValues(buf);
+  const picks = Array.from(buf.slice(0, -1)).map(v => words[v % words.length]);
+  return picks.join("-") + "-" + String(buf[buf.length - 1] % 100).padStart(2, "0") +
+    "\nGenerated locally in your browser — store it in a password manager, never reuse it.";
+}
+
+// Phase 3 port (original rebuild of classic OSS utility): JSON formatter.
+export function formatJson(text: string): string {
+  try {
+    const obj = JSON.parse(text);
+    const pretty = JSON.stringify(obj, null, 2);
+    const kind = Array.isArray(obj) ? `array, ${obj.length} items` : typeof obj === "object" && obj ? `object, ${Object.keys(obj).length} keys` : typeof obj;
+    return `Valid JSON (${kind}).\n\n${pretty.slice(0, 8000)}`;
+  } catch (e) {
+    return `Invalid JSON: ${e instanceof Error ? e.message : "parse error"}\nCheck quotes, commas and brackets.`;
+  }
+}
+
+// Phase 3 port (original rebuild): regex tester with match list.
+// Pattern length capped and input capped to avoid runaway matching.
+export function testRegex(pattern: string, text: string): string {
+  if (!pattern) return "Enter a pattern in the first box (extra field = flags, e.g. gi).";
+  try {
+    const re = new RegExp(pattern.slice(0, 200), "g");
+    const sample = text.slice(0, 20000);
+    const matches = Array.from(sample.matchAll(re)).slice(0, 50);
+    if (!matches.length) return "No matches in the sample text.";
+    return `${matches.length} match(es):\n` + matches.map(m =>
+      `• "${m[0]}" at index ${m.index}` + (m.length > 1 ? ` · groups: ${m.slice(1).join(", ")}` : "")).join("\n");
+  } catch (e) {
+    return `Invalid pattern: ${e instanceof Error ? e.message : "regex error"}`;
+  }
+}
+
+// Phase 3 port (original rebuild): CSV <-> JSON converter.
+export function csvJsonConvert(text: string): string {
+  const clean = text.trim(); if (!clean) return "Paste CSV (header row first) or a JSON array of objects.";
+  if (clean.startsWith("[")) {
+    try {
+      const arr = JSON.parse(clean) as Record<string, unknown>[];
+      if (!Array.isArray(arr) || !arr.length) return "JSON must be a non-empty array of objects.";
+      const keys = Array.from(new Set(arr.flatMap(o => Object.keys(o ?? {}))));
+      const esc = (v: unknown) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+      return [keys.join(","), ...arr.map(o => keys.map(k => esc(o?.[k])).join(","))].join("\n");
+    } catch (e) { return `Invalid JSON: ${e instanceof Error ? e.message : "parse error"}`; }
+  }
+  const lines = clean.split(/\n+/).filter(Boolean);
+  if (lines.length < 2) return "CSV needs a header row plus at least one data row.";
+  const split = (l: string) => l.split(",").map(c => c.trim().replace(/^"|"$/g, ""));
+  const head = split(lines[0]);
+  const objs = lines.slice(1, 501).map(l => {
+    const cells = split(l);
+    return Object.fromEntries(head.map((h, i) => [h, cells[i] ?? ""]));
+  });
+  return JSON.stringify(objs, null, 2).slice(0, 8000) +
+    (lines.length > 501 ? "\n…first 500 rows converted." : "");
+}

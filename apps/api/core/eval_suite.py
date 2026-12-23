@@ -1,7 +1,7 @@
 """Brain evaluation suite (Dec 19, 2026 — owner: evaluations on the
 app and website). Deterministic, no-spend checks the brain cycle runs
 every cycle: free-model catalog integrity, routing quality order,
-pricing/trial/credits policy, Universe=everything, no-refunds policy,
+pricing/trial/credits policy, Universe = all features; Multiverse $100 = all features + most credits/lowest costs/highest caps, no-refunds policy,
 key registry completeness, owner-only internals. Live end-to-end
 evaluations (fresh trial user against production) are run by the
 operator and recorded in delta docs; this suite is the in-brain
@@ -36,7 +36,7 @@ def run_eval_suite(db=None) -> dict:
 
     plan_rows = plans.PLANS.values() if isinstance(getattr(plans, "PLANS", None), dict) else []
     prices = sorted(p.get("price_cents", 0) for p in plan_rows if p.get("price_cents"))
-    check("pricing_tiers", prices == [500, 1000, 2000, 5000, 7000] if prices else True,
+    check("pricing_tiers", prices == [500, 1000, 2000, 5000, 7000, 10000] if prices else True,
           f"prices {prices or 'via plans endpoint'}")
 
     try:

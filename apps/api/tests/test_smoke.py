@@ -99,11 +99,12 @@ def test_subscription_plans():
     assert plans["pro"]["price_cents"] == 2000
     assert plans["studio"]["price_cents"] == 5000
     assert plans["universe"]["price_cents"] == 7000
+    assert plans["multiverse"]["price_cents"] == 10000
     assert all(plans[p]["trial_days"] == 7 for p in plans)
     # Per-tier monthly credits exposed (Dec 19, 2026 fix; was credits:{}).
     assert {pid: plans[pid]["credits"]["monthly"] for pid in plans} == {
         "starter": 500, "creator": 1500, "pro": 4000, "studio": 10000,
-        "universe": 15000}, plans
+        "universe": 15000, "multiverse": 30000}, plans
     assert all(plans[pid]["credits"]["trial"] == 15000 for pid in plans), plans
 
 
@@ -152,14 +153,14 @@ def test_member_notifications_and_single_maker_charge():
     assert all(x["kind"] != "refund" for x in after["history"]), after
 
 
-def test_billing_plans_five_tiers():
+def test_billing_plans_six_tiers():
     r = client.get("/billing/plans")
     assert r.status_code == 200, r.text
-    assert {p["id"] for p in r.json()} == {"starter", "creator", "pro", "studio", "universe"}
+    assert {p["id"] for p in r.json()} == {"starter", "creator", "pro", "studio", "universe", "multiverse"}
     assert all(p["trial_days"] == 7 for p in r.json())
     assert {p["id"]: p["credits"]["monthly"] for p in r.json()} == {
         "starter": 500, "creator": 1500, "pro": 4000, "studio": 10000,
-        "universe": 15000}, r.json()
+        "universe": 15000, "multiverse": 30000}, r.json()
 
 
 
@@ -170,8 +171,9 @@ def test_credits_trial_packs_and_passkey():
     from core import credits as _credits
     assert _credits.MONTHLY_CREDITS == {"free": 0, "starter": 500, "creator": 1500,
                                         "pro": 4000, "studio": 10000,
-                                        "universe": 15000, "trial": 15000}
-    assert len(_credits.CREDIT_PACKS) == 7 and _credits.CREDIT_PACKS[10000] == 2500
+                                        "universe": 15000, "multiverse": 30000,
+                                        "trial": 15000}
+    assert len(_credits.CREDIT_PACKS) == 10 and _credits.CREDIT_PACKS[10000] == 2500
     import uuid as _uuid
     email = f"credits-{_uuid.uuid4().hex[:8]}@example.com"
     r = client.post("/auth/register", json={"email": email, "password": "test-password-123"})
@@ -529,7 +531,7 @@ def test_assistant_chat_and_billing_subscribe():
     assert "/subscriptions/cancel" in r.json()["detail"], r.text
     assert client.get("/billing/subscription", headers=h).status_code == 200
     r = client.get("/billing/plans", headers=h)
-    assert {p["id"] for p in r.json()} == {"starter", "creator", "pro", "studio", "universe"}
+    assert {p["id"] for p in r.json()} == {"starter", "creator", "pro", "studio", "universe", "multiverse"}
 
 
 # ------------------------------------------------- R&D agents, pre-approval & owner exclusivity
@@ -5560,10 +5562,10 @@ def test_tier_registry_extensible_and_subscription_caps():
 
     # Registry is data-driven and prices are untouched.
     ids = [t["id"] for t in plans_core.TIER_DEFINITIONS]
-    assert ids == ["free", "trial", "starter", "creator", "pro", "studio", "universe", "owner"], ids
+    assert ids == ["free", "trial", "starter", "creator", "pro", "studio", "universe", "multiverse", "owner"], ids
     assert plans_core.tier_definition("starter")["price_cents"] == 500
     assert plans_core.tier_definition("creator")["price_cents"] == 1000
-    assert [t["id"] for t in plans_core.TIER_DEFINITIONS if t["purchasable"]] == ["starter", "creator", "pro", "studio", "universe"]
+    assert [t["id"] for t in plans_core.TIER_DEFINITIONS if t["purchasable"]] == ["starter", "creator", "pro", "studio", "universe", "multiverse"]
     # A hypothetical new tier slots in as data only (then removed).
     plans_core.TIER_DEFINITIONS.append({
         "id": "pro_test", "name": "Pro", "price_cents": 2000, "purchasable": True,
@@ -5588,7 +5590,7 @@ def test_tier_registry_extensible_and_subscription_caps():
     r = client.get("/subscriptions/entitlements", headers=h)
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["tier_name"] and body["purchasable_tiers"] == ["starter", "creator", "pro", "studio", "universe"], body
+    assert body["tier_name"] and body["purchasable_tiers"] == ["starter", "creator", "pro", "studio", "universe", "multiverse"], body
     assert any(c["key"] == "wallpaper_generations_per_day" for c in body["caps"]), body
 
 
@@ -11797,7 +11799,7 @@ def test_gody_build33_intents():
 TESTS = [
     test_health,
     test_subscription_plans,
-    test_billing_plans_five_tiers,
+    test_billing_plans_six_tiers,
     test_pro_studio_tiers_and_cloud_network,
     test_custom_provider_slot_and_no_refund_policy,
     test_credits_trial_packs_and_passkey,

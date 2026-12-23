@@ -29,7 +29,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import plans, wallpapers as wp
+from core import credits, plans, wallpapers as wp
 from core.deps import get_db
 from core.security import get_current_user
 
@@ -115,12 +115,14 @@ def generate_background(
 ):
     """AI-generate a custom app background (16:9) and apply it at once."""
     plans.require_feature(db, user, "backgrounds_ai")
+    credits.precheck(db, user, "wallpaper")  # owner 0, locked blocked
     row = wp.generate(
         db, user, prompt=payload.prompt, style=payload.style,
         aspect="16:9", purpose="background",
     )
     wp.set_background_choice(db, user, {"kind": "wallpaper", "wallpaper_id": str(row.id)})
-    return {"wallpaper": wp.wallpaper_out(row), "background": wp.background_state(db, user)}
+    return {"wallpaper": wp.wallpaper_out(row), "background": wp.background_state(db, user),
+            "credits_charged": credits.spend(db, user, "wallpaper")}
 
 
 class StockUseIn(BaseModel):
@@ -171,6 +173,7 @@ def use_stock_photo(
     Triggers Unsplash download tracking and stores attribution.
     """
     plans.require_feature(db, user, "backgrounds")
+    credits.precheck(db, user, "creator_tool")
     row = wp.use_stock_photo(
         db, user, photo=payload.photo, aspect=payload.aspect, purpose="background"
     )
@@ -178,7 +181,8 @@ def use_stock_photo(
         wp.set_background_choice(
             db, user, {"kind": "wallpaper", "wallpaper_id": str(row.id)}
         )
-    return {"wallpaper": wp.wallpaper_out(row), "background": wp.background_state(db, user)}
+    return {"wallpaper": wp.wallpaper_out(row), "background": wp.background_state(db, user),
+            "credits_charged": credits.spend(db, user, "creator_tool")}
 
 
 # -------------------------------------------------------------- wallpapers
@@ -197,11 +201,13 @@ def generate_wallpaper(
     if payload.aspect not in wp.STARTER_ASPECTS:
         # 9:19.5 / 16:9 sizes are Creator (owner bypasses via plans).
         plans.require_feature(db, user, "wallpaper_maker_full")
+    credits.precheck(db, user, "wallpaper")  # owner 0, locked blocked
     row = wp.generate(
         db, user, prompt=payload.prompt, style=payload.style,
         aspect=payload.aspect, purpose="wallpaper",
     )
     return {
+        "credits_charged": credits.spend(db, user, "wallpaper"),
         "wallpaper": wp.wallpaper_out(row),
         "generations_used_today": wp.generations_today(db, user),
         "generations_limit": wp.generation_cap(db, user),

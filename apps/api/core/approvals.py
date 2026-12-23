@@ -623,7 +623,7 @@ def execute_approved_unexecuted(db: Session,
 #: publishing/posting (promo included — promo items carry risk="low"
 #: in the DB, so kind is checked before risk), pricing changes, money
 #: movement/payouts/withdrawals, refunds, paperwork signing, or
-#: code_change staging. Pricing $5/$10/$20/$50/$70 (Universe=everything), no-refunds, free/cloud
+#: code_change staging. Pricing $5/$10/$20/$50/$70/$100 (Universe = all features; Multiverse = all features + most credits/lowest costs/highest caps), no-refunds, free/cloud
 #: and owner-only internals are untouched by anything approved here:
 #: an approved idea/bug-fix only queues a Builder task that still
 #: stages through Code Factory + upgrade-proposal bounds.

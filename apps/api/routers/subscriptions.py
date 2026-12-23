@@ -1,4 +1,4 @@
-"""Subscriptions — canonical five tiers ($5/$10/$20/$50/$70).
+"""Subscriptions — canonical six tiers ($5/$10/$20/$50/$70/$100).
 
 - ``starter`` $5 · ``creator`` $10 · ``pro`` $20 · ``studio`` $50 ·
   ``universe`` $70/mo (EVERYTHING in the app + website)
@@ -351,6 +351,77 @@ def _handle_real_stripe_event(db: Session, event: dict) -> WebhookOut:
             db.commit()
             return WebhookOut(stub=False, type=event_type, handled=True,
                               detail="Marketplace order completed; revenue to owner earnings.")
+        if _meta.get("kind") in ("creator_sale", "creator_commission_due"):
+            # Creator commission (Dec 23, 2026): 10% to Magic of AI.
+            # Ledger/due updates only here, on verified webhook,
+            # idempotent per Stripe session (record_sale source_ref).
+            from core import creator_commission as _cc
+            from core.ids import as_uuid as _as_uuid3
+            try:
+                _creator_id = _as_uuid3(_meta.get("creator_id"))
+            except Exception:
+                _creator_id = None
+            _creator = db.get(m.User, _creator_id) if _creator_id else None
+            _handled_cc = False
+            _detail_cc = "Creator commission event recorded; no matching creator."
+            if _creator is not None and _meta.get("kind") == "creator_sale":
+                _gross = int(_meta.get("gross_cents") or obj.get("amount_subtotal") or 0)
+                _tax = int(((obj.get("total_details") or {}).get("amount_tax") or 0))
+                try:
+                    _entry, _created = _cc.record_sale(
+                        db, _creator, str(_meta.get("creation_id") or ""),
+                        gross_cents=_gross,
+                        source_ref=f"stripe:{session_id}",
+                        tax_cents=_tax, status="collected",
+                        collection_path=("stripe_connect_application_fee"
+                                         if _meta.get("connect_split") == "true"
+                                         else "magic_checkout_platform_ledger"))
+                    _handled_cc = True
+                    _detail_cc = (f"Creator sale recorded: 10% commission "
+                                  f"{_entry['commission_cents']} cents to Magic of AI, "
+                                  f"creator net payable {_entry['creator_net_cents']} cents"
+                                  f"{'' if _created else ' (duplicate webhook, already recorded)'}.")
+                    if _created and _entry["commission_cents"] > 0:
+                        db.add(m.LedgerEntry(
+                            kind="creator_commission",
+                            amount_cents=_entry["commission_cents"],
+                            currency="USD",
+                            description=(f"10% creator commission: {_entry.get('creation_name')} "
+                                         f"— settles to owner earnings pile"),
+                            status="settled"))
+                        db.commit()
+                except LookupError:
+                    _detail_cc = "Creator sale webhook: creation not found; recorded only."
+            elif _creator is not None:
+                _entry, _changed = _cc.mark_external_due_paid(
+                    db, _creator, str(_meta.get("ledger_id") or ""),
+                    source_ref=f"stripe:{session_id}")
+                _handled_cc = _entry is not None
+                if _entry is not None:
+                    _detail_cc = (f"External-revenue commission paid: "
+                                  f"{_entry['commission_cents']} cents to Magic of AI"
+                                  f"{'' if _changed else ' (already paid)'}.")
+                    if _changed and _entry["commission_cents"] > 0:
+                        db.add(m.LedgerEntry(
+                            kind="creator_commission",
+                            amount_cents=_entry["commission_cents"],
+                            currency="USD",
+                            description=(f"10% external-revenue commission: "
+                                         f"{_entry.get('creation_name')} "
+                                         f"— settles to owner earnings pile"),
+                            status="settled"))
+                        db.commit()
+            _record_event_once(
+                db, user_id=_creator_id, subscription_id=None,
+                event_type=event_type, provider="stripe",
+                provider_event_id=event_id,
+                amount_cents=obj.get("amount_total") if isinstance(obj.get("amount_total"), int) else None,
+                payload={"stub": False, "kind": _meta.get("kind"),
+                         "session_id": session_id, "handled": _handled_cc,
+                         "settles_to": "owner_earnings_pile"})
+            db.commit()
+            return WebhookOut(stub=False, type=event_type, handled=True,
+                              detail=_detail_cc)
         sub = _find_subscription(db, session_id=session_id)
         plan_id = (obj.get("metadata") or {}).get("plan")
         amount_total = obj.get("amount_total")

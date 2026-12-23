@@ -1,6 +1,6 @@
 """Dec 23, 2026 mega-wire + evolution: tool graph, provider fabric,
 72 cores (7 new functional), motherboard layers, privacy-safe learning,
-brain-runtime tool_graph/workflow capabilities (planning free, no bypass).
+brain-runtime tool_graph/workflow capabilities (planning 2 credits, owner free, no bypass).
 """
 from core import blueprint, tool_graph
 from core.brain_cores import MODULES
@@ -13,10 +13,13 @@ NEW = ["tool_graph", "search_synthesis", "workflow_composition",
 def test_tool_graph_counts_exact():
     s = tool_graph.graph_summary()
     assert s["directory_total"] == 22659
-    assert s["in_app_catalog"] == 401
-    assert s["grand_total"] == 23060
+    assert s["in_app_catalog"] == 409
+    assert s["grand_total"] == 23068
+    assert s["embedded_verified"] == 186
+    assert s["runs_inside_total"] == 595
+    assert s["external_only"] == 22473
     assert all(c["in_app_surfaces"] and c["skills"] for c in s["categories"])
-    assert "do not run inside" in s["honesty"]
+    assert "ONE version" in s["honesty"]
 
 
 def test_workflow_plan_labels_every_step():
@@ -26,8 +29,11 @@ def test_workflow_plan_labels_every_step():
     for st in plan["steps"]:
         assert st["label"] and st["cost"]
         if st["kind"] == "external_free":
-            assert "no credits" in st["cost"]
+            assert "1 credit" in st["cost"] and "official site" in st["cost"]
             assert st["surface"].startswith("https://")
+        if st["kind"] == "embedded_free":
+            assert "1 credit" in st["cost"] and "owner free" in st["cost"]
+            assert st["surface"].startswith("/tools?embed=")
     try:
         tool_graph.plan_workflow("  ")
         raise AssertionError("empty goal must raise")

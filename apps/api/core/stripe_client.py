@@ -50,14 +50,28 @@ def price_id_for(plan: str) -> str:
         "pro": settings.STRIPE_PRICE_PRO,
         "studio": settings.STRIPE_PRICE_STUDIO,
         "universe": settings.STRIPE_PRICE_UNIVERSE,
+        "multiverse": (settings.STRIPE_PRICE_MULTIVERSE
+                       or settings.STRIPE_PRICE_MULTIVERSE_MONTHLY),
     }.get(plan, "").strip()
     if not price:
         raise StripeNotConfigured(
             f"No Stripe Price ID configured for plan '{plan}' — create the "
             f"recurring price in the Stripe Dashboard (Starter $5/mo, Creator "
-            f"$10/mo, Pro $20/mo, Studio $50/mo, Universe $70/mo) and set STRIPE_PRICE_{plan.upper()}."
+            f"$10/mo, Pro $20/mo, Studio $50/mo, Universe $70/mo, "
+            f"Multiverse $100/mo) and set STRIPE_PRICE_{plan.upper()}."
         )
     return price
+
+
+def checkout_available(plan: str) -> bool:
+    """True only when this deployment has the plan's Stripe Price ID.
+    Multiverse/new packs show honest 'activating' until James pastes
+    the live-account price ID into Vercel — never a fake checkout."""
+    try:
+        price_id_for(plan)
+        return bool((settings.STRIPE_SECRET_KEY or "").strip())
+    except StripeNotConfigured:
+        return False
 
 
 def _raise_for_status(resp: httpx.Response, action: str) -> dict:
@@ -344,6 +358,87 @@ def create_marketplace_session(*, product_name: str, amount_cents: int,
         resp = client.post(f"{STRIPE_API}/checkout/sessions",
                            headers=_auth(), data=data)
     return _raise_for_status(resp, "create marketplace checkout session")
+
+
+def create_creator_sale_session(*, product_name: str, amount_cents: int,
+                                commission_cents: int, creation_id: str,
+                                creator_id: str, buyer_id: str, email: str,
+                                connected_account_id: str,
+                                success_url: str, cancel_url: str) -> dict:
+    """Creator app/website sale through Magic of AI checkout.
+
+    10% commission to Magic of AI/James, creator keeps 90% before
+    Stripe fees/tax. With a connected account (Stripe Connect
+    configured), this is a destination charge with a 10% application
+    fee. Without Connect, gross settles to the platform account and
+    the webhook records creator net as payable — no fake transfer.
+    Ledger writes happen only on the verified webhook.
+    """
+    data = {
+        "mode": "payment",
+        "line_items[0][price_data][currency]": "usd",
+        "line_items[0][price_data][unit_amount]": str(amount_cents),
+        "line_items[0][price_data][product_data][name]": product_name[:250],
+        "line_items[0][price_data][product_data][tax_code]": "txcd_10000000",
+        "line_items[0][quantity]": "1",
+        "success_url": success_url,
+        "cancel_url": cancel_url,
+        "client_reference_id": buyer_id,
+        "customer_email": email,
+        "invoice_creation[enabled]": "true",
+        "metadata[kind]": "creator_sale",
+        "metadata[creation_id]": creation_id,
+        "metadata[creator_id]": creator_id,
+        "metadata[buyer_id]": buyer_id,
+        "metadata[gross_cents]": str(amount_cents),
+        "metadata[commission_cents]": str(commission_cents),
+        "metadata[commission_percent]": "10",
+    }
+    if connected_account_id:
+        data["payment_intent_data[application_fee_amount]"] = str(commission_cents)
+        data["payment_intent_data[transfer_data][destination]"] = connected_account_id
+        data["metadata[connect_split]"] = "true"
+    else:
+        data["metadata[connect_split]"] = "false"
+    _tax_checkout(data)
+    with httpx.Client(timeout=20) as client:
+        resp = client.post(f"{STRIPE_API}/checkout/sessions",
+                           headers=_auth(), data=data)
+    return _raise_for_status(resp, "create creator sale checkout session")
+
+
+def create_commission_due_session(*, amount_cents: int, ledger_id: str,
+                                  creator_id: str, email: str,
+                                  creation_name: str,
+                                  success_url: str, cancel_url: str) -> dict:
+    """Pay 10% commission due on externally-collected creator revenue.
+
+    External revenue cannot be auto-taken; the creator reports it and
+    pays the due amount here. Marked paid only on verified webhook.
+    """
+    data = {
+        "mode": "payment",
+        "line_items[0][price_data][currency]": "usd",
+        "line_items[0][price_data][unit_amount]": str(amount_cents),
+        "line_items[0][price_data][product_data][name]": (
+            f"Magic of AI 10% creator commission — {creation_name}"[:250]),
+        "line_items[0][price_data][product_data][tax_code]": "txcd_10000000",
+        "line_items[0][quantity]": "1",
+        "success_url": success_url,
+        "cancel_url": cancel_url,
+        "client_reference_id": creator_id,
+        "customer_email": email,
+        "invoice_creation[enabled]": "true",
+        "metadata[kind]": "creator_commission_due",
+        "metadata[ledger_id]": ledger_id,
+        "metadata[creator_id]": creator_id,
+        "metadata[commission_cents]": str(amount_cents),
+    }
+    _tax_checkout(data)
+    with httpx.Client(timeout=20) as client:
+        resp = client.post(f"{STRIPE_API}/checkout/sessions",
+                           headers=_auth(), data=data)
+    return _raise_for_status(resp, "create commission due checkout session")
 
 
 def payment_method_type_for_session(session_obj: dict) -> str | None:

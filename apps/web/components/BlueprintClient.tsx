@@ -24,8 +24,8 @@ export default function BlueprintClient({ isOwner = false }: { isOwner?: boolean
   return <div className="space-y-6">
     <div><h1 className="page-title">🌌 Magic of AI 2.0 — Expanded Master Blueprint</h1>
     <p className="page-sub">{isOwner
-      ? "GOD AI orchestration, 65 brain cores, native skills, GENESIS creative universe, business marketplace, NEXUS cloud infrastructure — with an honest implementation ledger. Everything in the cloud. Pricing $5/$10/$20/$50/$70 (Universe = everything) with 7-day trial, Stripe only, no refunds."
-      : "Plan any creation, explore the native skills library and business services marketplace. Everything in the cloud. Pricing $5/$10/$20/$50/$70 (Universe = everything) with 7-day trial, no refunds."}</p></div>
+      ? "GOD AI orchestration, 72 brain cores, native skills, GENESIS creative universe, business marketplace, NEXUS cloud infrastructure — with an honest implementation ledger. Everything in the cloud. Pricing $5/$10/$20/$50/$70/$100 (Universe = all features; Multiverse = all features + most credits/lowest costs/highest caps) with 7-day trial, Stripe only, no refunds."
+      : "Plan any creation, explore the native skills library and business services marketplace. Everything in the cloud. Pricing $5/$10/$20/$50/$70/$100 (Universe = all features; Multiverse = all features + most credits/lowest costs/highest caps) with 7-day trial, no refunds."}</p></div>
 
     <section className="galaxy-panel p-5"><h2 className="font-bold text-white">🧠 GOD AI — plan any request</h2>
       <div className="mt-3 flex gap-2"><input className="input flex-1" value={req} onChange={e=>setReq(e.target.value)}/>

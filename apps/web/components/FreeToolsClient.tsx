@@ -109,9 +109,9 @@ export default function FreeToolsClient() {
       <p className="mt-0.5 text-xs text-slate-400">
         {live.length} keyless tools live now (translate, grammar, Wikipedia,
         dictionary, books, papers, maps, weather, music, anime, code packages, QR, CC media, FX and more), wired into Gody, the brain, makers, companions, video,
-        studios and Gody (401 in-app cataloged tools, plus the 22,659 verified external free tools in the directory above). Tools are tier-gated: Starter basics,
+        studios and Gody (409 in-app tools plus 186 embedded-verified free apps run inside; 22,473 external free tools launch from the directory above). Tools are tier-gated: Starter basics,
         Creator research/media, Pro code/vision, Studio model/crypto,
-        Universe everything (trial included). 1 credit per run.
+        Universe all features (trial included); Multiverse all features + most credits/lowest costs/highest caps. 1 credit per successful run, owner free.
         {tier ? ` Your tier: ${tier}.` : ""} {pending.length} key-pending
         tools unlock when their free key is added.
       </p>
@@ -128,7 +128,7 @@ export default function FreeToolsClient() {
           onKeyDown={(e) => { if (e.key === "Enter") void run(); }} />
         <button className="btn-primary btn-sm" disabled={busy}
           onClick={() => void run()}>
-          {busy ? "Working…" : "Run free tool"}
+          {busy ? "Working…" : "Run tool · 1 credit"}
         </button>
       </div>
       {error && <p className="mt-2 text-sm text-red-300">{error}</p>}

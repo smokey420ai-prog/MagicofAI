@@ -9,7 +9,7 @@ a dead upstream yields an ``error`` note for that section, never a
 faked result. Saved as an AiCreation (kind ``launch_kit``) so it
 shows in the Universe/library like other creations. No credits:
 free tools only. Tier: ``creator_launch_kit`` (Starter and up;
-Universe = everything, owner free).
+Universe = all features; Multiverse = all features + most credits/lowest costs/highest caps; 5 credits on success, owner free).
 """
 from __future__ import annotations
 

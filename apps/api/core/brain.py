@@ -81,7 +81,7 @@ ROSTER
 63  music_maker              Music Maker Core
 64  knowledge_graph          Knowledge Graph Core
 65  agent_orchestration      Agent Orchestration Core
-66  tool_graph               Tool Graph Core (23,060-tool unified registry)
+66  tool_graph               Tool Graph Core (23,068-tool unified registry, 595 run inside)
 67  search_synthesis         Search Synthesis Core
 68  workflow_composition     Workflow Composition Core
 69  provider_health_quota    Provider Health & Quota Core
@@ -190,7 +190,7 @@ CORE_META = {
                          {"provider": "tavily", "limit": "1,000 free credits/month, no card (published Dec 2026 — re-check; limits change)."}),
     "automation_offline": (30, "Automation + Offline Core", "zero-key non-AI intelligence: rules, planning, calculators, offline PWA", None,
                            {"provider": "none", "limit": "Zero keys, no connection — always available."}),
-    "payment": (31, "Payment Core", "subscription checkout ($5 Starter / $10 Creator / $20 Pro / $50 Studio / $70 Universe (everything), 7-day trial), billing, receipts, failed-payment retries", "stripe",
+    "payment": (31, "Payment Core", "subscription checkout ($5 Starter / $10 Creator / $20 Pro / $50 Studio / $70 Universe (all features) / $100 Multiverse (all features + most credits/lowest costs/highest caps), 7-day trial), billing, receipts, failed-payment retries", "stripe",
                 {"provider": "stripe", "limit": "Stripe: pay-per-transaction fees; no free tier for charges. Honest stub until real keys are supplied."}),
     "withdrawal": (32, "Withdrawal Core", "owner withdraws earnings via the Stripe business account / business debit card — explicit approval per withdrawal, queued until credentials exist", "stripe",
                    {"provider": "stripe", "limit": "Payouts via Stripe only (business account daily settlement + debit card); queued until real payout credentials exist."}),

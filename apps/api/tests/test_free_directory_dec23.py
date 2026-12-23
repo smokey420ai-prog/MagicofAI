@@ -39,7 +39,12 @@ def test_directory_integrity_unique_valid_free():
         urls.add(e["url"])
         assert e["free_basis"] in free_directory.FREE_BASIS_LABELS
         assert e["source"] in free_directory.SOURCE_LABELS
-        assert e["integration"] == "external_free"
+        assert e["integration"] in ("external_free", "embedded_free")
+        assert e["tier"] in ("B", "E")
+        if e["tier"] == "B":
+            assert e["runs_inside"] and e["embed_url"].endswith(".hf.space")
+        else:
+            assert not e["runs_inside"] and not e["embed_url"]
         assert e["equivalent"].startswith("/")
         assert not adult.search(e["name"] + " " + e["url"] + " " + e.get("keywords", ""))
         assert "paid" not in e["free_basis"]
@@ -63,7 +68,8 @@ def test_directory_search_filter_pagination_fast():
 
 def test_directory_recommend_for_brain_gody_search():
     recs = free_directory.recommend("remove background from image", limit=5)
-    assert recs and all(r["integration"] == "external_free" for r in recs)
+    assert recs and all(r["integration"] in ("external_free", "embedded_free") for r in recs)
+    assert recs[0]["runs_inside"]  # inside-first preference
     assert all(r["equivalent"].startswith("/") for r in recs)
     assert free_directory.recommend("") == []
 
@@ -73,7 +79,10 @@ def test_web_count_constant_matches_data():
     directory = int(re.search(r"DIRECTORY_FREE_TOOLS = (\d+)", ts).group(1))
     in_app = int(re.search(r"IN_APP_CATALOG_TOOLS = (\d+)", ts).group(1))
     assert directory == free_directory.counts()["directory_total"]
-    assert in_app == free_ai_sweep.catalog()["count"]
+    # in-app = 401 catalog + 8 new own/ported Real Tools (Dec 23 deep integration)
+    assert in_app == free_ai_sweep.catalog()["count"] + 8 == 409
+    embedded = int(re.search(r"EMBEDDED_VERIFIED_TOOLS = (\d+)", ts).group(1))
+    assert embedded == free_directory.counts()["embedded_verified"]
     # public surfaces carry the same grand total, no stale 401-only claim
     grand = f"{directory + in_app:,}"
     for rel in ("apps/web/app/features/page.tsx", "apps/web/app/faq/page.tsx",

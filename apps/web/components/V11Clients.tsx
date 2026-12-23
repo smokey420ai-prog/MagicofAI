@@ -6,6 +6,7 @@
    surface verbatim, nothing is faked. */
 
 import { useCallback, useEffect, useState } from "react";
+import { godGet } from "@/lib/god";
 import {
   agentHistory, applyTheme, assistantHistory, attemptQuiz, chatAgent,
   chatAssistant, collaborate, createAgent, createAssistant, createLearningSet,
@@ -201,6 +202,38 @@ export function AiNetworkClient({ owner = false }: { owner?: boolean }) {
   );
 }
 
+
+/** Skill picker from the 49-skill tool taxonomy (Dec 23, 2026).
+ * Browsing skills is free; creating/chatting costs credits as labeled. */
+function SkillPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const [skills, setSkills] = useState<{ id: string; label: string; tools: number }[]>([]);
+  useEffect(() => {
+    void godGet<{ skills: { id: string; label: string; tools: number }[] }>(
+      "tools/skills", true).then((r) => {
+      if (r.live && r.data) setSkills(r.data.skills.slice(0, 24));
+    });
+  }, []);
+  if (!skills.length) return null;
+  return (
+    <div>
+      <label className="label">Skills (from all 23,068 tools — pick up to 12)</label>
+      <div className="flex flex-wrap gap-1.5">
+        {skills.map((sk) => {
+          const on = value.includes(sk.id);
+          return (
+            <button key={sk.id} type="button" aria-pressed={on}
+              className={`min-h-[36px] rounded-full border px-2.5 py-1 text-[11px] ${on ? "border-cyan-300 bg-cyan-500/20 text-white" : "border-white/15 text-slate-300"}`}
+              onClick={() => onChange(on ? value.filter((x) => x !== sk.id) : [...value, sk.id].slice(0, 12))}>
+              {sk.label}
+            </button>
+          );
+        })}
+      </div>
+      {value.length > 0 && <p className="mt-1 text-xs text-cyan-200">{value.length} skill{value.length === 1 ? "" : "s"} selected — your agent routes work to Magic of AI tools for these skills.</p>}
+    </div>
+  );
+}
+
 export function MyAgentsClient() {
   const [agents, setAgents] = useState<MemberAgent[]>([]);
   const [templates, setTemplates] = useState<{ id: string; label: string; description: string }[]>([]);
@@ -209,6 +242,7 @@ export function MyAgentsClient() {
   const [name, setName] = useState("");
   const [template, setTemplate] = useState("researcher");
   const [instructions, setInstructions] = useState("");
+  const [pickedSkills, setPickedSkills] = useState<string[]>([]);
   const [chatId, setChatId] = useState<string | null>(null);
   const [messages, setMessages] = useState<{ role: string; content: string }[]>([]);
   const [draft, setDraft] = useState("");
@@ -224,7 +258,7 @@ export function MyAgentsClient() {
 
   async function create() {
     setBusy(true); setError(null);
-    const r = await createAgent({ name, template, instructions });
+    const r = await createAgent({ name, template, instructions, skills: pickedSkills });
     setBusy(false);
     if (r.live) { setName(""); setInstructions(""); void load(); }
     else setError(r.error || "Could not create the agent.");
@@ -278,8 +312,9 @@ export function MyAgentsClient() {
                     placeholder="What should this agent do, and how?"
                     onChange={(e) => setInstructions(e.target.value)} />
         </div>
+        <SkillPicker value={pickedSkills} onChange={setPickedSkills} />
         <button className="btn-primary btn-sm" disabled={busy || !name.trim() || !instructions.trim()}
-                onClick={create}>Create agent</button>
+                onClick={create}>Create agent · 10 credits base</button>
       </section>
 
       <section className="space-y-3">
@@ -293,6 +328,13 @@ export function MyAgentsClient() {
                 {a.template.replace(/_/g, " ")} · {a.status} · v{a.version} · {a.run_count} runs
               </p>
               <p className="mt-2 text-sm text-slate-400">{a.description}</p>
+              {(a.skill_labels?.length || a.skills?.length) ? (
+                <p className="mt-1.5 flex flex-wrap gap-1">
+                  {(a.skill_labels?.length ? a.skill_labels : a.skills).map((x) => (
+                    <span key={x} className="rounded-full border border-cyan-400/30 px-2 py-0.5 text-[10px] text-cyan-200">{x}</span>
+                  ))}
+                </p>
+              ) : null}
               <div className="mt-3 flex flex-wrap gap-2">
                 <button className="btn-primary btn-sm" onClick={() => void openChat(a.id)}>Chat</button>
                 {a.status === "active"
@@ -353,6 +395,7 @@ export function MyAssistantsClient() {
   const [name, setName] = useState("");
   const [template, setTemplate] = useState("daily_helper");
   const [instructions, setInstructions] = useState("");
+  const [pickedSkills, setPickedSkills] = useState<string[]>([]);
   const [chatId, setChatId] = useState<string | null>(null);
   const [messages, setMessages] = useState<{ role: string; content: string }[]>([]);
   const [draft, setDraft] = useState("");
@@ -368,7 +411,7 @@ export function MyAssistantsClient() {
 
   async function create() {
     setBusy(true); setError(null);
-    const r = await createAssistant({ name, template, instructions });
+    const r = await createAssistant({ name, template, instructions, skills: pickedSkills });
     setBusy(false);
     if (r.live) { setName(""); setInstructions(""); void load(); }
     else setError(r.error || "Could not create the assistant.");
@@ -422,8 +465,9 @@ export function MyAssistantsClient() {
                     placeholder="How should this assistant help you, and in what style?"
                     onChange={(e) => setInstructions(e.target.value)} />
         </div>
+        <SkillPicker value={pickedSkills} onChange={setPickedSkills} />
         <button className="btn-primary btn-sm" disabled={busy || !name.trim() || !instructions.trim()}
-                onClick={create}>Create assistant</button>
+                onClick={create}>Create assistant · 10 credits base</button>
       </section>
 
       <section className="space-y-3">
@@ -437,6 +481,13 @@ export function MyAssistantsClient() {
                 {a.template.replace(/_/g, " ")} · {a.status} · v{a.version} · {a.run_count} runs
               </p>
               <p className="mt-2 text-sm text-slate-400">{a.description}</p>
+              {(a.skill_labels?.length || a.skills?.length) ? (
+                <p className="mt-1.5 flex flex-wrap gap-1">
+                  {(a.skill_labels?.length ? a.skill_labels : a.skills).map((x) => (
+                    <span key={x} className="rounded-full border border-cyan-400/30 px-2 py-0.5 text-[10px] text-cyan-200">{x}</span>
+                  ))}
+                </p>
+              ) : null}
               <div className="mt-3 flex flex-wrap gap-2">
                 <button className="btn-primary btn-sm" onClick={() => void openChat(a.id)}>Chat</button>
                 {a.status === "active"

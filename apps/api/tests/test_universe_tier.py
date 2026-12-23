@@ -1,7 +1,8 @@
-"""Universe $70 tier (Dec 21, 2026, owner direction).
+"""Universe $70 + Multiverse $100 tiers (Dec 21/23, 2026).
 
 Subscriptions are $5 Starter / $10 Creator / $20 Pro / $50 Studio /
-$70 Universe (EVERYTHING in the app + website), 7-day trial kept,
+$70 Universe (all features) / $100 Multiverse (all features + most
+credits/lowest costs/highest caps), 7-day trial = Universe kept,
 owner free forever with everything. Owner-only internals stay
 owner-only on every paid plan, Universe included.
 
@@ -74,11 +75,11 @@ def activate(headers: dict, plan: str) -> None:
 
 def test_universe_plan_definition_and_pricing_ladder():
     assert plans.PURCHASABLE_PLAN_IDS == (
-        "starter", "creator", "pro", "studio", "universe")
+        "starter", "creator", "pro", "studio", "universe", "multiverse")
     prices = {pid: plans.PLANS[pid]["price_cents"]
               for pid in plans.PURCHASABLE_PLAN_IDS}
     assert prices == {"starter": 500, "creator": 1000, "pro": 2000,
-                      "studio": 5000, "universe": 7000}
+                      "studio": 5000, "universe": 7000, "multiverse": 10000}
     assert plans.PLANS["universe"]["name"] == "Universe"
     assert plans.PLANS["universe"]["trial_days"] == 7  # trial kept
     assert plans.TRIAL_DAYS == 7
@@ -88,13 +89,14 @@ def test_universe_plan_definition_and_pricing_ladder():
     assert out["credits"]["trial"] == 15000  # trial credits unchanged
     ids = [t["id"] for t in plans.TIER_DEFINITIONS]
     assert ids == ["free", "trial", "locked", "starter", "creator", "pro",
-                   "studio", "universe", "owner"], ids
+                   "studio", "universe", "multiverse", "owner"], ids
 
 
 def test_universe_credits_and_caps_above_studio():
     assert credits.MONTHLY_CREDITS == {
         "free": 0, "starter": 500, "creator": 1500, "pro": 4000,
-        "studio": 10000, "universe": 15000, "trial": 15000}
+        "studio": 10000, "universe": 15000, "multiverse": 30000,
+        "trial": 15000}
     for key, studio_cap in plans.LIMITS["studio"].items():
         if key == "agent_runs_per_day":
             # Owner-only workforce: 0 on every non-owner tier (Dec 21, 2026).
@@ -108,17 +110,19 @@ def test_universe_credits_and_caps_above_studio():
 
 
 def test_universe_is_everything_except_owner_only():
-    # Every non-owner feature flag in the whole app is included...
+    # Every non-owner, non-Multiverse-only feature flag is included...
     assert plans.UNIVERSE_FEATURES >= plans.STUDIO_FEATURES
     assert plans.UNIVERSE_FEATURES >= plans.CREATOR_FEATURES
     assert plans.UNIVERSE_FEATURES >= plans.STARTER_FEATURES
     assert plans.UNIVERSE_FEATURES >= plans.FREE_FEATURES
     assert set(plans.ALL_FEATURES) - plans.OWNER_ONLY_FEATURES \
-        <= plans.UNIVERSE_FEATURES
+        - plans.MULTIVERSE_ONLY_FEATURES <= plans.UNIVERSE_FEATURES
+    assert plans.MULTIVERSE_FEATURES > plans.UNIVERSE_FEATURES
+    assert not (plans.MULTIVERSE_FEATURES & plans.OWNER_ONLY_FEATURES)
     # ...and owner-only internals are NOT sold at any price.
     assert not (plans.UNIVERSE_FEATURES & plans.OWNER_ONLY_FEATURES)
     assert plans.OWNER_FEATURES == \
-        plans.UNIVERSE_FEATURES | plans.OWNER_ONLY_FEATURES
+        plans.MULTIVERSE_FEATURES | plans.OWNER_ONLY_FEATURES
 
 
 def test_universe_checkout_entitlements_and_credit_grant():
@@ -129,11 +133,12 @@ def test_universe_checkout_entitlements_and_credit_grant():
     ent = client.get("/subscriptions/entitlements", headers=h).json()
     assert ent["tier"] == "universe" and ent["tier_name"] == "Universe", ent
     assert ent["purchasable_tiers"] == [
-        "starter", "creator", "pro", "studio", "universe"]
+        "starter", "creator", "pro", "studio", "universe", "multiverse"]
     assert ent["limits"] == {k: v for k, v in plans.limits_for_tier("universe").items() if k != "agent_runs_per_day"}
-    # Feature map: everything true except owner-only internals.
+    # Feature map: Universe = all features except owner-only internals
+    # and Multiverse-only priority markers.
     for name, allowed in ent["features"].items():
-        assert allowed is (name not in plans.OWNER_ONLY_FEATURES), name
+        assert allowed is (name in plans.UNIVERSE_FEATURES), name
     # 15,000 monthly credits granted (trial grant may also be present).
     assert ent["credits"]["monthly_allowance"] == 15000, ent["credits"]
     assert ent["credits"]["unlimited"] is False
@@ -149,7 +154,9 @@ def test_universe_plans_endpoint_and_billing():
         assert r.status_code == 200, r.text
         by_id = {p["id"]: p for p in r.json()}
         assert set(by_id) == {"starter", "creator", "pro", "studio",
-                              "universe"}, by_id
+                              "universe", "multiverse"}, by_id
+        assert by_id["multiverse"]["price_cents"] == 10000
+        assert by_id["multiverse"]["credits"]["monthly"] == 30000
         assert by_id["universe"]["price_cents"] == 7000
         assert by_id["universe"]["credits"]["monthly"] == 15000
         assert by_id["universe"]["trial_days"] == 7
@@ -194,15 +201,16 @@ def test_trial_unchanged_full_creator_seven_days():
 
 def test_tier_ladder_more_money_more_you_get():
     """Dec 21, 2026: designs/features/skills split by tier; each tier
-    keeps everything below it and adds its own pack; $70 = everything."""
+    keeps everything below it; $70 = all features, $100 Multiverse = all features + most credits/lowest costs/highest caps."""
     ladder = plans.TIER_LADDER
-    order = ["starter", "creator", "pro", "studio", "universe"]
-    assert [ladder[t]["rank"] for t in order] == [1, 2, 3, 4, 5]
+    order = ["starter", "creator", "pro", "studio", "universe", "multiverse"]
+    assert [ladder[t]["rank"] for t in order] == [1, 2, 3, 4, 5, 6]
     for tier in order:
         assert ladder[tier]["designs"] and ladder[tier]["features"] \
             and ladder[tier]["skills"], tier
     assert "EVERY" in ladder["universe"]["designs"]
-    assert "EVERYTHING" in ladder["universe"]["features"]
+    assert "ALL features" in ladder["universe"]["features"]
+    assert "30,000" in ladder["multiverse"]["features"] or "most credits" in ladder["multiverse"]["features"].lower()
     assert "EVERY" in ladder["universe"]["skills"]
     # Feature sets strictly grow with price (more money, more you get).
     sets = [plans.features_for_tier(t) for t in order]
@@ -213,7 +221,8 @@ def test_tier_ladder_more_money_more_you_get():
              ("designs_creator", "skills_creator", "creator"),
              ("designs_pro", "skills_pro", "pro"),
              ("designs_studio", "skills_studio", "studio"),
-             ("designs_universe", "skills_universe", "universe")]
+             ("designs_universe", "skills_universe", "universe"),
+             ("designs_multiverse", "skills_multiverse", "multiverse")]
     for designs_flag, skills_flag, unlock_tier in packs:
         for tier in order:
             unlocked = order.index(tier) >= order.index(unlock_tier)

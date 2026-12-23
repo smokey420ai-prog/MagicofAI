@@ -263,7 +263,7 @@ ROLE_KEYS = [spec["role_key"] for spec in TEAM]
 #: Seeded real current tasks (title, kind, detail[, priority]).
 SEED_TASKS = {
     "builder-builder": [
-        ("Audit Universe = everything feature gates", "proposal",
+        ("Audit Universe = all features; Multiverse $100 = all features + most credits/lowest costs/highest caps feature gates", "proposal",
          "Check that Studio ($50/mo) unlocks every feature and the owner "
          "account stays free/unlimited; draft fixes for any gate that "
          "wrongly blocks Studio. Plan only — code via Code Factory.", 1),

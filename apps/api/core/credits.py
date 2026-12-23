@@ -3,11 +3,12 @@
 Owner direction Dec 19-21, 2026: each subscription comes with free
 credits every month; the 7-day free trial is EVERYTHING (same as
 Universe $70) with 15,000 credits, then the account locks until a
-subscription ($5-$70) is paid; users can buy more credits in the menu.
+subscription ($5-$100) is paid; users can buy more credits in the menu.
 
 Allowances (per month while subscribed):
   Starter $5 -> 500 · Creator $10 -> 1,500 · Pro $20 -> 4,000 ·
-  Studio $50 -> 10,000 · Universe $70 -> 15,000 (everything, Dec 21, 2026) ·
+  Studio $50 -> 10,000 · Universe $70 -> 15,000 (all features) ·
+  Multiverse $100 -> 30,000 (all features, most credits, lowest costs, Dec 23, 2026) ·
   7-day trial -> 15,000 (same as Universe $70, for the 7 days) ·
   Owner -> unlimited (free forever, no credit constraint).
 
@@ -44,12 +45,13 @@ MONTHLY_CREDITS: dict[str, int] = {
     "pro": 4000,
     "studio": 10000,
     "universe": 15000,
+    "multiverse": 30000,
     "trial": 15000,
 }
 
 #: Purchasable packs: credits -> price cents (Stripe one-time Prices
 #: created Dec 19, 2026; env STRIPE_PRICE_CREDITS_<credits>).
-CREDIT_PACKS: dict[int, int] = {500: 300, 1000: 500, 3000: 1000, 5000: 1500, 10000: 2500, 25000: 5000, 50000: 9000}  # seven packs, bigger = better value; earnings settle to owner pile, withdrawal owner-approved
+CREDIT_PACKS: dict[int, int] = {500: 300, 1000: 500, 3000: 1000, 5000: 1500, 10000: 2500, 25000: 5000, 50000: 9000, 75000: 12500, 100000: 16000, 200000: 30000}  # ten packs (Dec 23, 2026), bigger = better value; earnings settle to owner pile, withdrawal owner-approved
 
 #: Credit cost per action (Dec 21, 2026 upgrade): EVERYTHING that
 #: generates/runs costs a set amount of credits for non-owners.
@@ -64,22 +66,31 @@ CREDIT_COSTS = {
     "audiobook": 20, "cgi_3d": 20, "video": 25,
     "tv_movie": 50, "game": 50, "app_build": 50,
     "studio_job": 10,
+    # Dec 23, 2026: everything inside Magic of AI costs credits.
+    # Launcher credit pays for the Magic of AI launcher/inside
+    # experience only; the external tool is free at its official
+    # site and users may go there directly (disclosed in UI).
+    "tool_open_inside": 1, "tool_launch": 1, "tool_download": 1,
+    "real_tool": 1, "creator_tool": 1, "workflow_plan": 2, "launch_kit": 5,
+    "publish_creation": 1,
 }
 #: Higher tiers pay fewer credits per action (more money, more you get):
 #: fraction of base cost charged. Trial = Universe rate. Owner = 0.
 TIER_CREDIT_RATE = {"free": 1.0, "locked": 1.0, "starter": 1.0, "trial": 0.25,
                     "creator": 0.9, "pro": 0.75, "studio": 0.5,
-                    "universe": 0.25, "owner": 0.0}
+                    "universe": 0.25, "multiverse": 0.15, "owner": 0.0}
 #: What credits are worth: pack value + subscription value per dollar.
 CREDIT_VALUE = {
     "packs_credits_per_dollar": {str(c): round(c / (p / 100)) for c, p in CREDIT_PACKS.items()},
-    "note": ("Seven packs: 500/$3, 1,000/$5, 3,000/$10, 5,000/$15, "
-             "10,000/$25, 25,000/$50, 50,000/$90 — bigger packs, better value. "
+    "note": ("Ten packs: 500/$3, 1,000/$5, 3,000/$10, 5,000/$15, "
+             "10,000/$25, 25,000/$50, 50,000/$90, 75,000/$125, "
+             "100,000/$160, 200,000/$300 — bigger packs, better value. "
              "Pack earnings settle to the owner earnings pile; withdrawals "
              "need owner approval. "
-             "Subscriptions grant 500-15,000 credits monthly and higher "
+             "Subscriptions grant 500-30,000 credits monthly and higher "
              "tiers also pay fewer credits per action (Universe pays "
-             "25% of base cost). Owner: unlimited, free forever."),
+             "25% of base cost, Multiverse 15%, minimum 1 credit on "
+             "1-credit actions). Owner: unlimited, free forever."),
 }
 
 def cost_for(db: Session, user: m.User, action: str) -> int:
@@ -172,11 +183,11 @@ def precheck(db: Session, user: m.User, action: str) -> int:
         return 0
     if plans.get_user_tier(db, user) == "locked":
         # Trial ended: leftover trial/purchased credits cannot be spent
-        # while locked — subscribe ($5-$70) to unlock (balance is kept).
+        # while locked — subscribe ($5-$100) to unlock (balance is kept).
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=("Your 7-day free trial ended and your account is locked. "
-                    "Subscribe ($5-$70/mo) to unlock — your credit balance "
+                    "Subscribe ($5-$100/mo) to unlock — your credit balance "
                     "is kept and unlocks immediately when payment succeeds."))
     cost = cost_for(db, user, action)
     ensure_grants(db, user)
@@ -205,6 +216,47 @@ def spend(db: Session, user: m.User, action: str) -> int:
                                grant_key=None, note=action))
     db.commit()
     return cost
+
+
+def spend_idempotent(db: Session, user: m.User, action: str,
+                     idempotency_key: str, note: str = "") -> dict:
+    """Charge once per (user, idempotency_key); retries/back-button
+    replays return the original charge with charged_now=False and
+    never double-charge. Owner always 0. Locked/insufficient raise
+    via precheck BEFORE any ledger write, so failed/blocked actions
+    are never charged. Call only when the action/handoff succeeded
+    (or, for local Real Tools, immediately before the deterministic
+    local run after input validation)."""
+    key = ("spend:" + (idempotency_key or "").strip())[:200]
+    if len(key) <= len("spend:"):
+        raise HTTPException(status_code=422, detail="idempotency_key required")
+    existing = (db.query(m.CreditLedgerEntry)
+                .filter(m.CreditLedgerEntry.user_id == user.id,
+                        m.CreditLedgerEntry.grant_key == key).first())
+    if existing is not None:
+        return {"credits_charged": abs(int(existing.amount or 0)),
+                "charged_now": False, "balance": balance(db, user),
+                "action": action}
+    cost = precheck(db, user, action)  # owner 0; locked 403; low balance 402
+    if cost == 0:
+        return {"credits_charged": 0, "charged_now": False,
+                "balance": None, "action": action, "owner_free": True}
+    db.add(m.CreditLedgerEntry(user_id=user.id, amount=-cost, kind="spend",
+                               grant_key=key, note=(note or action)[:200]))
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        existing = (db.query(m.CreditLedgerEntry)
+                    .filter(m.CreditLedgerEntry.user_id == user.id,
+                            m.CreditLedgerEntry.grant_key == key).first())
+        if existing is not None:
+            return {"credits_charged": abs(int(existing.amount or 0)),
+                    "charged_now": False, "balance": balance(db, user),
+                    "action": action}
+        raise
+    return {"credits_charged": cost, "charged_now": True,
+            "balance": balance(db, user), "action": action}
 
 
 def defer_charge(db: Session, user: m.User, action: str) -> int:
@@ -239,6 +291,18 @@ def _flush_deferred_charges(session, flush_context, instances):
                 break
 
 
+def _pack_checkout_available(credits_amount: int) -> bool:
+    """True only when this deployment really has the pack's Stripe
+    Price ID env set — otherwise UI shows honest 'activating'."""
+    try:
+        from core.config import settings as _settings
+        return bool((getattr(_settings,
+                             f"STRIPE_PRICE_CREDITS_{credits_amount}", "")
+                     or "").strip())
+    except Exception:
+        return False
+
+
 def status_for(db: Session, user: m.User) -> dict:
     st = ensure_grants(db, user)
     rows = (db.query(m.CreditLedgerEntry)
@@ -247,7 +311,10 @@ def status_for(db: Session, user: m.User) -> dict:
     return {
         **st,
         "packs": [{"credits": c, "price_cents": p,
-                   "credits_per_dollar": round(c / (p / 100))}
+                   "credits_per_dollar": round(c / (p / 100)),
+                   "checkout_available": _pack_checkout_available(c),
+                   "checkout_state": ("live" if _pack_checkout_available(c)
+                                      else "activating")}
                   for c, p in sorted(CREDIT_PACKS.items())],
         "costs": CREDIT_COSTS,
         "your_costs": {a: (0 if st["unlimited"] else cost_for(db, user, a))
@@ -258,7 +325,7 @@ def status_for(db: Session, user: m.User) -> dict:
                      "created_at": r.created_at.isoformat() if r.created_at else None}
                     for r in rows],
         "note": ("Owner: unlimited credits, free forever." if st["unlimited"] else
-                 "Account locked — trial ended. Subscribe ($5-$70/mo) to unlock; "
+                 "Account locked — trial ended. Subscribe ($5-$100/mo) to unlock; "
                  "your balance is kept. All sales are final (no-refunds policy)."
                  if st["tier"] == "locked" else
                  "Monthly credits grant automatically while subscribed; "

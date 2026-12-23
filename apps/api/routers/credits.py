@@ -41,7 +41,7 @@ def buy_credits(payload: BuyIn, user: m.User = Depends(get_current_user),
             "Owner account has unlimited credits free forever — no purchase needed."))
     if plans.get_user_tier(db, user) == "locked":
         raise HTTPException(status_code=403, detail=(
-            "Your account is locked (trial ended) — subscribe ($5-$70/mo) "
+            "Your account is locked (trial ended) — subscribe ($5-$100/mo) "
             "first to unlock, then buy credit packs. No charge was made."))
     if payload.credits not in credits.CREDIT_PACKS:
         raise HTTPException(status_code=422, detail=(
@@ -54,7 +54,9 @@ def buy_credits(payload: BuyIn, user: m.User = Depends(get_current_user),
     if not price_id:
         raise HTTPException(status_code=400, detail=(
             f"No Stripe Price ID configured for the {payload.credits:,}-credit pack "
-            f"(set STRIPE_PRICE_CREDITS_{payload.credits}). No charge was made."))
+            f"(set STRIPE_PRICE_CREDITS_{payload.credits}). This pack is "
+            "activating — checkout opens once its Stripe price is "
+            "installed. No charge was made."))
     try:
         session = stripe_client.create_credit_pack_session(
             price_id=price_id, credits=payload.credits,
