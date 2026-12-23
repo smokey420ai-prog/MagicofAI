@@ -69,3 +69,24 @@ def test_canon_mutations_and_evals_are_owner_only():
                 for p in inspect.signature(fn).parameters.values()
                 if hasattr(p.default, "dependency")]
         assert "require_owner" in deps, fn.__name__
+
+
+def test_brain_runtime_enforces_tool_tier_and_credits():
+    import inspect
+    from core import brain_runtime
+    src = inspect.getsource(brain_runtime.execute)
+    assert "require_min_tier" in src and "credits.precheck" in src
+    assert "credits.spend" in src
+    par = inspect.getsource(brain_runtime.execute_parallel)
+    assert "require_min_tier" in par and "credits.spend" in par
+    search = inspect.getsource(brain_runtime._search)
+    assert "credits.spend" in search
+
+
+def test_character_and_companion_art_charge_on_success():
+    import inspect
+    from routers import characters, companions
+    csrc = inspect.getsource(characters.generate_character_art)
+    assert "character_forge" in csrc and 'credits.spend(db, user, "character")' in csrc
+    ksrc = inspect.getsource(companions.generate_companion_art)
+    assert 'credits.spend(db, user, "companion_art")' in ksrc

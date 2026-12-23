@@ -45,7 +45,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from . import (brain_parallel, creator_tools, free_tools, gateway,
+from . import (brain_parallel, creator_tools, credits, free_tools, gateway,
                plans, tool_wiring)
 from .config import settings
 
@@ -221,6 +221,7 @@ def execute(db: Session, user: m.User, capability: str,
         return _search(db, user, prompt or str(params.get("q", "")))
     if kind == "fetch":
         plans.require_feature(db, user, "creator_tools")
+        credits.precheck(db, user, "search")
         from . import free_providers
         url = str(params.get("url") or prompt or "")
         if not url.startswith(("http://", "https://")):
@@ -235,10 +236,19 @@ def execute(db: Session, user: m.User, capability: str,
         _learn(db, user, capability=capability,
                provider=str(result.get("source") or "fetch_chain"), ok=True,
                ms=int((time.monotonic() - t0) * 1000))
-        return {"capability": capability, "via": "brain", "result": result}
+        return {"capability": capability, "via": "brain", "result": result,
+                "credits_charged": credits.spend(db, user, "search")}
     if kind == "tool":
         plans.require_feature(db, user, "creator_tools")
         tool_id = str(params.get("tool", ""))
+        # Dec 23, 2026: brain path enforces the same per-tool tier
+        # gate + credits as the tools page (no bypass; owner 0).
+        min_tier = free_tools.tool_min_tier(tool_id)
+        if min_tier is None:
+            raise ValueError(f"unknown free tool: {tool_id}")
+        plans.require_min_tier(db, user, min_tier,
+                               what=f"AI tool '{tool_id}'")
+        credits.precheck(db, user, "search")
         try:
             result = free_tools.invoke(tool_id, params.get("params") or {})
         except Exception as exc:
@@ -249,8 +259,10 @@ def execute(db: Session, user: m.User, capability: str,
         ok = bool(result.get("configured")) and not result.get("stub")
         _learn(db, user, capability=capability, provider=tool_id, ok=ok,
                ms=int((time.monotonic() - t0) * 1000))
+        charged = credits.spend(db, user, "search") if ok else 0
         return {"capability": capability, "via": "brain",
-                "provider": tool_id, "result": result}
+                "provider": tool_id, "result": result,
+                "credits_charged": charged}
     if kind == "nonai":
         plans.require_feature(db, user, "creator_tools")
         tool_id = str(params.get("tool", ""))
@@ -292,6 +304,7 @@ def _search(db: Session, user: m.User, query: str) -> dict:
     """Parallel search: all keyless search/knowledge tools at once
     through the brain; every result (and failure) teaches it."""
     plans.require_feature(db, user, "creator_tools")
+    credits.precheck(db, user, "search")
     if not query.strip():
         raise ValueError("search needs a query")
     jobs = [
@@ -322,9 +335,11 @@ def _search(db: Session, user: m.User, query: str) -> dict:
         out.append({"tool": r.provider, "ok": ok, "ms": r.ms,
                     "result": r.value if ok else None,
                     "error": None if ok else (r.error or "unavailable")})
+    ok_count = sum(1 for r in out if r["ok"])
     return {"capability": "search", "via": "brain", "query": query,
-            "parallel": True, "results": out,
-            "ok_count": sum(1 for r in out if r["ok"])}
+            "parallel": True, "results": out, "ok_count": ok_count,
+            "credits_charged": credits.spend(db, user, "search")
+            if ok_count else 0}
 
 
 def execute_parallel(db: Session, user: m.User,
@@ -340,6 +355,12 @@ def execute_parallel(db: Session, user: m.User,
         params = req.get("params") or {}
         if cap == "tool":
             tid = str(params.get("tool", ""))
+            min_tier = free_tools.tool_min_tier(tid)
+            if min_tier is None:
+                raise ValueError(f"unknown free tool: {tid}")
+            plans.require_min_tier(db, user, min_tier,
+                                   what=f"AI tool '{tid}'")
+            credits.precheck(db, user, "search")
             jobs.append(brain_parallel.Job(
                 provider=tid or "tool", model=tid, kind="tool",
                 run=(lambda t=tid, p=params: free_tools.invoke(
@@ -370,5 +391,11 @@ def execute_parallel(db: Session, user: m.User,
         out.append({"request": label, "ok": r.ok, "ms": r.ms,
                     "result": r.value if r.ok else None,
                     "error": None if r.ok else r.error})
+    charged = 0
+    for label, r in zip(labels, results):
+        if label.startswith("tool:") and r.ok and isinstance(r.value, dict) \
+                and r.value.get("configured") and not r.value.get("stub"):
+            charged += credits.spend(db, user, "search")
     return {"via": "brain", "parallel": True, "results": out,
-            "ok_count": sum(1 for r in out if r["ok"])}
+            "ok_count": sum(1 for r in out if r["ok"]),
+            "credits_charged": charged}

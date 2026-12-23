@@ -73,3 +73,19 @@ never routed or faked; face tools consent-only; crypto paper-only.
   equation includes all five tiers, Universe (not Studio) = everything.
 - Tests: Dec 23 evolution suite now 4 tests incl. studio-no-charge +
   canon/evals owner-gate; upgrade-cycle + depth-live 14 passed; tsc clean.
+
+## Third pass — API audit P1 fixes
+- **Brain-runtime bypass closed:** tool/search/fetch/parallel paths
+  now enforce the same per-tool minimum tier + credits (precheck,
+  charge only on real success, owner 0) as the tools page. Starter
+  can no longer invoke Pro/Studio tools or burn keyed search quota free.
+- **Character/companion art:** character art now requires
+  `character_forge` and charges `character` credits on success;
+  companion art charges `companion_art` on success (owner free).
+- Tests: Dec 23 suite 6 tests; brain-runtime + tier-tools +
+  credit-economy batch 18 passed.
+- Honest remaining (queued, not faked): subscription-row tier
+  resolution on abandoned checkout and credit atomicity are
+  billing-core changes needing James's explicit approval; surface
+  wiring labels vs direct invocation (Gody/workforce/makers call
+  tools through brain runtime/tools page today).

@@ -258,6 +258,7 @@ def companion_reply(db: Session, user: m.User, char: m.Character, message: str) 
 def chat_companion(companion_id: str, payload: CompanionChat,
                    user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     plans.require_feature(db, user, "ai_3d_companions")
+    credits.precheck(db, user, "companion_art")
     char = _get(db, user, companion_id)
     return companion_reply(db, user, char, payload.message.strip())
 
@@ -389,7 +390,9 @@ def generate_companion_art(companion_id: str, payload: CompanionArtIn,
     char.style_preset = style_id
     db.commit()
     db.refresh(row)
+    charged = credits.spend(db, user, "companion_art")
     return {"companion": _out(char), "creation_id": str(row.id),
+            "credits_charged": charged,
             "provider": provider, "style": style_id,
             "image_url": f"/v1/makers/creations/{row.id}/image",
             "in_universe": True}

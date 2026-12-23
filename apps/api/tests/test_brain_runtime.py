@@ -65,6 +65,12 @@ def test_nonai_tool_through_brain(monkeypatch):
 def test_parallel_tools_at_once(monkeypatch):
     monkeypatch.setattr(br.plans, "require_feature",
                         lambda db, u, f: None)
+    monkeypatch.setattr(br.plans, "require_min_tier",
+                        lambda db, u, tier, what="": None)
+    monkeypatch.setattr(br.free_tools, "tool_min_tier",
+                        lambda tid: "starter")
+    monkeypatch.setattr(br.credits, "precheck", lambda db, u, a: None)
+    monkeypatch.setattr(br.credits, "spend", lambda db, u, a: 1)
 
     def slow(tool, params):
         time.sleep(0.3)

@@ -28,7 +28,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import character_options, effects, gateway, plans, styles
+from core import character_options, credits, effects, gateway, plans, styles
 from core.deps import get_db
 from core.ids import as_uuid
 from core.security import get_current_user
@@ -437,6 +437,8 @@ def generate_character_art(character_id: str, payload: CharacterArtIn,
     """Generate character art in any style incl. 2D realistic/cartoon/
     anime/chibi/comic/painterly/pixel via the free FLUX ->
     Pollinations -> AI Horde chain. Saved to Universe (AiCreation)."""
+    plans.require_feature(db, user, "character_forge")
+    credits.precheck(db, user, "character")
     char = _get_or_404(db, user, character_id)
     style_id = payload.style or char.style_preset or "2d-anime"
     if not styles.is_valid_preset(style_id):
@@ -461,7 +463,9 @@ def generate_character_art(character_id: str, payload: CharacterArtIn,
     char.style_preset = style_id
     db.commit()
     db.refresh(row)
+    charged = credits.spend(db, user, "character")
     return {"character_id": str(char.id), "creation_id": str(row.id),
+            "credits_charged": charged,
             "provider": provider, "style": style_id,
             "image_url": f"/v1/makers/creations/{row.id}/image",
             "sheet_url": f"/characters/{char.id}/sheet", "in_universe": True}
