@@ -6,12 +6,19 @@
    - NEVER cache authenticated pages (everything outside the public
      list below) — navigations there are network-only, so one user's
      pages can never be served to the next user of this device.
-   - Public pages: stale-while-revalidate. Static assets: cache-first.
+   - Public pages: NETWORK-FIRST (Dec 23, 2026 fix — stale-while-
+     revalidate served the previous release's home/pricing/sign-in
+     on first open after every deploy, so updates looked "not live"
+     on phones; cache is now only an offline/slow-network fallback).
+   - Static hashed assets: cache-first. Manifest: network-first.
+   - Cache version bumps every release that changes the shell, so
+     activate() deletes the previous release's caches outright.
    - Logout clears the runtime cache (message from the page, and the
      SW also clears it when it sees the /api/auth/logout request). */
 
-const SHELL_CACHE = "acol-shell-v3";
-const RUNTIME_CACHE = "acol-runtime-v3";
+const SW_VERSION = "v4-2026-12-23";
+const SHELL_CACHE = "acol-shell-" + SW_VERSION;
+const RUNTIME_CACHE = "acol-runtime-" + SW_VERSION;
 const SHELL = [
   "/",
   "/offline",
@@ -73,7 +80,9 @@ async function clearRuntimeCache() {
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE)
-      .then((cache) => cache.addAll(SHELL))
+      .then((cache) =>
+        cache.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))
+      )
       .then(() => self.skipWaiting())
       .catch(() => { /* shell pre-cache is best-effort */ })
   );
@@ -91,12 +100,38 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/* Page asks us to wipe per-session cache on logout. */
+/* Page asks us to wipe per-session cache on logout, or to activate
+   a waiting update immediately when the user taps "refresh". */
 self.addEventListener("message", (event) => {
-  if (event.data && (event.data.type === "LOGOUT" || event.data.type === "CLEAR_RUNTIME_CACHE")) {
+  if (!event.data) return;
+  if (event.data.type === "LOGOUT" || event.data.type === "CLEAR_RUNTIME_CACHE") {
     event.waitUntil(clearRuntimeCache());
   }
+  if (event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
+
+/* Network-first with a short timeout: fresh HTML whenever the
+   network answers; cached copy only when offline or very slow
+   (the background fetch still refreshes the cache either way). */
+async function networkFirst(request, timeoutMs) {
+  const cached = await caches.match(request);
+  const network = fetch(request)
+    .then((res) => {
+      if (res && res.ok && sameUrl(request, res)) putRuntime(request, res);
+      return res;
+    })
+    .catch(() => null);
+  if (!cached) return network;
+  const winner = await Promise.race([
+    network,
+    new Promise((resolve) => setTimeout(() => resolve("timeout"), timeoutMs)),
+  ]);
+  if (winner && winner !== "timeout") return winner;
+  network.catch(() => {});
+  return cached;
+}
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
@@ -122,7 +157,6 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/brand/") ||
     url.pathname === "/favicon.ico" ||
     url.pathname === "/favicon.svg" ||
-    url.pathname === "/manifest.webmanifest" ||
     url.pathname.startsWith("/logo-") ||
     url.pathname === "/og-image.png";
 
@@ -140,6 +174,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Manifest drives install name/icons/start_url — never serve a
+  // stale one cache-first; network-first with cache fallback.
+  if (url.pathname === "/manifest.webmanifest") {
+    event.respondWith(
+      networkFirst(request, 2500).then(
+        (res) => res || new Response("{}", { status: 503, headers: { "Content-Type": "application/manifest+json" } })
+      )
+    );
+    return;
+  }
+
   if (request.mode === "navigate") {
     // Authenticated pages: network-only, never cached. Offline gets
     // the public /offline page instead of a stale signed-in page.
@@ -152,21 +197,11 @@ self.addEventListener("fetch", (event) => {
       );
       return;
     }
-    // Public pages: stale-while-revalidate.
+    // Public pages: NETWORK-FIRST (see header note). Fresh release
+    // HTML on first open after a deploy; cache only as fallback.
     event.respondWith(
       (async () => {
-        const cached = await caches.match(request);
-        const network = fetch(request)
-          .then((res) => {
-            if (res && res.ok && sameUrl(request, res)) putRuntime(request, res);
-            return res;
-          })
-          .catch(() => null);
-        if (cached) {
-          network.catch(() => {});
-          return cached;
-        }
-        const res = await network;
+        const res = await networkFirst(request, 3500);
         if (res) return res;
         const offline = await caches.match("/offline");
         if (offline) return offline;

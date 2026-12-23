@@ -4,16 +4,84 @@ import { useEffect, useState } from "react";
 
 /* Registers /sw.js once the app mounts. Separated from the
    Install button so registration happens on every page, not
-   just the auth pages. */
+   just the auth pages.
+
+   Update flow (Dec 23, 2026 fix — updates looked "not live" on
+   phones): register with updateViaCache "none" so the browser
+   always revalidates /sw.js itself, check for updates on mount,
+   on tab refocus, and hourly; when a new worker takes control,
+   show a tap-to-refresh banner instead of silently serving the
+   previous release's shell. */
 
 export default function ServiceWorkerRegister() {
+  const [updateReady, setUpdateReady] = useState(false);
+
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/sw.js").catch(() => {
-      /* Offline support is best-effort; the app works without it. */
-    });
+    let registration: ServiceWorkerRegistration | null = null;
+    let hadController = Boolean(navigator.serviceWorker.controller);
+
+    const onControllerChange = () => {
+      // First-ever install also fires this — only prompt when an
+      // older worker was already controlling the page.
+      if (hadController) setUpdateReady(true);
+      hadController = true;
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+
+    const checkForUpdate = () => {
+      registration?.update().catch(() => {});
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") checkForUpdate();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    const interval = window.setInterval(checkForUpdate, 60 * 60 * 1000);
+
+    navigator.serviceWorker
+      .register("/sw.js", { updateViaCache: "none" })
+      .then((reg) => {
+        registration = reg;
+        checkForUpdate();
+        reg.addEventListener("updatefound", () => {
+          const worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener("statechange", () => {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) {
+              setUpdateReady(true);
+            }
+          });
+        });
+      })
+      .catch(() => {
+        /* Offline support is best-effort; the app works without it. */
+      });
+
+    return () => {
+      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.clearInterval(interval);
+    };
   }, []);
-  return null;
+
+  if (!updateReady) return null;
+  return (
+    <div
+      role="status"
+      className="fixed inset-x-3 bottom-3 z-[100] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-fuchsia-400/40 bg-[#14102e]/95 px-4 py-3 shadow-2xl backdrop-blur"
+    >
+      <p className="text-sm text-white">
+        ✨ New version of Magic of AI is ready
+      </p>
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="shrink-0 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2 text-sm font-semibold text-white"
+      >
+        Tap to refresh
+      </button>
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------------ */
