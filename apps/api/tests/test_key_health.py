@@ -17,7 +17,7 @@ def test_registry_covers_brain_keys():
                          "siliconflow", "exa", "firecrawl", "deepgram",
                          "cartesia", "resend"):
         assert provider in BRAIN_KEYS, provider
-    assert len(BRAIN_KEYS) == 72  # 70 + zai/soniox verified Dec 20, 2026
+    assert len(BRAIN_KEYS) == 74  # 72 + cerebras/brave verified Dec 21, 2026
 
 
 def test_classify():

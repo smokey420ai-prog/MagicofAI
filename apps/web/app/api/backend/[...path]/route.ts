@@ -36,7 +36,11 @@ const USER_PREFIXES = [
   // Round 2 additions (were 403 through the proxy / direct no-auth):
   "v1/crypto-agents/", // paper trading only, tier-gated server-side
   "v1/ai-network/", // owner subpaths guarded below
-  "v1/my-agents", "v1/my-memory", "v1/learning-sets", "v1/phone/",
+  "v1/my-agents", "v1/my-assistants", "v1/my-memory", "v1/learning-sets", "v1/phone/",
+  // Dec 22, 2026 fix-everything sweep: these frontend calls were 403
+  // through the proxy (Assistant Maker, MCP user page, storage reads).
+  "mcp/catalog", "mcp/server", "storage/capacity", "storage/adapters",
+  "storage/connectors",
   "v1/speech/", "v1/universe",
   "search", "recommendations", "graph/", "planning/", "analytics/",
   "tools/", "blueprint", "blueprint/", "rag/", "pipeline/", "studios/", "vision/",
@@ -55,6 +59,12 @@ const OWNER_ONLY_PREFIXES = [
   "rules", "promo/", "finance/", "v1/owner/", "v1/mfa/",
   "v1/ai-network/owner/", "v1/services/commission",
   "analytics/earnings",
+  // Dec 22, 2026 fix-everything sweep: owner catalog/status pages were
+  // 403 through the proxy. Backend require_owner remains the boundary;
+  // catalog endpoints are get_current_user server-side but only linked
+  // from owner pages, so keep them owner-only here.
+  "cerebras/", "qwen/", "kimi/", "free-ai/", "mcp/owner/",
+  "n8n/owner/", "sap/owner/", "storage/owner/",
 ];
 
 const OWNER_PREFIXES = [...USER_PREFIXES, ...OWNER_ONLY_PREFIXES];

@@ -232,7 +232,7 @@ def test_pro_studio_tiers_and_cloud_network():
         r = client.get("/subscriptions/me", headers=h)
         assert r.json()["tier"] == plan, r.json()
         ent = client.get("/subscriptions/entitlements", headers=h).json()
-        assert ent["limits"] == plans_core.limits_for_tier(plan), ent
+        assert ent["limits"] == {k: v for k, v in plans_core.limits_for_tier(plan).items() if k != "agent_runs_per_day"}, ent  # workforce owner-only, hidden
     # Owner still free forever and never checks out, even for Studio.
     h = login(OWNER_EMAIL, "James Fannin")
     r = client.post("/subscriptions/checkout", json={"plan": "studio"}, headers=h)
@@ -343,7 +343,7 @@ def test_register_trial_is_7_days():
     assert ent["tier"] == "trial" and ent["trial_active"] is True, ent
     assert ent["trial_days"] == 7 and ent["trial_days_left"] == 7, ent
     import core.plans as _plans
-    assert ent["limits"] == _plans.limits_for_tier("universe"), ent["limits"]
+    assert ent["limits"] == {k: v for k, v in _plans.limits_for_tier("universe").items() if k != "agent_runs_per_day"}, ent["limits"]  # workforce owner-only, hidden
     trial_feats = {k for k, v in ent["features"].items() if v}
     assert trial_feats == set(_plans.features_for_tier("universe")), trial_feats
     assert not (trial_feats & _plans.OWNER_ONLY_FEATURES)

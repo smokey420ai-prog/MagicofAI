@@ -27,7 +27,8 @@ def test_qwen_keyforge_slots():
 def test_cerebras_speed_and_catalog():
     from core import cerebras, brain_speed, assistant_brain
     c = cerebras.catalog()
-    assert "card" in c["free_terms"].lower()
+    assert "free tier" in c["free_terms"].lower()
+    assert "verified live" in c["free_terms"].lower()
     assert "cerebras" in brain_speed.SPEED_PROVIDERS
     assert assistant_brain.FAST_MODELS["cerebras"] == "gpt-oss-120b"
     assert "cerebras" in LANE_ADAPTERS

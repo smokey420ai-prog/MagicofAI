@@ -80,12 +80,17 @@ for (const f of directCalls) {
 }
 // Round 2 required user routes + owner-only guards.
 for (const p of ["v1/crypto-agents/market", "v1/ai-network", "v1/my-agents",
+  "v1/my-assistants", "v1/my-assistants/templates", "mcp/catalog",
+  "mcp/server", "storage/capacity", "storage/adapters",
   "v1/my-memory", "v1/learning-sets", "v1/phone/themes", "v1/speech/speak",
-  "v1/universe", "search", "planning/plans", "analytics/dashboard",
+  "v1/universe", "search", "search/web", "planning/plans", "analytics/dashboard",
   "tools/reference", "rag/search", "pipeline/projects"]) {
   if (!userAllowed(p)) { console.error(`FAIL user route blocked: ${p}`); failures++; }
 }
 for (const p of ["v1/owner/builder-team", "v1/ai-network/owner/kill-switch",
+  "cerebras/catalog", "qwen/catalog", "kimi/catalog", "free-ai/catalog",
+  "mcp/owner/local-ai", "n8n/owner/status", "sap/owner/status",
+  "storage/owner/archive-plan",
   "v1/brain/overview", "v1/keyforge/registry", "promo/drafts",
   "finance/summary", "owner/users", "agents/runs", "rules"]) {
   if (userAllowed(p)) { console.error(`FAIL owner-only reachable by user: ${p}`); failures++; }
