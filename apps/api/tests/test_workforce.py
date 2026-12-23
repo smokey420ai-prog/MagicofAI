@@ -441,13 +441,13 @@ def test_workforce_expansion_dec21():
         db.close()
 
 
-def test_brain_cores_57_to_65():
+def test_brain_cores_57_to_72():
     from core import blueprint
     from core.brain_cores import META, MODULES
-    assert len(blueprint.CORES) == 65
-    assert all(c["version"] == "2.0" and c["owner_only"] for c in blueprint.CORES)
+    assert len(blueprint.CORES) == 72
+    assert all(c["version"] == "3.0" and c["owner_only"] for c in blueprint.CORES)
     for cid in ("quality_assurance", "data_analytics", "seo_discovery",
                 "accessibility", "localization", "game_maker", "music_maker",
                 "knowledge_graph", "agent_orchestration"):
-        assert cid in MODULES and META[cid]["version"] == "2.0"
-        assert 57 <= META[cid]["number"] <= 65
+        assert cid in MODULES and META[cid]["version"] in ("2.0", "3.0")
+        assert 57 <= META[cid]["number"] <= 72

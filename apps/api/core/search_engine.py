@@ -196,13 +196,16 @@ def search(db: Session, user: m.User, query: str, mode: str = "web",
                          if sources else
                          f"No live {mode} source returned — not charged.")}
     from core import brain_research, free_directory
-    catalog_tools = free_directory.recommend(query, limit=5)
+    from core import tool_graph as _tg
+    _rec = _tg.recommend_tools(query, limit=5)
+    catalog_tools = _rec["external_free"]
     brief = brain_research.research_brief(db, user, expanded)
     sources = [s for s in brief.get("sources", []) if s.get("url")]
     sources = _read_top(sources[:10])
     for s in sources:
         s.setdefault("snippet", (s.get("summary") or s.get("content") or "")[:600])
     return {**base, "catalog_tools": catalog_tools,
+            "in_app_surfaces": _rec["in_app_surfaces"],
             "engine_mode": brief.get("mode"),
             "confidence": brief.get("confidence"),
             "answer": brief.get("distillation", {}).get("synthesis") or "",

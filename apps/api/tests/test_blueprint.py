@@ -4,9 +4,9 @@ sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","
 from core import blueprint as bp
 from core.brain_cores import MODULES
 
-def test_65_cores():
-    assert len(bp.CORES)==65
-    assert [c["number"] for c in bp.CORES]==list(range(1,66))
+def test_72_cores():
+    assert len(bp.CORES)==72
+    assert [c["number"] for c in bp.CORES]==list(range(1,73))
     assert "universal_creation" in MODULES and "gpu_cloud_catalog" in MODULES
     assert bp.CORES[55]["status"]=="planned"  # GPU catalog-only, cloud-only
 

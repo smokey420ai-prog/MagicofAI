@@ -1,6 +1,6 @@
 """Brain Core (id ``brain``, #1) — the single front door for all app AI.
 
-ONE BIG AI BRAIN — sixty-five numbered subsystems, one entry point, one
+ONE BIG AI BRAIN — seventy-two numbered subsystems, one entry point, one
 shared state (canon graph + knowledge base + NEXUS jobs + cost ledger +
 KeyForge status, read/written through this module, no per-core state
 stores), one shared verification rule (no code is "working" without a
@@ -81,6 +81,13 @@ ROSTER
 63  music_maker              Music Maker Core
 64  knowledge_graph          Knowledge Graph Core
 65  agent_orchestration      Agent Orchestration Core
+66  tool_graph               Tool Graph Core (23,060-tool unified registry)
+67  search_synthesis         Search Synthesis Core
+68  workflow_composition     Workflow Composition Core
+69  provider_health_quota    Provider Health & Quota Core
+70  learning_eval            Learning & Eval Core (privacy-safe)
+71  quality_safety_filter    Quality & Safety Filter Core
+72  recommendation           Recommendation Core
 
 WHAT IT CAN DO WITH ZERO KEYS: templates, rules, planning, local
 intelligence, RAG, paper trading, offline automation, Pollinations
@@ -189,7 +196,7 @@ CORE_META = {
                    {"provider": "stripe", "limit": "Payouts via Stripe only (business account daily settlement + debit card); queued until real payout credentials exist."}),
 }
 
-# Cores 33-65: metadata comes from each core's own module (the
+# Cores 33-72: metadata comes from each core's own module (the
 # motherboard registry) so the roster can never drift from the modules.
 for _cid in ("speech_to_speech", "avatar_maker", "character_maker", "model_3d_maker",
              "cartoon_maker", "voice_maker", "app_website_maker", "tv_movie_maker",
@@ -197,7 +204,8 @@ for _cid in ("speech_to_speech", "avatar_maker", "character_maker", "model_3d_ma
              "moving_picture_book_maker", "novel_builder", "api_maker", "ui_maker",
              "companion_maker", "combiner", "world_building", "security_copyright",
              "social_media", "publishing", "app_connector", "universal_creation", "gpu_cloud_catalog",
-             "quality_assurance", "data_analytics", "seo_discovery", "accessibility", "localization", "game_maker", "music_maker", "knowledge_graph", "agent_orchestration"):
+             "quality_assurance", "data_analytics", "seo_discovery", "accessibility", "localization", "game_maker", "music_maker", "knowledge_graph", "agent_orchestration",
+             "tool_graph", "search_synthesis", "workflow_composition", "provider_health_quota", "learning_eval", "quality_safety_filter", "recommendation"):
     _mm = _CORE_MODULE_META[_cid]
     CORE_META[_cid] = (_mm["number"], _mm["name"], _mm["method"],
                        _mm["key_required"], _mm.get("free_tier"))
@@ -577,7 +585,8 @@ def task_detail_out(db: Session, task: m.BrainTask) -> dict:
                     "moving_picture_book_maker", "novel_builder", "api_maker", "ui_maker",
                     "companion_maker", "combiner", "world_building", "security_copyright",
                     "social_media", "publishing", "app_connector", "universal_creation", "gpu_cloud_catalog",
-             "quality_assurance", "data_analytics", "seo_discovery", "accessibility", "localization", "game_maker", "music_maker", "knowledge_graph", "agent_orchestration"):
+             "quality_assurance", "data_analytics", "seo_discovery", "accessibility", "localization", "game_maker", "music_maker", "knowledge_graph", "agent_orchestration",
+             "tool_graph", "search_synthesis", "workflow_composition", "provider_health_quota", "learning_eval", "quality_safety_filter", "recommendation"):
             if key in detail:
                 out[key] = detail[key]
         if "publishing" in detail:

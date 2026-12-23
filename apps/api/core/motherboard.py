@@ -16,7 +16,7 @@ recorded in docs/INTELLIGENCE-SOURCES.md (§17 free tiers, §18
 motherboard technologies).
 
 ONE CENTRAL BRAIN (Dec 8, 2026 consolidation): there is exactly one
-brain. All 65 cores AND all brands (every provider/technology above
+brain. All 72 cores AND all brands (every provider/technology above
 plus every KeyForge integration) combine into this one motherboard —
 no separate brains, no parallel brains, no core with its own private
 intelligence. The Brain Core (core/brain.py) is the single front door
@@ -112,6 +112,35 @@ TECHNOLOGIES = [
      "source": "https://ffmpeg.org — free, open source",
      "license": "LGPL/GPL (FFmpeg)",
      "limit": "Free video assembly (Ken Burns, captions, encoding); needs a local install."},
+]
+
+# Dec 23, 2026 evolution: bigger motherboard orchestration layers.
+# Owner-only substrate; public surfaces never see this architecture.
+ORCHESTRATION_LAYERS = [
+    {"id": "core_registry", "name": "Core registry (72 cores)",
+     "module": "core/brain_cores/__init__.py + core/blueprint.py",
+     "note": "Every core plugs in here; counts derive from code, never copy."},
+    {"id": "tool_graph", "name": "Tool graph (23,060 tools)",
+     "module": "core/tool_graph.py",
+     "note": "Directory <-> categories/skills <-> in-app equivalents <-> search/Gody/agents/workforce; external steps labeled free/no-credits."},
+    {"id": "provider_fabric", "name": "Provider fabric + fallback chains",
+     "module": "core/tool_graph.py provider_fabric() + core/gateway.py + core/search_engine.py",
+     "note": "Env-driven activation on James's Vercel key paste; key-pending never claimed live; quota-aware free lanes; no top-ups."},
+    {"id": "routing_graph", "name": "Routing graph",
+     "module": "core/brain.py + core/brain_runtime.py",
+     "note": "Intent -> core/capability -> provider/tool with tier+credit enforcement, owner free, no quota bypass."},
+    {"id": "health_eval_gates", "name": "Health + eval gates",
+     "module": "core/eval_suite.py + core/quality guard in core/tool_graph.py",
+     "note": "Adult/paid leakage guard, directory integrity, count-surface sync, provider health truth."},
+    {"id": "approval_bounds", "name": "Approval-bounds enforcement",
+     "module": "core/approvals.py + workforce routing",
+     "note": "Low-risk auto within pre-approval; spending/credentials/auth/billing/security/deletion/publishing/money always explicit approval."},
+    {"id": "learning_loop", "name": "Privacy-safe learning loop",
+     "module": "core/tool_graph.py learning_signal() + activity learning",
+     "note": "Owner full; users anonymous aggregate/consented pseudonymous; opt-out/export/delete; private content never learned; distilled knowledge keeps source/license records."},
+    {"id": "rollback_logging", "name": "Rollback + audit logging",
+     "module": "delta docs + sync records + cost ledger",
+     "note": "Every stage documented DEC23-style with tests and live verification; charges only on real success."},
 ]
 
 SUBSTRATE = [
@@ -323,6 +352,10 @@ def status(db: Session) -> dict:
         "cores": core_rows,
         "providers": providers,
         "missing_keys": missing_keys,
+        "orchestration_layers": ORCHESTRATION_LAYERS,
+        "core_count": 72,
+        "tool_graph": __import__("core.tool_graph", fromlist=["graph_summary"]).graph_summary(),
+        "provider_fabric": __import__("core.tool_graph", fromlist=["provider_fabric"]).provider_fabric(),
         "technologies": TECHNOLOGIES,
         "substrate": SUBSTRATE,
         "note": ("The motherboard is the single place where a new AI technology gets added: "

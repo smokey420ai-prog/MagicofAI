@@ -1,5 +1,5 @@
 """Expanded Master Blueprint (Dec 20, 2026) — GOD AI orchestration,
-65-core registry, native skills lifecycle, GENESIS continuity,
+72-core registry, native skills lifecycle, GENESIS continuity,
 business marketplace engine, NEXUS status, and the honest
 implementation ledger. Cloud-only; canonical overrides applied:
 pricing $5/$10/$20/$50/$70 (Universe = everything) + 7-day trial, Stripe only (no PayPal),
@@ -25,7 +25,7 @@ TASK_STATES = ["created","analyzing","planned","awaiting_approval","queued","run
 ORCHESTRATION_MODES = ["single_agent","sequential","parallel","supervisor",
  "research_and_review","production_pipeline","human_approval"]
 
-# 65 cores: (number,id,name,responsibility,status)
+# 72 cores: (number,id,name,responsibility,status)
 _CORES = [
 (1,"brain","Brain Core","Front door: intent, deliverable, department, complexity, inputs, dependencies, tools, privacy, cost, approval; coordinates workflow","operational"),
 (2,"template","Template & Scaffold Synthesis","Reusable structures for software/documents/creative, versioned, no silent overwrite","operational"),
@@ -92,8 +92,15 @@ _CORES = [
 (63,"music_maker","Music Maker Core","song/music briefs and free-provider pipeline status; no fake audio","operational"),
 (64,"knowledge_graph","Knowledge Graph Core","canon/memory-bank graph counts and continuity checks","operational"),
 (65,"agent_orchestration","Agent Orchestration Core","workforce roster, task routing and approval-bound coordination","operational"),
+(66,"tool_graph","Tool Graph Core","Unified registry: directory tools, categories/skills, in-app equivalents, search, Gody, agents, workforce; honest per-step labels","operational"),
+(67,"search_synthesis","Search Synthesis Core","Cited search synthesis, provider-chain/degraded honesty, directory recommendations on answers","operational"),
+(68,"workflow_composition","Workflow Composition Core","Multi-tool workflows mixing in-app execution + external free steps, labeled cost/approval bounds","operational"),
+(69,"provider_health_quota","Provider Health & Quota Core","Env-driven provider fabric, configured vs key-pending truth, fallback/quota-aware free routing, never top-ups","operational"),
+(70,"learning_eval","Learning & Eval Core","Privacy-safe outcome learning into routing/recommendations; owner full, users anonymous/consented, opt-out, no private content","operational"),
+(71,"quality_safety_filter","Quality & Safety Filter Core","Adult/face-swap/paid leakage guard over directory+catalog, strengthened sweep","operational"),
+(72,"recommendation","Recommendation Core","Goal-to-tool recommendations: directory + in-app equivalents + makers/studios/search, honest costs","operational"),
 ]
-CORES = [{"number":n,"id":i,"name":nm,"responsibility":r,"status":s,"version":"2.0","upgraded":"2026-12-21","owner_only":True} for n,i,nm,r,s in _CORES]
+CORES = [{"number":n,"id":i,"name":nm,"responsibility":r,"status":s,"version":"3.0","upgraded":"2026-12-23","owner_only":True} for n,i,nm,r,s in _CORES]
 
 SKILL_CATEGORIES = {
  "research":["Web Research","Source Verification","Company Research","Competitor Analysis","Market Research","Document Research","Research Brief"],

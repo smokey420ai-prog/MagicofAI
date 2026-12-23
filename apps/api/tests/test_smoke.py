@@ -2247,7 +2247,7 @@ def _seed_snapshot(symbol, price_usd):
         db.close()
 
 
-def test_brain_overview_all_54():  # 65 cores since Dec 21, 2026
+def test_brain_overview_all_54():  # 72 cores since Dec 23, 2026 evolution
     h = _brain_owner()
     r = client.get("/v1/brain/overview", headers=h)
     assert r.status_code == 200, r.text
@@ -2258,7 +2258,7 @@ def test_brain_overview_all_54():  # 65 cores since Dec 21, 2026
     assert engines["template"]["number"] == 2 and engines["multiagent"]["number"] == 3
     assert engines["tdd_repair"]["number"] == 4
     cores = {c["id"]: c for c in data["cores"]}
-    assert len(cores) == 61, sorted(cores)
+    assert len(cores) == 68, sorted(cores)
     for cid, num in (("research", 5), ("upgrade", 7), ("crypto", 21), ("speed", 22),
                      ("automation_offline", 30), ("payment", 31), ("withdrawal", 32),
                      ("speech_to_speech", 33), ("avatar_maker", 34), ("character_maker", 35),
@@ -2269,22 +2269,25 @@ def test_brain_overview_all_54():  # 65 cores since Dec 21, 2026
                      ("ui_maker", 47), ("companion_maker", 48), ("combiner", 49),
                      ("world_building", 50), ("security_copyright", 51), ("social_media", 52),
                      ("publishing", 53), ("app_connector", 54),
-                     ("universal_creation", 55), ("gpu_cloud_catalog", 56)):
+                     ("universal_creation", 55), ("gpu_cloud_catalog", 56), ("tool_graph", 66),
+                     ("search_synthesis", 67), ("workflow_composition", 68),
+                     ("provider_health_quota", 69), ("learning_eval", 70),
+                     ("quality_safety_filter", 71), ("recommendation", 72)):
         assert cores[cid]["number"] == num, (cid, cores[cid])
     assert cores["speed"]["free_tier"] and "gemini" in cores["speed"]["free_tier"]["provider"]
     assert cores["openrouter"]["free_tier"] and "50 req/day" in cores["openrouter"]["free_tier"]["limit"]
     r = client.get("/v1/brain/cores", headers=h)
-    assert r.status_code == 200 and len(r.json()["cores"]) == 61, r.text
+    assert r.status_code == 200 and len(r.json()["cores"]) == 68, r.text
     r = client.get("/v1/brain/engines", headers=h)
     assert r.status_code == 200 and len(r.json()["engines"]) == 3, r.text
     assert [e for e in r.json()["engines"] if e["id"] == "multiagent"][0]["status"] == "needs_setup"
     assert [e for e in r.json()["engines"] if e["id"] == "multiagent"][0]["key_present"] is False
-    # Motherboard: all 56 plugged in.
+    # Motherboard: all 72 plugged in.
     r = client.get("/v1/brain/motherboard", headers=h)
     assert r.status_code == 200, r.text
     mb = r.json()
-    assert mb["plugged_in"] == 65, mb
-    assert len(mb["cores"]) == 61 and len(mb["engines"]) == 3 and mb["brain"]["number"] == 1
+    assert mb["plugged_in"] == 72, mb
+    assert len(mb["cores"]) == 68 and len(mb["engines"]) == 3 and mb["brain"]["number"] == 1
     assert mb["live"] >= 0 and isinstance(mb["live"], int)
     assert any(t["provider"] == "google_ai" for t in mb["technologies"])
     assert any(t["provider"] == "pollinations" for t in mb["technologies"])
@@ -2451,9 +2454,9 @@ def test_brain_motherboard():
     r = client.get("/v1/brain/motherboard", headers=h)
     assert r.status_code == 200, r.text
     mb = r.json()
-    assert mb["plugged_in"] == 65
+    assert mb["plugged_in"] == 72
     assert mb["brain"]["id"] == "brain" and mb["brain"]["module"] == "core/brain.py"
-    assert len(mb["engines"]) == 3 and len(mb["cores"]) == 61
+    assert len(mb["engines"]) == 3 and len(mb["cores"]) == 68
     assert all(c["module"].startswith("core/brain_cores/") for c in mb["cores"])
     assert any(p["provider"] == "google_ai" for p in mb["providers"])
     # "google_ai" is the KeyForge provider id for Gemini (Dec 10, 2026

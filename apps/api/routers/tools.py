@@ -258,3 +258,43 @@ def launch_kit(body: LaunchKitBody,
             country=body.country, save=body.save)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+
+
+# --- Tool graph wiring (Dec 23, 2026 mega-wire) ---------------------
+# Directory <-> in-app equivalents <-> search/Gody/agents planning.
+# Planning/recommendations are free (no provider call, no credits);
+# executing an in-app step charges only on real success upstream;
+# external Launch is free/no credits and never auto-run.
+from core import tool_graph as _tool_graph  # noqa: E402
+from core.security import require_owner as _require_owner  # noqa: E402
+
+
+@router.get("/graph")
+def tool_graph_summary(q: str = "", user: m.User = Depends(get_current_user),
+                       db: Session = Depends(get_db)):
+    _guard(db, user)
+    out = _tool_graph.graph_summary()
+    if q.strip():
+        out["recommendations"] = _tool_graph.recommend_tools(q, limit=5)
+    return out
+
+
+class WorkflowPlanBody(_BaseModel):
+    goal: str
+
+
+@router.post("/graph/plan")
+def tool_graph_plan(body: WorkflowPlanBody,
+                    user: m.User = Depends(get_current_user),
+                    db: Session = Depends(get_db)):
+    _guard(db, user)
+    try:
+        return _tool_graph.plan_workflow(body.goal)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.get("/provider-fabric")
+def provider_fabric(_owner: m.User = Depends(_require_owner)):
+    """Owner-only truthful key/provider status (presence only)."""
+    return _tool_graph.provider_fabric()

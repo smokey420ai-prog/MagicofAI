@@ -1,18 +1,23 @@
 "use client";
 
-/** Free AI tools directory (Dec 23, 2026): 5,000+ verified external
+/** Free AI tools directory (Dec 23, 2026): 22,659 verified external
  * free tools. Launching opens the official site externally and costs
  * no credits; each card also links the closest in-app equivalent.
  * Server-side search/filter/pagination via /tools/directory. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { godGet } from "@/lib/god";
+import { godGet, godPost } from "@/lib/god";
 import { DIRECTORY_FREE_TOOLS } from "@/lib/toolCatalog";
 
 interface DirTool {
   name: string; url: string; category: string; free_basis: string;
   source: string; signal: number; description: string; equivalent: string;
 }
+interface PlanStep {
+  step: number; kind: string; surface: string; action: string;
+  label: string; cost: string;
+}
+interface WorkflowPlan { goal: string; steps: PlanStep[]; honesty: string }
 interface Meta {
   directory_total: number;
   categories: { id: string; label: string; count: number }[];
@@ -31,6 +36,19 @@ export default function FreeDirectoryClient() {
   const [basis, setBasis] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [goal, setGoal] = useState("");
+  const [plan, setPlan] = useState<WorkflowPlan | null>(null);
+  const [planning, setPlanning] = useState(false);
+  const [planError, setPlanError] = useState("");
+
+  async function makePlan() {
+    if (!goal.trim()) return;
+    setPlanning(true); setPlanError(""); setPlan(null);
+    const r = await godPost<WorkflowPlan>("tools/graph/plan", { goal: goal.trim() }, true);
+    setPlanning(false);
+    if (r.live && r.data) setPlan(r.data);
+    else setPlanError("Planner not reachable — sign in and retry. Nothing was charged or faked.");
+  }
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async (p: number, query: string, cat: string, b: string) => {
@@ -77,6 +95,44 @@ export default function FreeDirectoryClient() {
         Magic of AI. Prefer staying in-app? Use the equivalent link on each card.
         Paid-only and dead tools were removed, never padded.
       </p>
+      <div className="mt-4 rounded-xl border border-violet-400/20 bg-violet-500/5 p-3">
+        <p className="text-sm font-semibold text-white">✨ Plan it with all 23,060 tools</p>
+        <p className="mt-0.5 text-xs text-slate-400">
+          Tell Gody&apos;s tool graph your goal. It mixes in-app steps (credits only
+          on real success, owner free) with external free tools (launch free, no
+          credits) — every step labeled honestly. Planning itself is free.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <input className="input min-w-[220px] flex-1" value={goal}
+            placeholder="e.g. make a logo, a song and a promo video for my brand"
+            aria-label="Workflow goal"
+            onChange={(e) => setGoal(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") void makePlan(); }} />
+          <button className="btn-primary btn-sm" disabled={planning || !goal.trim()}
+            onClick={() => void makePlan()}>
+            {planning ? "Planning…" : "Build my workflow"}
+          </button>
+        </div>
+        {planError && <p className="mt-2 text-sm text-red-300">{planError}</p>}
+        {plan && (
+          <ol className="mt-3 space-y-2">
+            {plan.steps.map((st) => (
+              <li key={st.step} className="rounded-lg border border-white/10 bg-black/30 p-2.5 text-xs">
+                <span className="font-semibold text-white">Step {st.step} · {st.label}</span>
+                <span className="mt-0.5 block text-slate-300">{st.action}</span>
+                <span className="mt-0.5 block text-slate-500">{st.cost}</span>
+                {st.surface.startsWith("http") ? (
+                  <a className="mt-1 inline-block text-violet-300 underline" href={st.surface}
+                    target="_blank" rel="noopener noreferrer">Launch free ↗</a>
+                ) : (
+                  <Link className="mt-1 inline-block text-violet-300 underline" href={st.surface}>
+                    Open in Magic of AI →
+                  </Link>
+                )}
+              </li>))}
+          </ol>
+        )}
+      </div>
       <div className="mt-3 flex flex-wrap gap-2">
         <input className="input min-w-[200px] flex-1" value={q}
           placeholder="Search verified free AI tools… (e.g. image upscale, voice clone, logo)"

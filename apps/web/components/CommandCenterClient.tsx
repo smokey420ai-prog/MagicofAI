@@ -203,7 +203,7 @@ export default function CommandCenterClient() {
         <h2 className="text-lg font-bold text-white">Brain Core</h2>
         <p className="mt-1 text-sm text-slate-400">
           The &ldquo;Build me X&rdquo; interface, with live progress and full task history — plus the
-          one big AI brain: all sixty-five subsystems (front door, 3 engines, 65 cores) in one panel,
+          one big AI brain: all seventy-two subsystems (front door, 3 engines, 68 cores #5-72) in one panel,
           and the 2-hour self-update cycle.
         </p>
         <div className="mt-3">

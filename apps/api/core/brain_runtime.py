@@ -65,6 +65,8 @@ CAPABILITIES: dict[str, tuple[str, str]] = {
     "fetch": ("fetch", "Fetch/extract a URL (TinyFish/Diffbot)"),
     "tool": ("tool", "Free AI/data tool (translate, grammar, papers…)"),
     "nonai": ("nonai", "Non-AI deterministic creator tool"),
+    "tool_graph": ("tool_graph", "23,060-tool graph recommendations (directory + in-app equivalents)"),
+    "workflow": ("workflow", "Multi-tool workflow plan (in-app + external free steps, labeled)"),
 }
 
 # Parallel search fan-out: keyless knowledge/search tools that take
@@ -216,6 +218,22 @@ def execute(db: Session, user: m.User, capability: str,
             f"must be one of {sorted(CAPABILITIES)}")
     kind = CAPABILITIES[capability][0]
     t0 = time.monotonic()
+    if kind in ("tool_graph", "workflow"):
+        # Planning/recommendation only: no provider call, no credits,
+        # no quota to bypass. Executing in-app steps charges upstream
+        # only on real success; external steps launch free manually.
+        plans.require_feature(db, user, "creator_tools")
+        from . import tool_graph as _tg
+        goal = prompt or str(params.get("goal") or params.get("q") or "")
+        if not goal.strip():
+            raise ValueError(f"{capability} needs a goal/query")
+        result = (_tg.recommend_tools(goal, limit=5) if kind == "tool_graph"
+                  else _tg.plan_workflow(goal))
+        _learn(db, user, capability=capability, provider="tool_graph",
+               ok=True, ms=int((time.monotonic() - t0) * 1000))
+        return {"capability": capability, "via": "brain",
+                "provider": "tool_graph", "result": result,
+                "credits_charged": 0}
 
     if kind == "search":
         return _search(db, user, prompt or str(params.get("q", "")))

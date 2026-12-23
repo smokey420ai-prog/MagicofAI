@@ -72,6 +72,14 @@ from core.brain_cores import music_maker
 from core.brain_cores import knowledge_graph
 from core.brain_cores import agent_orchestration
 
+from core.brain_cores import tool_graph
+from core.brain_cores import search_synthesis
+from core.brain_cores import workflow_composition
+from core.brain_cores import provider_health_quota
+from core.brain_cores import learning_eval
+from core.brain_cores import quality_safety_filter
+from core.brain_cores import recommendation
+
 MODULES = {
     "research": research,
     "integration": integration,
@@ -134,10 +142,17 @@ MODULES = {
     "music_maker": music_maker,
     "knowledge_graph": knowledge_graph,
     "agent_orchestration": agent_orchestration,
+    "tool_graph": tool_graph,
+    "search_synthesis": search_synthesis,
+    "workflow_composition": workflow_composition,
+    "provider_health_quota": provider_health_quota,
+    "learning_eval": learning_eval,
+    "quality_safety_filter": quality_safety_filter,
+    "recommendation": recommendation,
 }
 
 META = {cid: {**mod.META, "version": mod.META.get("version", "2.0"),
-              "upgraded": "2026-12-21", "owner_only": True}
+              "upgraded": "2026-12-23", "owner_only": True}
         for cid, mod in MODULES.items()}
 
 CORE_IDS = tuple(MODULES)

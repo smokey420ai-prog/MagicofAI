@@ -90,7 +90,7 @@ def integrity_audit() -> dict:
                    f"{wiring['surface_coverage']}"},
         {"name": "makers_154", "ok": len(makers.MAKERS) >= 154,
          "detail": f"{len(makers.MAKERS)} makers"},
-        {"name": "brain_cores_65", "ok": len(blueprint.CORES) >= 65,
+        {"name": "brain_cores_72", "ok": len(blueprint.CORES) >= 72,
          "detail": f"{len(blueprint.CORES)} brain cores, owner-only"},
         {"name": "workforce_20", "ok": len(builder_team.TEAM) >= 20,
          "detail": f"{len(builder_team.TEAM)} owner-only workforce agents"},

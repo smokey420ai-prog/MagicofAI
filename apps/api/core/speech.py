@@ -41,7 +41,7 @@ VOICE_PROFILES: dict[str, dict] = {
     "gody": {"label": "Gody (wizard assistant)", "browser_voice": "Microsoft Christopher Online (Natural) - English (United States)",
              "rate": 0.92, "pitch": 0.8, "persona": "Gody, the wise wizard assistant of Magic of AI"},
     "brain": {"label": "AI Brain / Motherboard", "browser_voice": "Microsoft Eric Online (Natural) - English (United States)",
-              "rate": 0.95, "pitch": 0.6, "persona": "the Magic of AI brain, speaking for its 65 cores"},
+              "rate": 0.95, "pitch": 0.6, "persona": "the Magic of AI brain, speaking for its 72 cores"},
     "builder": {"label": "Builder Agent", "browser_voice": "Microsoft Guy Online (Natural) - English (United States)",
                 "rate": 1.0, "pitch": 0.9, "persona": "the Builder Agent who implements Magic of AI features"},
     "tester": {"label": "Tester / QA Agent", "browser_voice": "Microsoft Aria Online (Natural) - English (United States)",
