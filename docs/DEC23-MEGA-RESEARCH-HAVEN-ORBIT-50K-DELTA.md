@@ -509,3 +509,14 @@ deploys via GitHub push-files to smokey420ai-prog/MagicofAI main.
 - SW/version v14 Mixed Universe 200K. Allowances unchanged
   (Starter 1k...Universe 45k distinct/month across all classes,
   Multiverse+owner all 200,153, owner free/0).
+- Ship AI Crew + Hologram Assistant `/ship-ai` (5:48 PM EST):
+  Agent Forge aboard ship — 8 robot bodies x 8 faces x 9 roles x
+  personalities/voices/colors, live SVG preview, crew stations,
+  talk/voice, tier caps Starter 3...Multiverse 1,000, creation
+  10cr success-only, owner unlimited free, name moderation vs
+  famous film/game robots. Hologram personal assistant: 8 forms x
+  6 projection styles, name/personality/voice/color, ship command
+  chat + voice, briefings, My Realm same-assistant integration.
+  User agents/assistants isolated, no owner-system path. Original
+  designs only. Persistence device-local this slice; server sync +
+  marketplace designs 90/10 queued.
