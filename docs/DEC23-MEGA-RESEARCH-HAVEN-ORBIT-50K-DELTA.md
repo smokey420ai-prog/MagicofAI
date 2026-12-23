@@ -583,3 +583,23 @@ deploys via GitHub push-files to smokey420ai-prog/MagicofAI main.
   honesty sections (banks/law may force chargebacks; fraud/
   duplicate handled per law/Stripe; creator ledger reverses).
   Tests: 5 lapse state-machine tests pass.
+- Starwire Prime news planet `/starwire` (6:08-6:11 PM EST):
+  biggest planet flagship (within 200,153), 8 screen districts,
+  ticker, exact universe counts, honest top-users screens (opt-in
+  real only, no fake/AI labelled), privacy exclusions, News Studio
+  report publishing (1cr), reporter cast + Rumor Trickster quest
+  layer. Universal Published Index: search/filter categories +
+  featured catalog portals + live unique-listing feed; private/
+  unpublished/invite-only never indexed.
+- Unique published-item marketplace: POST /marketplace/unique/list
+  (1cr listing), GET /marketplace/unique index, POST .../buy atomic
+  credit transfer (buyer debit, seller credit, listing sold,
+  ownership/provenance transfer, audit log), POST .../relist same
+  original by owner only. ONE-OF-ONE no copies; non-app seller
+  100% credits; app/website 90% seller / 10% owner commission pool
+  (cash sales 90/10, fees/tax separate). Self-buy 422, sold 409,
+  locked 403, insufficient 402 uncharged. Terms reconciliation:
+  (a) unique non-app credit sale 100% seller, (b) app/website sale
+  90/10, (c) cash creator monetization 90/10. Credits in-app only,
+  no cash value/withdrawal; no refunds. Tests: 3 pass (100% ship,
+  90/10 app, insufficient+index).

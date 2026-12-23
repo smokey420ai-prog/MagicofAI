@@ -254,3 +254,238 @@ def order_asset(order_id: str,
         raise HTTPException(status_code=403,
                             detail="No entitlement for this order.")
     return {**asset, "order_id": str(order.id)}
+
+
+# ------------------------------------------------ unique published items
+# James (Dec 23, 2026 6:11 PM EST): whatever people publish, other
+# users can buy with credits; credits go straight to the publisher.
+# ONE-OF-ONE: no multiple copies — on sale the unique original
+# transfers to the buyer, listing marks sold, seller loses ownership
+# (attribution/provenance remains), buyer may resell the same
+# original later. APP/WEBSITE sales: James/Magic of AI still gets
+# 10% commission (credit sale 90% seller / 10% owner pool; cash sale
+# 90/10 creator payable with Stripe fees/tax separate). NON-APP
+# unique credit sales: seller receives 100% of the credit price.
+# Credits are in-app only, no cash value; no refunds (fraud/
+# unauthorized/duplicate erroneous charges per law/Stripe rules).
+from pydantic import BaseModel as _BaseModel  # noqa: E402
+
+UNIQUE_KINDS = {"app", "website", "creation", "design", "ship", "outfit",
+                "character", "quest", "world_design", "report", "media",
+                "agent_design", "hologram_design", "other"}
+
+
+class UniqueListIn(_BaseModel):
+    name: str
+    kind: str = "creation"
+    category: str = "creation"
+    description: str = ""
+    credit_price: int
+    idempotency_key: str
+
+
+class UniqueBuyIn(_BaseModel):
+    idempotency_key: str
+
+
+def _unique_out(p: m.Product) -> dict:
+    meta = p.meta or {}
+    return {
+        "id": str(p.id), "name": p.name, "kind": meta.get("kind"),
+        "category": p.category, "description": p.description,
+        "credit_price": meta.get("credit_price"),
+        "status": p.status,  # active = for sale, sold = transferred
+        "unique": True, "copies": 1,
+        "seller_id": meta.get("seller_id"),
+        "owner_id": meta.get("owner_id"),
+        "provenance": meta.get("provenance", []),
+        "commission_rule": ("app/website: 90% seller credits / 10% Magic of AI"
+                            if meta.get("kind") in ("app", "website")
+                            else "non-app unique: 100% of credits to seller"),
+        "created_at": p.created_at.isoformat() if p.created_at else None,
+    }
+
+
+@router.post("/marketplace/unique/list")
+def unique_list(payload: UniqueListIn,
+                user: m.User = Depends(get_current_user),
+                db: Session = Depends(get_db)):
+    """Publish ONE unique item for credit purchase (listing fee
+    1 credit success-only, owner 0). Locked accounts cannot list."""
+    from core import credits as _credits, plans as _plans
+    if payload.kind not in UNIQUE_KINDS:
+        raise HTTPException(status_code=422, detail="unknown unique item kind")
+    if not payload.name.strip() or payload.credit_price <= 0:
+        raise HTTPException(status_code=422, detail="name and positive credit_price required")
+    if _plans.get_user_tier(db, user) == "locked":
+        raise HTTPException(status_code=403, detail=_plans.lock_message(db, user))
+    charge = _credits.spend_idempotent(
+        db, user, "marketplace_list", payload.idempotency_key,
+        note=f"unique-list:{payload.name.strip()[:80]}")
+    product = m.Product(
+        name=payload.name.strip()[:255], category=payload.category[:100],
+        description=payload.description[:2000] or None,
+        price=Decimal("0"), currency="USD", status="active",
+        meta={"unique": True, "kind": payload.kind,
+              "credit_price": int(payload.credit_price),
+              "seller_id": str(user.id), "owner_id": str(user.id),
+              "provenance": [{"event": "published", "by": str(user.id)}]},
+    )
+    db.add(product)
+    db.commit()
+    db.refresh(product)
+    return {**_unique_out(product), "listing_charge": charge,
+            "disclosure": ("One-of-one: no copies can be made. On sale the "
+                           "original transfers to the buyer and you lose "
+                           "ownership/use (attribution remains). All sales "
+                           "final — no refunds.")}
+
+
+@router.get("/marketplace/unique")
+def unique_index(db: Session = Depends(get_db),
+                 status_filter: str = Query(default="all", alias="status"),
+                 limit: int = Query(default=100, ge=1, le=500)):
+    """Universal published index feed for Starwire Prime screens:
+    published unique items only (for-sale + sold archive). Private,
+    unpublished and invite-only items never appear here."""
+    rows = (db.query(m.Product)
+            .filter(m.Product.status.in_(("active", "sold")))
+            .order_by(m.Product.created_at.desc()).limit(limit * 2).all())
+    items = [_unique_out(p) for p in rows if (p.meta or {}).get("unique")]
+    if status_filter in ("active", "sold"):
+        items = [i for i in items if i["status"] == status_filter]
+    return {"items": items[:limit], "total": len(items[:limit]),
+            "note": "Published/public unique items only; sold items stay in archive/provenance, not purchasable."}
+
+
+@router.post("/marketplace/unique/{product_id}/buy")
+def unique_buy(product_id: str, payload: UniqueBuyIn,
+               user: m.User = Depends(get_current_user),
+               db: Session = Depends(get_db)):
+    """Buy the ONE unique original with credits — atomic transfer:
+    buyer debit, seller credit (100% non-app; 90% app/website with
+    10% to owner commission pool), listing -> sold, ownership moves.
+    Self-buy, sold, locked and insufficient are blocked uncharged."""
+    from core import credits as _credits, plans as _plans
+    try:
+        product = db.get(m.Product, as_uuid(product_id))
+    except ValueError:
+        product = None
+    if not product or not (product.meta or {}).get("unique"):
+        raise HTTPException(status_code=404, detail="Unique item not found")
+    meta = dict(product.meta or {})
+    if product.status != "active":
+        raise HTTPException(status_code=409,
+                            detail="Already sold — this is a one-of-one original; no copies exist.")
+    seller_id = meta.get("seller_id")
+    if str(user.id) == seller_id:
+        raise HTTPException(status_code=422, detail="You cannot buy your own item (self-buy blocked).")
+    if _plans.get_user_tier(db, user) == "locked":
+        raise HTTPException(status_code=403, detail=_plans.lock_message(db, user))
+    price = int(meta.get("credit_price") or 0)
+    if price <= 0:
+        raise HTTPException(status_code=422, detail="Item has no credit price")
+    is_app = meta.get("kind") in ("app", "website")
+    commission = (price * 10) // 100 if is_app else 0
+    seller_amount = price - commission
+    buyer_is_owner = _plans.is_owner(user)
+    _credits.ensure_grants(db, user)
+    if not buyer_is_owner and _credits.balance(db, user) < price:
+        raise HTTPException(
+            status_code=402,
+            detail=(f"Not enough credits: this unique item costs {price} "
+                    f"credits and your balance is {_credits.balance(db, user)}. "
+                    "Buy a credit pack or wait for renewal. No charge made."))
+    key = f"unique-buy:{product.id}:{payload.idempotency_key.strip()}"[:200]
+    existing = (db.query(m.CreditLedgerEntry)
+                .filter(m.CreditLedgerEntry.user_id == user.id,
+                        m.CreditLedgerEntry.grant_key == key).first())
+    if existing is not None:
+        return {**_unique_out(product), "charged_now": False,
+                "note": "Already purchased with this key — no double charge."}
+    # Atomic ledger transfer in one transaction.
+    if not buyer_is_owner:
+        db.add(m.CreditLedgerEntry(
+            user_id=user.id, amount=-price, kind="unique_purchase",
+            grant_key=key, note=f"unique buy {product.name} ({meta.get('kind')})"))
+    seller = db.get(m.User, as_uuid(seller_id)) if seller_id else None
+    if seller is not None and seller_amount:
+        db.add(m.CreditLedgerEntry(
+            user_id=seller.id, amount=seller_amount, kind="unique_sale",
+            grant_key=f"unique-sale:{product.id}"[:200],
+            note=f"sold unique {product.name} to {user.id}"))
+    if commission:
+        owner = (db.query(m.User)
+                 .filter(m.User.email == _plans.OWNER_EMAIL).first())
+        if owner is not None:
+            db.add(m.CreditLedgerEntry(
+                user_id=owner.id, amount=commission, kind="commission_10pct",
+                grant_key=f"unique-commission:{product.id}"[:200],
+                note=f"10% app/website commission: {product.name}"))
+    meta["owner_id"] = str(user.id)
+    meta["provenance"] = list(meta.get("provenance", [])) + [
+        {"event": "sold", "from": seller_id, "to": str(user.id),
+         "credit_price": price, "seller_credits": seller_amount,
+         "commission_credits": commission}]
+    product.meta = meta
+    product.status = "sold"
+    product.sales_count = int(product.sales_count or 0) + 1
+    db.add(m.AuditLog(user_id=user.id, action="marketplace.unique_sale",
+                      resource_type="product", resource_id=str(product.id),
+                      details={"price_credits": price,
+                               "seller_credits": seller_amount,
+                               "commission_credits": commission,
+                               "kind": meta.get("kind"),
+                               "buyer_is_owner": buyer_is_owner},
+                      status="success"))
+    db.commit()
+    db.refresh(product)
+    return {**_unique_out(product), "charged_now": True,
+            "credits_paid": 0 if buyer_is_owner else price,
+            "seller_credits": seller_amount,
+            "commission_credits": commission,
+            "balance": None if buyer_is_owner else _credits.balance(db, user),
+            "disclosure": ("Ownership of the one unique original transferred "
+                           "to you; seller access revoked, attribution kept. "
+                           "You may resell this same original later — copies "
+                           "can never be made. All sales final, no refunds; "
+                           "credits have no cash value.")}
+
+
+class UniqueRelistIn(_BaseModel):
+    credit_price: int
+
+
+@router.post("/marketplace/unique/{product_id}/relist")
+def unique_relist(product_id: str, payload: UniqueRelistIn,
+                  user: m.User = Depends(get_current_user),
+                  db: Session = Depends(get_db)):
+    """Current owner may resell the SAME unique original (never a
+    copy). Provenance chain grows; only the owner can relist."""
+    from core import plans as _plans
+    try:
+        product = db.get(m.Product, as_uuid(product_id))
+    except ValueError:
+        product = None
+    if not product or not (product.meta or {}).get("unique"):
+        raise HTTPException(status_code=404, detail="Unique item not found")
+    meta = dict(product.meta or {})
+    if meta.get("owner_id") != str(user.id):
+        raise HTTPException(status_code=403,
+                            detail="Only the current owner can resell this unique original.")
+    if product.status == "active":
+        raise HTTPException(status_code=409, detail="Already listed for sale.")
+    if payload.credit_price <= 0:
+        raise HTTPException(status_code=422, detail="credit_price must be positive")
+    if _plans.get_user_tier(db, user) == "locked":
+        raise HTTPException(status_code=403, detail=_plans.lock_message(db, user))
+    meta["seller_id"] = str(user.id)
+    meta["credit_price"] = int(payload.credit_price)
+    meta["provenance"] = list(meta.get("provenance", [])) + [
+        {"event": "relisted", "by": str(user.id),
+         "credit_price": int(payload.credit_price)}]
+    product.meta = meta
+    product.status = "active"
+    db.commit()
+    db.refresh(product)
+    return _unique_out(product)
