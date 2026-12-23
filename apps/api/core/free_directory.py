@@ -49,6 +49,14 @@ SOURCE_LABELS = {
     "github_oss": "GitHub open source",
     "public_apis_ml": "public-apis directory",
     "aixploria_verified": "AIxploria discovery, verified on official site",
+    "directory_verified": "AI directory discovery, verified on official site",
+    "gitlab_oss": "GitLab open source",
+    "codeberg_oss": "Codeberg open source",
+    "firefox_addon": "Firefox Add-ons (free)",
+    "vscode_extension": "VS Code Marketplace (free)",
+    "pypi_tool": "PyPI (open source)",
+    "npm_tool": "npm (open source)",
+    "awesome_list_verified": "Open-source list discovery, verified on official site",
 }
 
 
@@ -82,6 +90,19 @@ def _describe(e: dict) -> str:
         return (f"Free-route AI tool for {phrase}, discovered via AIxploria "
                 "and checked live on its official site Dec 23, 2026. "
                 "Opens externally — no Magic of AI credits.")
+    if e["source"] in ("gitlab_oss", "codeberg_oss", "pypi_tool", "npm_tool"):
+        host = SOURCE_LABELS.get(e["source"], "open source")
+        return (f"Open-source {phrase} project on {host} ({sig:,} signal). "
+                "Free to use or self-host — opens externally, "
+                "no Magic of AI credits.")
+    if e["source"] in ("firefox_addon", "vscode_extension"):
+        host = SOURCE_LABELS.get(e["source"], "marketplace")
+        return (f"Free {phrase} extension from {host} ({sig:,} users/installs). "
+                "Opens externally — no Magic of AI credits.")
+    if e["source"] in ("directory_verified", "awesome_list_verified"):
+        return (f"Free-route AI tool for {phrase}, discovered via a public "
+                "directory/list and checked live on its official site "
+                "Dec 23, 2026. Opens externally — no Magic of AI credits.")
     return (f"Free public API for {phrase} from the public-apis directory. "
             "Opens the provider site externally — no Magic of AI credits.")
 

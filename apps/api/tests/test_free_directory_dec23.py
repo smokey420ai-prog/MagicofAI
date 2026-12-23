@@ -21,10 +21,8 @@ def _norm(name):
 
 def test_directory_over_5000_verified_external():
     c = free_directory.counts()
-    assert c["directory_total"] > 5000
-    assert set(c["by_source"]) <= {
-        "huggingface_spaces", "github_oss", "public_apis_ml",
-        "aixploria_verified"}
+    assert c["directory_total"] > 15000
+    assert set(c["by_source"]) <= set(free_directory.SOURCE_LABELS)
     assert set(c["by_free_basis"]) <= set(free_directory.FREE_BASIS_LABELS)
 
 
