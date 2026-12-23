@@ -7,7 +7,7 @@ export default function Page() {
     <div className="space-y-6">
       <div>
         <h1 className="page-title">🎵 Music Studio</h1>
-        <p className="page-sub">Generate real tracks from a prompt — genre, mood, lyrics — play, download, saved to your Universe</p>
+        <p className="page-sub">Simple or Custom: lyrics + style, AI lyrics writer, 2 takes, extend/remix/cover, waveform + mixer, playlist, song → music video. Real generated WAV, honest free lane.</p>
       </div>
       <MusicStudioClient />
     </div>

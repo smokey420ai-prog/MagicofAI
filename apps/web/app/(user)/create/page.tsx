@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Card from "@/components/Card";
 import { getSession } from "@/lib/auth";
+import CreatePipelineClient from "@/components/CreatePipelineClient";
 
 export const metadata = { title: "Create" };
 
@@ -27,11 +28,11 @@ const HUB_TILES: {
   icon: string;
   creatorOnly?: boolean;
 }[] = [
-  { href: "/videos", label: "AI Video", sub: "Short & long-form video", tone: "neon-tile-violet", icon: "M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm0 5h16M8 4v16M16 4v16M10 12.5v-3l4 1.5-4 1.5Z", creatorOnly: true },
-  { href: "/music", label: "AI Music", sub: "Songs & soundtracks", tone: "neon-tile-cyan", icon: "M9 18V6l10-2v11.5M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm14-2.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z" },
+  { href: "/videos", label: "AI Video", sub: "Storyboard → real animated render", tone: "neon-tile-violet", icon: "M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm0 5h16M8 4v16M16 4v16M10 12.5v-3l4 1.5-4 1.5Z", creatorOnly: true },
+  { href: "/music", label: "AI Music", sub: "Lyrics + style, 2 takes, remix", tone: "neon-tile-cyan", icon: "M9 18V6l10-2v11.5M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm14-2.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z" },
   { href: "/images", label: "AI Images", sub: "Art & illustration", tone: "neon-tile-pink", icon: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm0 0 5 6 4-4 3 3 5-5" },
   { href: "/avatar", label: "Full-body Avatar", sub: "Your on-screen companion", tone: "neon-tile-cyan", icon: "M12 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM12 8.5c-2.5 0-4 1.2-4 3.5V20h2.5v-5h3v5H16v-8c0-2.3-1.5-3.5-4-3.5ZM8 13l-1.5 6M16 13l1.5 6" },
-  { href: "/audiobooks", label: "AI Books", sub: "Narrated books & stories", tone: "neon-tile-violet", icon: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Zm0 15V18m16 0v2.5M8 7.5h8", creatorOnly: true },
+  { href: "/audiobooks", label: "AI Books", sub: "Chapter stories, word-highlight narration", tone: "neon-tile-violet", icon: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Zm0 15V18m16 0v2.5M8 7.5h8", creatorOnly: true },
   { href: "/assistant", label: "Voice Chat", sub: "Talk it out with Gody", tone: "neon-tile-pink", icon: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" },
 ];
 
@@ -53,13 +54,14 @@ const GROUPS: { heading: string; items: { href: string; icon: string; name: stri
       { href: "/stories", icon: "📝", name: "Story Studio", blurb: "Stories, scripts & chapters" },
       { href: "/images", icon: "🖼️", name: "Image Studio", blurb: "Art & illustration (Starter: capped generations)" },
       { href: "/wallpapers", icon: "🌌", name: "AI Wallpaper Maker", blurb: "Phone wallpapers + AI backgrounds for the whole app (Starter: 5 generations/day)" },
-      { href: "/music", icon: "🎵", name: "Music Studio", blurb: "Songs & soundtracks (Starter: capped)" },
+      { href: "/music", icon: "🎵", name: "Music Studio", blurb: "Simple/Custom songs: lyrics+style, 2 takes, extend/remix/cover, mixer, playlist" },
+      { href: "/audio", icon: "🎧", name: "Audio Suite", blurb: "Voice, Podcast record/cleanup/transcript, Sound FX synth, Editor trim/fade/master" },
       { href: "/voice", icon: "🎙️", name: "Voice Studio", blurb: "Basic text-to-speech on Starter; cloning on Creator" },
       { href: "/comics", icon: "💥", name: "Comic Studio", blurb: "Comic pages & panels" },
       { href: "/pipeline", icon: "🌀", name: "Proof Pipeline", blurb: "Story → character sheet → image → saved project, with acceptance checks" },
       { href: "/rag", icon: "🧠", name: "Memory Search", blurb: "Search your projects and canon with citations" },
-      { href: "/audiobooks", icon: "📚", name: "Audiobook Studio", blurb: "Narrated books", creatorOnly: true },
-      { href: "/videos", icon: "🎬", name: "Video Studio", blurb: "Short-form & long-form video", creatorOnly: true },
+      { href: "/audiobooks", icon: "📚", name: "Audiobook Studio", blurb: "Chapter stories with choices, word-highlight narration, cast, bedtime/language modes", creatorOnly: true },
+      { href: "/videos", icon: "🎬", name: "Video Studio", blurb: "Storyboard timeline, character consistency, camera moves, captions, real browser render", creatorOnly: true },
       { href: "/tv", icon: "📺", name: "TV Show Maker", blurb: "Seasons, episodes, script & storyboard", creatorOnly: true },
       { href: "/movies", icon: "🎬", name: "Movie Maker", blurb: "Acts, scenes, script, storyboard & trailer", creatorOnly: true },
       { href: "/cartoons", icon: "🎭", name: "Cartoon & Anime Maker", blurb: "Animated series & shorts", creatorOnly: true },
@@ -142,6 +144,8 @@ export default function CreatePage() {
           Pick a studio — everything you make lands in your Project Library.
         </p>
       </section>
+
+      <CreatePipelineClient />
 
       {/* Six glow tiles */}
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-3">

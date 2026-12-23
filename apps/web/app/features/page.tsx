@@ -13,7 +13,11 @@ const GROUPS = [
   {
     icon: "🎨",
     title: "24 studios + 154 AI makers",
-    points: ["154 makers: logos, stickers, memes, wallpapers, poems, recipes, resumes & more", "Story, Image, Music, Voice, Audiobook, Comic, CGI & 3D, Game and App Builder studios", "Video Studio storyboards & scripts, Cartoon & Anime, Phone Studio and Universe Library", "Every studio saves to your Universe — talk to Gody to control it by voice"],
+    points: ["154 makers: logos, stickers, memes, wallpapers, poems, recipes, resumes & more", "Music Studio: Simple/Custom lyrics+style, AI lyrics, 2 takes, extend/remix/cover, waveform mixer, playlist",
+      "Video Studio: storyboard timeline, character consistency, camera moves, captions, voice+music, real browser render (GPU limits labelled)",
+      "Audiobook Studio: chapter stories with choices, word-highlight narration, voice cast, bedtime/language modes, cover + export",
+      "Audio Suite: Voice, Podcast record/cleanup/transcript/show notes, Sound FX synth, Editor trim/fade/master",
+      "One pipeline: song → music video, story → audiobook → trailer, character → voice → avatar video, publish 90/10", "Cartoon & Anime, Phone Studio, Media Editor and Universe Library", "Every studio saves to your Universe — talk to Gody to control it by voice"],
   },
   {
     icon: "🧙",

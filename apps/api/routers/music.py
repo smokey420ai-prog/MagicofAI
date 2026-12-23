@@ -68,6 +68,20 @@ class MusicGenerateIn(BaseModel):
     mood: str = "dreamy"
     lyrics: str | None = Field(default=None, max_length=4000)
     duration_s: int = 30
+    # Dec 23, 2026 Music Studio upgrade (Suno-style workflow, honest
+    # free lane): title/style/exclude/instrumental/vocal direction,
+    # tempo + key control, and extend/remix/cover variations of the
+    # user's own track via seed variation + parent link.
+    title: str | None = Field(default=None, max_length=120)
+    style_tags: str | None = Field(default=None, max_length=300)
+    exclude_tags: str | None = Field(default=None, max_length=200)
+    instrumental: bool = True
+    vocal_style: str | None = Field(default=None, max_length=80)
+    tempo_bpm: int | None = Field(default=None, ge=50, le=180)
+    key_shift: int = Field(default=0, ge=-11, le=11)
+    mode: str = "generate"  # generate|extend|remix|cover|variation
+    variation: int = Field(default=0, ge=0, le=999)
+    parent_creation_id: str | None = Field(default=None, max_length=64)
 
 
 @router.post("/music/generate", status_code=201)
@@ -80,11 +94,27 @@ def generate_music(payload: MusicGenerateIn,
     plans.require_feature(db, user, "music_studio")
     credits.precheck(db, user, "music")
     from core import music_gen
+    mode = payload.mode if payload.mode in (
+        "generate", "extend", "remix", "cover", "variation") else "generate"
+    seed_extra = f"{mode}:{payload.variation}:{payload.style_tags or ''}"
     wav_bytes, meta = music_gen.compose(
-        payload.prompt, payload.genre, payload.mood, payload.duration_s)
+        payload.prompt, payload.genre, payload.mood, payload.duration_s,
+        bpm_override=payload.tempo_bpm, key_shift=payload.key_shift,
+        seed_extra=seed_extra)
+    meta = {**meta, "mode": mode, "variation": payload.variation,
+            "title": payload.title, "style_tags": payload.style_tags,
+            "exclude_tags": payload.exclude_tags,
+            "instrumental": payload.instrumental,
+            "vocal_style": payload.vocal_style,
+            "parent_creation_id": payload.parent_creation_id,
+            "vocal_note": ("Instrumental track." if payload.instrumental else
+                           "Vocal direction saved; free lane does not sing "
+                           "yet — lyrics can be spoken in Voice Studio "
+                           "(labelled spoken), never claimed as singing.")}
     row = m.AiCreation(
         user_id=user.id, kind="music_track",
-        title=f"{payload.genre.title()} — {payload.prompt[:80]}"[:200],
+        title=(payload.title or
+               f"{payload.genre.title()} — {payload.prompt[:80]}")[:200],
         prompt=payload.prompt, style=payload.genre,
         provider="procedural-composition",
         license="Generated in Magic of AI — yours to use; no third-party samples.",

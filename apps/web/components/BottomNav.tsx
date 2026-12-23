@@ -169,6 +169,7 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
       { href: "/media-editor", label: "Media Editor", icon: "🎞️" },
       { href: "/music", label: "Music Studio", icon: "🎵" },
       { href: "/voice", label: "Voice Studio", icon: "🎙️" },
+      { href: "/audio", label: "Audio Suite", icon: "🎧" },
       { href: "/audiobooks", label: "Audiobook Studio", icon: "📚" },
       { href: "/comics", label: "Comic Studio", icon: "💥" },
       { href: "/cgi", label: "CGI & 3D Studio", icon: "🧊" },

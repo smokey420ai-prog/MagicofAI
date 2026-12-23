@@ -1,4 +1,4 @@
-import RealStudioClient from "@/components/RealStudioClient";
+import AudiobookStudioClient from "@/components/AudiobookStudioClient";
 
 export const metadata = { title: "📚 Audiobook Studio — Magic of AI" };
 
@@ -7,9 +7,9 @@ export default function Page() {
     <div className="space-y-6">
       <div>
         <h1 className="page-title">📚 Audiobook Studio</h1>
-        <p className="page-sub">Turn text into spoken audio chapters</p>
+        <p className="page-sub">Personalized chapter-by-chapter stories you read or listen to — choices, word-highlight narration, voice cast, bedtime + language modes, cover, export, publish 90/10</p>
       </div>
-      <RealStudioClient mode="audiobook" placeholder="Paste a chapter to narrate…" />
+      <AudiobookStudioClient />
     </div>
   );
 }

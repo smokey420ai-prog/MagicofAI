@@ -40,7 +40,7 @@ export default function SignInPage({
               Sign in to your creator universe — Gody and the galaxy are waiting.
             </p>
             <p className="mt-3 rounded-xl border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 py-2 text-xs leading-relaxed text-fuchsia-100">
-              ✨ New: 23,068 AI tools (595 run inside) · 49 skills ·{" "}
+              ✨ New Studios: Music (lyrics+style, remix) · Video (storyboard→render) · Audiobook (word-highlight narration) · Audio Suite (podcast/SFX/editor) · 23,068 tools ·{" "}
               My Realm assistant, Avatar &amp; agent team ·{" "}
               <Link href="/pricing" className="font-semibold underline underline-offset-2">
                 Multiverse $100

@@ -1,4 +1,4 @@
-import RealStudioClient from "@/components/RealStudioClient";
+import AudioSuiteClient from "@/components/AudioSuiteClient";
 
 export const metadata = { title: "🎙️ Voice Studio — Magic of AI" };
 
@@ -7,9 +7,9 @@ export default function Page() {
     <div className="space-y-6">
       <div>
         <h1 className="page-title">🎙️ Voice Studio</h1>
-        <p className="page-sub">Real text-to-speech voices + talk-to-talk everywhere</p>
+        <p className="page-sub">Studio + browser voices, voice design, own-voice cloning with consent — inside the Audio Suite with Podcast, Sound FX and Editor</p>
       </div>
-      <RealStudioClient mode="voice" placeholder="Type what Gody should say…" />
+      <AudioSuiteClient initialTab="voice" />
     </div>
   );
 }

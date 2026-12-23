@@ -91,43 +91,72 @@ def _drum(buf: list[float], start: int, kind: str, rng: random.Random) -> None:
 
 
 def compose(prompt: str, genre: str = "lofi", mood: str = "dreamy",
-            duration_s: int = 30) -> tuple[bytes, dict]:
-    """Compose a real WAV track. Returns (wav_bytes, meta)."""
+            duration_s: int = 30, bpm_override: int | None = None,
+            key_shift: int = 0, seed_extra: str = "",
+            drums: bool | None = None) -> tuple[bytes, dict]:
+    """Compose a real WAV track. Returns (wav_bytes, meta).
+
+    Dec 23, 2026 studio upgrade: tempo/key control, seed variations
+    (extend/remix/cover takes of your own track), drums toggle and
+    song-structure energy (intro/verse/chorus/bridge/outro) so the
+    Music Studio workflow matches modern song generators honestly —
+    still procedural composition, never claimed as neural singing.
+    """
     genre = genre if genre in GENRES else "lofi"
     cfg = GENRES[genre]
-    duration_s = max(8, min(int(duration_s or 30), 45))
-    seed = int(hashlib.sha256(f"{prompt}|{genre}|{mood}".encode()).hexdigest()[:12], 16)
+    duration_s = max(8, min(int(duration_s or 30), 60))
+    seed = int(hashlib.sha256(
+        f"{prompt}|{genre}|{mood}|{seed_extra}".encode()).hexdigest()[:12], 16)
     rng = random.Random(seed)
-    root = 57 + MOODS.get((mood or "").lower(), 0)  # A3 + mood shift
-    bpm = cfg["bpm"]
+    root = 57 + MOODS.get((mood or "").lower(), 0) + max(-11, min(11, int(key_shift or 0)))
+    bpm = max(50, min(180, int(bpm_override))) if bpm_override else cfg["bpm"]
+    use_drums = cfg["drums"] if drums is None else bool(drums)
     beat = 60.0 / bpm
     bar = beat * 4
     bars = max(2, int(duration_s / bar))
     total = int(bars * bar * SAMPLE_RATE)
     buf = [0.0] * total
     scale = cfg["scale"]
+    # Song structure: energy curve across sections so a track builds
+    # like a song (intro -> verse -> chorus -> bridge -> outro).
+    def section_energy(b: int) -> tuple[str, float]:
+        frac = b / max(1, bars - 1) if bars > 1 else 0.5
+        if frac < 0.12:
+            return "intro", 0.55
+        if frac < 0.42:
+            return "verse", 0.8
+        if frac < 0.68:
+            return "chorus", 1.0
+        if frac < 0.85:
+            return "bridge", 0.7
+        return "outro", 0.6
+
+    sections: list[str] = []
     for b in range(bars):
+        section, energy = section_energy(b)
+        if section not in sections:
+            sections.append(section)
         degree = cfg["prog"][b % len(cfg["prog"])]
         chord_root = scale[degree % len(scale)] + 12 * (degree // len(scale))
         bar_start = int(b * bar * SAMPLE_RATE)
         # Pad/chord: root, third-ish, fifth from scale.
         for step in (0, 2, 4):
             semi = chord_root + scale[(degree + step) % len(scale)] - scale[degree % len(scale)]
-            _tone(buf, bar_start, _freq(root, semi), bar, 0.10, "pad")
+            _tone(buf, bar_start, _freq(root, semi), bar, 0.10 * energy, "pad")
         # Bass on beats 1 and 3.
         for beat_i in (0, 2):
             _tone(buf, bar_start + int(beat_i * beat * SAMPLE_RATE),
-                  _freq(root - 12, chord_root), beat * 0.9, 0.30, "soft")
+                  _freq(root - 12, chord_root), beat * 0.9, 0.30 * energy, "soft")
         # Melody: seeded walk on the scale, eighth notes.
         pos = degree + 7
         for eighth in range(8):
-            if rng.random() < 0.22:
+            if rng.random() < (0.38 - 0.28 * energy):
                 continue
             pos = max(0, min(len(scale) * 2 - 1, pos + rng.choice([-2, -1, -1, 0, 1, 1, 2])))
             semi = scale[pos % len(scale)] + 12 * (pos // len(scale))
             _tone(buf, bar_start + int(eighth * beat / 2 * SAMPLE_RATE),
-                  _freq(root + 12, semi), beat * 0.55, 0.20, cfg["wave"])
-        if cfg["drums"]:
+                  _freq(root + 12, semi), beat * 0.55, 0.20 * energy, cfg["wave"])
+        if use_drums and energy > 0.6:
             for beat_i in range(4):
                 at = bar_start + int(beat_i * beat * SAMPLE_RATE)
                 _drum(buf, at, "kick" if beat_i in (0, 2) else "snare", rng)
@@ -144,6 +173,8 @@ def compose(prompt: str, genre: str = "lofi", mood: str = "dreamy",
         wav.writeframes(frames)
     meta = {"genre": genre, "mood": mood, "bpm": bpm, "bars": bars,
             "duration_s": round(bars * bar, 1), "sample_rate": SAMPLE_RATE,
+            "sections": sections, "key_shift": int(key_shift or 0),
+            "drums": use_drums,
             "engine": "procedural composition (chords+melody+bass+drums synthesized in-app)",
             "honest_note": "Real generated audio via procedural composition — "
                            "not a neural music model and no singing. "

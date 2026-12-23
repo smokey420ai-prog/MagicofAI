@@ -127,16 +127,16 @@ export default function LandingPage() {
               <div>
                 <h2 className="text-3xl font-bold text-white">24 studios. 154 makers. One prompt away.</h2>
                 <p className="mt-3 text-slate-400">
-                  Draft a story, make a TV episode or movie, render poster art, compose a score,
-                  voice it over, talk to your companions and narrate the audiobook — without
-                  leaving the platform.
+                  New mega-studios in one pipeline: Music with lyrics+style and remix, Video storyboard-to-render,
+                  Audiobooks with word-highlight narration, and an Audio Suite for voice, podcast, sound FX
+                  and editing — song to music video, story to audiobook to trailer, without leaving Magic of AI.
                 </p>
                 <Link href="/pricing" className="btn-primary mt-6">
                   See the plan
                 </Link>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                {["📺 TV Show", "🎬 Movie", "📝 Story", "🖼️ Image", "🎵 Music", "🎙️ Voice", "🧙 Companions", "🪙 Crypto Agents"].map((s) => (
+                {["🎵 Music Studio", "🎬 Video Studio", "📚 Audiobook", "🎧 Audio Suite", "📺 TV Show", "🎬 Movie", "🖼️ Image", "🧙 Companions"].map((s) => (
                   <div key={s} className="glass epic-card p-4 text-center text-sm font-medium text-slate-200">
                     {s}
                   </div>
