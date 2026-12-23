@@ -15,6 +15,17 @@ import { setHandoff } from "@/lib/studioProjects";
 
 interface Step { icon: string; name: string; href: string; where: string; cost: string; why: string }
 const RULES: { keys: RegExp; steps: Step[] }[] = [
+  { keys: /companion|avatar|ai friend|character to talk|virtual friend|persona/i, steps: [
+    { icon: "💖", name: "Heartlight Haven", href: "/haven", where: "Runs inside", cost: "1 create", why: "Companion/avatar with effects, memory controls, check-ins, quests, voice" },
+    { icon: "🧑‍🎤", name: "Character Forge", href: "/characters", where: "Runs inside", cost: "5 base", why: "Deep character sheet, backstory and gallery" },
+    { icon: "🎬", name: "Starframe Cinema", href: "/videos", where: "Runs inside", cost: "25 base", why: "Put your companion in a captioned scene/video" },
+    { icon: "👑", name: "My Realm", href: "/my-realm", where: "Runs inside", cost: "Estimate first", why: "Companion joins your assistant/avatar/agent team" },
+  ]},
+  { keys: /habit|goal|journal|planner|routine|meeting notes|action items|second brain|trip|travel|itinerary|family|kids|what if|simulate|tutor|study plan/i, steps: [
+    { icon: "🛰️", name: "Orbit Life", href: "/orbit-life", where: "Runs inside", cost: "Free–1", why: "Life OS, tutor, meeting moon, knowledge nebula, journey, family, what-if" },
+    { icon: "🌌", name: "Galaxy Workbench", href: "/workbench", where: "Runs inside", cost: "1–Gody", why: "Write, slides, charts, flashcards, campaign, code, access" },
+    { icon: "👑", name: "My Realm", href: "/my-realm", where: "Runs inside", cost: "Estimate first", why: "Scheduled goals + approvals with your team" },
+  ]},
   { keys: /song|music|beat|album|rap|melody|track/i, steps: [
     { icon: "🎵", name: "Nebula Songforge", href: "/music", where: "Runs inside", cost: "10/take", why: "Lyrics + style, 2 takes, extend/remix/cover" },
     { icon: "🎬", name: "Starframe Cinema", href: "/videos", where: "Runs inside", cost: "25 base", why: "Turn the song into a music video" },
@@ -66,7 +77,7 @@ const RULES: { keys: RegExp; steps: Step[] }[] = [
 ];
 const FALLBACK: Step[] = [
   { icon: "🔍", name: "Search + research", href: "/search", where: "Runs inside", cost: "1 base", why: "Cited answers + tool recommendations for your goal" },
-  { icon: "🧰", name: "All 23,068 tools", href: "/tools", where: "595 inside · rest launch", cost: "1 handoff", why: "Skill-filtered directory with Pathweaver planner" },
+  { icon: "🧰", name: "All 50,134 tools", href: "/tools", where: "595 inside · rest launch", cost: "1 handoff", why: "Skill-filtered directory with Pathweaver planner" },
   { icon: "👑", name: "My Realm agent team", href: "/my-realm", where: "Runs inside", cost: "Estimate first", why: "Your assistant/avatar/team plans and executes with approvals" },
 ];
 
@@ -88,7 +99,7 @@ export default function HarmonyRouter() {
   }
   return (
     <Card title="🌌 Dreamweave Router — one dream, every tool in harmony"
-      sub="Describe anything you want to make or achieve. Magic of AI assembles the chain across studios, makers, Workbench, the 23,068-tool directory and your agent team — each step labeled with where it runs and what it costs. Planning preview is free; you approve before any spend in each studio.">
+      sub="Describe anything you want to make or achieve. Magic of AI assembles the chain across studios, makers, Workbench, the 50,134-tool directory and your agent team — each step labeled with where it runs and what it costs. Planning preview is free; you approve before any spend in each studio.">
       <div className="flex flex-wrap gap-2">
         <input value={dream} onChange={(e) => setDream(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") plan(); }}

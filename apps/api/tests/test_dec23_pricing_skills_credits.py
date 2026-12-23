@@ -1,4 +1,4 @@
-"""Dec 23, 2026: Multiverse $100, ten packs, 49 skills, launcher
+"""Dec 23, 2026: Multiverse $100, ten packs, 57 skills, launcher
 credits, owner free / everyone else credits (one Magic of AI).
 
 No real Stripe charge: checkout state is env-driven and these tests
@@ -184,8 +184,8 @@ def test_credit_cost_table_rates_and_owner_zero():
 
 def test_skills_taxonomy_tagging_search_alternatives_compare_collections():
     cov = free_directory.skill_coverage()
-    assert cov["taxonomy_size"] == 49
-    assert cov["tools_tagged"] == cov["directory_total"] == 22659
+    assert cov["taxonomy_size"] == 57
+    assert cov["tools_tagged"] == cov["directory_total"] == 49725
     assert cov["tagged_pct"] == 100.0
     assert cov["skills"][0]["tools"] >= cov["skills"][-1]["tools"]
 
@@ -384,7 +384,7 @@ def test_skills_compare_collections_library_endpoints_and_privacy():
 
     r = client.get("/tools/skills", headers=h)
     assert r.status_code == 200, r.text
-    assert r.json()["taxonomy_size"] == 49
+    assert r.json()["taxonomy_size"] == 57
     assert r.json()["tagged_pct"] == 100.0
 
     r = client.get("/tools/skills/gaps", headers=h)

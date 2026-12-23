@@ -162,8 +162,14 @@ def _load() -> tuple[dict, tuple[dict, ...]]:
     raw = json.loads(_DATA.read_text(encoding="utf-8"))
     fields = raw["meta"]["fields"]
     embeds = {x["url"]: x for x in _tiers().get("verified_embeds", [])}
+    rows = list(raw.get("entries") or [])
+    # 50k-scale directory is sharded for deploy/push limits; shard
+    # files contain plain entry-row arrays in the same field order.
+    for shard in raw.get("shards") or []:
+        rows.extend(json.loads((_DATA.parent / shard).read_text(
+            encoding="utf-8")))
     entries = []
-    for row in raw["entries"]:
+    for row in rows:
         e = dict(zip(fields, row))
         _classify(e, embeds)
         e["description"] = _describe(e)

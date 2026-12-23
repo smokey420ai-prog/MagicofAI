@@ -2,8 +2,8 @@
 
 Honest-lane checks: real WAV bytes, structure sections, tempo/key/
 seed-variation control (extend/remix/cover takes differ), drums
-toggle, and the 49-skill taxonomy pointing at the new studios.
-Counts stay exact: 49 skills, no taxonomy inflation.
+toggle, and the 57-skill taxonomy pointing at the new studios.
+Counts: 57 skills after Dec 23 mega-research additions, no taxonomy inflation.
 """
 from core import music_gen
 from core.tool_skills import SKILLS
@@ -35,7 +35,7 @@ def test_duration_clamped_and_drums_toggle():
 
 
 def test_skill_taxonomy_49_and_new_studio_surfaces():
-    assert len(SKILLS) == 49
+    assert len(SKILLS) == 57
     assert SKILLS["music_generation"]["in_app_surface"] == "/music"
     assert SKILLS["text_to_video"]["in_app_surface"] == "/videos"
     assert SKILLS["text_to_speech"]["in_app_surface"] == "/audiobooks"

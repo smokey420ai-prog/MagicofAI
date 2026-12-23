@@ -7,6 +7,7 @@
  * via existing reduced-motion-safe classes. Directory tools keep
  * their real names/attribution inside their world frame. */
 import Link from "next/link";
+import PlanetCast from "@/components/PlanetCast";
 
 export function seedHue(seed: string): number {
   let h = 0;
@@ -39,9 +40,36 @@ export function PlanetVisual({ seed, size = 120, label }: { seed: string; size?:
       <ellipse cx="100" cy="104" rx="88" ry="24" fill="none"
         stroke={`hsl(${hue2} 90% 70% / .55)`} strokeWidth="5"
         transform={`rotate(${ringTilt} 100 104)`} />
+      <circle cx="100" cy="100" r="57" fill={`hsl(${hue2} 95% 70% / .22)`} />
       <circle cx="100" cy="100" r="52" fill={`url(#${gid})`} />
-      <ellipse cx="82" cy="84" rx="26" ry="12" fill="#fff" opacity="0.20" />
-      <path d="M52 116 Q100 134 148 112" stroke={`hsl(${hue2} 95% 80% / .5)`} strokeWidth="6" fill="none" strokeLinecap="round" />
+      <clipPath id={`${gid}-clip`}><circle cx="100" cy="100" r="52" /></clipPath>
+      <g clipPath={`url(#${gid}-clip)`} aria-hidden="true">
+        {seedHue(seed + "motif") % 4 === 0 && (<>
+          <path d="M58 78 Q84 62 104 78 Q92 96 70 94 Q54 90 58 78Z" fill={`hsl(${(hue + 120) % 360} 70% 55% / .55)`} />
+          <path d="M108 112 Q132 104 146 120 Q132 140 112 132 Q102 122 108 112Z" fill={`hsl(${(hue + 150) % 360} 65% 48% / .5)`} />
+          <ellipse cx="86" cy="126" rx="16" ry="7" fill="#fff" opacity="0.22" />
+        </>)}
+        {seedHue(seed + "motif") % 4 === 1 && (<>
+          {[72, 88, 104, 120, 134].map((y, i) => (
+            <path key={y} d={`M46 ${y} Q100 ${y + (i % 2 ? 9 : -7)} 154 ${y}`} stroke={`hsl(${(hue2 + i * 18) % 360} 90% ${68 - i * 5}% / .45)`} strokeWidth={i % 2 ? 5 : 8} fill="none" strokeLinecap="round" />
+          ))}
+          <ellipse cx="122" cy="94" rx="15" ry="8" fill="#fff" opacity="0.28" />
+        </>)}
+        {seedHue(seed + "motif") % 4 === 2 && (<>
+          {[[76, 80, 9], [116, 72, 6], [128, 116, 11], [84, 124, 7], [102, 98, 5]].map(([cx, cy, r], i) => (
+            <g key={i}><circle cx={cx} cy={cy} r={r} fill={`hsl(${hue} 60% 26% / .5)`} /><circle cx={cx - 2} cy={cy - 2} r={r * 0.55} fill="#fff" opacity="0.16" /></g>
+          ))}
+          <path d="M52 132 Q100 148 148 128" stroke={`hsl(${hue2} 95% 82% / .55)`} strokeWidth="5" fill="none" strokeLinecap="round" />
+        </>)}
+        {seedHue(seed + "motif") % 4 === 3 && (<>
+          <path d="M60 140 L86 92 L104 122 L122 84 L146 140Z" fill={`hsl(${(hue + 90) % 360} 55% 34% / .55)`} />
+          <path d="M80 104 L86 92 L94 106 L87 110Z M116 96 L122 84 L130 98 L122 102Z" fill="#fff" opacity="0.75" />
+          <circle cx="132" cy="66" r="7" fill={`hsl(${(hue + 45) % 360} 95% 78% / .9)`} />
+        </>)}
+        <ellipse cx="80" cy="76" rx="30" ry="15" fill="#fff" opacity="0.20" />
+        <path d="M50 118 Q100 138 150 112" stroke={`hsl(${hue2} 95% 84% / .5)`} strokeWidth="6" fill="none" strokeLinecap="round" />
+      </g>
+      <circle cx="100" cy="100" r="52" fill="none" stroke={`hsl(${hue2} 95% 82% / .65)`} strokeWidth="1.6" />
       {Array.from({ length: moons }).map((_, i) => {
         const ang = (seedHue(seed + "m" + i) % 360) * (Math.PI / 180);
         return <circle key={i} cx={100 + Math.cos(ang) * 78} cy={100 + Math.sin(ang) * 34}
@@ -79,7 +107,7 @@ export const STUDIO_WORLDS: StudioWorld[] = [
     portals: [{ label: "🌌 Dreamweave Router", href: "/create" }, { label: "🤖 Familiar Forge", href: "/my-agents" }, { label: "💭 Personal Memory", href: "/my-memory" }] },
   { name: "Maker Constellation", descriptor: "154 quick AI makers world", href: "/makers", icon: "✨",
     guide: "Logos, memes, thumbnails, recipes, resumes — a maker star for almost anything.",
-    portals: [{ label: "🌌 Galaxy Workbench", href: "/workbench" }, { label: "🧰 All 23,068 tools", href: "/tools" }] },
+    portals: [{ label: "🌌 Galaxy Workbench", href: "/workbench" }, { label: "🧰 All 50,134 tools", href: "/tools" }] },
   { name: "Wonder Tools", descriptor: "Real in-browser tools world", href: "/real-tools", icon: "🧰",
     guide: "Summarize, subtitles, palettes, JSON, regex — deterministic tools that run right here.",
     portals: [{ label: "🌌 Galaxy Workbench", href: "/workbench" }, { label: "🧰 Tool directory", href: "/tools" }] },
@@ -89,7 +117,13 @@ export const STUDIO_WORLDS: StudioWorld[] = [
   { name: "Spellcode & App Forge", descriptor: "Code, apps & games world", href: "/app-builder", icon: "🛠️",
     guide: "Prototype in Spellcode Playground, build apps and games, publish and keep 90%.",
     portals: [{ label: "💻 Spellcode Playground", href: "/workbench" }, { label: "🎮 Game Maker", href: "/games" }, { label: "💸 Creator 90/10", href: "/creator-commission" }] },
-  { name: "Tool Multiverse", descriptor: "All 23,068 tools, each its own world", href: "/tools", icon: "🪐",
+  { name: "Heartlight Haven", descriptor: "Companion & avatar world", href: "/haven", icon: "💖",
+    guide: "Create companions and avatars with signature effects, memory you control, daily check-ins, quests, voice chat and scene cards — then portal them into songs, videos, books and games.",
+    portals: [{ label: "🧑‍🎤 Character Forge", href: "/characters" }, { label: "🧑‍🚀 Avatar Maker", href: "/avatar" }, { label: "👑 My Realm", href: "/my-realm" }, { label: "🎬 Starframe Cinema", href: "/videos" }] },
+  { name: "Orbit Life", descriptor: "Life, learning & planning world", href: "/orbit-life", icon: "🛰️",
+    guide: "Goals, habits, journal, tutor plans, meeting notes, second brain, automation recipes, journey planning, family-safe creation and what-if simulations in one orbit.",
+    portals: [{ label: "🌌 Galaxy Workbench", href: "/workbench" }, { label: "🎓 Learning", href: "/learning" }, { label: "👑 My Realm", href: "/my-realm" }, { label: "🔍 Search", href: "/search" }] },
+  { name: "Tool Multiverse", descriptor: "All 50,134 tools, each its own world", href: "/tools", icon: "🪐",
     guide: "595 worlds run inside Magic of AI; the rest open launch portals to their free official homes.",
     portals: [{ label: "🗺️ Multiverse Map", href: "/multiverse" }, { label: "🔍 Search", href: "/search" }, { label: "👑 My Realm", href: "/my-realm" }] },
 ];
@@ -120,6 +154,10 @@ export function WorldShell({ world }: { world: StudioWorld }) {
           </Link>
         ))}
       </nav>
+      <div className="relative">
+        <PlanetCast planet={world.name} galaxy={world.descriptor}
+          description={world.guide} runsInside equivalent={world.href} featured />
+      </div>
     </section>
   );
 }

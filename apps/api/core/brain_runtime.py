@@ -65,7 +65,7 @@ CAPABILITIES: dict[str, tuple[str, str]] = {
     "fetch": ("fetch", "Fetch/extract a URL (TinyFish/Diffbot)"),
     "tool": ("tool", "Free AI/data tool (translate, grammar, papers…)"),
     "nonai": ("nonai", "Non-AI deterministic creator tool"),
-    "tool_graph": ("tool_graph", "23,068-tool graph recommendations (inside-first) (directory + in-app equivalents)"),
+    "tool_graph": ("tool_graph", "50,134-tool graph recommendations (inside-first) (directory + in-app equivalents)"),
     "workflow": ("workflow", "Multi-tool workflow plan (in-app + external free steps, labeled)"),
 }
 

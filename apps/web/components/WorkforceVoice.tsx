@@ -434,7 +434,7 @@ export default function WorkforceVoice({
               ? `${agentName} is thinking…`
               : phase === "speaking"
                 ? `${agentName} is speaking…`
-                : "ElevenLabs voice, browser voice fallback."}
+                : "Cloud voice, browser voice fallback."}
         </span>
       </div>
 

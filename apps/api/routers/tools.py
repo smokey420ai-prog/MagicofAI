@@ -510,6 +510,9 @@ REAL_TOOL_IDS = {
     "json", "regex", "csvjson",
     "workbench-slides", "workbench-data", "workbench-study",
     "workbench-access",
+    "haven-companion", "haven-scene",
+    "orbit-life", "orbit-tutor", "orbit-meeting", "orbit-journey",
+    "orbit-sim",
 }
 
 
@@ -1156,3 +1159,32 @@ def my_team_correction(body: TeamCorrectionBody,
     team["trust_level"] = TRUST_LEVELS[max(0, idx - 1)]
     _save_team(db, row, prefs, team)
     return _team_out(team)
+
+
+# --- Planet allowance (Dec 23, 2026) ---------------------------------
+# Distinct new planets per calendar month by tier (Starter 1,000 ...
+# Universe/trial 45,000, Multiverse/owner unlimited, locked 0 new but
+# revisits always allowed). No _guard here on purpose: locked users
+# must still see status and revisit explored planets; planet_access
+# enforces the allowance itself. Credit-paid user activity: no owner
+# approval is ever created for exploring (see core.approval_policy).
+from pydantic import Field as _Field  # noqa: E402
+
+
+class PlanetExploreBody(_BaseModel):
+    planet_id: str = _Field(min_length=1, max_length=200)
+
+
+@router.get("/planet-allowance")
+def planet_allowance(user: m.User = Depends(get_current_user),
+                     db: Session = Depends(get_db)):
+    from core import planet_access
+    return planet_access.status(db, user)
+
+
+@router.post("/planet-explore")
+def planet_explore(body: PlanetExploreBody,
+                   user: m.User = Depends(get_current_user),
+                   db: Session = Depends(get_db)):
+    from core import planet_access
+    return planet_access.explore(db, user, body.planet_id)

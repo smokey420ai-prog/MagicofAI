@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
 
-export const metadata = { title: "Features", description: "24 studios, 154 AI makers, 23,068 free AI tools in one app (595 run inside: 409 ours + 186 embedded-verified; 22,473 external tools launch from the app for a 1-credit launcher handoff, free at their official sites; 49 skills; creator apps/websites split 90% creator / 10% Magic of AI), companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
+export const metadata = { title: "Features", description: "24 studios, 154 AI makers, 50,134 free AI tools in one app (595 run inside: 409 ours + 186 embedded-verified; 49,539 external tools launch from the app for a 1-credit launcher handoff, free at their official sites; 57 skills; creator apps/websites split 90% creator / 10% Magic of AI), planet allowances by plan (Starter 1,000/mo up to Universe 45,000/mo, Multiverse ALL planets unlimited; trial = Universe 45,000 planets + 15,000 credits), companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
 
 const GROUPS = [
   {
@@ -41,8 +41,19 @@ const GROUPS = [
   },
   {
     icon: "🌐",
-    title: "23,068 tools + 49 skills in one app",
-    points: ["595 run inside (409 ours + 186 embedded-verified free apps); 22,473 external free tools launch from the one app", "Open-inside / Launch / official Download = 1 credit launcher handoff (external tool free at its official site; owner free)", "Skill search, compare, alternatives, goal collections, Pathweaver planner, favorites & personal library", "Six plans $5–$100 (Multiverse = all features + most credits/lowest costs/highest caps), ten credit packs"],
+    title: "50,134 tools + 57 skills in one app",
+    points: ["595 run inside (409 ours + 186 embedded-verified free apps); 49,539 external free tools launch from the one app", "Open-inside / Launch / official Download = 1 credit launcher handoff (external tool free at its official site; owner free)", "Skill search, compare, alternatives, goal collections, Pathweaver planner, favorites & personal library", "Six plans $5–$100 (Multiverse = all features + ALL planets unlimited + most credits/lowest costs/highest caps), ten credit packs"],
+  },
+  {
+    icon: "🪐",
+    title: "Planet allowance + credits, by plan",
+    points: [
+      "New planets to explore each month: Starter ($5) 1,000 + 500 credits · Creator ($10) 5,000 + 1,500 · Pro ($20) 15,000 + 4,000 · Studio ($50) 30,000 + 10,000 · Universe ($70) 45,000 + 15,000 · Multiverse ($100) ALL planets unlimited + 30,000",
+      "7-day trial = Universe (45,000 planets + 15,000 credits); owner unlimited planets, everything free (0 credits)",
+      "Revisits and favorites never count again — allowance used up? Preview new planets and talk with their cast free; only portals lock until upgrade/reset",
+      "Ten credit packs ($3–$300) add spendable credits only — packs never raise your planet allowance; credits roll over with no expiry and land only after verified Stripe payment",
+      "Per-action costs tier-discounted 100/90/75/50/25/15% of base (minimum 1, success-only); credit-paid actions inside planets never need owner approval — only actions costing the platform real money queue for approval, with a free alternative",
+    ],
   },
   {
     icon: "💸",
@@ -65,6 +76,8 @@ export default function FeaturesPage() {
         <p className="mx-auto mt-2 max-w-2xl text-center text-slate-400">
           24 studios, 154 AI makers, companions, TV &amp; movie makers, crypto agents
           (paper trading) and talk-to-talk Gody — all in one galaxy-themed platform.
+          Every plan includes a monthly planet allowance (1,000–45,000 new planets,
+          Multiverse ALL planets unlimited) plus monthly credits that roll over.
         </p>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {GROUPS.map((g) => (

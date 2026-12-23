@@ -313,7 +313,7 @@ export default function AvatarCustomizer({
                       onChange={(e) => set("voice", { clone_requested: e.target.checked })}
                       className="h-4 w-4 accent-fuchsia-500"
                     />
-                    Request voice clone (queued — activates when ElevenLabs is connected)
+                    Request voice clone (queued — activates when the cloud voice lane is connected)
                   </label>
                 </>
               ) : (

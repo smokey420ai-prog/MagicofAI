@@ -1,6 +1,6 @@
 """Unified tool graph + provider fabric + privacy-safe learning signals.
 
-Dec 23, 2026 mega-wire: the 22,473 external-only directory tools cannot
+Dec 23, 2026 mega-wire: the 49,539 external-only directory tools cannot
 literally be API-wired into Magic of AI; 186 embedded-verified
 free apps run in the in-app viewer (deep integration Dec 23). This module wires them as a
 SYSTEM: directory entries <-> categories/skills <-> in-app

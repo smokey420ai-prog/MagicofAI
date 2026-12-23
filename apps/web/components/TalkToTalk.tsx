@@ -175,7 +175,7 @@ export default function TalkToTalk() {
           placeholder="…or type, reply is spoken" aria-label="Type instead of speaking" />
         <button className="btn-ghost min-h-[48px]" type="submit">Send</button>
       </form>
-      <p className="mt-2 text-[11px] text-slate-500">Cloud voice: AssemblyAI hearing + ElevenLabs speaking, browser voice fallback. 1 credit per reply; owner unlimited.</p>
+      <p className="mt-2 text-[11px] text-slate-500">Cloud voice hearing + speaking when connected, browser voice fallback. 1 credit per reply; owner unlimited.</p>
     </div>
   );
 }

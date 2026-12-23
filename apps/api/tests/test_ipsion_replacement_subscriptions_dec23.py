@@ -132,7 +132,7 @@ def test_subscription_matrix_six_tiers_actions_owner_zero():
         assert credits.MONTHLY_CREDITS[tier] == monthly
         assert credits.TIER_CREDIT_RATE[tier] == rate
         feats = " ".join(plans.PLANS[tier]["features"])
-        for needle in ("23,068-tool", "49 skills", "My Realm",
+        for needle in ("50,134-tool", "57 skills", "My Realm",
                        "90%", "10% commission", "Brain fallback"):
             assert needle in feats, (tier, needle)
         for flag in ("tool_directory", "my_realm", "creator_commission"):

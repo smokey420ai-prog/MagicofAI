@@ -83,6 +83,17 @@ _s("qr_codes", "QR codes", "utility", r"qr code|barcode", "/tools")
 _s("security_privacy", "Security & privacy", "utility", r"password|security scan|privacy|vulnerab|encryption", "/real-tools")
 _s("health_fitness", "Health & fitness", "learning", r"fitness|workout|nutrition|health|diet plan", "/makers")
 _s("email_communication", "Email & communication", "business", r"email writ|email generat|cold email|newsletter", "/makers")
+# Companions / life / world (Dec 23, 2026 mega research cycle —
+# feature/skill clusters from 100+ deep + 1,000+ catalog AI apps,
+# similar-not-exact, original taxonomy labels/surfaces)
+_s("companion_care", "Companions & character care", "companions", r"companion|virtual friend|ai friend|character chat|roleplay|virtual pet|ai girlfriend|ai boyfriend", "/haven")
+_s("life_planning", "Life planning & habits", "life", r"habit|goal track|life plan|journal|daily planner|routine builder|wellness coach|mindfulness|meditation", "/orbit-life")
+_s("meeting_intelligence", "Meeting intelligence", "business", r"meeting notes|meeting summar|action items|call notes|interview notes|meeting assistant", "/orbit-life")
+_s("personal_knowledge", "Personal knowledge & second brain", "data_ml", r"second brain|personal knowledge|knowledge graph|note search|bookmark manager|personal wiki", "/orbit-life")
+_s("travel_local", "Travel & local planning", "life", r"travel plan|trip plan|itinerary|hotel search|flight search|local guide|restaurant finder|vacation plan", "/orbit-life")
+_s("family_safe", "Family & kids-safe creation", "learning", r"kids stor|children stor|family safe|parental control|bedtime stor|kids learn|child safe", "/orbit-life")
+_s("simulation_whatif", "Simulation & what-if modeling", "data_ml", r"simulation|what[- ]if|scenario model|monte carlo|forecast model|simulator", "/orbit-life")
+_s("accessibility_tools", "Accessibility tools", "utility", r"accessibility|screen reader|alt text|color contrast|dyslexia|sign language|accessible", "/workbench")
 
 CATEGORY_DEFAULT_SKILLS = {
     "image": ["text_to_image", "image_editing"],
@@ -133,6 +144,14 @@ _NEED_PATTERNS = [
     (r"podcast", "podcast"),
     (r"game", "game_dev"),
     (r"stock|crypto|trad", "finance_trading"),
+    (r"companion|ai friend|character to talk", "companion_care"),
+    (r"habit|journal|life plan|daily routine|my goals", "life_planning"),
+    (r"meeting notes|action items", "meeting_intelligence"),
+    (r"second brain|my notes|knowledge base of mine", "personal_knowledge"),
+    (r"trip|travel|itinerary|vacation", "travel_local"),
+    (r"kids|children|bedtime story|family", "family_safe"),
+    (r"what if|simulate|simulation|scenario", "simulation_whatif"),
+    (r"accessib|alt text|contrast|screen reader", "accessibility_tools"),
 ]
 
 

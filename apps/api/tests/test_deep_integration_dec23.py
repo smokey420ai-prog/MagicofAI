@@ -15,15 +15,15 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def test_tier_counts_exact_one_version():
     c = free_directory.counts()
-    assert c["directory_total"] == 22659
+    assert c["directory_total"] == 49725
     assert c["in_app_tools"] == 409
     assert c["embedded_verified"] == 186
-    assert c["external_only"] == 22473
+    assert c["external_only"] == 49539
     assert c["runs_inside_total"] == 595
-    assert c["grand_total"] == 23068
-    # A(409) + B(186) + E(22473) = grand total; D lanes not double-counted
+    assert c["grand_total"] == 50134
+    # A(409) + B(186) + E(49539) = grand total; D lanes not double-counted
     assert 409 + c["embedded_verified"] + c["external_only"] == c["grand_total"]
-    assert c["by_candidate"]["C_open_source_port_candidate"] == 9704
+    assert c["by_candidate"]["C_open_source_port_candidate"] == 18014
     assert c["by_candidate"]["D_free_api_candidate_unverified"] == 2
     assert "ONE version" in c["note"]
 
@@ -55,10 +55,10 @@ def test_tier_filters_and_inside_first():
     assert inside["total"] == 186
     assert all(t["runs_inside"] and t["embed_url"] for t in inside["tools"])
     ext = free_directory.search(tier="external", page_size=5)
-    assert ext["total"] == 22473
+    assert ext["total"] == 49539
     assert all(not t["runs_inside"] for t in ext["tools"])
     cand_c = free_directory.search(tier="C", page_size=5)
-    assert cand_c["total"] == 9704
+    assert cand_c["total"] == 18014
     assert all(t["candidate"].startswith("C_") and not t["runs_inside"]
                for t in cand_c["tools"])
     recs = free_directory.recommend("background removal", limit=5)
@@ -103,9 +103,9 @@ def test_every_tool_has_launch_path_official_only():
     c = free_directory.counts()
     lo = c["launch_options"]
     assert lo["open_inside"] == 186
-    assert lo["launch_official"] == 22659
-    assert lo["download_official"] == 1829
-    assert lo["add_to_home_screen"] == 11151
+    assert lo["launch_official"] == 49725
+    assert lo["download_official"] == 6229
+    assert lo["add_to_home_screen"] == 27112
     _, entries = free_directory._load()
     official_install_hosts = (
         "marketplace.visualstudio.com", "addons.mozilla.org",

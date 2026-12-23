@@ -308,8 +308,8 @@ PLANS: dict[str, dict] = {
 # new one-version features (caps/discounts scale by tier; 90/10 creator
 # commission is the same 10% on every tier). No promised benefit removed.
 _DEC23_SHARED_FEATURES = [
-    "23,068-tool universe — 595 run inside (409 ours + 186 embedded-verified), 22,473 launch to official free sites; open-inside/launch/download handoff 1 credit, browsing free, external tool free at its official site",
-    "49 skills across all tools — skill search/filter, compare, alternatives, collections, favorites/recent/personal library (caps scale by tier)",
+    "50,134-tool universe — 595 run inside (409 ours + 186 embedded-verified), 49,539 launch to official free sites; open-inside/launch/download handoff 1 credit, browsing free, external tool free at its official site",
+    "57 skills across all tools — skill search/filter, compare, alternatives, collections, favorites/recent/personal library (caps scale by tier)",
     "My Realm — your own AI assistant + Avatar/companion + agent team with approvals inbox, trust levels and scheduled goals; direct tools equally powerful",
     "Workflow planner — plan 2 base credits, steps charge on success, brain fallback reroutes failures",
     "Creator publishing/monetization — keep 90%, Magic of AI 10% commission (same on every tier; Stripe fees/tax shown separately)",
@@ -351,7 +351,7 @@ STARTER_FEATURES: frozenset[str] = frozenset({
     "planning_basic",  # up to 3 active plans, basic templates
     "analytics_basic",  # own usage dashboard, last 30 days
     "creator_tools",  # calculators, converters, reference data (actions cost credits, owner free)
-    "tool_directory",  # 23,068 tools, launcher/skills/compare/collections (Dec 23)
+    "tool_directory",  # 50,134 tools, launcher/skills/compare/collections (Dec 23)
     "my_realm",  # own assistant/avatar/agent team, approvals, schedules (Dec 23)
     "creator_commission",  # publish/monetize creations, 90/10 split (Dec 23)
     "creator_launch_kit",  # Cycle 5: QR + palette + promo timing + CC media kit

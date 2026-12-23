@@ -55,6 +55,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/companions-3d", label: "AI 3D Companions", icon: "🧙", creatorOnly: true },
       { href: "/companions-2d", label: "AI 2D Characters & Companions", icon: "🎨", creatorOnly: true },
       { href: "/crypto-agents", label: "Crypto Agents", icon: "🪙", creatorOnly: true },
+      { href: "/haven", label: "Heartlight Haven", icon: "💖" },
       { href: "/companions", label: "Companion Maker", icon: "🤝" },
       { href: "/characters", label: "Character Forge", icon: "🧑‍🎤" },
       { href: "/avatar", label: "Avatar Maker", icon: "🧑‍🚀" },
@@ -77,6 +78,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/media-editor", label: "Starcut Editor", icon: "🎞️" },
       { href: "/real-tools", label: "Wonder Tools", icon: "🧰" },
       { href: "/workbench", label: "Galaxy Workbench", icon: "🌌" },
+      { href: "/orbit-life", label: "Orbit Life", icon: "🛰️" },
       { href: "/videos", label: "Starframe Cinema", icon: "🎬", creatorOnly: true },
       { href: "/music", label: "Nebula Songforge", icon: "🎵" },
       { href: "/voice", label: "Starvoice Studio", icon: "🎙️" },
@@ -131,6 +133,8 @@ const USER_NAV_FLAT: NavItem[] = USER_SECTIONS.flatMap((s) => s.items);
 
 const OWNER_NAV: NavItem[] = [
   { href: "/owner", label: "Overview", icon: "📊" },
+  { href: "/owner/control-panel", label: "👑 Owner Control Panel", icon: "🎛️" },
+  { href: "/owner/assistant", label: "Sovereign — Owner Assistant", icon: "🗣️" },
   { href: "/owner/command-center", label: "AI Command Center", icon: "🧠" },
   { href: "/owner/brain-core", label: "Brain Core", icon: "🧙" },
   { href: "/owner/ai-network", label: "AI Network", icon: "🕸️" },

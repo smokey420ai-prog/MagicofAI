@@ -14,6 +14,20 @@
                credits, lowest costs (15%), highest caps (1,000 agents)
                (owner-only internals stay owner-only on every tier)
    - owner:    designated owner account only, free forever, everything
+
+   Planet allowance (new planets explored per month; revisits and
+   favorites never count again): Starter 1,000 · Creator 5,000 ·
+   Pro 15,000 · Studio 30,000 · Universe 45,000 · Multiverse ALL
+   planets (unlimited) · trial 45,000 for the 7 days (= Universe) ·
+   owner unlimited. Credit packs add spendable credits ONLY — they
+   never raise the planet allowance. Credits roll over (balance kept,
+   no expiry), are granted monthly, and pack credits land only after
+   verified Stripe payment; a locked-after-trial account cannot buy
+   or spend credits until it subscribes. Per-action credit costs are
+   tier-discounted (100/90/75/50/25/15% of base, minimum 1) and
+   charged only on success. Credit-paid actions inside planets never
+   need owner approval; only actions that would cost the platform
+   real money queue for owner approval, with a free alternative.
    Agent workforce is owner-only — never included on trial or paid tiers.
 
    Enforcement is driven by GET /subscriptions/entitlements
@@ -34,6 +48,16 @@ export interface TierDef {
   /** Free credits granted every month on this tier (trial: for the 7 days;
       owner: null = unlimited). Mirrors MONTHLY_CREDITS in core/credits.py. */
   monthlyCredits: number | null;
+  /** New planets explorable per month (trial: during the 7 days;
+      null = ALL planets / unlimited — Multiverse and owner).
+      Revisits and favorites never count again. Credit packs do
+      NOT raise this. Mirrors the backend planet-allowance contract
+      (GET tools/planet-allowance). */
+  planets: number | null;
+  /** Share of base per-action credit costs this tier pays
+      (100/90/75/50/25/15, minimum 1 credit, success-only;
+      trial = Universe 25; owner 0 = everything free). */
+  creditCostPct: number;
   features: string[];
   /** Tier ladder split (Dec 21, 2026): more money, more designs/features/skills.
       Mirrors TIER_LADDER in core/plans.py; Universe ($70) = everything. */
@@ -47,9 +71,12 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     price: 5,
     priceLabel: "$5/mo",
     monthlyCredits: 500,
+    planets: 1000,
+    creditCostPct: 100,
     blurb: "Partial features — the essentials for everyday creating.",
     ladder: { designs: "Core designs — Galaxy themes, basic avatar, core effects, backgrounds (capped)", features: "Essentials — command center, Character Forge (5), core studios (capped), talk-to-talk", skills: "Core skills — 154 makers in core styles (capped), basic RAG/search/planning, Familiar Forge (3) + Companion Forge (3)" },
     features: [
+      "🪐 1,000 new planets to explore every month — revisits to planets you've already explored and your favorites never count again",
       "500 free credits every month — everything costs credits (chat/text 1, image 5, music 10, video 25, TV/movie 50); you pay full base credit costs",
       "Home + AI command center (GOD AI, standard tier, daily task cap)",
       "Character Forge — up to 5 characters",
@@ -94,9 +121,12 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     price: 10,
     priceLabel: "$10/mo",
     monthlyCredits: 1500,
+    planets: 5000,
+    creditCostPct: 90,
     blurb: "Creator studios, uncapped (fair use), priority queue. Universe ($70) is the everything tier; Multiverse ($100) adds the highest caps.",
     ladder: { designs: "Creator designs — full 14-effect library, all maker styles, full Avatar Universe", features: "Starter uncapped + companions, TV/Movie/Cartoon/Video/CGI/Game/App Builder, crypto agents (paper)", skills: "Creator skills — voice cloning, priority queue, full RAG/search/analytics, Familiar Forge (20) + Companion Forge (20)" },
     features: [
+      "🪐 5,000 new planets to explore every month — revisits and favorites never count again",
       "1,500 free credits every month — everything costs credits (chat/text 1, image 5, music 10, video 25, TV/movie 50); you pay 90% of base credit costs",
       "All Starter features, uncapped (fair use)",
       "Full Avatar Universe — 21 characters, advanced customization, rigging & animation",
@@ -142,9 +172,12 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     price: 20,
     priceLabel: "$20/mo",
     monthlyCredits: 4000,
+    planets: 15000,
+    creditCostPct: 75,
     blurb: "Creator plus much higher caps, priority cloud queue and early access.",
     ladder: { designs: "Pro design pack — Creator designs + early-access designs/styles", features: "Creator with much higher caps + priority ahead of Creator", skills: "Pro skill pack — early/future makers day one, commercial license, Familiar Forge (50) + Companion Forge (50)" },
     features: [
+      "🪐 15,000 new planets to explore every month — revisits and favorites never count again",
       "4,000 free credits every month — everything costs credits (chat/text 1, image 5, music 10, video 25, TV/movie 50); you pay 75% of base credit costs",
       "All Creator features, with much higher caps",
       "All 154 AI Makers — 150 image + 300 text generations/day",
@@ -164,9 +197,12 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     price: 50,
     priceLabel: "$50/mo",
     monthlyCredits: 10000,
+    planets: 30000,
+    creditCostPct: 50,
     blurb: "Everything in Pro at studio-scale caps, team workspace and API access.",
     ladder: { designs: "Studio design pack — Pro designs + team/bulk/API design workflows", features: "Pro at studio-scale caps + team workspace, bulk generation, API access", skills: "Studio skill pack — team/API/bulk skills, Familiar Forge (200) + Companion Forge (200), priority ahead of Pro" },
     features: [
+      "🪐 30,000 new planets to explore every month — revisits and favorites never count again",
       "10,000 free credits every month — everything costs credits (chat/text 1, image 5, music 10, video 25, TV/movie 50); you pay 50% of base credit costs",
       "Everything in Pro at studio-scale caps, plus team workspace, bulk generation, and API access",
       "AI 3D Companions — interactive 3D companions with memory, chat & voice",
@@ -192,9 +228,12 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     price: 70,
     priceLabel: "$70/mo",
     monthlyCredits: 15000,
-    blurb: "ALL features in Magic of AI — the whole app & website, team workspace and API access. Multiverse adds more credits, lower costs, higher caps.",
+    planets: 45000,
+    creditCostPct: 25,
+    blurb: "ALL features in Magic of AI — the whole app & website, 45,000 planets/mo, team workspace and API access. Multiverse adds ALL planets unlimited, more credits, lower costs, higher caps.",
     ladder: { designs: "EVERY design — all design packs incl. future designs day one", features: "ALL features in the app + website — every maker, studio, companion & feature", skills: "EVERY skill — all skill packs incl. future skills day one, Familiar Forge (500) + Companion Forge (500)" },
     features: [
+      "🪐 45,000 new planets to explore every month — revisits and favorites never count again",
       "15,000 free credits every month — everything costs credits (chat/text 1, image 5, music 10, video 25, TV/movie 50); you pay only 25% of base credit costs",
       "ALL features included — every maker, studio, companion & feature in the app and on the website",
       "AI 3D + 2D Characters & Companions — realistic, cartoon & anime companions with chat & talk-to-talk voice",
@@ -219,12 +258,15 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     price: 100,
     priceLabel: "$100/mo",
     monthlyCredits: 30000,
-    blurb: "ALL features + most credits, lowest credit costs, highest caps.",
+    planets: null,
+    creditCostPct: 15,
+    blurb: "ALL features + ALL planets (unlimited exploring), most credits, lowest credit costs, highest caps.",
     ladder: { designs: "EVERY design — all design packs incl. future designs day one, 2,000 backgrounds/wallpapers a day", features: "ALL features (same everything-access as Universe) + 30,000 credits/mo, lowest per-action costs (15% of base, min 1), highest directory/workflow limits, fastest priority lanes where routing supports it", skills: "EVERY skill — Familiar Forge (1,000) + Companion Forge (1,000), 10,000 personal agent runs/day, highest priority" },
     features: [
+      "🪐 ALL planets — unlimited new planets to explore every month, no allowance cap (revisits and favorites never count)",
       "30,000 free credits every month — the most of any plan; everything inside Magic of AI costs credits (launcher handoff 1, chat/text 1, image 5, music 10, video 25, TV/movie 50 base); you pay only 15% of base credit costs (minimum 1 credit)",
       "ALL features included — same everything-access as Universe, every maker, studio, companion & feature in the app and on the website",
-      "Skills across all 23,068 tools — skill browse/search, compare, alternatives, collections and workflow planning at the highest limits",
+      "Skills across all 50,134 tools — skill browse/search, compare, alternatives, collections and workflow planning at the highest limits",
       "Familiar Forge — up to 1,000 personal AI agents",
       "Companion Forge — up to 1,000 personal AI assistants",
       "Highest priority queue / fastest lanes where routing supports it — ahead of Universe",
@@ -242,9 +284,12 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
     price: 0,
     priceLabel: "Free forever",
     monthlyCredits: null,
+    planets: null,
+    creditCostPct: 0,
     blurb: "Platform owner account — everything unlocked, no payment method required.",
     ladder: { designs: "Everything, free forever", features: "Everything, free forever, uncapped", skills: "Everything, free forever" },
     features: [
+      "🪐 Unlimited planets — explore every planet, no allowance cap, free forever",
       "Everything in Multiverse, free forever — unlimited credits, everything costs you 0",
       "Familiar Forge + Companion Forge — unlimited, free (0 credits)",
       "Agent workforce — owner-only, never on a trial or paid plan",
@@ -260,10 +305,13 @@ export const TRIAL: TierDef = {
   price: 0,
   priceLabel: "$0 · 7 days",
   monthlyCredits: 15000,
-  blurb: "7 days of EVERYTHING (same as Universe $70). When the trial ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo), Universe ($70/mo — all features) or Multiverse ($100/mo — all features + most credits/lowest costs/highest caps).",
+  planets: 45000,
+  creditCostPct: 25,
+  blurb: "7 days of EVERYTHING (same as Universe $70): 45,000 planets to explore + 15,000 credits. When the trial ends, pick Starter ($5/mo), Creator ($10/mo), Pro ($20/mo), Studio ($50/mo), Universe ($70/mo — all features) or Multiverse ($100/mo — all features + most credits/lowest costs/highest caps).",
   ladder: { designs: "EVERY design for 7 days", features: "EVERYTHING (same as Universe $70) for 7 days, then pick $5/$10/$20/$50/$70/$100", skills: "EVERY skill for 7 days" },
   features: [
-    "15,000 free credits for the trial (same as Universe $70)",
+    "🪐 45,000 planets to explore during the trial (same as Universe $70) — revisits and favorites never count again",
+    "15,000 free credits for the trial (same as Universe $70); you pay 25% of base credit costs (minimum 1, success-only)",
     "EVERYTHING (same as Universe $70) for 7 days — including all 154 AI Makers, AI 2D Companions and Crypto Agents (paper trading only) at Universe caps",
     "No credit card required",
     "Familiar Forge — up to 500 personal AI agents (same as Universe $70)",
@@ -271,6 +319,52 @@ export const TRIAL: TierDef = {
     "Pick $5, $10, $20, $50, $70 or $100 when the trial ends",
   ],
 };
+
+/** "1,000 planets/mo" / "45,000 planets in trial" / "ALL planets · unlimited". */
+export function planetAllowanceLabel(tier: TierDef): string {
+  if (tier.planets === null) return "ALL planets · unlimited";
+  return tier.id === "trial"
+    ? `${tier.planets.toLocaleString("en-US")} planets in trial`
+    : `${tier.planets.toLocaleString("en-US")} planets/mo`;
+}
+
+/** The ten credit packs ($3–$300). Packs add spendable credits ONLY —
+ * they never raise the monthly planet allowance — and are granted
+ * only after verified Stripe payment. Credits roll over: the balance
+ * is kept with no expiry. */
+export const CREDIT_PACKS = [
+  { credits: 500, price: 3 },
+  { credits: 1000, price: 5 },
+  { credits: 3000, price: 10 },
+  { credits: 5000, price: 15 },
+  { credits: 10000, price: 25 },
+  { credits: 25000, price: 50 },
+  { credits: 50000, price: 90 },
+  { credits: 75000, price: 125 },
+  { credits: 100000, price: 160 },
+  { credits: 200000, price: 300 },
+] as const;
+
+/** Shared planet/credit/approval policy copy (pricing, FAQ, features). */
+export const PLANET_CREDIT_POLICY = {
+  packs:
+    "Credit packs add spendable credits only — they do not raise your monthly planet allowance. " +
+    "To explore more new planets, upgrade your plan (Multiverse = ALL planets, unlimited) or wait for your allowance to reset. " +
+    "Pack credits are added only after verified Stripe payment.",
+  rollover:
+    "Credits roll over: your balance is kept with no expiry, monthly credits are granted every month, " +
+    "and pack credits are added only after verified Stripe payment. If your 7-day trial ends and your " +
+    "account locks, you can't buy or spend credits until you subscribe.",
+  approval:
+    "Credit-paid actions inside planets never need owner approval — if it costs credits, it just runs " +
+    "(charged only on success). Only an action that would cost the platform real money queues for owner " +
+    "approval, and you're offered a free alternative while you wait.",
+  revisits:
+    "Stepping into a new planet counts once toward your monthly planet allowance. Revisits to planets " +
+    "you've already explored and your favorites still work and never count again — even after your " +
+    "allowance is used up, you can preview new planets and talk with their cast for free; only the " +
+    "portals (open inside / launch / download) stay locked until you upgrade or your allowance resets.",
+} as const;
 
 /** Feature keys that require the Creator ($10) tier. Starter users see an upgrade prompt. */
 export const CREATOR_ONLY_FEATURES = [

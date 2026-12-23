@@ -53,7 +53,7 @@ const USER_PREFIXES = [
 // Owner-only: brain/agents/cores/financials/controls stay invisible
 // to regular users (standing owner rule), enforced here AND server-side.
 const OWNER_ONLY_PREFIXES = [
-  "rd/", "owner/", "gateway/health", "gateway/routes", "gateway/providers",
+  "rd/", "owner/", "owner-assistant/", "gateway/health", "gateway/routes", "gateway/providers",
   "gateway/free-models", "evals/suggestions", "v1/keyforge/", "v1/brain/",
   "v1/self-repair/", "v1/agents/factory", "v1/code/", "agents/",
   "rules", "promo/", "finance/", "v1/owner/", "v1/mfa/",

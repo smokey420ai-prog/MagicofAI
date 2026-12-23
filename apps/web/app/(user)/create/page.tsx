@@ -45,6 +45,7 @@ const GROUPS: { heading: string; items: { href: string; icon: string; name: stri
       { href: "/avatar", icon: "🧑‍🚀", name: "Avatar Maker", blurb: "Basic avatars on Starter; rigging & animation on Creator" },
       { href: "/companions-3d", icon: "🧙", name: "AI 3D Companions", blurb: "Create a 3D companion, chat & talk voice-to-voice", creatorOnly: true },
       { href: "/crypto-agents", icon: "🪙", name: "Crypto Investment & Trading Agents", blurb: "Live prices, agent signals & paper trading (simulated)", creatorOnly: true },
+      { href: "/haven", icon: "💖", name: "Heartlight Haven", blurb: "Companions & avatars: effects, memory you control, check-ins, quests, voice chat, scene cards" },
       { href: "/companions", icon: "🤝", name: "Companion Maker", blurb: "Learning & life companions that remember you" },
       { href: "/worlds", icon: "🌍", name: "World Maker", blurb: "Build a world to set your stories in (Starter: 1 world)" },
     ],
@@ -109,6 +110,7 @@ const GROUPS: { heading: string; items: { href: string; icon: string; name: stri
   {
     heading: "Work & learn (Galaxy Workbench)",
     items: [
+      { href: "/orbit-life", icon: "🛰️", name: "Orbit Life", blurb: "Life OS, tutor, meeting notes, second brain, recipes, journey planner, family-safe, what-if simulator" },
       { href: "/workbench", icon: "🌌", name: "Galaxy Workbench", blurb: "Writing canvas, slide deck, data charts, study deck, campaign kit, code playground, access pack, templates" },
       { href: "/workbench", icon: "✍️", name: "Inkstar Canvas", blurb: "Select text → AI rewrite/shorten/expand/tone, version history, read-aloud, export" },
       { href: "/workbench", icon: "🖥️", name: "Nova Deck Studio", blurb: "Outline → editable themed slides, present mode, HTML export" },
