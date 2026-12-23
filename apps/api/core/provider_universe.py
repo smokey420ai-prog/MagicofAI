@@ -470,13 +470,13 @@ _ROWS_WAVE5 = [
     ('ai_quests_google', 'AI Quests (Google)', 'learning', 'catalog_only_no_api', '', 'Google learning surface, no public API for our app; study/flashcard makers + Universe Library in-app'),
     ('seedream_4_0', 'Seedream 4.0', 'image', 'model_catalog', '', 'ByteDance image model (4.5 already cataloged wave 3); no free route proven, catalog only, image makers meanwhile'),
     ('genkit_google', 'Genkit (Google)', 'coding', 'open_source_catalog', '', 'documented open-source AI app framework; not installed/run in cloud app, license/host check before use, coding agents in-app'),
-    ('lipsync_video', 'lipsync.video', 'video', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup, consent-only faces/voices, avatar/video makers in-app meanwhile'),
-    ('refont_ai', 'Refont AI', 'design_slides', 'unverified_name', '', 'font-identification name as given; design makers + typography skills in-app meanwhile, no font files copied'),
-    ('tat_ink', 'Tat Ink', 'image', 'unverified_name', '', 'tattoo-design name as given; image/character makers in-app meanwhile, design ideas only, not tattooing/medical advice'),
+    ('lipsync_video', 'lipsync.video', 'video', 'catalog_only_no_api', '', 'freemium lip-sync site verified Dec 23 2026: free daily credits, paid plans for more, no public API; consent-only faces/voices, avatar/video makers in-app, never claim connected'),
+    ('refont_ai', 'Refont AI', 'design_slides', 'catalog_only_no_api', '', 'AI font/calligraphy/tattoo-lettering generator verified Dec 23 2026: Free $0 with 15 credits/day, paid credit packs, no public API; styled-text + tattoo brief tools in Real Tools, no font files copied'),
+    ('tat_ink', 'Tat Ink', 'image', 'catalog_only_no_api', '', 'tattoo font/design generator verified Dec 23 2026: free with daily limits, premium subscription, no public API; tattoo brief builder + image makers in-app, design ideas only, not tattooing/medical advice'),
     ('nerdytips', 'NerdyTips', 'utility_tool', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup'),
-    ('perch_2_0', 'Perch 2.0', 'model', 'model_catalog', '', 'audio/bioacoustics model name as given; no wired free lane proven, catalog only, voice/audio skills in-app meanwhile'),
+    ('perch_2_0', 'Perch 2.0', 'model', 'model_catalog', '', 'Google DeepMind bioacoustics model, Apache-2.0 open weights on Kaggle (verified Dec 23 2026); knowledge catalog only, not run in cloud app, voice/audio skills in-app meanwhile'),
     ('fastvlm_apple', 'FastVLM (Apple)', 'model', 'open_source_catalog', '', 'Apple vision-language research model; not installed/run in cloud app (cloud-only rule), license/host check before use, vision skills over free lanes meanwhile'),
-    ('waver_1_0', 'Waver 1.0', 'video', 'model_catalog', '', 'video model name as given; no free hosted route proven, catalog only, video studio meanwhile'),
+    ('waver_1_0', 'Waver 1.0', 'video', 'model_catalog', '', 'ByteDance video model (paper + project page verified Dec 23 2026); no free hosted route, knowledge catalog only, video studio + storyboard in-app'),
     ('hermes_4', 'Hermes 4', 'model', 'model_catalog', '', 'Nous Hermes model family (Hermes Agent cataloged wave 2 separately); served only if a wired free lane offers it'),
     ('hunyuan_video_foley', 'HunyuanVideo-Foley', 'video', 'model_catalog', '', 'video-sound model name as given; no free hosted route proven, catalog only, voice/music studios meanwhile'),
     ('vibevoice_1_5b_microsoft', 'VibeVoice 1.5B (Microsoft)', 'voice_audio', 'open_source_catalog', '', 'documented open-source voice model; not installed/run in cloud app, license/host check before use, consent for voices, voice studio meanwhile'),
@@ -489,39 +489,39 @@ _ROWS_WAVE5 = [
     ('qwen_image_edit', 'Qwen Image Edit', 'image', 'model_catalog', '', 'Qwen image-editing model; served only if a wired free lane offers it, Media Editor + image makers meanwhile'),
     ('huhu_ai', 'Huhu AI', 'utility_tool', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup'),
     ('open_lovable', 'Open Lovable', 'coding', 'open_source_catalog', '', "documented open-source app-builder project; not installed/run in cloud app, license/host check before use, Lovable itself stays in James's key queue, app-builder makers in-app"),
-    ('ezremove_ai', 'EZRemove AI', 'image', 'unverified_name', '', 'background/object-removal name as given; own/licensed media only, Media Editor + background skills in-app meanwhile'),
+    ('ezremove_ai', 'EZRemove AI', 'image', 'catalog_only_no_api', '', 'background remover verified Dec 23 2026: Free $0 with 10 credits/day, paid plans from $7/mo, no public API; real background remover built in Real Tools for own/licensed media'),
     ('hunyuan_gamecraft', 'Hunyuan GameCraft', 'gaming', 'model_catalog', '', 'game-generation model name as given; no free hosted route proven, catalog only, game/story/world makers in-app'),
     ('kittentts_web', 'KittenTTS (web, as given: wab)', 'voice_audio', 'open_source_catalog', '', 'small open TTS family documented; not installed/run in cloud app, license/host check before use, voice studio meanwhile'),
     ('yan_ai', 'Yan AI', 'utility_tool', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup'),
     ('stableavatar', 'StableAvatar', 'avatar_companion', 'model_catalog', '', 'talking-avatar research model name as given; no free hosted route proven, consent-only faces/voices, 3D companions/avatar makers in-app'),
     ('matrix_game_2_0', 'Matrix-Game 2.0', 'gaming', 'model_catalog', '', 'interactive world/game model name as given; no free hosted route proven, catalog only, game/world makers in-app'),
     ('ai_video_generator_generic', 'AI Video Generator', 'video', 'catalog_only_no_api', '', 'generic capability, not a provider; video studio + storyboard/ads makers in-app, persistent rendering labeled paid gap'),
-    ('pixnova_ai', 'Pixnova AI', 'image', 'unverified_name', '', 'name as given Dec 23 2026; image makers on free lanes in-app meanwhile, consent-only faces'),
+    ('pixnova_ai', 'Pixnova AI', 'image', 'catalog_only_no_api', '', 'browser creative studio verified Dec 23 2026: free tools + daily free credits, one-time paid credit packs, no public API; image/video makers + Real Tools in-app, consent-only faces'),
     ('genie_3_google', 'Genie 3 (Google DeepMind)', 'world_model', 'catalog_only_no_api', '', 'world-model research, no public API (Genie 4 + Project Genie already cataloged); world-builder/storyboard makers in-app, persistent worlds labeled gap'),
     ('ai_hairstyle', 'AI Hairstyle', 'image', 'catalog_only_no_api', '', 'generic capability, not a provider; own-photo hairstyle/avatar styling skills in-app, consent-only'),
     ('open_models_openai', 'Open Models (OpenAI)', 'model', 'model_catalog', '', 'OpenAI open-weights model family as given; served only if a wired free lane offers the exact model, OpenAI API paid slot already cataloged separately'),
     ('qwen_image', 'Qwen Image', 'image', 'model_catalog', '', 'Qwen image model; served only if a wired free lane offers it, image makers meanwhile'),
     ('hunyuan_world_1_0', 'Hunyuan World 1.0', 'world_model', 'model_catalog', '', 'world-model name as given; no free hosted route proven, catalog only, world-builder makers in-app'),
-    ('producer_ai', 'Producer.ai', 'music', 'catalog_only_no_api', '', 'consumer music surface, no public API verified; Music Studio generated WAV in-app, no singing claimed'),
+    ('producer_ai', 'Producer.ai', 'music', 'catalog_only_no_api', '', 'now Google Flow Music, verified Dec 23 2026: Free $0 with daily top-up credits, paid Starter from $6/mo, no embeddable API; Music Studio generated WAV in-app, no singing claimed'),
     ('memories_ai', 'Memories.ai', 'productivity', 'unverified_name', '', 'memory name as given; no personal-data import claimed, owner-controlled brain memory + my-memory in-app meanwhile'),
-    ('glm_4_5_zai', 'GLM-4.5 (Z.ai)', 'model', 'model_catalog', '', 'GLM model; Z.ai free Flash lane wired, this exact version only if that lane serves it (GLM-4.6/4.7 Flash cataloged earlier)'),
+    ('glm_4_5_flash_zai', 'GLM-4.5-Flash (Z.ai)', 'model', 'model_catalog', 'ZAI_API_KEY', 'audit correction Dec 23 2026: base GLM-4.5 API is paid and was removed; GLM-4.5-Flash is $0 on the Z.ai API, key verified via secure entry but not yet pasted into Vercel, so key-pending-free, not live until James pastes'),
     ('aristotle_x1_verify', 'Aristotle X1 Verify (as given)', 'math', 'unverified_name', '', 'math-verification name as given; step-by-step math + exact calculator checks in-app, proof correctness never guaranteed'),
     ('free_subtitles_generator', 'Free Subtitles Generator', 'meeting', 'catalog_only_no_api', '', 'generic capability, not a provider; transcription makers wired via AssemblyAI/Speechmatics/Soniox for own/licensed media subtitles'),
     ('chatgpt_study_mode', 'ChatGPT Study Mode', 'learning', 'catalog_only_no_api', '', 'OpenAI consumer study surface, no public API; ChatGPT paid slot already cataloged, study/flashcard makers in-app, never claim connected'),
-    ('decopy_ai', 'Decopy AI', 'image', 'unverified_name', '', "name as given; own/licensed media only, never remove others' watermarks or rights marks, Media Editor in-app meanwhile"),
+    ('decopy_ai', 'Decopy AI', 'writing', 'catalog_only_no_api', '', 'writing/detector/humanizer/summarizer verified Dec 23 2026: Free $0 with monthly quotas, paid from $9.99/mo, no public API; summarizer + grammar checker built in Real Tools, never promise detector evasion'),
     ('wan_2_2', 'Wan 2.2', 'video', 'model_catalog', '', 'video model (Wan 2.2 Animate + Wan 2.5 cataloged wave 4); no free hosted route proven, catalog only, video studio meanwhile'),
-    ('remaker_background_remover', 'Remaker Background Remover', 'image', 'unverified_name', '', 'background-removal name as given; own/licensed media only, Media Editor + background skills in-app meanwhile'),
+    ('remaker_background_remover', 'Remaker Background Remover', 'image', 'catalog_only_no_api', '', 'Remaker AI verified Dec 23 2026: free plan available, paid credit packs from $5.99, no public API; real background remover built in Real Tools for own/licensed media'),
     ('aeneas_deepmind', 'Aeneas (Google DeepMind)', 'learning', 'catalog_only_no_api', '', 'DeepMind research surface, no public API; document/history reading + RAG skills in-app meanwhile'),
     ('opal_google', 'Opal (Google)', 'automation', 'catalog_only_no_api', '', 'Google Labs mini-app builder surface, no public API; app-builder/agent makers in-app, publishing approval-gated'),
-    ('talkit', 'Talkit', 'voice_audio', 'unverified_name', '', 'voice/chat name as given; voice studio + talk-to-talk in-app meanwhile, consent for voices'),
-    ('exists_ai', 'Exists AI', 'utility_tool', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup, 3D/game makers in-app meanwhile'),
+    ('talkit', 'Talkit', 'voice_audio', 'catalog_only_no_api', '', 'speaking-practice app verified Dec 23 2026: free basic tier, premium about $11.99/mo, no public API; talk-to-talk Gody/companions + voice studio in-app, consent for voices'),
+    ('exists_ai', 'Exists AI', 'utility_tool', 'catalog_only_no_api', '', 'text-to-3D multiplayer world generator verified Dec 23 2026: free open beta, no public API; game/world/story makers in-app, persistent worlds labeled gap'),
     ('qwen3_coder', 'Qwen3-Coder', 'coding', 'model_catalog', '', 'Qwen coding model; served only if a wired free lane offers it, coding agents in-app meanwhile'),
     ('ai_make_song', 'AI Make Song', 'music', 'catalog_only_no_api', '', 'generic capability, not a provider; Music Studio generated WAV in-app, no singing claimed'),
     ('tar_bytedance', 'TAR (ByteDance, as given)', 'model', 'unverified_name', '', 'name as given Dec 23 2026; identify exact model before any use, catalog only'),
-    ('kiro_ai', 'Kiro AI', 'coding', 'catalog_only_no_api', '', 'AI IDE surface, no inference API to call; coding agents over free lanes in-app'),
-    ('video_face_swap_arting', 'Video Face Swap (Arting)', 'face_swap', 'unverified_name', '', 'face-swap name as given; consent-only avatar/video makers in-app, no impersonation'),
+    ('kiro_ai', 'Kiro AI', 'coding', 'catalog_only_no_api', '', 'AWS AI IDE verified Dec 23 2026: Free $0 tier with 50 credits/mo, Pro $20/mo, no inference API to call; coding agents over free lanes in-app'),
+    ('video_face_swap_arting', 'Video Face Swap (Arting)', 'face_swap', 'catalog_only_no_api', '', 'Arting AI face swap verified Dec 23 2026: free basic access, paid coin packs, no public API; consent-only avatar/video makers in-app, no impersonation, face-swap itself not built in-app'),
     ('bioemu_microsoft', 'BioEmu (Microsoft)', 'utility_tool', 'catalog_only_no_api', '', 'Microsoft protein-research surface, no public API; no medical/drug claims, catalog only'),
-    ('tidio_copilot', 'Tidio Copilot', 'business', 'catalog_only_no_api', '', 'customer-support copilot surface, no public API claimed; support/promo draft skills approval-gated in-app, no customer messages sent'),
+    ('tidio_copilot', 'Tidio Copilot', 'business', 'catalog_only_no_api', '', 'verified Dec 23 2026: Tidio Free plan $0 (50 conversations/mo), Copilot is a free Chrome extension, paid plans above; support/promo draft skills approval-gated in-app, no customer messages sent'),
     ('blackrock_ai_labs', 'BlackRock AI Labs (as given)', 'business', 'unverified_name', '', 'name as given Dec 23 2026; identify before any use, no investment advice or trading claims, crypto paper-only in-app'),
     ('mirage_dynamics_lab', 'Mirage (Dynamics Lab)', 'world_model', 'catalog_only_no_api', '', 'world-model surface, no public API verified; world-builder/storyboard makers in-app, persistent worlds labeled gap'),
     ('thinksound', 'ThinkSound', 'music', 'model_catalog', '', 'audio-generation model name as given; no free hosted route proven, catalog only, Music/voice studios meanwhile'),
@@ -530,8 +530,8 @@ _ROWS_WAVE5 = [
     ('orchids_ai', 'Orchids AI', 'coding', 'catalog_only_no_api', '', 'AI app-builder surface, no public API verified; app-builder makers in-app, publishing approval-gated'),
     ('ai_text_summarize', 'AI Text Summarize', 'writing', 'catalog_only_no_api', '', 'generic capability, not a provider; summarize skills in Gody/writing makers over free lanes in-app'),
     ('ai_chatting', 'AI Chatting', 'llm_chat', 'catalog_only_no_api', '', 'generic capability, not a provider; Gody chat + brain runtime over wired free lanes in-app'),
-    ('wizgenerator', 'WizGenerator', 'utility_tool', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup, maker suite in-app meanwhile'),
-    ('cluely', 'Cluely', 'meeting', 'catalog_only_no_api', '', 'meeting-overlay assistant surface, no public API; consent-based transcription + meeting summaries in-app only, no covert recording or exam/interview cheating use'),
+    ('wizgenerator', 'WizGenerator', 'utility_tool', 'catalog_only_no_api', '', 'free generator library verified Dec 23 2026: every generator free, no signup, no public API; maker suite + Real Tools in-app'),
+    ('cluely', 'Cluely', 'meeting', 'catalog_only_no_api', '', 'verified Dec 23 2026: free Starter plan with limited responses/notes, Pro paid, screen-share hiding is a paid add-on we never offer; consent-based transcription + meeting summaries in-app only, no covert recording or exam/interview cheating use'),
     ('hunyuan_a13b', 'Hunyuan-A13B', 'model', 'model_catalog', '', 'Hunyuan model; served only if a wired free lane offers it, free lanes meanwhile'),
     ('gemma_3n', 'Gemma 3n', 'model', 'model_catalog', '', 'Google open-weights on-device model family; cloud-only rule stands, served only via a wired free lane that offers it'),
     ('doppl_google', 'Doppl (Google)', 'image', 'catalog_only_no_api', '', 'Google Labs virtual try-on surface, no public API; own-photo consent-only styling/avatar makers in-app'),
@@ -544,7 +544,7 @@ _ROWS_WAVE5 = [
     ('proactive_ai', 'Proactive AI', 'productivity', 'catalog_only_no_api', '', 'generic capability, not a provider; planning/reminder/agent skills in-app with approval gates, no autonomous consequential actions'),
     ('things_ai', 'Things AI', 'utility_tool', 'unverified_name', '', 'name as given Dec 23 2026; identify before any signup'),
     ('seedance_1_0', 'Seedance 1.0', 'video', 'model_catalog', '', 'ByteDance video model (Seedance 1.5 Pro cataloged wave 3); no free route proven, catalog only, video studio meanwhile'),
-    ('genspark_ai_browser', 'Genspark AI Browser', 'browser_agent', 'catalog_only_no_api', '', 'AI browser/agent surface, no public API claimed; AI internet search with citations + approval-gated browser planning in-app'),
+    ('genspark_ai_browser', 'Genspark AI Browser', 'browser_agent', 'catalog_only_no_api', '', 'verified Dec 23 2026: Free $0 with 100 credits/day up to a lifetime allowance, Plus paid, no public API claimed; AI internet search engine with citations in-app'),
     ('article_summarize_ai', 'Article Summarize AI', 'writing', 'catalog_only_no_api', '', 'generic capability, not a provider; article summary skills with source links in-app, respect publisher rights/paywalls'),
 ]
 
@@ -568,12 +568,47 @@ PAID_REMOVED_IDS = {
     "replika_pro", "adobe_acrobat_student", "grok_build",
 }
 
+# Dec 23, 2026 per-name lookup audit (James 8:08 AM: search every name,
+# put the real free tools in, skip/remove anything you have to pay for).
+# Each id below was looked up Dec 23, 2026; verdict in
+# docs/DEC23-PER-NAME-AUDIT-SEARCH-ENGINE-DELTA.md. Removed from every
+# user-facing surface; rows remain only as internal registry so chat()
+# refuses honestly. Reasons: paid API/plan only, gated/retired/offline,
+# non-commercial/research-only license, trial-credits-then-paid, or
+# name could not be identified as a real free tool after searching.
+AUDIT_REMOVED_IDS = {
+    # Wave 5 (Dec 23 list)
+    "seedream_4_0",        # ByteDance image API paid per image
+    "nano_banana_gemini",  # Gemini image API has no free tier (paid/image)
+    "genie_3_google",      # research preview; Project Genie needs AI Ultra
+    "opal_google",         # Google Labs Opal retired Nov 17, 2026
+    "orchids_ai",          # conflicting reports incl. sunset Jul 2026; no confirmed free plan
+    "seedance_1_0",        # ByteDance video API paid per token
+    "aristotle_x1_verify", # free only for verified US researchers (gated)
+    "fastvlm_apple",       # Apple ML Research license: non-commercial only
+    "thinksound",          # research/education only, no commercial use
+    "song_generation_tencent",  # Tencent SongGeneration non-commercial license
+    "memories_ai",         # pay-as-you-go API; 100 trial credits then recharge
+    "ai_agent_minimax",    # MiniMax agent route not free (paid API)
+    "minimax_m1",          # hosted API paid; 456B open weights, no free hosted route
+    "sparc3d",             # one-time starter credits then paid packs; repo has no checkpoints
+    "mirage_2",            # duplicate of Mirage (Dynamics Lab); demo offline Dec 2026
+    "mirage_dynamics_lab", # demo site offline, no weights/license/free route verified
+    "tar_bytedance",       # could not identify a real free tool by this name
+    "blackrock_ai_labs",   # internal lab name, no free tool found
+    "nerdytips", "huhu_ai", "yan_ai", "things_ai", "hatch_ai",  # unidentifiable/ambiguous after search
+    # Earlier waves, same standard applied for consistency
+    "genie_4", "project_genie",      # gated behind Google AI Ultra
+    "seedance_1_5_pro",              # paid token API
+    "seedream_4_5",                  # paid per-image API
+}
+
 def paid_removed_ids() -> set:
     rows = _ROWS + _ROWS_WAVE2 + _ROWS_WAVE3 + _ROWS_WAVE4 + _ROWS_WAVE5
     return {r[0] for r in rows if _is_paid_removed(r)}
 
 def _is_paid_removed(row) -> bool:
-    return row[3] == "paid_api_slot" or row[0] in PAID_REMOVED_IDS
+    return row[3] == "paid_api_slot" or row[0] in PAID_REMOVED_IDS or row[0] in AUDIT_REMOVED_IDS
 
 def entries():
     out = []

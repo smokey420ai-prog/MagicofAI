@@ -252,7 +252,7 @@ AGENT_PROFILES = {
 # routed tool set (74 adapters via brain runtime) + wiring audit,
 # within approval bounds — hard-bound work still queues.
 TOOL_SCOPES = ["free_tools (74 routed adapters via brain runtime)",
-               "tool_wiring audit", "provider_universe catalog (428)"]
+               "tool_wiring audit", "provider_universe catalog (401)"]
 for _profile in AGENT_PROFILES.values():
     for _scope in TOOL_SCOPES:
         if _scope not in _profile["tools"]:

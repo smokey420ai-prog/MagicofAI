@@ -79,7 +79,7 @@ def integrity_audit() -> dict:
     prices = sorted(p["price_cents"] for p in plans.PLANS.values()
                     if p.get("price_cents"))
     checks = [
-        {"name": "tool_catalog_428", "ok": wiring["catalog_total"] >= 428,
+        {"name": "tool_catalog_401", "ok": wiring["catalog_total"] >= 401,
          "detail": f"{wiring['catalog_total']} cataloged tools"},
         {"name": "routed_tools_wired_everywhere",
          "ok": wiring["ok"] and wiring["routed_tools"] >= 74 and all(

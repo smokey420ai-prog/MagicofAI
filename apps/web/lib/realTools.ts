@@ -140,3 +140,15 @@ export async function extractPdfText(buf: ArrayBuffer): Promise<string> {
   }
   return out.join(" ").replace(/\s+/g, " ").trim();
 }
+
+/* Styled-text / tattoo-lettering styles (Dec 23, 2026 audit: the real
+ * in-app function behind the Refont AI / Tat Ink catalog entries).
+ * System font stacks only — no font files copied or downloaded. */
+export const STYLED_TEXT_STYLES = [
+  { id: "script", label: "Elegant script", font: "italic 700 {px}px 'Segoe Script','Brush Script MT',cursive", effect: "glow" },
+  { id: "gothic", label: "Gothic tattoo", font: "700 {px}px 'Old English Text MT','UnifrakturMaguntia',serif", effect: "outline" },
+  { id: "serif", label: "Classic serif", font: "700 {px}px Georgia,'Times New Roman',serif", effect: "shadow" },
+  { id: "bold", label: "Bold poster", font: "900 {px}px 'Arial Black',Arial,sans-serif", effect: "gradient" },
+  { id: "mono", label: "Typewriter", font: "700 {px}px 'Courier New',monospace", effect: "plain" },
+  { id: "hand", label: "Handwritten", font: "600 {px}px 'Comic Sans MS','Segoe Print',cursive", effect: "shadow" },
+] as const;

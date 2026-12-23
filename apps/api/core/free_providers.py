@@ -273,7 +273,7 @@ def pixabay_search(query: str, max_results: int = 8) -> list[dict]:
         return []
     try:
         r = httpx.get("https://pixabay.com/api/",
-                      params={"key": key, "q": query, "per_page": max_results,
+                      params={"key": key, "q": query, "per_page": max(3, min(int(max_results), 200)),
                               "safesearch": "true"}, timeout=20)
         return [{"title": h.get("tags", ""), "url": h.get("webformatURL", ""),
                  "page": h.get("pageURL", ""), "source": "pixabay"}
@@ -457,9 +457,40 @@ def you_search(query: str, max_results: int = 5) -> list[dict]:
 youcom_search = you_search
 
 
+# ------------------------------------------------------------------ Brave
+def brave_configured() -> bool:
+    return bool(_key("BRAVE_SEARCH_API_KEY"))
+
+
+def brave_search(query: str, max_results: int = 5) -> list[dict]:
+    """Brave web search (one search verified Dec 21, 2026: 200, 3
+    results). WARNING: Brave has NO standalone free plan. Search is
+    $5 per 1,000 requests prepaid, each plan includes $5/month credit
+    (about 1,000 searches, resets monthly), and a card is required to
+    activate. Keep the prepaid amount at $0 so only the monthly credit
+    is ever used and nothing is charged; never top up. Fallback only,
+    behind the truly free/cheaper lanes."""
+    key = _key("BRAVE_SEARCH_API_KEY")
+    if not key:
+        raise RuntimeError("Brave not configured (BRAVE_SEARCH_API_KEY empty)")
+    try:
+        r = httpx.get("https://api.search.brave.com/res/v1/web/search",
+                      params={"q": query, "count": max(1, min(max_results, 5))},
+                      headers={"X-Subscription-Token": key,
+                               "Accept": "application/json"},
+                      timeout=20, follow_redirects=False)
+    except httpx.HTTPError as exc:
+        raise RuntimeError(f"Brave request failed: {exc}") from exc
+    if r.status_code != 200:
+        raise RuntimeError(f"Brave HTTP {r.status_code}: {r.text[:200]}")
+    rows = ((r.json().get("web") or {}).get("results")) or []
+    return _search_rows(rows, "brave", max_results)
+
+
 def verified_search_chain() -> list[tuple[str, object]]:
-    """Configured Dec 20 verified search fallbacks, cheapest first:
+    """Configured verified search fallbacks, cheapest first:
     TinyFish (free) -> Exa ($10/mo resets) -> Linkup ($20/mo credit)
+    -> Brave ($5/mo credit, card required, prepay must stay $0)
     -> You.com ($100/60d finite, preserved last). Diffbot is URL
     extract, not query search (see diffbot_extract)."""
     chain = []
@@ -469,6 +500,8 @@ def verified_search_chain() -> list[tuple[str, object]]:
         chain.append(("exa", exa_search))
     if linkup_configured():
         chain.append(("linkup", linkup_search))
+    if brave_configured():
+        chain.append(("brave", brave_search))
     if you_configured():
         chain.append(("you", you_search))
     return chain
@@ -695,3 +728,37 @@ ROUND2_SLOTS = {
     "soniox": ("SONIOX_API_KEY", soniox_configured),
     "gladia": ("GLADIA_API_KEY", gladia_configured),
 }
+
+
+def brave_mode_search(query: str, mode: str, max_results: int = 10) -> list[dict]:
+    """Brave news/images/videos (monthly credit only, prepay $0 —
+    see brave_search warning; never top up). Raises on failure."""
+    if mode not in ("news", "images", "videos"):
+        raise RuntimeError(f"Brave mode not supported: {mode}")
+    key = _key("BRAVE_SEARCH_API_KEY")
+    if not key:
+        raise RuntimeError("Brave not configured (BRAVE_SEARCH_API_KEY empty)")
+    try:
+        r = httpx.get(f"https://api.search.brave.com/res/v1/{mode}/search",
+                      params={"q": query, "count": max(1, min(max_results, 20))},
+                      headers={"X-Subscription-Token": key,
+                               "Accept": "application/json"},
+                      timeout=20, follow_redirects=False)
+    except httpx.HTTPError as exc:
+        raise RuntimeError(f"Brave {mode} request failed: {exc}") from exc
+    if r.status_code != 200:
+        raise RuntimeError(f"Brave {mode} HTTP {r.status_code}: {r.text[:200]}")
+    rows = r.json().get("results") or []
+    out = []
+    for item in rows[:max_results]:
+        if not isinstance(item, dict):
+            continue
+        props = item.get("properties") or {}
+        thumb = (item.get("thumbnail") or {}).get("src") or ""
+        url = item.get("url") or props.get("url") or ""
+        if not url:
+            continue
+        out.append({"title": item.get("title") or url, "url": url,
+                    "summary": str(item.get("description") or "")[:600],
+                    "thumbnail": thumb, "source": "brave"})
+    return out

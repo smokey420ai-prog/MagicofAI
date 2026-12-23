@@ -69,3 +69,36 @@ def serper_search(query: str, max_results: int = 5) -> list[dict]:
             "source": "serper",
         })
     return results
+
+
+def serper_mode_search(query: str, mode: str, max_results: int = 10) -> list[dict]:
+    """Serper news/images/videos (same free query credits). Raises on
+    failure; callers fall back honestly. Only modes Serper really
+    serves — no fake tabs."""
+    if mode not in ("news", "images", "videos"):
+        raise RuntimeError(f"Serper mode not supported: {mode}")
+    if not serper_configured():
+        raise RuntimeError("Serper is not configured (no SERPER_API_KEY)")
+    payload = json.dumps({"q": query.strip()[:500],
+                          "num": max(1, min(max_results, 20))}).encode("utf-8")
+    req = urllib.request.Request(
+        f"https://google.serper.dev/{mode}", data=payload,
+        headers={"X-API-KEY": settings.SERPER_API_KEY,
+                 "Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=SERPER_TIMEOUT_S) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"Serper {mode} failed: HTTP {exc.code}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"Serper {mode} failed: {exc}") from exc
+    out = []
+    for r in (data.get(mode) or [])[:max_results]:
+        url = r.get("link") or r.get("imageUrl") or ""
+        if not url:
+            continue
+        out.append({"title": r.get("title", "") or url, "url": url,
+                    "summary": (r.get("snippet") or r.get("source") or "")[:600],
+                    "thumbnail": r.get("thumbnailUrl") or r.get("imageUrl") or "",
+                    "source": "serper"})
+    return out

@@ -8,6 +8,7 @@
 
 import { useEffect, useState } from "react";
 import {
+  aiSearchModes,
   aiWebSearch,
   fullTextSearch,
   getRecommendations,
@@ -31,18 +32,31 @@ export default function SearchPage() {
   const [webQuery, setWebQuery] = useState("");
   const [web, setWeb] = useState<WebSearchResult | null>(null);
   const [webSearching, setWebSearching] = useState(false);
-  async function runWebSearch(e?: React.FormEvent) {
+  const [webMode, setWebMode] = useState("web");
+  const [webModes, setWebModes] = useState<string[]>(["web", "news"]);
+  const [webDegraded, setWebDegraded] = useState(false);
+  const [webHistory, setWebHistory] = useState<{ q: string }[]>([]);
+  async function runWebSearch(e?: React.FormEvent, modeOverride?: string) {
     e?.preventDefault();
     if (!webQuery.trim()) return;
+    const mode = modeOverride ?? webMode;
     setWebSearching(true); setError(null);
-    const r = await aiWebSearch(webQuery.trim());
+    const r = await aiWebSearch(webQuery.trim(), mode, webHistory);
     setWebSearching(false);
     if (!r.live || !r.data) { setError("AI internet search is not connected right now — you were not charged."); return; }
     setWeb(r.data);
+    if (r.data.available_modes?.length) setWebModes(r.data.available_modes);
+    setWebDegraded(Boolean(r.data.degraded));
+    setWebHistory((h) => [...h.slice(-4), { q: webQuery.trim() }]);
   }
   const [backendDown, setBackendDown] = useState(false);
 
   useEffect(() => {
+    aiSearchModes().then((r) => {
+      if (r.live && r.data) { setWebModes(r.data.modes); setWebDegraded(r.data.degraded); }
+    });
+    const deepQ = new URLSearchParams(window.location.search).get("q");
+    if (deepQ) setWebQuery(deepQ);
     searchCounts().then((r) => {
       if (r.live) setCounts(r.data);
       else setBackendDown(true);
@@ -88,17 +102,33 @@ export default function SearchPage() {
             {webSearching ? "Searching…" : "Search the web"}
           </button>
         </div>
-        <p className="text-xs text-slate-400">Powered by the brain research chain. 1 credit on success (owner free); no results = no charge.</p>
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Search mode">
+          {webModes.map((m) => (
+            <button key={m} type="button" role="tab" aria-selected={webMode === m}
+              onClick={() => { setWebMode(m); if (webQuery.trim()) void runWebSearch(undefined, m); }}
+              className={`badge ${webMode === m ? "badge-violet" : ""}`}>{m}</button>
+          ))}
+          {webHistory.length > 0 && (
+            <button type="button" className="badge" onClick={() => { setWebHistory([]); setWeb(null); }}>new topic</button>
+          )}
+        </div>
+        <p className="text-xs text-slate-400">Real search engine: every AI in Magic of AI searches through this same free multi-provider chain with cited sources. 1 credit on success (owner free); no results = no charge.{webHistory.length > 0 ? " Follow-ups keep the topic context." : ""}{webDegraded ? " Keyless mode right now (Wikipedia/DuckDuckGo/Hacker News) until the verified free search keys are pasted into Vercel." : ""}</p>
         {web && (
           <div className="space-y-3 text-sm">
             <p className="text-slate-300">{web.answer || web.note}</p>
             {web.findings.map((f, i) => (
               <p key={i} className="text-slate-300">{f.text} <a className="text-violet-300 underline" href={f.source} target="_blank" rel="noreferrer">{f.citation || "source"}</a></p>
             ))}
-            <div className="space-y-1">
+            <div className="space-y-3">
               {web.sources.map((src, i) => (
-                <p key={i}><a className="text-cyan-300 underline" href={src.url} target="_blank" rel="noreferrer">{src.title || src.url}</a>
-                <span className="text-xs text-slate-500"> · {src.provider || "web"}</span></p>
+                <div key={i} className="flex gap-3">
+                  {src.thumbnail ? <img src={src.thumbnail} alt="" className="h-16 w-24 shrink-0 rounded-lg object-cover" loading="lazy" /> : null}
+                  <div>
+                    <a className="text-cyan-300 underline" href={src.url} target="_blank" rel="noreferrer">{src.title || src.url}</a>
+                    <span className="text-xs text-slate-500"> · {src.provider || "web"}{src.read ? " · page read" : ""}</span>
+                    {(src.snippet || src.excerpt) && <p className="text-xs text-slate-400">{(src.excerpt || src.snippet || "").slice(0, 280)}</p>}
+                  </div>
+                </div>
               ))}
             </div>
             <p className="text-xs text-slate-500">{web.note} Confidence {web.confidence}/100 · credits charged {web.credits_charged}</p>

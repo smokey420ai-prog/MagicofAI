@@ -150,7 +150,7 @@ def chat(provider_id, model, prompt, max_tokens=512):
     if not e:
         from core import provider_universe as pu
         if provider_id in pu.paid_removed_ids():
-            return {"ok":False,"state":"paid_removed","detail":"Paid-only tool removed Dec 23 2026 per James; never routed.","free_equivalent":"Free in-app equivalent via makers/Gody/brain over wired free lanes"}
+            return {"ok":False,"state":"paid_removed","detail":"Paid-only / no-free-route tool removed Dec 23 2026 per James (per-name audit); never routed.","free_equivalent":"Free in-app equivalent via makers/Gody/brain over wired free lanes"}
         return {"ok":False,"state":"unknown_provider"}
     if e["free_kind"]=="retired": return {"ok":False,"state":"retired","detail":"Provider retired; do not paste a key or route traffic."}
     if e["free_kind"]=="paid_no_free": return {"ok":False,"state":"paid_no_free","detail":"No free route (verified Dec 20, 2026); slot only, never routed, do not paste/top up."}

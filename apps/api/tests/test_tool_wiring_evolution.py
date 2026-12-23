@@ -20,7 +20,7 @@ def register(email):
 def test_audit_all_tools_wired():
     from core import tool_wiring
     a = tool_wiring.audit()
-    assert a["ok"] and a["catalog_total"] == 428 and a["routed_tools"] == 74
+    assert a["ok"] and a["catalog_total"] == 401 and a["routed_tools"] == 74
     assert a["keyless_live"] == 65 and a["catalog_only_never_routed"] == 10  # rejected hidden Dec 23 2026
     for s in ("tools","brain","gody","workforce","makers","studios"):
         assert a["surface_coverage"][s] == 74, s

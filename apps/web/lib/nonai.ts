@@ -12,13 +12,14 @@ import { proxyUrl, type BackendResult } from "./backend";
 async function request<T>(
   method: string,
   path: string,
-  body?: unknown
+  body?: unknown,
+  timeoutMs = 8000
 ): Promise<BackendResult<T>> {
   // Browser -> same-origin proxy (forwards the httpOnly session);
   // direct browser->API calls carried no auth (Round 2 fix).
   const url = proxyUrl(path);
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       method,
@@ -318,9 +319,14 @@ export function toolReference() {
 export interface WebSearchResult {
   query: string; mode: string; confidence: number; answer: string;
   findings: { text: string; source: string; citation: string }[];
-  sources: { title?: string; url?: string; provider?: string; snippet?: string; content?: string }[];
+  sources: { title?: string; url?: string; provider?: string; snippet?: string; content?: string; thumbnail?: string; read?: boolean; excerpt?: string }[];
   credits_charged: number; note: string;
+  available_modes?: string[]; degraded?: boolean; engine_mode?: string;
 }
-export function aiWebSearch(q: string): Promise<BackendResult<WebSearchResult>> {
-  return post<WebSearchResult>("/search/web", { q });
+export function aiWebSearch(q: string, mode = "web", history: { q: string }[] = []): Promise<BackendResult<WebSearchResult>> {
+  return request<WebSearchResult>("POST", "/search/web", { q, mode, history }, 55000);
+}
+export interface SearchModes { modes: string[]; degraded: boolean; providers: { provider: string; state: string; modes: string[]; note: string }[] }
+export function aiSearchModes(): Promise<BackendResult<SearchModes>> {
+  return get<SearchModes>("/search/web/modes");
 }

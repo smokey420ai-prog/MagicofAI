@@ -24,7 +24,7 @@ def test_integrity_audit_counts_and_wiring():
     audit = owner_evolution.integrity_audit()
     assert audit["ok"], audit["checks"]
     counts = audit["counts"]
-    assert counts["tools_catalog"] >= 428
+    assert counts["tools_catalog"] >= 401
     assert counts["tools_routed"] >= 74
     assert counts["makers"] >= 154
     assert counts["brain_cores"] >= 65
@@ -40,7 +40,7 @@ def test_eval_suite_includes_integrity_gate():
     names = {c["name"]: c for c in result["checks"]}
     assert "system_integrity_audit" in names
     assert names["system_integrity_audit"]["ok"], names["system_integrity_audit"]
-    assert names["tool_wiring_428"]["ok"]
+    assert names["tool_wiring_401"]["ok"]
     assert names["makers_catalog_count"]["ok"]
 
 

@@ -336,7 +336,11 @@ def _search(db: Session, user: m.User, query: str) -> dict:
                     "result": r.value if ok else None,
                     "error": None if ok else (r.error or "unavailable")})
     ok_count = sum(1 for r in out if r["ok"])
+    from . import search_engine
     return {"capability": "search", "via": "brain", "query": query,
+            "search_engine": {"modes": search_engine.available_modes(),
+                              "degraded": search_engine.degraded(),
+                              "providers": search_engine.provider_status()},
             "parallel": True, "results": out, "ok_count": ok_count,
             "credits_charged": credits.spend(db, user, "search")
             if ok_count else 0}

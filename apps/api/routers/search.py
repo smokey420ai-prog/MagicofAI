@@ -92,24 +92,35 @@ def recommendations(
 from pydantic import BaseModel as _BM
 class WebSearchIn(_BM):
     q: str
+    mode: str = "web"  # web | news | images | videos (only real modes ship)
+    history: list[dict] = []  # follow-up context [{q: previous question}]
+
+@router.get("/web/modes")
+def web_search_modes(user: m.User = Depends(get_current_user)):
+    """Search-engine modes + provider status (presence only, never
+    key values). Images/videos appear only when a configured free
+    provider really serves them — no fake tabs."""
+    from core import search_engine
+    return {"modes": search_engine.available_modes(),
+            "degraded": search_engine.degraded(),
+            "providers": search_engine.provider_status()}
+
 @router.post("/web")
 def web_search(payload: WebSearchIn, user: m.User = Depends(get_current_user),
                db: Session = Depends(get_db)):
-    """AI internet search bar (Dec 22, 2026): search anything on the
-    internet through the brain research chain (keyed search lanes,
-    keyless Wikipedia/DuckDuckGo fallback), cited sources + original
-    synthesis. Costs credits on success only; owner free."""
+    """Magic of AI search engine (Dec 22, 2026; upgraded Dec 23):
+    search anything on the internet through one service every AI
+    surface shares — multi-provider free fan-out, dedupe/rank,
+    top-page reading, cited synthesis, news/images/videos when a
+    configured free provider serves them, follow-up context.
+    Credits on real success only; owner free; locked blocked by
+    credits.precheck."""
     q = payload.q.strip()
     if not q or len(q) > 500:
         raise HTTPException(status_code=422, detail="Enter a search up to 500 characters.")
-    from core import brain_research, credits
+    from core import credits, search_engine
     credits.precheck(db, user, "search")
-    brief = brain_research.research_brief(db, user, q)
-    sources = [s for s in brief.get("sources", []) if s.get("url")]
-    charged = credits.spend(db, user, "search") if sources else 0
-    return {"query": q, "mode": brief.get("mode"), "confidence": brief.get("confidence"),
-            "answer": brief.get("distillation", {}).get("synthesis") or "",
-            "findings": brief.get("findings", []), "sources": sources[:10],
-            "credits_charged": charged,
-            "note": ("Live web results with citations." if sources else
-                     "No live source returned — not charged. Try again or reword.")}
+    result = search_engine.search(db, user, q, mode=payload.mode,
+                                  history=payload.history[:5])
+    charged = credits.spend(db, user, "search") if result["sources"] else 0
+    return {**result, "credits_charged": charged}

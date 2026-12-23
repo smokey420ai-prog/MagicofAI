@@ -162,6 +162,28 @@ export default function HomePage() {
           </button>
         </form>
 
+        {/* Real internet search engine (Dec 23, 2026) — same free
+            multi-provider chain every AI in the app searches through */}
+        <form
+          className="relative mt-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const q = prompt.trim();
+            window.location.href = q ? `/search?q=${encodeURIComponent(q)}` : "/search";
+          }}
+        >
+          <input
+            className="prompt-bar pr-32"
+            placeholder="🌐 Search anything on the internet…"
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            aria-label="Search anything on the internet"
+          />
+          <button type="submit" className="btn-primary absolute right-2.5 top-1/2 -translate-y-1/2" aria-label="Search the internet">
+            Search web
+          </button>
+        </form>
+
         <div className="mt-3 flex flex-wrap gap-2">
           <Link href="/command-center" className="btn-ghost btn-sm min-h-[48px]">
             🧭 Open Command Center

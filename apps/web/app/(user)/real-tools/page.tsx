@@ -9,7 +9,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { summarizeText, makeSubtitles, grammarCheck, optimizePrompt,
-  makeFlashcards, makeIcs, makeStoryboard, textStats, extractPdfText } from "../../../lib/realTools";
+  makeFlashcards, makeIcs, makeStoryboard, textStats, extractPdfText, STYLED_TEXT_STYLES } from "../../../lib/realTools";
 
 const TOOLS = [
   ["summarize", "📝 Text & Article Summarizer", "Extractive summary — picks the key sentences from your text. For AI-written summaries use Gody."],
@@ -22,6 +22,7 @@ const TOOLS = [
   ["storyboard", "🎥 Video Generator Storyboard", "Idea + length → shot list with prompt seeds for Video Studio and image makers."],
   ["briefs", "🎵 Song & Tattoo Brief Builder", "Structured briefs to paste into Music Studio or image makers. Design ideas only."],
   ["reader", "📄 PDF & Text Reader", "Reads your PDF/text file in-browser: stats + summary. Scanned PDFs may extract little — labeled honestly."],
+  ["styled", "🔤 Styled Text & Tattoo Lettering", "Your words in script/gothic/poster styles → transparent PNG. System fonts only; design ideas only, talk to a licensed artist before anything permanent."],
 ] as const;
 
 function download(name: string, content: string | Blob, type = "text/plain") {
@@ -73,6 +74,28 @@ export default function RealToolsPage() {
     setOut("Transparent PNG downloaded. If edges look rough, adjust tolerance and run again — plain backgrounds work best.");
   }
 
+  const [styleId, setStyleId] = useState<string>("script");
+  function renderStyled() {
+    const text = (input.trim() || "Magic of AI").slice(0, 80);
+    const style = STYLED_TEXT_STYLES.find(x => x.id === styleId) ?? STYLED_TEXT_STYLES[0];
+    const px = 120;
+    const meas = document.createElement("canvas").getContext("2d"); if (!meas) return;
+    meas.font = style.font.replace("{px}", String(px));
+    const w = Math.ceil(meas.measureText(text).width) + 80;
+    const c = document.createElement("canvas"); c.width = w; c.height = px + 90;
+    const ctx = c.getContext("2d"); if (!ctx) return;
+    ctx.font = style.font.replace("{px}", String(px));
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const x = w / 2, y = c.height / 2;
+    if (style.effect === "glow") { ctx.shadowColor = "#a855f7"; ctx.shadowBlur = 28; ctx.fillStyle = "#f5f3ff"; ctx.fillText(text, x, y); ctx.fillText(text, x, y); }
+    else if (style.effect === "outline") { ctx.lineWidth = 3; ctx.strokeStyle = "#111827"; ctx.strokeText(text, x, y); ctx.fillStyle = "#f9fafb"; ctx.fillText(text, x, y); }
+    else if (style.effect === "gradient") { const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#22d3ee"); g.addColorStop(0.5, "#a855f7"); g.addColorStop(1, "#f472b6"); ctx.fillStyle = g; ctx.fillText(text, x, y); }
+    else if (style.effect === "shadow") { ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 5; ctx.fillStyle = "#ffffff"; ctx.fillText(text, x, y); }
+    else { ctx.fillStyle = "#ffffff"; ctx.fillText(text, x, y); }
+    c.toBlob(b => { if (b) download("magic-of-ai-styled-text.png", b); }, "image/png");
+    setOut(`Styled PNG downloaded (${style.label}). White/gradient lettering on transparent background — place it over dark art, or ask image makers to build a full design around it.`);
+  }
+
   async function readFile(f: File) {
     if (/\.pdf$/i.test(f.name)) {
       const text = await extractPdfText(await f.arrayBuffer());
@@ -118,6 +141,19 @@ export default function RealToolsPage() {
             <input type="range" min={5} max={120} value={tol} onChange={e => setTol(Number(e.target.value))} className="w-full" /></label>
           <button onClick={removeBg} disabled={!bgUrl} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white disabled:opacity-40">
             Remove background &amp; download PNG</button>
+        </div>
+      ) : tool === "styled" ? (
+        <div className="mt-4 space-y-3">
+          <input value={input} onChange={e => setInput(e.target.value)} maxLength={80}
+            className="w-full rounded-lg border bg-transparent p-3" placeholder="Your words (name, quote, tattoo idea)…" aria-label="Styled text" />
+          <div className="flex flex-wrap gap-2">
+            {STYLED_TEXT_STYLES.map(st => (
+              <button key={st.id} onClick={() => setStyleId(st.id)}
+                className={`rounded-full border px-3 py-1.5 text-sm ${styleId === st.id ? "bg-violet-600 text-white" : "opacity-80"}`}>{st.label}</button>
+            ))}
+          </div>
+          <button onClick={renderStyled} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white">
+            Render &amp; download PNG</button>
         </div>
       ) : tool === "reader" ? (
         <div className="mt-4 space-y-3">
