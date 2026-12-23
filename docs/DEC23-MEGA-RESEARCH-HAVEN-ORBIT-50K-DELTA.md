@@ -432,3 +432,15 @@ deploys via GitHub push-files to smokey420ai-prog/MagicofAI main.
   seasonal rotation roadmap, digital rewards only, owner free +
   owner-panel control. UI ThreeStarsClient on /starquest +
   /scene-worlds; GET /tools/three-stars/status ledger-verified.
+- Scope lock (5:26 PM EST): initial universe goal 150,000 planets
+  (50k apps/tools + 50k movie worlds + 50k game planets); current
+  catalog 150,153 meets goal; architecture extensible, future
+  planets only on James direction. Progress format per class.
+- Avatar & Companion Creator `/avatar-creator` (5:27 PM EST): look
+  like whatever you want — 12 avatar forms + 12 companion forms,
+  bodies/hair/outfits/accessories/effects/emotes/voices/
+  personalities/colors = billions of combinations (computed in UI),
+  layered SVG live preview (ears/horns/wings/halo/crown/hat/robot),
+  presets, randomize, undo, save 24 looks, export card, marketplace
+  90/10 note, trademark name moderation, family-safe, owner all
+  free. Original designs only, no film/game character copies.

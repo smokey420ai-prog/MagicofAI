@@ -83,6 +83,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/starquest", label: "Starquest Nexus", icon: "🌌" },
       { href: "/movie-planets", label: "Movie-Scene Planets", icon: "🎬" },
       { href: "/scene-worlds", label: "100K Scene Worlds", icon: "🌌" },
+      { href: "/avatar-creator", label: "Avatar Creator", icon: "🧑‍🚀" },
       { href: "/videos", label: "Starframe Cinema", icon: "🎬", creatorOnly: true },
       { href: "/music", label: "Nebula Songforge", icon: "🎵" },
       { href: "/voice", label: "Starvoice Studio", icon: "🎙️" },
