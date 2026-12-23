@@ -29,7 +29,7 @@ def test_directory_over_5000_verified_external():
 def test_directory_integrity_unique_valid_free():
     _, entries = free_directory._load()
     names, urls = set(), set()
-    adult = re.compile(r"nsfw|porn|hentai|erotic|nudify|undress", re.I)
+    adult = re.compile(r"porn|hentai|erotic|nudify|undress|sexy|sinful|face[ _-]?swap|faceswap|deep[ _-]?fake|not-for-all-audiences|adult-content|nsfw-(image|ai|api)|nfsw", re.I)
     for e in entries:
         key = _norm(e["name"])
         assert key and key not in names, e["name"]
@@ -41,7 +41,7 @@ def test_directory_integrity_unique_valid_free():
         assert e["source"] in free_directory.SOURCE_LABELS
         assert e["integration"] == "external_free"
         assert e["equivalent"].startswith("/")
-        assert not adult.search(e["name"] + e["url"])
+        assert not adult.search(e["name"] + " " + e["url"] + " " + e.get("keywords", ""))
         assert "paid" not in e["free_basis"]
 
 

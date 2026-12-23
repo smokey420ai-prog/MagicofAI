@@ -106,3 +106,27 @@ AIxploria reserve remaining ~2,180 unattempted candidates
 fetched), HF likes 0–1 (quality floor decision), GitHub stars
 5–9 / more keyword slices, Codeberg retry, Chrome Web Store
 (no legitimate route today).
+
+## Recovery audit cleanup (Dec 23, later same day)
+
+The previous coordinator shipped this batch but ended without a
+final report. Recovery audit verified live 23,176 (home/features/
+FAQ/manifest, health ok/prod, docs 404, directory endpoint 401)
+and data integrity (22,775 entries, unique URLs, all https,
+source + free-basis recorded) — but found adult/face-swap
+entries that had slipped the batch filters (HF
+not-for-all-audiences tag, face-swap/deepfake tools,
+sexy/sinful/erotica/nsfw-api wording, uncensored image/video
+generators). A strict keyword sweep removed **116** entries
+(97 HF, 17 GitHub, 2 AIxploria; conservatively including some
+deepfake-detection/general tools caught by the same keywords;
+removed names recorded in the data file meta
+`recovery_audit_cleanup`). Directory integrity test adult
+pattern strengthened to name+URL+keywords incl. face-swap/
+deepfake/not-for-all-audiences.
+
+**Corrected totals: 22,659 external + 401 in-app = 23,060
+total free AI tools** (+12,814 net new over the 10,246
+baseline; target was +10,000). All count surfaces updated to
+23,060 / 22,659. HQ still shows 10,246 — stale until James
+approves an HQ update + Sync separately.

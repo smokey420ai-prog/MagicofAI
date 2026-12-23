@@ -22,7 +22,7 @@ const FEATURES = [
   { icon: "🌌", title: "Social feed", text: "Publish, like, comment and discover what the galaxy of creators is making right now." },
   { icon: "💳", title: "Five simple plans", text: "7-day free trial with 15,000 credits, then Starter $5, Creator $10, Pro $20, Studio $50 or Universe $70/month (Universe = everything included) — each with monthly free credits. All sales final, no refunds." },
   { icon: "🕸️", title: "AI Network", text: "Connected AIs, smart routing and agent collaboration — plus your own personal agents from 18 templates." },
-  { icon: "🌐", title: `${TOTAL_FREE_TOOLS_LABEL} free AI tools + AI internet search`, text: "Search anything on the internet with cited sources, browse 22,775 verified external free AI tools (launch free, no credits) plus 401 in-app cataloged tools wired into the brain — honest labels, free equivalents in-app." },
+  { icon: "🌐", title: `${TOTAL_FREE_TOOLS_LABEL} free AI tools + AI internet search`, text: "Search anything on the internet with cited sources, browse 22,659 verified external free AI tools (launch free, no credits) plus 401 in-app cataloged tools wired into the brain — honest labels, free equivalents in-app." },
   { icon: "🎆", title: "New Year makers", text: "Goodbye 2026 and Welcome 2027 greeting cards and transition clips with downloads — in the makers, ready for the countdown." },
   { icon: "🐉", title: "20 backgrounds + 16 theme packs", text: "Dragon Sky, Wizard Orb, Eclipse Gold, Candy Cosmos and more galaxy backgrounds and matching theme packs — plus AI-generate your own background." },
   { icon: "🛡️", title: "Consent-gated AI", text: "Voice cloning and publishing run through consent checks and audit trails by design." },
