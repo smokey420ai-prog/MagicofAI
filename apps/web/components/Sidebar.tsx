@@ -83,6 +83,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/starquest", label: "Starquest Nexus", icon: "🌌" },
       { href: "/movie-planets", label: "Movie-Scene Planets", icon: "🎬" },
       { href: "/scene-worlds", label: "100K Scene Worlds", icon: "🌌" },
+      { href: "/tv-worlds", label: "TV Worlds + Mixed Universe", icon: "📺" },
       { href: "/avatar-creator", label: "Avatar Creator", icon: "🧑‍🚀" },
       { href: "/magic-royale", label: "Magic Royale AI", icon: "👑" },
       { href: "/magic-pot-world", label: "Magic Pot World", icon: "🪄" },
