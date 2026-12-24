@@ -48,6 +48,13 @@ const HOME_ROOMS = ["sunroom full of singing plants","tiny library with a readin
 const HOME_DECOR = ["walls of citizen portraits painted by neighbors","shelf of quest trophies and festival ribbons","quilt made from every district's cloth","glowing star-map ceiling that tracks real constellations","door painted a new color every season","shrine of thank-you notes from helped citizens","aquarium of tiny nebula jellyfish","clock that chimes in harmonies"];
 const REL_ROLES = ["best friend","friendly rival","mentor","apprentice","cousin","guildmate","neighbor and supper host","childhood friend","co-parent of a dragonling","grandparent storyteller","sibling","partner"];
 const EMOTES = ["star-spin greeting","double thumbs-up with sparkle trail","happy hop","dramatic bow","companion high-five","lantern-wave","victory shimmy","thoughtful chin-stroke","sleepy yawn with moon puff","cheer with confetti stars"];
+const WARDROBE_CONTEXTS = ["workday layers with tool loops","festival best with district colors","rain-ready cloak and bright boots","quiet-library soft knits","dock-day utility vest","celebration outfit saved for milestones","garden clothes with seed pockets","night-market glow-trim set"];
+const RITUALS = ["waters the singing plants and hums the district greeting","checks the quest board before breakfast","leaves a lantern snack for early travelers","walks the companion grove loop","writes one kind note for a neighbor","polishes a keepsake and plans the day aloud"];
+const KEEPSAKES = ["a ticket stub from their first festival","a mentor's measuring ribbon","a postcard never sent, kept for luck","a repaired toy from childhood","a seed from a neighboring planet","a group portrait with one face always laughing"];
+const DREAMS = ["open a tiny school for first-time creators","map every quiet corner in the district","build a companion-friendly sky garden","publish a one-of-one story collection","host a festival where every citizen performs","restore the oldest landmark lantern"];
+const FEARS = ["letting a friend down during festival week","forgetting the words to the greeting song","a storm closing the docks","being too shy to share a first attempt","losing the family recipe scroll"];
+const VALUES = ["first attempts deserve applause","tools stay open to everyone","kindness is a craft","leave every district brighter","credit every creator by name","rest is part of the quest"];
+const QUEST_HOOKS = ["a missing festival key turned up in the wrong district","the market bell rings at the wrong hour","a companion keeps delivering notes to the wrong door","the landmark lanterns spell a new word","a visiting merchant needs a local guide before dusk","the archive shelf rearranged itself overnight"];
 const DIALOGUE_TOPICS = ["the planet's festival and how to join","their mini-quest and what it means to them","the best food stall in their district","a rumor about a neighboring mixed planet","how the planet's core app/tool changed their work","their family's story","a secret photo spot only locals know","what they dream of building next","the villain arc and who they root for","teaching you one local skill"];
 
 export interface CitizenDeepDetail {
@@ -61,6 +68,11 @@ export interface CitizenDeepDetail {
   inventory: string[]; pet: string;
   emotes: string[]; dialogueTopics: string[];
   reputation: { localStanding: string; knownFor: string };
+  wardrobe: { context: string; outfit: string }[];
+  homeLife: { morningRitual: string; eveningRitual: string; guestWelcome: string; keepsake: string };
+  innerLife: { dream: string; fear: string; value: string; currentGoal: string; secretKindness: string };
+  skillJourney: { learningNow: string; mentor: string; milestone: string; practiceDrill: string };
+  questChapter: { title: string; hook: string; nextStep: string; diplomacyPath: string; reward: string };
 }
 
 const RANKS = ["Apprentice","Journeyman","Skilled","Expert","Master","Grandmaster","Living Legend"];
@@ -114,6 +126,29 @@ export function citizenDeepDetail(planet: string, index: number, districts: stri
       localStanding: pick(r, ["beloved neighbor","rising local hero","quietly essential","festival favorite","trusted mediator","legendary host"]),
       knownFor: pick(r, ["never letting a traveler eat alone","fixing anything with string and kindness","the best festival lanterns on the street","remembering every citizen's birthday","winning the kindness tournament twice","mapping the quiet corners for new arrivals"]),
     },
+    wardrobe: pickDistinct(r, WARDROBE_CONTEXTS, 3).map((context) => ({ context, outfit: pick(r, OUTFITS) })),
+    homeLife: {
+      morningRitual: pick(r, RITUALS), eveningRitual: pick(r, RITUALS),
+      guestWelcome: pick(r, ["shoes by the door, kettle on, map unrolled","a district song and a seat by the window","companion introductions first, questions second","a snack, a story, then the tour"]),
+      keepsake: pick(r, KEEPSAKES),
+    },
+    innerLife: {
+      dream: pick(r, DREAMS), fear: pick(r, FEARS), value: pick(r, VALUES),
+      currentGoal: pick(r, ["finish a first publishable creation","earn the next profession rank","reconcile two feuding neighbors","teach ten newcomers one local skill","save stars for a ship-room upgrade"]),
+      secretKindness: pick(r, [" anonymously repairs the plaza bench".trim(),"leaves glow-fruit at the clinic door","sweeps the portal steps before dawn","writes encouragement notes for first-time creators"]),
+    },
+    skillJourney: {
+      learningNow: pick(r, PROF_SKILLS), mentor: relName(),
+      milestone: pick(r, ["teach it back to a citizen","publish a small one-of-one result","complete a citizen-teacher learn quest","showcase at the district festival"]),
+      practiceDrill: pick(r, ["15-minute first-attempt sprint","copy a local master, then remix it original","make three tiny versions and keep the bravest","ask two citizens for one kind critique each"]),
+    },
+    questChapter: {
+      title: `Chapter: ${pick(r, ["The Lantern That Wandered","A Favor Before Festival","The Wrong Door Delivery","Echoes in the Archive","The Merchant's Last Map","Songs for the Quiet Corner"])}`,
+      hook: pick(r, QUEST_HOOKS),
+      nextStep: pick(r, ["ask three citizens what changed at dawn","follow the companion pawprints between districts","use the planet core to make a clue board","trade a story at the market for the missing detail"]),
+      diplomacyPath: pick(r, ["listen first, then offer a shared festival shift","invite both sides to supper and map the misunderstanding","let the rival take the bow if the district wins","return the keepsake before asking any questions"]),
+      reward: pick(r, ["friendship + journal chapter + district reputation","stars + a collectible postcard","a teachable skill lesson + companion treat","a photo spot unlock + festival ribbon"]),
+    },
   };
 }
 
@@ -138,6 +173,11 @@ const COLLECTIBLES = ["district postcards","festival ribbons","citizen portrait 
 const PHOTO_SPOTS = ["aurora balcony at dusk","floating market bridge at golden hour","lantern lane during festival rain","observatory hill comet view","companion grove firefly hour","portal plaza arrival arch"];
 const TRANSPORT = ["brass tram loop","hover gondolas","companion-drawn carts","portal hop pads","sky-boat docks","walking lantern lanes"];
 
+const SKIES = ["aurora ribbons over a violet dusk","twin moons and slow comet traffic","golden cloud-sea with floating lanterns","nebula dawn that shifts teal to rose","star-rain sparkle after every shower"];
+const SOUNDSCAPES = ["market chatter under distant festival drums","tram bells, companion calls, library hush","dock horns harmonizing with street musicians","rain on crystal roofs and bakery laughter","wind chimes tuned to the district greeting"];
+const SCENTS = ["glow-fruit, cedar workshops, warm rain","sea salt, spiced tea, old paper","night blossoms and comet dust","fresh bread and lantern oil"];
+const STEWARDSHIP = ["citizens rotate grove-care shifts; visitors can join a cleanup mini-quest","creature crossings slow trams at dusk; companions lead the parade","festival lights dim for moth migration week","market stalls compost glow-fruit rinds into garden soil"];
+const ETIQUETTE = ["greet companions by name when introduced","ask before photographing a citizen's home","first attempts get applause, never mockery","leave quest-board notes signed and kind","tools and cores stay open — never gate help behind a quest"];
 export interface PlanetDeepDetail {
   districtsDetail: { name: string; knownFor: string; landmark: string }[];
   landmarks: string[]; biomes: string[]; creatures: string[]; flora: string[];
@@ -147,6 +187,14 @@ export interface PlanetDeepDetail {
   festivalCalendar: { season: string; event: string }[];
   collectibles: string[]; photoSpots: string[]; transport: string[];
   arrival: string;
+  sensory: { sky: string; soundscape: string; scent: string; groundFeel: string };
+  ecologyWeb: { stewardship: string; migration: string; conservationQuest: string };
+  districtRoutes: { from: string; to: string; via: string; minutes: number; highlight: string }[];
+  dailyRhythm: { phase: string; scene: string }[];
+  etiquette: string[];
+  economyDetail: { exports: string; imports: string; jobsInDemand: string; marketDay: string };
+  storyHooks: { title: string; objective: string; antagonist: string; diplomacy: string; miniGame: string }[];
+  accessibility: { stepFree: string; quietZones: string; captions: string; restStops: string };
 }
 
 export function planetDeepDetail(name: string, districts: string[], genre = ""): PlanetDeepDetail {
@@ -188,6 +236,40 @@ export function planetDeepDetail(name: string, districts: string[], genre = ""):
       "Companions crowd the dock railing to see the new explorer; the quest board keeper pins your name.",
       "Starlight drizzle, warm bakery air, and a citizen offering a map of the quiet corners — welcome home, traveler.",
     ]),
+    sensory: { sky: pick(r, SKIES), soundscape: pick(r, SOUNDSCAPES), scent: pick(r, SCENTS),
+      groundFeel: pick(r, ["springy moss lanes between crystal setts","warm boardwalks over slow starlight canals","soft festival turf and smooth tram stone","cool pearl-sand paths shaded by singing pines"]) },
+    ecologyWeb: { stewardship: pick(r, STEWARDSHIP),
+      migration: pick(r, ["lantern moths cross the market at dusk","cloud sheep drift between floating gardens","moon foxes den near the quiet corner in bloom season","nebula jellyfish rise in the harbor at night"]),
+      conservationQuest: pick(r, ["restore three lantern blossom beds with citizen gardeners","guide companion crossings during tram rush","clean star-rain debris from the photo balcony","plant glow-fruit vines along the school lane"]) },
+    districtRoutes: ds.slice(0, 4).map((d, i) => ({ from: d, to: ds[(i + 1) % ds.length],
+      via: pick(r, TRANSPORT), minutes: 4 + Math.floor(r() * 18),
+      highlight: pick(r, ["passes the kindness bell","best aurora view on the planet","citizen storytellers ride this leg","companion rest stop halfway","market snack stalls along the way"]) })),
+    dailyRhythm: [
+      { phase: "Dawn", scene: pick(r, ["bakers, dock crews and garden citizens open the planet","quest board refreshes; merchants chalk the day's stories"]) },
+      { phase: "Midday", scene: pick(r, ["core studios and workshops hum; citizen teachers hold skill circles","market peak — trades, tastings and friendly rival build-offs"]) },
+      { phase: "Dusk", scene: pick(r, ["lanterns light district by district; companions parade home","festival rehearsals and supper invitations everywhere"]) },
+      { phase: "Night", scene: pick(r, ["story circles, stargazing balconies, quiet-zone lanterns dim","night market whispers and chapter-two quest hooks appear"]) },
+    ],
+    etiquette: pickDistinct(r, ETIQUETTE, 3),
+    economyDetail: {
+      exports: pick(r, ["one-of-one creations and festival recipes","citizen-taught skill lessons and maps","companion-care supplies and lantern craft","stories, songs and scene packages"]),
+      imports: pick(r, ["ship parts and rare pigments","neighboring-planet seeds and spices","archive paper and instrument strings","trainee creators and visiting performers"]),
+      jobsInDemand: pick(r, ["citizen teachers, dock guides, festival hosts","repair crafters, companion carers, map-makers","captioners, archivists, mini-game referees"]),
+      marketDay: pick(r, ["every third dawn, plaza-wide","dusk before each festival","whenever the comet ferry docks","rest-day morning, story-trade first"]),
+    },
+    storyHooks: pickDistinct(r, ["The Bell at the Wrong Hour","A Map With One Street Missing","The Rival's Kindest Trick","Lanterns Over the Quiet Corner","The Merchant Who Forgot the Price","Archive of Unfinished Songs"], 3).map((title) => ({
+      title,
+      objective: pick(r, ["rescue","mystery","crafting","diplomacy","exploration","defense","teaching","festival prep"]),
+      antagonist: pick(r, ["trickster","corrupted guardian","rival champion","shadow echo","greedy merchant","misunderstood creature"]),
+      diplomacy: pick(r, ["supper-table mediation","trade a story for the truth","help the antagonist finish their own quest","public kindness tournament instead of a duel"]),
+      miniGame: pick(r, ["hidden star hunt","rhythm ring","puzzle lock pattern","cargo sort","story choice","companion care","planet trivia"]),
+    })),
+    accessibility: {
+      stepFree: pick(r, ["portal plaza, market and core studio step-free; tram lifts at every district","hover gondolas and ramped lantern lanes across all districts"]),
+      quietZones: pick(r, ["library steps and companion grove keep low-sound hours","quiet corner map available free at arrival"]),
+      captions: "quest dialogue, announcements and cutscenes captioned; citizen speech has text fallback",
+      restStops: pick(r, ["shaded benches with water at every route midpoint","companion rest nooks beside each landmark"]),
+    },
   };
 }
 
@@ -207,6 +289,14 @@ const EXTRA_APP: ExtraFeature[] = [
   { name: "Voice Performance Booth", blurb: "Direct citizen voices, narration and character lines.", href: "/voice", kind: "app", creditNote: "Voice actions cost credits on success" },
   { name: "Story & Novel Desk", blurb: "Chapters, lore books and episode scripts from this planet.", href: "/stories", kind: "app", creditNote: "Writing actions cost credits on success" },
   { name: "Games Arcade Port", blurb: "More playable games and variants orbiting this world.", href: "/games", kind: "app", creditNote: "Play actions cost credits on success" },
+  { name: "Nebula Canvas Image Studio", blurb: "Generate and edit original art in this planet's palette — CPU tools plus free provider lanes.", href: "/images", kind: "app", creditNote: "Image actions cost credits on success" },
+  { name: "Starframe Cinema", blurb: "Trailers, episodes and animated scenes from this world's cast and districts.", href: "/videos", kind: "app", creditNote: "Video actions cost credits on success" },
+  { name: "Nebula Songforge", blurb: "Theme songs and festival tracks for this planet, lyrics separate from style.", href: "/music", kind: "app", creditNote: "Music actions cost credits on success" },
+  { name: "Lunachapter Audiobooks", blurb: "Narrated chapter tales with this planet's citizens as the cast.", href: "/audiobooks", kind: "app", creditNote: "Audiobook actions cost credits on success" },
+  { name: "Avatar & Companion Forge", blurb: "Design your explorer and companion to match this world's style families.", href: "/avatar-creator", kind: "app", creditNote: "Creation costs credits on success" },
+  { name: "Ship AI Crew Bay", blurb: "Robot crew and hologram assistant stations for journeys from this planet.", href: "/ship-ai", kind: "app", creditNote: "Agent creation/tasks cost credits on success" },
+  { name: "Oracle Lantern Search", blurb: "Search the internet and all 200,153 base planets from the search planet.", href: "/search-planet", kind: "app", creditNote: "Search costs credits on real sources" },
+  { name: "Starwire Prime Broadcast", blurb: "Publish reports and one-of-one creations to the biggest planet's screens.", href: "/starwire", kind: "app", creditNote: "Publishing costs credits on success" },
   { name: "Marketplace Stall", blurb: "Publish one-of-one creations from this planet; findable on Starwire Prime.", href: "/marketplace", kind: "app", creditNote: "Listing costs credits on success" },
 ];
 const EXTRA_TOOL: ExtraFeature[] = [
@@ -217,12 +307,17 @@ const EXTRA_TOOL: ExtraFeature[] = [
   { name: "Rewards & Stars Ledger", blurb: "Quest stars, achievements and reputation from this world.", href: "/rewards", kind: "tool", creditNote: "Viewing free; claim actions cost credits" },
   { name: "Discover Radar", blurb: "Mixed-planet discovery tuned to this world's skills and theme.", href: "/discover", kind: "tool", creditNote: "Discovery actions cost credits on success" },
   { name: "Business & Creator Desk", blurb: "Creator sales, commission and publishing health for your work.", href: "/business", kind: "tool", creditNote: "Desk actions cost credits on success" },
+  { name: "Galaxy Workbench", blurb: "Writing, decks, charts, study cards and code — one bench for planet projects.", href: "/workbench", kind: "tool", creditNote: "Generations cost credits on success" },
+  { name: "Wonder Tools Bench", blurb: "Calculators, converters and everyday real tools, CPU-powered.", href: "/real-tools", kind: "tool", creditNote: "Tool runs cost credits on success" },
+  { name: "Media Editor Starcut", blurb: "Trim, caption and polish clips and images from this planet on CPU.", href: "/media-editor", kind: "tool", creditNote: "Edit renders cost credits on success" },
+  { name: "Dreamweave Create Router", blurb: "Describe a dream; chain studios, tools, citizens and quests to build it.", href: "/create", kind: "tool", creditNote: "Chain actions cost credits on success" },
+  { name: "Home Galaxy Builder", blurb: "Your invite-only galaxy: 15 capacity, host 3, each friend 2.", href: "/my-galaxy", kind: "tool", creditNote: "Planet creation costs credits on success" },
   { name: "Rig & Avatar Lab", blurb: "Pose, rig and animate avatars for scenes on this planet.", href: "/rig-builder", kind: "tool", creditNote: "Lab actions cost credits on success" },
 ];
 
 export function extraFeatures(name: string, cls: PlanetClass): ExtraFeature[] {
   const r = rng(`${name}|extra-features|${cls}`);
-  return [...pickDistinct(r, EXTRA_APP, 3), ...pickDistinct(r, EXTRA_TOOL, 2)];
+  return [...pickDistinct(r, EXTRA_APP, 4), ...pickDistinct(r, EXTRA_TOOL, 3)];
 }
 
 const SUBSKILL_TEMPLATES: Record<string, string[]> = {
@@ -243,7 +338,7 @@ const SUBSKILL_TEMPLATES: Record<string, string[]> = {
   life: ["habit design","planning systems","family coordination","reflection journaling"],
 };
 
-export interface SkillPath { skill: SkillDef; subSkills: string[]; levels: string[]; learnQuest: string }
+export interface SkillPath { skill: SkillDef; subSkills: string[]; levels: string[]; learnQuest: string; practiceDrill: string; portfolioArtifact: string; qualityCheck: string }
 
 export function skillPaths(name: string, skills: SkillDef[]): SkillPath[] {
   const r = rng(`${name}|skill-paths`);
@@ -252,6 +347,9 @@ export function skillPaths(name: string, skills: SkillDef[]): SkillPath[] {
     subSkills: pickDistinct(r, SUBSKILL_TEMPLATES[skill.group] ?? SUBSKILL_TEMPLATES.utility, 3),
     levels: ["Spark (first result)", "Maker (repeatable craft)", "Guide (teach a citizen)", "Master (publish one-of-one)"],
     learnQuest: `Learn ${skill.label} with a citizen teacher on ${name}: make a first small result with the core, teach it back, then publish — credits shown before each action, owner free.`,
+    practiceDrill: pick(r, ["three tiny versions, keep the bravest","15-minute first-attempt sprint with a citizen buddy","remix a local example into something original","teach-back circle: explain it to two citizens"]),
+    portfolioArtifact: pick(r, ["a one-of-one publishable piece for Starwire","a district festival showcase entry","a teachable mini-lesson for newcomers","a home-galaxy planet feature built with it"]),
+    qualityCheck: pick(r, ["originality + credit check before publishing","accessibility pass: captions, contrast, readable labels","citizen critique: one strength, one next step","safety pass: no impersonation, no copied designs"]),
   }));
 }
 
@@ -277,4 +375,13 @@ export function planetFingerprint(name: string, cls: PlanetClass, genre: string,
   const d = planetDeepDetail(name, districts, genre);
   return fingerprint([name, cls, genre, d.landmarks.join(","), d.biomes.join(","),
     d.economy, d.culture.greeting, d.arrival]);
+}
+
+/** Detail-wave audit helper: variant pool sizes for coverage reports. */
+export function detailVariantCounts() {
+  return {
+    extraAppFeatures: EXTRA_APP.length, extraToolFeatures: EXTRA_TOOL.length,
+    landmarks: LANDMARKS.length, biomes: BIOMES.length, creatures: CREATURES.length,
+    species: SPECIES.length, outfits: OUTFITS.length, dialogueTopics: DIALOGUE_TOPICS.length,
+  };
 }

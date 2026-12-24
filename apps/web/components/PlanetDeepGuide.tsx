@@ -33,6 +33,11 @@ export function CitizenDeepProfile({ detail, name }: { detail: CitizenDeepDetail
       <p className="mt-1">🎒 <b className="text-white">Carries:</b> {detail.inventory.join(", ")}. Emotes: {detail.emotes.join(", ")}.</p>
       <p className="mt-1">💬 <b className="text-white">Ask about:</b> {detail.dialogueTopics.join(" · ")}</p>
       <p className="mt-1">🏅 <b className="text-white">Reputation:</b> {detail.reputation.localStanding} — known for {detail.reputation.knownFor}.</p>
+      <p className="mt-1">👗 <b className="text-white">Wardrobe:</b> {detail.wardrobe.map((w) => `${w.context}: ${w.outfit}`).join(" · ")}</p>
+      <p className="mt-1">🌅 <b className="text-white">Home life:</b> mornings — {detail.homeLife.morningRitual}; evenings — {detail.homeLife.eveningRitual}. Guests: {detail.homeLife.guestWelcome}. Keepsake: {detail.homeLife.keepsake}.</p>
+      <p className="mt-1">💭 <b className="text-white">Inner life:</b> dream — {detail.innerLife.dream}; fear — {detail.innerLife.fear}; value — {detail.innerLife.value}; goal now — {detail.innerLife.currentGoal}; quietly, they {detail.innerLife.secretKindness}.</p>
+      <p className="mt-1">📈 <b className="text-white">Skill journey:</b> learning {detail.skillJourney.learningNow} with mentor {detail.skillJourney.mentor}; milestone — {detail.skillJourney.milestone}; drill — {detail.skillJourney.practiceDrill}.</p>
+      <p className="mt-1">🗺️ <b className="text-white">Personal quest {detail.questChapter.title}:</b> {detail.questChapter.hook}. Next step: {detail.questChapter.nextStep}. Diplomacy path: {detail.questChapter.diplomacyPath}. Reward: {detail.questChapter.reward}. <span className="text-slate-400">Accepting costs credits shown first; owner free.</span></p>
     </div>
   );
 }
@@ -67,10 +72,30 @@ export default function PlanetDeepGuide({ cls, name, genre, districts, skills, c
         <p className={body}>💱 Economy: {deep.economy}. Institutions: {deep.institutions.join(", ")}. Factions & guilds: {deep.factions.join(", ")}.</p>
         <p className={body}>🎉 Festival calendar: {deep.festivalCalendar.map((f) => `${f.season}: ${f.event}`).join(" · ")}.</p>
         <p className={body}>🧭 Transport: {deep.transport.join(", ")}. 📸 Photo/movie spots: {deep.photoSpots.join(", ")}. 🏺 Collectibles: {deep.collectibles.join(", ")}.</p>
+        <details className="mt-2 rounded-xl bg-white/5 p-2.5">
+          <summary className="min-h-[44px] cursor-pointer text-xs font-black text-white">🌈 Senses, ecology, routes & daily rhythm</summary>
+          <p className={body}>👀 Sky: {deep.sensory.sky}. 👂 Soundscape: {deep.sensory.soundscape}. 👃 Scent: {deep.sensory.scent}. 🦶 Underfoot: {deep.sensory.groundFeel}.</p>
+          <p className={body}>🌱 Ecology: {deep.ecologyWeb.stewardship}. Migration: {deep.ecologyWeb.migration}. Conservation quest: {deep.ecologyWeb.conservationQuest}.</p>
+          <p className={body}>🛤️ District routes: {deep.districtRoutes.map((x) => `${x.from} → ${x.to} via ${x.via} (${x.minutes} min; ${x.highlight})`).join(" · ")}.</p>
+          <p className={body}>🕰️ Daily rhythm: {deep.dailyRhythm.map((x) => `${x.phase}: ${x.scene}`).join(" → ")}.</p>
+          <p className={body}>🤝 Local etiquette: {deep.etiquette.join(" · ")}.</p>
+          <p className={body}>♿ Accessibility: {deep.accessibility.stepFree}. Quiet zones: {deep.accessibility.quietZones}. {deep.accessibility.captions}. Rest: {deep.accessibility.restStops}.</p>
+        </details>
+        <details className="mt-2 rounded-xl bg-white/5 p-2.5">
+          <summary className="min-h-[44px] cursor-pointer text-xs font-black text-white">💱 Economy detail & story hooks</summary>
+          <p className={body}>Exports: {deep.economyDetail.exports}. Imports: {deep.economyDetail.imports}. Jobs in demand: {deep.economyDetail.jobsInDemand}. Market day: {deep.economyDetail.marketDay}.</p>
+          <div className="mt-1.5 grid gap-1.5">
+            {deep.storyHooks.map((x) => (
+              <p key={x.title} className="text-[11px] leading-relaxed text-slate-300">
+                📖 <b className="text-white">{x.title}</b> — {x.objective} vs {x.antagonist}; diplomacy: {x.diplomacy}; mini-game: {x.miniGame}.
+              </p>
+            ))}
+          </div>
+        </details>
       </div>
 
       <div className={card}>
-        <p className={h}>✨ More features on this planet — extra app + tool surfaces</p>
+        <p className={h}>✨ More features on this planet — extra app + tool surfaces (4 app + 3 tool per planet)</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {extras.map((f) => (
             <div key={f.name} className="rounded-2xl border border-white/10 bg-white/5 p-3">
@@ -101,6 +126,7 @@ export default function PlanetDeepGuide({ cls, name, genre, districts, skills, c
               </div>
               <p className="mt-1.5 text-[11px] text-slate-300">Levels: {p.levels.join(" → ")}</p>
               <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{p.learnQuest}</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Drill: {p.practiceDrill}. Portfolio: {p.portfolioArtifact}. Quality check: {p.qualityCheck}.</p>
             </div>
           ))}
         </div>
