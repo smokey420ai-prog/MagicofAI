@@ -10,7 +10,7 @@ export async function GET() {
   try {
     const res = await fetch(`${serverBackendBase()}/v1/planets/sitemap.xml`, {
       headers: { Accept: "application/xml" },
-      next: { revalidate: 300 },
+      cache: "no-store",
     });
     const text = await res.text();
     return new NextResponse(text, {

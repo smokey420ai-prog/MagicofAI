@@ -18,7 +18,7 @@ export async function GET(
       `${serverBackendBase()}/v1/planets/sitemap/${encodeURIComponent(shard)}`,
       {
         headers: { Accept: "application/xml" },
-        next: { revalidate: 300 },
+        cache: "no-store",
       },
     );
     const text = await res.text();
