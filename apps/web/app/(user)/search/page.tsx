@@ -18,6 +18,7 @@ import {
   type WebSearchResult,
 } from "@/lib/nonai";
 import { stalenessLabel } from "@/lib/god";
+import ProviderHealthPanel from "@/components/ProviderHealthPanel";
 
 const TYPES = ["project", "character", "story", "product", "document"] as const;
 
@@ -210,6 +211,8 @@ export default function SearchPage() {
           </div>
         </section>
       )}
+
+      <ProviderHealthPanel />
     </div>
   );
 }
