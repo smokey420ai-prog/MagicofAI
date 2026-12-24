@@ -12,6 +12,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import Card from "@/components/Card";
+import GalaxyCanvas from "@/components/GalaxyCanvas";
 
 function hash(s: string): number {
   let h = 2166136261;
@@ -144,6 +145,12 @@ export default function MixedUniverseClient() {
             {f === "All" ? "🌌 All mixed" : `${CLASS_META[f].icon} ${f}`}
           </button>
         ))}
+      </div>
+      <div className="mt-3">
+        <GalaxyCanvas nodes={planets.map((p) => ({
+          name: p.name, cls: `${p.cls} planet`,
+          hue: CLASS_META[p.cls].hue, href: CLASS_META[p.cls].href,
+        }))} />
       </div>
       {/* Floating planet islands with portal rings */}
       <div className="relative mt-3 grid gap-2 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#070b2a] via-[#150a3a] to-black p-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Card from "@/components/Card";
+import { PlanetVisualOrb } from "@/components/PlanetVisualHero";
 import { SKILL_TAXONOMY } from "@/lib/planetPackage";
 import {
   PlanetSummary, registryGet, localFavorites, localHistory,
@@ -194,10 +195,21 @@ export default function PlanetRegistryClient() {
         {(data?.planets ?? []).map((p) => (
           <article key={p.id} className="glass epic-card p-4 space-y-2"
             style={{ borderTop: `3px solid hsl(${p.hue} 80% 65%)` }}>
-            <p className="text-xs text-slate-400">{p.icon} {p.class_label} · {p.id} · {p.population.citizens_label} citizens</p>
-            <h2 className="text-lg font-semibold text-white">
-              <Link href={p.detail_path} className="hover:underline">{p.name}</Link>
-            </h2>
+            <div className="flex items-start gap-3">
+              <PlanetVisualOrb planet={{
+                id: p.id, name: p.name, cls: p.cls, genre: p.genre,
+                setting: p.setting, subcollection: p.subcollection,
+                cartoon_family: p.cartoon_family,
+                horror_family: p.horror_family, art_style: p.art_style,
+                hue: p.hue, genre_tags: p.genre_tags,
+              }} size={64} />
+              <div className="min-w-0">
+                <p className="text-xs text-slate-400">{p.icon} {p.class_label} · {p.id} · {p.population.citizens_label} citizens</p>
+                <h2 className="text-lg font-semibold text-white">
+                  <Link href={p.detail_path} className="hover:underline">{p.name}</Link>
+                </h2>
+              </div>
+            </div>
             <p className="text-sm text-slate-300">{p.subcollection === "Horror Planets" ? `🌑 ${p.horror_family} · ${p.content_rating} · ` : p.subcollection ? `🎨📺 ${p.cartoon_family} · ` : ""}{p.genre} · {p.setting}</p>
             <p className="text-sm text-slate-400 line-clamp-3">{p.flavor}</p>
             <p className="text-xs text-slate-400">

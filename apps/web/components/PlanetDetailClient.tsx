@@ -16,6 +16,7 @@ import PlanetCast from "@/components/PlanetCast";
 import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetPresencePanel from "@/components/PlanetPresencePanel";
 import CreditPackStore from "@/components/CreditPackStore";
+import PlanetDetailPlusPanel from "@/components/PlanetDetailPlusPanel";
 import type { PlanetClass } from "@/lib/planetPackage";
 import { godPost } from "@/lib/god";
 import {
@@ -172,6 +173,16 @@ export default function PlanetDetailClient({ id }: { id: string }) {
       </header>
 
       <CreditPackStore worldName={planet.name} returnTo={`/planets/${planet.id}`} />
+
+      <PlanetDetailPlusPanel planet={{
+        id: planet.id, name: planet.name, cls: planet.cls,
+        genre: planet.genre, setting: planet.setting,
+        subcollection: planet.subcollection,
+        cartoon_family: planet.cartoon_family,
+        horror_family: planet.horror_family,
+        art_style: planet.art_style, hue: planet.hue,
+        genre_tags: planet.genre_tags, districts: planet.districts,
+      }} />
 
       <Card title="🎭 All-genres tags · quest difficulty · story characters"
         sub="Every planet carries primary + canonical genre tags; quests tell this planet's own mini storyline feeding the Three Hidden Moons main arc.">
