@@ -23,7 +23,7 @@
    - Logout clears the runtime cache (message from the page, and the
      SW also clears it when it sees the /api/auth/logout request). */
 
-const SW_VERSION = "v16-2026-12-23-deep-detail";
+const SW_VERSION = "v17-2026-12-23-registry-network";
 const SHELL_CACHE = "acol-shell-" + SW_VERSION;
 const RUNTIME_CACHE = "acol-runtime-" + SW_VERSION;
 const SHELL = [
@@ -44,6 +44,7 @@ const PUBLIC_PATHS = [
   "/", "/features", "/pricing", "/faq", "/contact", "/legal",
   "/sign-in", "/register", "/login", "/signup",
   "/forgot-password", "/reset-password", "/offline", "/update",
+  "/planets", "/network", // public previews only; API/auth never cached
 ];
 
 function isPublicPath(pathname) {

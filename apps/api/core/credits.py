@@ -90,7 +90,7 @@ CREDIT_COSTS = {
     "ship_travel": 1, "surprise_jump": 1, "planet_enter": 1,
     "quest_play": 1, "minigame_play": 1, "boss_fight": 2,
     "character_brain_chat": 1,  # per-message personal-brain activation (owner 0)
-    "party_host": 2, "marketplace_list": 1,
+    "party_host": 2, "marketplace_list": 1, "proposal_submit": 1,
 }
 #: Higher tiers pay fewer credits per action (more money, more you get):
 #: fraction of base cost charged. Trial = Universe rate. Owner = 0.

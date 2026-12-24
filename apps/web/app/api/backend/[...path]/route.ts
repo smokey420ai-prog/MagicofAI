@@ -45,6 +45,7 @@ const USER_PREFIXES = [
   "search", "recommendations", "graph/", "planning/", "analytics/",
   "tools/", "blueprint", "blueprint/", "rag/", "pipeline/", "studios/", "vision/",
   "v1/share/", "v1/tools/", "v1/studios/", "v1/messages", "v1/music/", "v1/weather/", "v1/news/", "v1/services/",
+  "v1/planets/", "v1/network/", "v1/media/", // registry sync/proposals (studio owner-only below)
   "v1/runtime/", "v1/trading/", "v1/learning/", "billing/", "gateway/jobs",
   "gateway/text", "gateway/acceptance/", "cost/", "evals/runs",
   "evals/prompts", "evals/results",
@@ -65,6 +66,7 @@ const OWNER_ONLY_PREFIXES = [
   // from owner pages, so keep them owner-only here.
   "cerebras/", "qwen/", "kimi/", "free-ai/", "mcp/owner/",
   "n8n/owner/", "sap/owner/", "storage/owner/",
+  "v1/planets/studio/", // James main-creation studio: Sovereign scope server-side
 ];
 
 const OWNER_PREFIXES = [...USER_PREFIXES, ...OWNER_ONLY_PREFIXES];

@@ -71,7 +71,7 @@ ROSTER
 53  publishing             Publishing Core (draft → review → publish, approval-gated external)
 54  app_connector          App Connector Core (discovers / proposes / links apps via KeyForge)
 55  universal_creation     Universal Creation Orchestration Core (GOD AI multi-department plans)
-56  gpu_cloud_catalog      GPU Compute Orchestration Core (cloud catalog/status only, no hardware)
+56  gpu_cloud_catalog      CPU Compute Core (CPU-first, no GPU required; legacy id kept)
 57  quality_assurance        Quality Assurance Core
 58  data_analytics           Data & Analytics Core
 59  seo_discovery            SEO & Discovery Core

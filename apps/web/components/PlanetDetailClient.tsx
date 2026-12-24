@@ -1,0 +1,219 @@
+"use client";
+
+/* Stable detail page for every one of the 200,153 planets
+ * (/planets/[id], Dec 23, 2026). Public preview free + shareable;
+ * core app/tool first (never gated behind quests); full package
+ * below: deep guide, cast, citizens with own mini-quests + brains,
+ * quest chain, playable mini-game, features, skill moons, mixed
+ * neighbors + Multiverse Network card. Entering/actions follow
+ * allowance + credits (shown first, success-only, owner free);
+ * directory planets open through the signed-in 1-credit launcher —
+ * no launch URL is exposed here. */
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Card from "@/components/Card";
+import PlanetCast from "@/components/PlanetCast";
+import PlanetPackagePanel from "@/components/PlanetPackagePanel";
+import type { PlanetClass } from "@/lib/planetPackage";
+import { godPost } from "@/lib/god";
+import {
+  PlanetDetail, registryGet, localFavorites, toggleLocalFavorite,
+  pushLocalHistory,
+} from "@/lib/planetRegistry";
+
+interface Neighbors {
+  mixed_neighbors: PlanetDetail["neighbors_mixed"];
+  same_genre_kin: { id: string; name: string; detail_path: string }[];
+  skill_kin: { id: string; name: string; detail_path: string; shared_skill: string }[];
+  citizen_referrals: { to_planet: string; to_name: string; message: string }[];
+  note: string;
+}
+
+export default function PlanetDetailClient({ id }: { id: string }) {
+  const [planet, setPlanet] = useState<PlanetDetail | null>(null);
+  const [net, setNet] = useState<Neighbors | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [fav, setFav] = useState(false);
+  const [syncNote, setSyncNote] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    registryGet<PlanetDetail>(`planets/detail/${id}`).then((p) => {
+      if (!live) return;
+      if (!p) { setMissing(true); return; }
+      setPlanet(p);
+      setFav(localFavorites().includes(id));
+      pushLocalHistory(id);
+      // Server sync when signed in (favorites/history); signed-out
+      // preview stays on-device and is labelled as such.
+      godPost("v1/planets/my/state", { planet_id: id, seen: true }, true)
+        .then((r) => setSyncNote(r.live
+          ? "Visit synced to your account (revisits never consume allowance)."
+          : "Preview saved on this device — sign in to sync favorites/history across devices."))
+        .catch(() => setSyncNote("Preview saved on this device — sign in to sync."));
+    });
+    registryGet<Neighbors>(`network/neighbors/${id}`).then((n) => {
+      if (live) setNet(n);
+    });
+    return () => { live = false; };
+  }, [id]);
+
+  if (missing) {
+    return (
+      <main id="main-content" className="mx-auto max-w-3xl px-4 py-16 text-center space-y-3">
+        <p className="text-4xl" aria-hidden>🕳️</p>
+        <h1 className="text-2xl font-bold text-white">Planet not found</h1>
+        <p className="text-slate-300">
+          Valid planet ids look like <code>app-tool-100</code>, <code>movie-1</code>,
+          {" "}<code>game-42</code>, <code>tv-50000</code> — 200,153 in total.
+        </p>
+        <Link href="/planets" className="inline-block rounded-full bg-fuchsia-600 px-4 py-2 text-white font-semibold">
+          Browse all 200,153 planets
+        </Link>
+      </main>
+    );
+  }
+  if (!planet) {
+    return (
+      <main id="main-content" className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <p className="text-slate-300" role="status">Charting planet {id}…</p>
+      </main>
+    );
+  }
+
+  const cls: PlanetClass =
+    planet.cls === "app_tool" ? (planet.subtype === "in_app" ? "app" : "tool")
+    : (planet.cls as PlanetClass);
+  const coreHref = planet.subtype === "directory" ? "/tools" : planet.core.href;
+
+  const toggleFav = async () => {
+    const next = toggleLocalFavorite(id).includes(id);
+    setFav(next);
+    const r = await godPost("v1/planets/my/state",
+      { planet_id: id, favorite: next }, true).catch(() => null);
+    setSyncNote(r?.live
+      ? `Favorite ${next ? "saved" : "removed"} and synced to your account.`
+      : "Favorite saved on this device — sign in to sync across devices.");
+  };
+
+  return (
+    <main id="main-content" className="mx-auto max-w-5xl px-4 py-8 space-y-5">
+      <nav className="flex flex-wrap gap-2 text-sm">
+        <Link href="/planets" className="rounded-full bg-slate-700 px-3 py-1 text-white">← All 200,153 planets</Link>
+        <Link href="/network" className="rounded-full bg-indigo-600 px-3 py-1 text-white">🕸️ Multiverse Network</Link>
+        <Link href={`/network?from=${id}`} className="rounded-full bg-slate-700 px-3 py-1 text-white">🧭 Plan a journey from here</Link>
+      </nav>
+
+      <header className="glass epic-card p-6 space-y-3"
+        style={{ borderTop: `4px solid hsl(${planet.hue} 80% 65%)` }}>
+        <p className="text-sm text-slate-400">
+          {planet.icon} {planet.class_label} · {planet.id} · {planet.population.tier} ·{" "}
+          {planet.population.citizens_label} citizens · fingerprint {planet.fingerprint}
+        </p>
+        <h1 className="text-3xl font-bold text-white">{planet.name}</h1>
+        <p className="text-slate-200">{planet.genre} · {planet.setting}</p>
+        <p className="text-slate-300">{planet.flavor}</p>
+        <p className="text-xs text-slate-400">
+          {planet.origin}. {planet.credit_note} {planet.allowance_note}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Link href={coreHref}
+            className="rounded-full bg-fuchsia-600 px-4 py-2 font-semibold text-white">
+            ▶ Core first: {planet.core.label}
+            {planet.subtype === "directory"
+              ? " (signed-in launcher, 1 credit; external tool free at its official site)"
+              : planet.runs_inside ? " (runs/opens inside)" : ""}
+          </Link>
+          <button onClick={toggleFav}
+            className="rounded-full bg-amber-500/80 px-4 py-2 font-semibold text-white"
+            aria-pressed={fav}>
+            {fav ? "⭐ Favorited" : "☆ Favorite (free)"}
+          </button>
+          <button onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(
+                  `${window.location.origin}${planet.share_path}`);
+                setCopied(true);
+              } catch { setCopied(false); }
+            }}
+            className="rounded-full bg-slate-700 px-4 py-2 font-semibold text-white">
+            {copied ? "✓ Link copied" : "🔗 Share public preview"}
+          </button>
+        </div>
+        {syncNote && <p className="text-xs text-slate-400" role="status">{syncNote}</p>}
+        <div className="flex flex-wrap gap-1">
+          {planet.skill_labels.map((s) => (
+            <span key={s} className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-xs text-indigo-100">🌙 {s}</span>
+          ))}
+        </div>
+      </header>
+
+      <PlanetCast planet={planet.name} galaxy={planet.class_label}
+        skills={planet.skill_labels} description={planet.flavor}
+        runsInside={!!planet.runs_inside}
+        equivalent={planet.equivalent || "/create"} />
+
+      <PlanetPackagePanel cls={cls} name={planet.name} genre={planet.genre}
+        setting={planet.setting} coreLabel={planet.core.label}
+        skillLabels={planet.skill_labels} />
+
+      <Card title="🕸️ Multiverse Network card"
+        sub="Mixed neighbors, same-genre kin, skill kin and citizen referrals — the next planet is a different kind.">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <h3 className="font-semibold text-white mb-2">Neighboring planets (mixed)</h3>
+            <ul className="space-y-1 text-sm">
+              {planet.neighbors_mixed.map((n) => (
+                <li key={n.id}>
+                  <Link href={n.detail_path} className="text-cyan-200 hover:underline">
+                    {n.icon} {n.name}</Link>
+                  <span className="text-slate-400"> — {n.class_label} · {n.genre}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="space-y-3 text-sm">
+            {net && (
+              <>
+                <div>
+                  <h3 className="font-semibold text-white mb-1">Same-genre kin</h3>
+                  {net.same_genre_kin.map((k) => (
+                    <p key={k.id}><Link href={k.detail_path} className="text-cyan-200 hover:underline">{k.name}</Link></p>
+                  ))}
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white mb-1">Skill kin</h3>
+                  {net.skill_kin.map((k) => (
+                    <p key={k.id}>
+                      <Link href={k.detail_path} className="text-cyan-200 hover:underline">{k.name}</Link>
+                      <span className="text-slate-400"> — shared skill: {k.shared_skill}</span>
+                    </p>
+                  ))}
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white mb-1">Citizen referrals</h3>
+                  {net.citizen_referrals.map((r) => (
+                    <p key={r.to_planet} className="text-slate-300">
+                      💬 {r.message}{" "}
+                      <Link href={`/planets/${r.to_planet}`} className="text-cyan-200 hover:underline">
+                        Travel to {r.to_name} →</Link>
+                    </p>
+                  ))}
+                  <p className="text-xs text-slate-500">{net.note}</p>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-slate-400">
+          Systems on this planet: {planet.systems.join(" · ")}. Published creations from
+          here appear on <Link href="/starwire" className="underline">Starwire Prime</Link>;
+          presence is ghost-labelled AI citizens 🤖 until live explorer presence is
+          verified — real users are never faked, and blocked users stay mutually
+          invisible everywhere on the network.
+        </p>
+      </Card>
+    </main>
+  );
+}

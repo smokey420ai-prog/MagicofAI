@@ -82,7 +82,7 @@ _CORES = [
 (53,"publishing","Publishing Core","Draft vs approved vs verified-live kept distinct","operational"),
 (54,"app_connector","App Connector Core","Connector identity/scopes/status/audit; no assumed permissions","operational"),
 (55,"universal_creation","Universal Creation Orchestration Core","Multi-department creative projects: idea→plan→assets→specialists→deliverable (NEW Dec 20)","operational"),
-(56,"gpu_cloud_catalog","GPU Compute Orchestration Core","CATALOG/STATUS ONLY — cloud-only canonical: no GPU fleet/hardware built; schedules only authorized cloud workloads, worker online only on authenticated heartbeat (none enrolled)","planned"),
+(56,"gpu_cloud_catalog","CPU Compute Core","CPU-FIRST (James Dec 23 2026: instead of GPU, CPU power) — no GPU required anywhere; browser CPU Canvas/WASM/WebCodecs/workers + serverless cloud CPU + free provider APIs; external GPU models launch/embed only; no GPU fleet/hardware; worker online only on authenticated heartbeat (none enrolled)","planned"),
 (57,"quality_assurance","Quality Assurance Core","eval/regression/bug-sweep orchestration with honest failure reporting","operational"),
 (58,"data_analytics","Data & Analytics Core","aggregate counts, trends and data-quality checks; no private content","operational"),
 (59,"seo_discovery","SEO & Discovery Core","metadata/discoverability audits and copy-fix proposals","operational"),

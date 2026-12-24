@@ -219,6 +219,8 @@ from .v11 import (
     UserMemoryItem,
 )
 from .wallpapers import WALLPAPER_ASPECTS, WALLPAPER_PURPOSES, Wallpaper
+from .planets import (CreationProposal, MainMultiverseAddition,
+                      PlanetRegistryMeta, UserPlanetState, UserSyncState)
 
 # --------------------------------------------------------------------------- #
 # Legacy aliases — previous scaffold names used by early API code.
@@ -450,4 +452,9 @@ __all__ = [
     "BRAIN_TASK_STATUSES",
     "BRAIN_VERIFICATIONS",
     "BRAIN_DETECTOR_CORES",
+    "UserPlanetState",
+    "UserSyncState",
+    "PlanetRegistryMeta",
+    "CreationProposal",
+    "MainMultiverseAddition",
 ]

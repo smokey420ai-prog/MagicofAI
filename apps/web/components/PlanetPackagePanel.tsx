@@ -20,6 +20,7 @@ import {
   brainForCitizen, activateBrain, loadBrainMemory, saveBrainMemory,
 } from "@/lib/characterBrain";
 import PlanetDeepGuide, { CitizenDeepProfile } from "@/components/PlanetDeepGuide";
+import { citizenBehavior, crowdFlow } from "@/lib/citizenBehavior";
 import { citizenDeepDetail, citizenFingerprint } from "@/lib/deepDetail";
 
 const GLYPHS = ["⭐", "🌙", "🪐", "☄️", "✨", "🔮"];
@@ -448,7 +449,21 @@ function CitizenDirectory({ planet, districts, citizensLabel }: {
   const [busy, setBusy] = useState(false);
   const [chatText, setChatText] = useState("");
   const [chatLog, setChatLog] = useState<{ id: string; who: string; text: string }[]>([]);
+  const [visit, setVisit] = useState(0);
   const PAGE = 6;
+  // Randomized living behavior: each revisit reseeds citizen
+  // activities/locations/dialogue (seeded per citizen+planet+day+
+  // hour+visit — coherent and auditable, never identical twice).
+  useEffect(() => {
+    try {
+      const key = `magic-citizen-visits:${planet}`;
+      const next = Number(localStorage.getItem(key) || 0) + 1;
+      localStorage.setItem(key, String(next));
+      setVisit(next);
+    } catch { setVisit(1); }
+  }, [planet]);
+  const flow = useMemo(
+    () => crowdFlow(planet, districts, citizensLabel), [planet, districts, citizensLabel]);
 
   async function brainChat(quest: ReturnType<typeof citizenOwnQuest>) {
     const message = chatText.trim();
@@ -575,6 +590,14 @@ function CitizenDirectory({ planet, districts, citizensLabel }: {
         <b className="text-white">1 credit</b> (owner free), help them, and their life evolves into a
         chapter-2 quest. Search citizens or filter by quest kind; paging walks the whole population.
       </p>
+      <p className="mt-2 text-[11px] text-cyan-100" role="status">
+        🎲 Living planet right now ({flow.phase}, {flow.weather}): citizens randomly
+        work, wander, trade, teach, celebrate, shelter and rest — weighted by who they
+        are, the hour, weather and festivals. Revisit and they&apos;ll be doing different
+        things in different places. Crowd flow:{" "}
+        {flow.districts.map((d) => `${d.district} ${Math.round(d.density * 100)}%`).join(" · ")}.
+        {" "}{flow.honest} Ambient citizen life is free; credits only charge your actions.
+      </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <input value={query} onChange={(e) => { setQuery(e.target.value); setPage(0); }}
           placeholder="Search citizens, jobs, quests…" aria-label="Search citizens needing help"
@@ -598,6 +621,21 @@ function CitizenDirectory({ planet, districts, citizensLabel }: {
                 {quest.personality} {quest.giverJob} · {citizen.district} · lives in {quest.giverHome}, {quest.giverFamily}.
                 Hobby: {quest.hobby}. Mood: {quest.mood}.
               </p>
+              {(() => {
+                const now = citizenBehavior({
+                  planet, citizenIndex: quest.citizenIndex, name: quest.giver,
+                  job: quest.giverJob, hobby: quest.hobby,
+                  personality: quest.personality, mood: quest.mood,
+                  home: quest.giverHome, district: citizen.district,
+                  districts, visit, chapter: quest.chapter,
+                });
+                return (
+                  <p className="mt-1 text-[11px] text-cyan-100">
+                    {now.emote} <b className="text-white">Now:</b> {now.action} — {now.location}.
+                    Mood: {now.moodNow}. <span className="italic">“{now.dialogue}”</span>
+                  </p>
+                );
+              })()}
               <p className="mt-1.5 text-xs font-bold text-indigo-100">📋 {quest.title}</p>
               <p className="mt-0.5 text-xs leading-relaxed text-slate-300">{quest.objective}</p>
               <p className="mt-1 text-[11px] font-bold text-amber-200">

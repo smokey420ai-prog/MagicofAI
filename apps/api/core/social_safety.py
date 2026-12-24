@@ -30,6 +30,13 @@ import db_models as m
 
 
 def _prefs(db: Session, user_id) -> dict:
+    # Callers pass UUID or str (e.g. seller_id from product meta);
+    # coerce so UUID columns never receive a bare string.
+    if isinstance(user_id, str):
+        try:
+            user_id = uuid.UUID(user_id)
+        except (ValueError, TypeError):
+            return {}
     row = (db.query(m.UserPreference)
            .filter(m.UserPreference.user_id == user_id).first())
     if row is None or not isinstance(row.preferences, dict):

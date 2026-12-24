@@ -18,6 +18,9 @@ const PUBLIC_PREFIXES = [
   "/forgot-password",
   "/reset-password",
   "/offline",
+  "/planets", // public planet previews (actions auth/credit gated)
+  "/network", // Multiverse Network hub preview
+  "/api/registry", // public read-only registry BFF
   "/update",
   "/manifest.webmanifest",
   "/sw.js",

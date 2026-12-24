@@ -15,11 +15,30 @@ def test_provider_status_honest_split(monkeypatch):
     assert se.degraded() is False
 
 def test_no_fake_modes_without_provider(monkeypatch):
+    # Dec 23 2026 media wave: images/videos are REAL via keyless
+    # stock lanes (Openverse/Wikimedia/NASA/Internet Archive), so
+    # modes list all four even with no keyed provider. Empty stock
+    # result = no sources, not charged, never faked.
     monkeypatch.setattr(se, "_configured", lambda env: False)
-    assert se.available_modes() == ["web","news"]
+    assert se.available_modes() == ["web","news","images","videos"]
     assert se.degraded() is True  # keyless-only, labeled
+    from core import media_providers as mp
+    monkeypatch.setattr(mp, "stock_search",
+                        lambda q, kind, limit: {"results": [],
+                                                "errors": {}})
     r = se.search(None, None, "cats", mode="images")
-    assert r["sources"] == [] and "not faked, not charged" in r["note"]
+    assert r["sources"] == [] and "not charged" in r["note"]
+    monkeypatch.setattr(mp, "stock_search", lambda q, kind, limit: {
+        "results": [{"title": "Cat", "url": "https://example.org/cat",
+                     "media_url": "https://example.org/cat.jpg",
+                     "thumbnail": None, "provider": "wikimedia_commons",
+                     "kind": kind, "license": "CC BY 4.0",
+                     "attribution": "A via Wikimedia Commons"}],
+        "errors": {}})
+    r = se.search(None, None, "cats", mode="images")
+    assert len(r["sources"]) == 1
+    assert r["sources"][0]["license"] == "CC BY 4.0"
+    assert "stock lanes" in r["note"]
 
 def test_news_keyless_real_rows_deduped(monkeypatch):
     monkeypatch.setattr(se, "_configured", lambda env: False)
@@ -54,4 +73,4 @@ def test_web_followup_context_and_citations(monkeypatch):
                   history=[{"q":"weather in Ohio"}])
     assert "weather in Ohio" in seen["topic"] and "tomorrow" in seen["topic"]
     assert r["answer"] == "Answer [1]." and r["sources"][0]["read"] is False
-    assert r["degraded"] is True and r["available_modes"] == ["web","news"]
+    assert r["degraded"] is True and r["available_modes"] == ["web","news","images","videos"]

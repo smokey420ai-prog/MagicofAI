@@ -23,8 +23,9 @@ Enforcement model — capability ABSENT, not hidden UI:
 * Main-multiverse planet creation: owner (via owner assistant +
   his workforce under his approvals) only. Everyone else may only
   submit proposals to the owner approval queue. Personal home
-  galaxies (5 planet slots, invite-only) are separate and never
-  count toward the main 200,000.
+  galaxies (15 capacity / host 3 / each invited co-builder 2,
+  invite-only) are separate and never count toward the main total.
+  James alone adds main planets, features and skills via Sovereign.
 * Withdrawals still additionally require explicit approval +
   owner passkey (existing core.passkey path); no voice-only money
   movement, no auto-withdrawal.
@@ -51,7 +52,8 @@ CAPABILITY_MATRIX: dict[str, frozenset[str]] = {
     "owner_assistant": frozenset({
         "finance.read", "revenue.read", "users.all", "users.admin",
         "withdrawal.prepare", "withdrawal.execute_with_passkey",
-        "planet.main.create", "planet.proposal.review",
+        "planet.main.create", "feature.main.create", "skill.main.create",
+        "planet.proposal.review",
         "planet.personal.create", "galaxy.home.admin_own",
     }),
     # James direct (browser/API) without assistant scope: general
@@ -66,7 +68,8 @@ CAPABILITY_MATRIX: dict[str, frozenset[str]] = {
     # Everyone/everything else: personal galaxy + proposals only.
     "user": frozenset({
         "planet.personal.create", "galaxy.home.admin_own",
-        "planet.proposal.submit", "creator.own_ledger.read",
+        "planet.proposal.submit", "feature.proposal.submit",
+        "skill.proposal.submit", "creator.own_ledger.read",
     }),
     "user_assistant": frozenset({
         "planet.personal.help_build", "planet.proposal.submit",

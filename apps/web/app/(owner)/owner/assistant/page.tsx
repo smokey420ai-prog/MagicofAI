@@ -1,5 +1,6 @@
 import OwnerAssistantClient from "@/components/OwnerAssistantClient";
 import OwnerGatewayClient from "@/components/OwnerGatewayClient";
+import OwnerCreationStudioClient from "@/components/OwnerCreationStudioClient";
 
 export const metadata = { title: "Sovereign — Owner Assistant" };
 
@@ -30,6 +31,7 @@ export default function Page() {
         </p>
       </section>
       <OwnerGatewayClient />
+      <OwnerCreationStudioClient />
       <OwnerAssistantClient />
     </div>
   );

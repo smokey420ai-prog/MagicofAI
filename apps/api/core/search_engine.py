@@ -73,11 +73,11 @@ def provider_status() -> list[dict]:
 
 
 def available_modes() -> list[str]:
-    modes = ["web", "news"]
-    status = {r["provider"]: r["state"] for r in provider_status()}
-    if status.get("serper") == _LIVE or status.get("brave") == _LIVE:
-        modes += ["images", "videos"]
-    return modes
+    # Web + news always real. Images/videos are real too since the
+    # Dec 23, 2026 media wave: Serper/Brave when keyed, otherwise
+    # keyless free stock lanes (Openverse/Wikimedia/NASA/Internet
+    # Archive, licence + attribution per item) — never fake tabs.
+    return ["web", "news", "images", "videos"]
 
 
 def degraded() -> bool:
@@ -142,7 +142,10 @@ def _dedupe(rows: list[dict]) -> list[dict]:
                     "snippet": (r.get("summary") or r.get("snippet")
                                 or r.get("content") or "")[:600],
                     "provider": r.get("source") or r.get("provider") or "web",
-                    **({"thumbnail": r["thumbnail"]} if r.get("thumbnail") else {})})
+                    **({"thumbnail": r["thumbnail"]} if r.get("thumbnail") else {}),
+                    **{k: r[k] for k in ("media_url", "license",
+                                         "attribution")
+                       if r.get(k)}})
     return out
 
 
@@ -164,6 +167,26 @@ def _mode_rows(query: str, mode: str, max_results: int = 10) -> list[dict]:
                 rows += free_providers.brave_mode_search(query, mode, max_results)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"brave {mode}: {exc}")
+    if mode in ("images", "videos") and len(rows) < 3:
+        try:
+            from core import media_providers as _mp
+            stock = _mp.stock_search(
+                query, "video" if mode == "videos" else "image",
+                max_results)
+            for r in stock["results"]:
+                rows.append({
+                    "title": r["title"], "url": r["url"],
+                    "provider": r["provider"],
+                    "snippet": f"{r['license']} — {r['attribution']}",
+                    "thumbnail": r.get("thumbnail"),
+                    "media_url": r.get("media_url"),
+                    "license": r["license"],
+                    "attribution": r["attribution"],
+                })
+            errors.extend(f"{k}: {v}" for k, v in
+                          stock["errors"].items())
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"stock {mode}: {exc}")
     if mode == "news" and len(rows) < 3:
         try:
             from core import free_tools
@@ -187,12 +210,14 @@ def search(db: Session, user: m.User, query: str, mode: str = "web",
         if mode not in modes:
             return {**base, "answer": "", "findings": [], "sources": [],
                     "confidence": 0,
-                    "note": (f"{mode} search needs a configured free provider "
-                             "(Serper/Brave key in Vercel) — not faked, not charged.")}
+                    "note": (f"No live {mode} source returned — not charged.")}
         sources = _mode_rows(expanded, mode)
         return {**base, "answer": "", "findings": [], "sources": sources,
                 "confidence": 70 if sources else 0,
-                "note": (f"Live {mode} results from free providers."
+                "note": (f"Live {mode} results from free providers"
+                         + (" (keyless stock lanes with licence + "
+                            "attribution per item)."
+                            if mode in ("images", "videos") else ".")
                          if sources else
                          f"No live {mode} source returned — not charged.")}
     from core import brain_research, free_directory
