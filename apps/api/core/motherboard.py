@@ -108,10 +108,10 @@ TECHNOLOGIES = [
      "source": "https://developers.cloudflare.com/workers-ai — free tier",
      "license": "Cloudflare terms",
      "limit": "10,000 Neurons/day free."},
-    {"name": "FFmpeg", "provider": "ffmpeg", "kind": "video assembly",
-     "source": "https://ffmpeg.org — free, open source",
-     "license": "LGPL/GPL (FFmpeg)",
-     "limit": "Free video assembly (Ken Burns, captions, encoding); needs a local install."},
+    {"name": "Browser CPU Canvas/WebM motion", "provider": "browser_cpu", "kind": "animated video render",
+     "source": "In-app Starframe Cinema / CPU Studio (Canvas captureStream + MediaRecorder)",
+     "license": "Your rendered WebM is yours; source media keeps its own license",
+     "limit": "Animated Ken Burns WebM on device CPU; no server assembly bundled, no GPU required. FFmpeg.wasm queued only if size/licence/performance prove out."},
 ]
 
 # Dec 23, 2026 evolution: bigger motherboard orchestration layers.

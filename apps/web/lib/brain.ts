@@ -160,7 +160,7 @@ export const KIND_CHOICES: { value: TaskKind; label: string; hint: string }[] = 
   { value: "openrouter", label: "OpenRouter", hint: "Free-model variety via OpenRouter :free models — 20/min, 50/day free. (1,000/day needs a $10 top-up — not spent.)" },
   { value: "voice", label: "Voice", hint: "Free voice, local-first: Kokoro TTS + faster-whisper STT + Edge TTS (free, no key) + Chatterbox cloning (MIT). Cloning needs consent." },
   { value: "vision", label: "Vision", hint: "Free vision: Gemini free-tier vision + Ollama local vision models." },
-  { value: "image_media", label: "Image + Media", hint: "Free media: Pollinations (free, no key) + AI Horde (free, anonymous) images; FFmpeg video assembly; ccMixter / Freesound / Openverse audio. Every artifact is labeled with its source and license." },
+  { value: "image_media", label: "Image + Media", hint: "Free media: Pollinations (free, no key) + AI Horde (free, anonymous) images; animated motion renders in your browser on CPU (Canvas/WebM — no server video assembly is bundled); ccMixter / Openverse CC audio sources listed with licenses. Every artifact is labeled with its source and license." },
   { value: "search_knowledge", label: "Search + Knowledge", hint: "Free research: Tavily free credits + local search + local RAG / canon graph, with citations and staleness labels." },
   { value: "automation_offline", label: "Automation + Offline", hint: "Free non-AI intelligence, zero keys, no connection: rules, planning, calculators, converters, local RAG, offline PWA." },
   { value: "payment", label: "Payment", hint: "Subscription checkout ($5 Starter / $10 Creator / $20 Pro / $50 Studio / $70 Universe (all features) / $100 Multiverse (all features + most credits/lowest costs/highest caps), 7-day free trial with EVERYTHING (same as Universe $70)), billing, receipts, failed-payment retries, proration, cancellation. Stripe-only, credential-gated — until keys exist it is an honest stub: nothing is charged, no fake charge or receipt." },
@@ -169,14 +169,14 @@ export const KIND_CHOICES: { value: TaskKind; label: string; hint: string }[] = 
   { value: "avatar_maker", label: "AI Avatar Maker", hint: "Full avatars — face, body, skin, hair, outfits, shoes, colors, accessories, voice presets. Images via Pollinations (free, no key) where a model key is absent." },
   { value: "character_maker", label: "Character Maker", hint: "Characters with full sheets — 360° turnaround, expressions, phonemes, poses, costume, gear, palette, tech specs — plus the 14-effect library." },
   { value: "model_3d_maker", label: "3D Model Maker", hint: "Procedural Three.js models (zero keys) + fal.ai 3D (paid-only, key-gated). Exports are labeled by producer." },
-  { value: "cartoon_maker", label: "Cartoon Maker", hint: "Script → storyboard → frames (Pollinations free) → motion (FFmpeg Ken Burns) → voices via the Voice core." },
+  { value: "cartoon_maker", label: "Cartoon Maker", hint: "Script → storyboard → frames (Pollinations free) → animated Ken Burns motion rendered in your browser on CPU (Canvas/WebM) → voices via the Voice core." },
   { value: "voice_maker", label: "Voice Maker", hint: "Narration and character/cartoon voices — Kokoro TTS, Edge TTS (400+ voices, free), Chatterbox cloning (MIT, free). ElevenLabs cloning is paid-only and key-gated; cloning needs the voice-consent gate." },
   { value: "app_website_maker", label: "App + Website Maker", hint: "Full scaffolds — pages, API routes, DB models, auth, PWA — via Template Synthesis + Multi-Agent Pipeline, with the Phase 2 proof pipeline where it applies." },
   { value: "tv_movie_maker", label: "TV Show + Movie Maker", hint: "17-stage story pipeline — scenes, episodes, /tv surfaces." },
   { value: "episode_maker", label: "Episode Maker", hint: "Individual episodes — script, scenes, dialogue, audio, assembly — wired to the episodes/scenes tables." },
   { value: "audiobook_maker", label: "Audiobook Maker", hint: "Text → narration (Kokoro/Edge TTS free) → chapters → finished audio with timing." },
   { value: "comic_audiobook_maker", label: "Comic Audiobook Maker", hint: "Comic panels (Pollinations free) + narration + sound — a playable audio comic." },
-  { value: "moving_picture_book_maker", label: "Moving Picture Book Maker", hint: "Illustrated pages with motion (FFmpeg Ken Burns) + narration + music — playable." },
+  { value: "moving_picture_book_maker", label: "Moving Picture Book Maker", hint: "Illustrated pages with Ken Burns motion directions (render animated WebM in your browser on CPU) + narration + music." },
   { value: "novel_builder", label: "Novel Builder", hint: "Long-form writing on the Gemini free tier, grounded in RAG/canon/projects with citations, chapter + canon consistency checks." },
   { value: "api_maker", label: "API Maker", hint: "API routers, schemas, and docs from a plain-language spec, following the existing 287-path patterns. Tests are generated alongside and run before anything is called working." },
   { value: "ui_maker", label: "UI Maker", hint: "Pages, components, and layouts in the Galaxy theme (Grok design-ui skills), 48px touch targets, reduced-motion support." },
@@ -372,8 +372,8 @@ export interface BrainTaskDetail extends BrainTaskSummary {
     detail?: string | null;
   } | null;
   /** Image + Media Core tasks: artifacts with their source + license
-   *  (Pollinations free/no-key, AI Horde free/anonymous, FFmpeg
-   *  assembly, ccMixter / Freesound / Openverse audio). */
+   *  (Pollinations free/no-key, AI Horde free/anonymous, browser
+   *  CPU Canvas/WebM motion, ccMixter / Openverse CC audio). */
   image_media?: {
     artifacts?: { path?: string | null; url?: string | null; source?: string | null; license?: string | null; detail?: string | null }[] | null;
     detail?: string | null;
@@ -455,7 +455,7 @@ export interface BrainTaskDetail extends BrainTaskSummary {
     detail?: string | null;
   } | null;
   /** Cartoon Maker Core (#37) tasks: frames produced + the motion
-   *  applied (FFmpeg Ken Burns), voices via the Voice core. Frames
+   *  applied as browser CPU Canvas/WebM motion (no server assembly bundled), voices via the Voice core. Frames
    *  are Pollinations (free) — labeled with provenance. */
   cartoon_maker?: {
     frames?: number | string | string[] | null;
@@ -513,7 +513,7 @@ export interface BrainTaskDetail extends BrainTaskSummary {
     detail?: string | null;
   } | null;
   /** Moving Picture Book Maker Core (#44) tasks: illustrated pages +
-   *  motion (FFmpeg Ken Burns) + narration + music — playable. */
+   *  Ken Burns motion directions + narration + music; animated WebM renders in-browser on CPU. */
   moving_picture_book_maker?: {
     pages?: number | string | string[] | null;
     motion?: string | null;
@@ -1108,7 +1108,7 @@ export const CORE_META: Record<string, { label: string; blurb: string }> = {
   },
   image_media: {
     label: "Image + Media Core",
-    blurb: "Free media: Pollinations (free, no key) + AI Horde (free, anonymous) images; FFmpeg video assembly; ccMixter / Freesound / Openverse audio. Every artifact is labeled with its source and license.",
+    blurb: "Free media: Pollinations (free, no key) + AI Horde (free, anonymous) images; animated motion renders in your browser on CPU (Canvas/WebM — no server video assembly is bundled); ccMixter / Openverse CC audio sources listed with licenses. Every artifact is labeled with its source and license.",
   },
   search_knowledge: {
     label: "Search + Knowledge Core",
@@ -1144,7 +1144,7 @@ export const CORE_META: Record<string, { label: string; blurb: string }> = {
   },
   cartoon_maker: {
     label: "Cartoon Maker Core",
-    blurb: "Script → storyboard → frames (Pollinations free) → motion (FFmpeg Ken Burns) → voices via the Voice core.",
+    blurb: "Script → storyboard → frames (Pollinations free) → animated Ken Burns motion rendered in your browser on CPU (Canvas/WebM) → voices via the Voice core.",
   },
   voice_maker: {
     label: "Voice Maker Core",
@@ -1172,7 +1172,7 @@ export const CORE_META: Record<string, { label: string; blurb: string }> = {
   },
   moving_picture_book_maker: {
     label: "Moving Picture Book Maker Core",
-    blurb: "Illustrated pages with motion (FFmpeg Ken Burns) + narration + music — playable.",
+    blurb: "Illustrated pages with Ken Burns motion directions (render animated WebM in your browser on CPU) + narration + music.",
   },
   novel_builder: {
     label: "Novel Builder Core",
@@ -1228,7 +1228,7 @@ export const FREE_TIER_META: Record<string, FreeTierInfo> = {
   openrouter: { provider: "OpenRouter :free models", limit: "20 req/min · 50/day free", catch: "1,000/day needs a $10 top-up — not spent; free level is 50/day." },
   voice: { provider: "Kokoro TTS + faster-whisper + Edge TTS + Chatterbox", limit: "Free, local-first · Edge TTS no key · Chatterbox MIT", catch: "Cloning needs consent on file." },
   vision: { provider: "Gemini free-tier vision + Ollama local vision", limit: "Gemini free-tier quotas · Ollama no key", catch: "Gemini free-tier prompts may be used to improve Google products." },
-  image_media: { provider: "Pollinations + AI Horde + FFmpeg", limit: "Pollinations free, no key · AI Horde free, anonymous", catch: "Every artifact labeled with source + license." },
+  image_media: { provider: "Pollinations + AI Horde + browser CPU Canvas/WebM", limit: "Pollinations free, no key · AI Horde free, anonymous", catch: "Every artifact labeled with source + license." },
   search_knowledge: { provider: "Tavily free credits + local RAG", limit: "Tavily 1,000 free credits/mo · local search unlimited", catch: "Tavily credits reset monthly; local search needs the local index." },
   automation_offline: { provider: "Zero-key, no connection", limit: "No provider · no limits · works offline", catch: "Non-AI only — no model calls." },
 };

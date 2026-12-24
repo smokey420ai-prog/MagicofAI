@@ -142,17 +142,30 @@ export default function FlagshipDepthPanel({ id }: { id: FlagshipId }) {
           </span>
         </div>
 
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {citizens.slice(0, 4).map((c) => (
+        {(() => {
+          const card = (c: (typeof citizens)[number]) => (
             <li key={c.name} className="rounded-xl bg-white/5 p-3 text-xs leading-relaxed text-slate-200">
               <b className="text-white">{c.behavior.emote} {c.name}</b> · {c.job}
-              <br />
+              <span className="block text-slate-400">
+                {c.personality} · feeling {c.mood} · loves {c.hobby}
+              </span>
               <span className="text-cyan-100">Now:</span> {c.behavior.action} in {c.behavior.district}.
               <br />
               <span className="italic text-slate-300">“{c.behavior.dialogue}”</span>
             </li>
-          ))}
-        </ul>
+          );
+          return (
+            <>
+              <ul className="mt-3 grid gap-2 sm:grid-cols-2">{citizens.slice(0, 4).map(card)}</ul>
+              <details className="mt-2">
+                <summary className="flex min-h-[44px] cursor-pointer items-center rounded-full bg-white/10 px-4 text-xs font-bold text-white hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+                  Meet the other 4 citizens living here
+                </summary>
+                <ul className="mt-2 grid gap-2 sm:grid-cols-2">{citizens.slice(4).map(card)}</ul>
+              </details>
+            </>
+          );
+        })()}
       </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">

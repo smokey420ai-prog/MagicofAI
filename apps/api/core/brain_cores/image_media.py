@@ -3,7 +3,7 @@
 # "Magic of AI" watermark. See core/brain_cores/security_copyright.py.
 """Image + Media Core (id ``image_media``, #28) — self-contained core module.
 
-free media: Pollinations + AI Horde + FFmpeg + CC audio. The domain implementation lives in ``core/brain_image_media.py`` (this
+free media: Pollinations + AI Horde + browser CPU Canvas/WebM motion + CC audio sources. The domain implementation lives in ``core/brain_image_media.py`` (this
 core's own module); this registry module is its motherboard entry
 point, exposing ``META``, ``run()`` and its own code-building
 ``build_code()`` (code in its own domain, verified by the template
@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 META = {
     "id": "image_media", "number": 28, "name": "Image + Media Core",
-    "method": "free media: Pollinations + AI Horde + FFmpeg + CC audio",
+    "method": "free media: Pollinations + AI Horde + browser CPU Canvas/WebM motion + CC audio sources",
     "key_required": None, "free_tier": {"provider": "pollinations", "limit": "Free image generation, no key, no account (published Dec 2026 — re-check; limits change)."},
     "code_kind": "component", "domain": "image and media",
 }

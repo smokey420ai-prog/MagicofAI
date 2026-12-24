@@ -90,8 +90,8 @@
  *     27. Vision Core — free cloud vision: Gemini free-tier vision
  *        local vision models.
  *     28. Image + Media Core — free media: Pollinations (free, no key)
- *        + AI Horde (free, anonymous) images; FFmpeg video assembly;
- *        ccMixter / Freesound / Openverse audio. Each artifact labeled
+ *        + AI Horde (free, anonymous) images; browser CPU Canvas/WebM motion;
+ *        ccMixter / Openverse CC audio sources. Each artifact labeled
  *        with source + license.
  *     29. Search + Knowledge Core — free research: Tavily free credits
  *        + local search + local RAG / canon graph, with citations +
@@ -123,7 +123,7 @@
  *     36. 3D Model Maker — procedural Three.js models (zero keys) +
  *        fal.ai 3D key-gated (paid-only); exports labeled by producer.
  *     37. Cartoon Maker — script → storyboard → frames (Pollinations
- *        free) → motion (FFmpeg Ken Burns) → voices via Voice core.
+ *        free) → animated Ken Burns motion in-browser on CPU → voices via Voice core.
  *     38. Voice Maker — narration, character/cartoon voices; Kokoro
  *        TTS, Edge TTS (400+ voices, free), Chatterbox cloning (MIT,
  *        free); ElevenLabs cloning paid-only, key-gated; cloning needs
@@ -140,7 +140,7 @@
  *     43. Comic Audiobook Maker — comic panels (Pollinations free) +
  *        narration + sound, playable audio comic.
  *     44. Moving Picture Book Maker — illustrated pages with motion
- *        (FFmpeg Ken Burns) + narration + music, playable.
+ *        (Ken Burns directions; WebM renders in-browser on CPU) + narration + music.
  *     45. Novel Builder — long-form writing (Gemini free tier),
  *        grounded in RAG/canon/projects with citations, chapter + canon
  *        consistency checks.
@@ -1210,7 +1210,6 @@ function LearningSection() {
           <option value="gemini">Gemini</option>
           <option value="tavily">Tavily</option>
           <option value="pollinations">Pollinations</option>
-          <option value="nvidia-nim">NVIDIA NIM</option>
           <option value="elevenlabs">ElevenLabs</option>
           <option value="cloudflare">Cloudflare</option>
           <option value="cohere">Cohere (cloud)</option>
@@ -2381,7 +2380,7 @@ function TaskCoreExtras({ d }: { d: BrainTaskDetail }) {
               {d.cartoon_maker.motion ? <> · motion: <span className="text-slate-200">{d.cartoon_maker.motion}</span></> : null}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Frames via Pollinations (free); motion via FFmpeg Ken Burns; voices via the Voice core.
+              Frames via Pollinations (free); animated Ken Burns motion renders in your browser on CPU (Canvas/WebM); voices via the Voice core.
             </p>
             {d.cartoon_maker.detail && <p className="mt-1 text-xs text-slate-400">{d.cartoon_maker.detail}</p>}
           </div>
@@ -2517,7 +2516,7 @@ function TaskCoreExtras({ d }: { d: BrainTaskDetail }) {
               {d.moving_picture_book_maker.motion ? <>Motion: <span className="text-slate-200">{d.moving_picture_book_maker.motion}</span></> : null}
               {d.moving_picture_book_maker.audio ? <> · audio: <span className="text-slate-200">{d.moving_picture_book_maker.audio}</span></> : null}
             </p>
-            <p className="mt-1 text-xs text-slate-500">Motion via FFmpeg Ken Burns, plus narration + music — playable.</p>
+            <p className="mt-1 text-xs text-slate-500">Ken Burns motion directions plus narration + music — render animated WebM in your browser on CPU (Starframe Cinema / CPU Studio).</p>
             {d.moving_picture_book_maker.detail && <p className="mt-1 text-xs text-slate-400">{d.moving_picture_book_maker.detail}</p>}
           </div>
         </div>

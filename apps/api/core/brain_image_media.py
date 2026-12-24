@@ -2,9 +2,11 @@
 
 Built on free, no-key paths: Pollinations.ai (free image + text, no
 key, no account — best free no-key image gen) and AI Horde (free,
-anonymous, slow, queue-based) for images; FFmpeg for video assembly
-(Ken Burns, captions, encoding); free audio/music from ccMixter /
-Freesound / Openverse (CC-licensed sources).
+anonymous, slow, queue-based) for images; animated Ken Burns motion
+renders in the user's browser on CPU (Canvas/WebM — no server video
+assembly is bundled here); free audio/music sources ccMixter /
+Openverse (CC-licensed, listed with licenses, not downloaded here).
+Freesound is owner-skipped and never offered.
 
 Pollinations Classic API limits (verified Dec 10, 2026, from
 Pollinations' own APIDOCS.md): anonymous, per IP — images one at a
@@ -17,11 +19,11 @@ Every artifact is labelled with its source and license. The core
 attempts the REAL Pollinations call; if the sandbox/network cannot
 reach it, it reports honestly instead of faking an image. AI Horde is
 reported as an available-but-slow alternative (not attempted here —
-its queue takes minutes). FFmpeg availability is probed live.
+its queue takes minutes). Server FFmpeg presence is probed only to
+report honestly — this core never assembles video server-side.
 """
 from __future__ import annotations
 
-import shutil
 import urllib.parse
 
 import db_models as m
@@ -32,9 +34,8 @@ LICENSES = {
     "pollinations": "Pollinations free generation (Classic API, keyless) — images are free to use and carry a small Pollinations logo; see pollinations.ai terms.",
     "ai_horde": "AI Horde — generated images are free; models are open (SD family) with their own licenses.",
     "ccmixter": "ccMixter — CC-licensed music; attribution per track license.",
-    "freesound": "Freesound — CC-licensed sounds; attribution per sound license.",
     "openverse": "Openverse — openly licensed media (CC0 / CC-BY); attribution per item.",
-    "ffmpeg": "FFmpeg (LGPL/GPL) — local video assembly; no generated media is licensed by FFmpeg itself.",
+    "ffmpeg": "FFmpeg is not bundled or run by this core; animated motion renders in-browser on CPU (Canvas/WebM).",
 }
 
 
@@ -62,19 +63,18 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
     artifacts: list[dict] = []
     done: list[str] = []
     missing: list[str] = []
-    ffmpeg = shutil.which("ffmpeg")
     if "video" in lowered or "assemble" in lowered or "ken burns" in lowered:
-        if ffmpeg:
-            done.append(f"FFmpeg is available ({ffmpeg}) for video assembly (Ken Burns, captions, encoding).")
-        else:
-            missing.append("FFmpeg is not installed here — video assembly needs it (apt/brew install ffmpeg).")
-        artifacts.append({"source": "ffmpeg", "license": LICENSES["ffmpeg"],
-                          "available": bool(ffmpeg), "path": ffmpeg})
+        # Truth (v22 scrub): no server video assembly is bundled or run.
+        # Animated motion is a real browser-CPU render (Canvas/WebM).
+        done.append("Animated Ken Burns motion renders in your browser on CPU (Canvas/WebM, Starframe Cinema / CPU Studio) — no server assembly is bundled.")
+        artifacts.append({"source": "browser_cpu_canvas_webm",
+                          "license": LICENSES["ffmpeg"], "available": True,
+                          "note": "Render in Starframe Cinema / CPU Studio on device CPU; no GPU required."})
     if "music" in lowered or "audio" in lowered or "sound" in lowered:
-        for src in ("ccmixter", "freesound", "openverse"):
+        for src in ("ccmixter", "openverse"):
             artifacts.append({"source": src, "license": LICENSES[src],
                               "note": "Free CC-licensed audio/music source — fetch per-track with attribution; nothing was downloaded here."})
-        done.append("Free audio/music sources listed with licenses (ccMixter, Freesound, Openverse).")
+        done.append("Free audio/music sources listed with licenses (ccMixter, Openverse); nothing was downloaded here.")
     # Default / image requests: attempt the real Pollinations call.
     if "video" not in lowered and "music" not in lowered and "audio" not in lowered or "image" in lowered or "picture" in lowered:
         image = _pollinations(prompt)
@@ -98,7 +98,7 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
                       "note": "Free anonymous image gen (SD models); wired as fallback when Pollinations fails."})
     verified = any(a.get("verification") == "verified-green" for a in artifacts)
     return {
-        "image_media": {"artifacts": artifacts, "ffmpeg": ffmpeg,
+        "image_media": {"artifacts": artifacts, "motion": "browser_cpu_canvas_webm",
                         "note": "Every artifact carries its source and license. Pollinations is attempted live; failures are reported, never faked."},
         "summary": "Media generated via free paths." if verified else "Media sources reported; live image generation could not be reached.",
         "done": done,

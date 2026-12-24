@@ -43,7 +43,7 @@ ROSTER
 25  openrouter             OpenRouter Core (free :free models)
 26  voice                  Voice Core (Kokoro / Edge TTS / Chatterbox)
 27  vision                 Vision Core (Gemini cloud vision)
-28  image_media            Image + Media Core (Pollinations / AI Horde / FFmpeg)
+28  image_media            Image + Media Core (Pollinations / AI Horde / browser CPU WebM)
 29  search_knowledge       Search + Knowledge Core (Tavily / local RAG)
 30  automation_offline     Automation + Offline Core (zero-key)
 31  payment                Payment Core (Stripe-only checkout, honest stub until keys)
@@ -52,7 +52,7 @@ ROSTER
 34  avatar_maker           AI Avatar Maker Core
 35  character_maker        Character Maker Core (full sheets, 14-effect library)
 36  model_3d_maker         3D Model Maker Core (procedural Three.js / fal.ai)
-37  cartoon_maker          Cartoon Maker Core (Pollinations frames + FFmpeg)
+37  cartoon_maker          Cartoon Maker Core (Pollinations frames + browser CPU WebM)
 38  voice_maker            Voice Maker Core (Kokoro / Edge TTS / Chatterbox)
 39  app_website_maker      App + Website Maker Core (scaffolds + proof pipeline)
 40  tv_movie_maker         TV Show + Movie Maker Core (17-stage pipeline)
@@ -184,7 +184,7 @@ CORE_META = {
               {"provider": "kokoro/edge_tts/chatterbox", "limit": "Kokoro: offline, commercial-safe. Edge TTS: free, no key, 400+ voices. Chatterbox: MIT, cloning needs consent, non-commercial."}),
     "vision": (27, "Vision Core", "free cloud vision: Gemini free-tier", "google_ai",
                {"provider": "google_ai", "limit": "Gemini free tier: 2.5 Flash vision, per-model quotas (published Dec 2026 — re-check; limits change)."}),
-    "image_media": (28, "Image + Media Core", "free media: Pollinations + AI Horde + FFmpeg + CC audio", None,
+    "image_media": (28, "Image + Media Core", "free media: Pollinations + AI Horde + browser CPU Canvas/WebM motion + CC audio sources", None,
                     {"provider": "pollinations", "limit": "Free image generation, no key, no account (published Dec 2026 — re-check; limits change)."}),
     "search_knowledge": (29, "Search + Knowledge Core", "free research: Tavily free credits + local RAG", "tavily",
                          {"provider": "tavily", "limit": "1,000 free credits/month, no card (published Dec 2026 — re-check; limits change)."}),
