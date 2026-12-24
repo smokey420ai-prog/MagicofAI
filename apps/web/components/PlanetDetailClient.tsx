@@ -14,6 +14,7 @@ import Link from "next/link";
 import Card from "@/components/Card";
 import PlanetCast from "@/components/PlanetCast";
 import PlanetPackagePanel from "@/components/PlanetPackagePanel";
+import PlanetPresencePanel from "@/components/PlanetPresencePanel";
 import type { PlanetClass } from "@/lib/planetPackage";
 import { godPost } from "@/lib/god";
 import {
@@ -66,10 +67,12 @@ export default function PlanetDetailClient({ id }: { id: string }) {
         <h1 className="text-2xl font-bold text-white">Planet not found</h1>
         <p className="text-slate-300">
           Valid planet ids look like <code>app-tool-100</code>, <code>movie-1</code>,
-          {" "}<code>game-42</code>, <code>tv-50000</code> — 200,153 in total.
+          {" "}<code>game-42</code>, <code>tv-50000</code>, or a James-published
+          {" "}<code>james-…</code> planet — 200,153 base planets plus
+          James-published additions in total.
         </p>
         <Link href="/planets" className="inline-block rounded-full bg-fuchsia-600 px-4 py-2 text-white font-semibold">
-          Browse all 200,153 planets
+          Browse all planets
         </Link>
       </main>
     );
@@ -84,6 +87,7 @@ export default function PlanetDetailClient({ id }: { id: string }) {
 
   const cls: PlanetClass =
     planet.cls === "app_tool" ? (planet.subtype === "in_app" ? "app" : "tool")
+    : planet.cls === "featured" ? "featured"
     : (planet.cls as PlanetClass);
   const coreHref = planet.subtype === "directory" ? "/tools" : planet.core.href;
 
@@ -100,7 +104,7 @@ export default function PlanetDetailClient({ id }: { id: string }) {
   return (
     <main id="main-content" className="mx-auto max-w-5xl px-4 py-8 space-y-5">
       <nav className="flex flex-wrap gap-2 text-sm">
-        <Link href="/planets" className="rounded-full bg-slate-700 px-3 py-1 text-white">← All 200,153 planets</Link>
+        <Link href="/planets" className="rounded-full bg-slate-700 px-3 py-1 text-white">← All planets (200,153 base + James additions)</Link>
         <Link href="/network" className="rounded-full bg-indigo-600 px-3 py-1 text-white">🕸️ Multiverse Network</Link>
         <Link href={`/network?from=${id}`} className="rounded-full bg-slate-700 px-3 py-1 text-white">🧭 Plan a journey from here</Link>
       </nav>
@@ -158,6 +162,8 @@ export default function PlanetDetailClient({ id }: { id: string }) {
         setting={planet.setting} coreLabel={planet.core.label}
         skillLabels={planet.skill_labels} />
 
+      <PlanetPresencePanel planetId={planet.id} planetName={planet.name} />
+
       <Card title="🕸️ Multiverse Network card"
         sub="Mixed neighbors, same-genre kin, skill kin and citizen referrals — the next planet is a different kind.">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -209,9 +215,10 @@ export default function PlanetDetailClient({ id }: { id: string }) {
         <p className="mt-3 text-xs text-slate-400">
           Systems on this planet: {planet.systems.join(" · ")}. Published creations from
           here appear on <Link href="/starwire" className="underline">Starwire Prime</Link>;
-          presence is ghost-labelled AI citizens 🤖 until live explorer presence is
-          verified — real users are never faked, and blocked users stay mutually
-          invisible everywhere on the network.
+          live presence above shows real explorers 👤 by heartbeat with
+          labelled AI citizens 🤖 and an honest ghost fallback when nobody
+          else is here — real users are never faked, and blocked users stay
+          mutually invisible everywhere on the network.
         </p>
       </Card>
     </main>

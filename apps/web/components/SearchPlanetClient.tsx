@@ -179,7 +179,7 @@ export default function SearchPlanetClient() {
         <h1 className="text-3xl font-bold text-white">Oracle Lantern — Search Engine Planet</h1>
         <p className="text-slate-300 max-w-3xl mx-auto">
           Search anything on the internet through this planet — web + news with cited AI
-          answers, plus unified search across all 200,153 Multiverse planets, tools,
+          answers, plus unified search across all 200,153 base Multiverse planets plus James-published additions, tools,
           skills and published creations. Starwire Prime is the news capital; Oracle
           Lantern is your internet gateway. Planet <code>app-tool-50140</code> inside the
           200,153 — 5,000+ librarian/oracle/researcher citizens when featured, every
@@ -333,7 +333,7 @@ export default function SearchPlanetClient() {
           </div>
           <p className="mt-2 text-sm">
             <Link href={`/planets?q=${encodeURIComponent(q)}`} className="text-cyan-200 hover:underline">
-              Search all 200,153 planets in the registry →</Link>
+              Search all planets in the registry (200,153 base + James additions) →</Link>
             {" · "}
             <Link href="/starwire" className="text-cyan-200 hover:underline">
               Published creations on Starwire Prime →</Link>

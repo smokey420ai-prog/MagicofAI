@@ -4,6 +4,7 @@ import Starfield from "@/components/Starfield";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import OfflineBanner from "@/components/OfflineBanner";
 import InitialSplash from "@/components/InitialSplash";
+import ServerSyncBridge from "@/components/ServerSyncBridge";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <InitialSplash />
         <ServiceWorkerRegister />
         <OfflineBanner />
+        <ServerSyncBridge />
         <Starfield />
         {children}
       </body>

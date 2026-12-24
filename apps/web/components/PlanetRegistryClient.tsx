@@ -23,7 +23,7 @@ interface Counts {
 interface Browse { total: number; page: number; pages: number; planets: PlanetSummary[] }
 
 const CLASSES = [
-  { id: "", label: "🌌 Mixed galaxy (all 200,153)" },
+  { id: "", label: "🌌 Mixed galaxy (200,153 base + James additions)" },
   { id: "app_tool", label: "🧰 App / tool planets (50,153)" },
   { id: "movie", label: "🎬 Movie worlds (50,000)" },
   { id: "game", label: "🎮 Game worlds (50,000)" },
@@ -125,7 +125,7 @@ export default function PlanetRegistryClient() {
         </Card>
       )}
 
-      <Card title="Search all 200,153 planets" sub="Name, genre, setting, skill, app/tool — every result opens its full planet page.">
+      <Card title="Search all planets — 200,153 base + James-published additions" sub="Name, genre, setting, skill, app/tool — every result opens its full planet page.">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="text-sm text-slate-300">Search
             <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }}
@@ -197,7 +197,7 @@ export default function PlanetRegistryClient() {
           className="rounded-full bg-slate-700 px-4 py-2 text-white disabled:opacity-40">Next →</button>
       </nav>
 
-      <Card title="How all 200,153 live inside" sub="Bigger database + more systems, free/cloud — no paid servers.">
+      <Card title="How all planets live inside — 200,153 base + James additions" sub="Bigger database + more systems, free/cloud — no paid servers.">
         <p className="text-sm text-slate-300">
           App/tool planets are stored verified directory metadata in sharded catalog
           datasets plus the in-app catalog; movie/game/TV planets are deterministic

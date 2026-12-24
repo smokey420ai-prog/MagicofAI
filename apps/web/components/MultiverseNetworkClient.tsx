@@ -97,7 +97,7 @@ export default function MultiverseNetworkClient() {
           connected, mixed, and explorable.
         </p>
         <div className="flex flex-wrap justify-center gap-2">
-          <Link href="/planets" className="rounded-full bg-fuchsia-600 px-4 py-2 text-white font-semibold">🪐 Browse all 200,153 planets</Link>
+          <Link href="/planets" className="rounded-full bg-fuchsia-600 px-4 py-2 text-white font-semibold">🪐 Browse all planets (200,153 base + James additions)</Link>
           <Link href="/multiverse" className="rounded-full bg-slate-700 px-4 py-2 text-white font-semibold">🗺️ Galaxy map</Link>
           <Link href="/starwire" className="rounded-full bg-slate-700 px-4 py-2 text-white font-semibold">📡 Starwire Prime</Link>
           <Link href="/my-galaxy" className="rounded-full bg-slate-700 px-4 py-2 text-white font-semibold">🏡 My home galaxy (15/3/2)</Link>

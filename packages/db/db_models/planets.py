@@ -167,3 +167,84 @@ class MainMultiverseAddition(Base):
         onupdate=utcnow)
     published_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True))
+
+
+class PlanetPresence(Base):
+    """Live planet-instance presence heartbeat (migration 0020).
+
+    One row per user+planet, refreshed by heartbeat and considered
+    live only inside a short TTL window. Appear-offline rows are
+    never shown to other users. Personal block filtering happens in
+    the API: blocked pairs are mutually invisible/silent, nobody is
+    kicked or banned.
+    """
+    __tablename__ = "planet_presence"
+    __table_args__ = (
+        UniqueConstraint("user_id", "planet_id",
+                         name="uq_planet_presence_user_planet"),
+        Index("ix_planet_presence_planet_seen", "planet_id", "last_seen_at"),
+        Index("ix_planet_presence_instance_seen", "instance_id",
+              "last_seen_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False)
+    planet_id: Mapped[str] = mapped_column(String(160), nullable=False)
+    instance_id: Mapped[str] = mapped_column(String(200), nullable=False)
+    display_name: Mapped[str] = mapped_column(String(120), nullable=False,
+                                              default="Explorer")
+    avatar_label: Mapped[str] = mapped_column(String(120), nullable=False,
+                                              default="👤 Explorer")
+    status_text: Mapped[str] = mapped_column(String(160), nullable=False,
+                                             default="Exploring")
+    emote: Mapped[str] = mapped_column(String(40), nullable=False, default="")
+    party_code: Mapped[str] = mapped_column(String(40), nullable=False,
+                                            default="")
+    guild_name: Mapped[str] = mapped_column(String(80), nullable=False,
+                                            default="")
+    visible: Mapped[bool] = mapped_column(Boolean, nullable=False,
+                                          default=True)
+    voice_opt_in: Mapped[bool] = mapped_column(Boolean, nullable=False,
+                                               default=False)
+    last_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow,
+        onupdate=utcnow)
+
+
+class PlanetChatMessage(Base):
+    """Moderated proximity/party/guild planet chat (migration 0020).
+
+    Short-lived social messages scoped to a planet instance, party
+    code, or guild name. API filters personal blocks both ways and
+    rate-limits/moderates before insert; report/moderation remains a
+    separate platform process.
+    """
+    __tablename__ = "planet_chat_messages"
+    __table_args__ = (
+        Index("ix_planet_chat_scope_created", "scope", "created_at"),
+        Index("ix_planet_chat_user_created", "user_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False)
+    planet_id: Mapped[str] = mapped_column(String(160), nullable=False)
+    scope: Mapped[str] = mapped_column(String(240), nullable=False)
+    # planet:{planet_id}:{instance} | party:{code} | guild:{name}
+    channel: Mapped[str] = mapped_column(String(20), nullable=False,
+                                         default="proximity")
+    display_name: Mapped[str] = mapped_column(String(120), nullable=False,
+                                              default="Explorer")
+    body: Mapped[str] = mapped_column(String(500), nullable=False)
+    emote: Mapped[str] = mapped_column(String(40), nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow)

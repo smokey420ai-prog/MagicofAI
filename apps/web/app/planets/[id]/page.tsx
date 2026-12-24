@@ -1,13 +1,64 @@
 import type { Metadata } from "next";
 import PlanetDetailClient from "@/components/PlanetDetailClient";
+import { serverBackendBase } from "@/lib/backend";
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  "https://magic-of-ai-ai-open-world.vercel.app";
+
+interface PlanetMeta {
+  name?: string;
+  genre?: string;
+  setting?: string;
+  flavor?: string;
+  class_label?: string;
+  population?: { citizens_label?: string };
+}
+
+/** Server-fetched planet name/description for share/search metadata
+ * (Dec 23, 2026): every one of the 200,153 base planets plus
+ * James-published additions gets its own canonical title/description
+ * instead of a generic shell. Falls back honestly if the API is
+ * unreachable; the client page still loads the full detail. */
 export async function generateMetadata(
   { params }: { params: { id: string } },
 ): Promise<Metadata> {
+  const id = params.id.toLowerCase();
+  const canonical = `${SITE_URL}/planets/${id}`;
+  let planet: PlanetMeta | null = null;
+  try {
+    const res = await fetch(
+      `${serverBackendBase()}/v1/planets/detail/${encodeURIComponent(id)}`,
+      { headers: { Accept: "application/json" }, next: { revalidate: 300 } },
+    );
+    if (res.ok) planet = (await res.json()) as PlanetMeta;
+  } catch {
+    planet = null;
+  }
+  const title = planet?.name
+    ? `${planet.name} — ${planet.class_label || "Planet"}`
+    : `Planet ${id}`;
+  const description = planet?.flavor
+    ? `${planet.flavor} ${planet.genre || ""} · ${planet.setting || ""} · ${
+        planet.population?.citizens_label || "500+"
+      } citizens, each with their own mini-quest and personal AI brain. Core app/tool first; public preview free, entry follows planet allowance + credits.`
+    : "A planet in Magic of AI Multiverse — core app/tool first, featured cast, 500+ citizens each with their own mini-quest and personal AI brain, quests, mini-game, features and skill moons. Public preview free; entry follows planet allowance + credits.";
   return {
-    title: `Planet ${params.id}`,
-    description:
-      "A planet in Magic of AI Multiverse — core app/tool first, featured cast, 500+ citizens each with their own mini-quest and personal AI brain, quests, mini-game, features and skill moons. Public preview free; entry follows planet allowance + credits.",
+    title,
+    description: description.slice(0, 300),
+    alternates: { canonical },
+    openGraph: {
+      title: `${title} · Magic of AI Multiverse`,
+      description: description.slice(0, 300),
+      url: canonical,
+      siteName: "Magic of AI Multiverse",
+      type: "website",
+    },
+    twitter: {
+      card: "summary",
+      title: `${title} · Magic of AI Multiverse`,
+      description: description.slice(0, 200),
+    },
   };
 }
 

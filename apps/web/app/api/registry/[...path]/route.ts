@@ -14,9 +14,12 @@ import { serverBackendBase } from "@/lib/backend";
 const ALLOWED = [
   "planets/counts", "planets/audit", "planets/browse",
   "planets/surprise", "planets/databases", "planets/sitemap-shards",
+  "planets/taxonomy", "planets/starwire-additions",
   "planets/detail/", "network/status", "network/events",
   "network/neighbors/", "network/journey", "network/recommendations",
 ];
+const FRESH = new Set(["planets/counts", "planets/starwire-additions",
+                       "planets/taxonomy", "planets/sitemap-shards"]);
 
 export async function GET(req: NextRequest, ctx: { params: { path: string[] } }) {
   const joined = ctx.params.path.join("/");
@@ -26,7 +29,7 @@ export async function GET(req: NextRequest, ctx: { params: { path: string[] } })
   try {
     const res = await fetch(url, {
       headers: { Accept: "application/json" },
-      next: { revalidate: 300 },
+      next: { revalidate: FRESH.has(joined) ? 30 : 300 },
     });
     const text = await res.text();
     return new NextResponse(text, {
@@ -34,7 +37,9 @@ export async function GET(req: NextRequest, ctx: { params: { path: string[] } })
       headers: {
         "Content-Type": "application/json",
         "Cache-Control": res.headers.get("cache-control") ??
-          "public, s-maxage=300, stale-while-revalidate=3600",
+          (FRESH.has(joined)
+            ? "public, s-maxage=30, stale-while-revalidate=120"
+            : "public, s-maxage=300, stale-while-revalidate=3600"),
       },
     });
   } catch {

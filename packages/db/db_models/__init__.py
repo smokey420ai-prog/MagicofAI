@@ -183,6 +183,8 @@ from .models import (
     PlanetRegistryMeta,
     CreationProposal,
     MainMultiverseAddition,
+    PlanetPresence,
+    PlanetChatMessage,
     MAKER_AUDIO_KINDS,
     MAKER_IMAGE_KINDS,
     MAKER_KINDS,

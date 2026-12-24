@@ -8,7 +8,7 @@
  * planet (day cycle, weather, schedules, encounters, shop rotation,
  * emergent quests) + persisted player-impact deltas on device.
  * Dormant planets are summarized by seed, never claimed to be fully
- * simulated simultaneously across all 150,153 planets. */
+ * simulated simultaneously across all 200,153 planets. */
 import { useEffect, useMemo, useState } from "react";
 import Card from "@/components/Card";
 import { castForPlanet } from "@/components/PlanetCast";
@@ -179,7 +179,7 @@ export default function LivingWorldClient({ planet = "Magic Pot World", galaxy =
       <p className="mt-3 text-[11px] text-slate-400">
         Honest architecture: the active planet simulates in detail (schedules, weather, encounters,
         shop rotation, emergent quests) from deterministic seeds + your persisted impact; dormant
-        planets summarize by seed — we never claim all 150,153 planets simulate simultaneously.
+        planets summarize by seed — we never claim all 200,153 planets simulate simultaneously.
         Fictional characters only, family-safe relationships, ambient audio opt-in.
       </p>
     </Card>

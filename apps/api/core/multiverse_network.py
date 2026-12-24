@@ -29,6 +29,7 @@ import hashlib
 import time
 
 from core import planet_registry as reg
+from core import registry_additions as additions
 
 LAYERS = [
     {"id": "planet", "icon": "🪐", "name": "Planet Network",
@@ -107,13 +108,16 @@ def _h(*parts: object) -> int:
         "|".join(str(p) for p in parts).encode()).hexdigest()[:12], 16)
 
 
-def graph_counts() -> dict:
-    total = reg.TOTAL_PLANETS
+def graph_counts(db=None) -> dict:
+    counts = additions.dynamic_counts(db) if db is not None else reg.counts()
+    total = counts["total"]
     return {
         "planets": total,
-        "by_class": dict(reg.COUNTS),
-        "citizens_min": 265_009_500,
-        "skills": 66,
+        "base_planets": reg.TOTAL_PLANETS,
+        "james_published_planets": total - reg.TOTAL_PLANETS,
+        "by_class": counts["by_class"],
+        "citizens_min": 265_009_500 + max(0, total - reg.TOTAL_PLANETS) * 500,
+        "skills": counts.get("skills_total", 66),
         "layers": len(LAYERS),
         "edge_model": ("deterministic mixed-neighbor + same-genre + "
                        "skill-kin + opposite-portal edges per planet "
@@ -123,13 +127,20 @@ def graph_counts() -> dict:
     }
 
 
-def neighbors(pid: str) -> dict | None:
+def neighbors(pid: str, db=None) -> dict | None:
     parsed = reg.parse_planet_id(pid)
-    if not parsed:
+    addition_detail = additions.detail(db, pid) if db is not None else None
+    if not parsed and not addition_detail:
         return None
-    cls, n = parsed
-    detail = reg.detail(pid)
-    mixed = detail["neighbors_mixed"] if detail else []
+    cls, n = parsed if parsed else (addition_detail["cls"], 1)
+    detail = addition_detail or reg.detail(pid)
+    mixed = list(detail["neighbors_mixed"]) if detail else []
+    if db is not None:
+        for p in additions.planet_summaries(db):
+            if p["id"] != pid and p["id"] not in {x["id"] for x in mixed}:
+                mixed.append(p)
+            if len(mixed) >= 8:
+                break
     # Same-genre kin: stride by genre cycle within class.
     kin = []
     stride = {"movie": 20, "game": 20, "tv": 25}.get(cls)
@@ -139,7 +150,13 @@ def neighbors(pid: str) -> dict | None:
             if m <= reg.COUNTS[cls]:
                 kin.append(reg._summary(cls, m))
     # Skill kin: another class planet sharing the first skill theme.
+    if db is not None and detail:
+        kin.extend([p for p in additions.planet_summaries(db)
+                    if p["id"] != pid and p["genre"] == detail.get("genre")][:3])
     skill_kin = []
+    if db is not None and detail:
+        skill_kin.extend([p for p in additions.planet_summaries(db)
+                          if p["id"] != pid and set(p["skills"]) & set(detail.get("skills") or [])][:3])
     for c in ("app_tool", "movie", "game", "tv"):
         if c == cls:
             continue
@@ -166,15 +183,17 @@ def _referrals(pid: str, targets: list[dict]) -> list[dict]:
     return out
 
 
-def journey(from_id: str, to_id: str, stops: int = 3) -> dict | None:
+def journey(from_id: str, to_id: str, stops: int = 3, db=None) -> dict | None:
     """Cross-class route: origin → mixed waypoint planets → destination."""
     a = reg.parse_planet_id(from_id)
     b = reg.parse_planet_id(to_id)
-    if not a or not b:
+    start = additions.resolve_summary(db, from_id) if db is not None else (reg._summary(*a) if a else None)
+    end = additions.resolve_summary(db, to_id) if db is not None else (reg._summary(*b) if b else None)
+    if not start or not end:
         return None
     stops = max(0, min(stops, 6))
     classes = ["app_tool", "movie", "game", "tv"]
-    route = [reg._summary(*a)]
+    route = [start]
     used = {from_id, to_id}
     for k in range(stops):
         cls = classes[(_h(from_id, to_id, k) + k) % 4]
@@ -185,7 +204,7 @@ def journey(from_id: str, to_id: str, stops: int = 3) -> dict | None:
             pid = reg.planet_id(cls, n)
         used.add(pid)
         route.append(reg._summary(cls, n))
-    route.append(reg._summary(*b))
+    route.append(end)
     legs = []
     for x, y in zip(route, route[1:]):
         legs.append({
@@ -205,7 +224,7 @@ def journey(from_id: str, to_id: str, stops: int = 3) -> dict | None:
         "credit_note": ("Journey preview free. Each travel leg 1 credit "
                         "on success (tier discounts apply, owner free); "
                         "new planets count once toward allowance, "
-                        "Multiverse/owner explore all 200,153."),
+                        "Multiverse/owner explore all current + future planets."),
         "ship_note": ("Your ship, companion, hologram assistant and "
                       "robot crew travel with you; crew can be assigned "
                       "pilot/navigator/scout stations for the route."),
@@ -213,15 +232,15 @@ def journey(from_id: str, to_id: str, stops: int = 3) -> dict | None:
 
 
 def recommendations(seed_id: str = "", skill: str = "",
-                    limit: int = 8) -> dict:
+                    limit: int = 8, db=None) -> dict:
     limit = max(1, min(limit, 24))
     if skill:
-        res = reg.browse(skill=skill, page=1, page_size=limit)
+        res = (additions.browse(db, skill=skill, page=1, page_size=limit) if db is not None else reg.browse(skill=skill, page=1, page_size=limit))
         return {"basis": f"skill:{skill}", "planets": res["planets"],
                 "total_matching": res["total"]}
     parsed = reg.parse_planet_id(seed_id) if seed_id else None
-    if parsed:
-        nb = neighbors(seed_id) or {}
+    if parsed or (db is not None and seed_id.startswith("james-")):
+        nb = neighbors(seed_id, db=db) or {}
         pool = (nb.get("mixed_neighbors", []) + nb.get("same_genre_kin", [])
                 + nb.get("skill_kin", []))
         seen, out = set(), []
@@ -231,12 +250,12 @@ def recommendations(seed_id: str = "", skill: str = "",
                 out.append(p)
         return {"basis": f"neighbors of {seed_id}",
                 "planets": out[:limit], "total_matching": len(out)}
-    res = reg.browse(sort="mixed", page=1, page_size=limit)
+    res = (additions.browse(db, sort="mixed", page=1, page_size=limit) if db is not None else reg.browse(sort="mixed", page=1, page_size=limit))
     return {"basis": "mixed universe starter route",
             "planets": res["planets"], "total_matching": res["total"]}
 
 
-def events() -> dict:
+def events(db=None) -> dict:
     day = int(time.time() // 86400)
     live = []
     for i, (name, kind, blurb) in enumerate(_EVENTS):
@@ -246,26 +265,39 @@ def events() -> dict:
                      "note": "AI citizen activity labelled; top users "
                              "real opt-in only; announcements "
                              "owner-approved."})
+    total = additions.dynamic_counts(db)["total"] if db is not None else reg.TOTAL_PLANETS
+    if db is not None:
+        for item in additions.starwire_additions(db)[-5:]:
+            live.insert(0, {
+                "name": f"James published: {item['name']}",
+                "kind": "owner_announcement", "status": "live",
+                "blurb": item.get("description") or "New Multiverse addition on Starwire screens.",
+                "href": item.get("href") or "/starwire",
+                "note": "Owner-approved published addition; drafts/proposals never announced.",
+            })
     return {"events": live,
-            "ticker": ("200,153 PLANETS MIXED TOGETHER · 50,153 APP/TOOL "
+            "ticker": (f"{total:,} PLANETS MIXED TOGETHER · 50,153 APP/TOOL "
                        "· 50,000 MOVIE · 50,000 GAME · 50,000 TV · "
+                       "JAMES-PUBLISHED ADDITIONS ON STARWIRE · "
                        "500+ CITIZENS PER PLANET · EVERY CITIZEN OWN "
                        "QUEST + BRAIN · ONE-OF-ONE MARKETPLACE OPEN · "
                        "THREE STARS STILL HIDDEN")}
 
 
-def status() -> dict:
+def status(db=None) -> dict:
     return {
         "network": "Magic of AI Multiverse Network",
         "layers": LAYERS,
-        "graph": graph_counts(),
+        "graph": graph_counts(db),
         "presence": {
-            "mode": "ghost_labelled",
-            "note": ("Planet instances, ghost visits, moderated chat "
-                     "preview and opt-in party voice are in; live "
-                     "real-time presence of real explorers is the next "
-                     "infrastructure wave and is never faked. AI "
-                     "citizens badged 🤖, real users 👤."),
+            "mode": "live_heartbeat_ghost_fallback",
+            "note": ("Live planet-instance presence uses authenticated "
+                     "heartbeats with a short TTL: real explorers 👤, "
+                     "proximity/party/guild text chat, emotes, appear-"
+                     "offline and block invisibility. Ghost/AI citizen "
+                     "visits 🤖 remain clearly labelled fallback where "
+                     "no real users are present; real users never faked. "
+                     "Stranger voice off; party voice opt-in only."),
             "block": ("Personal block = mutual invisibility/silence "
                       "across presence, chat, voice, invites, search "
                       "and listings. Nobody is kicked or banned."),
@@ -288,8 +320,7 @@ def status() -> dict:
                     "network graph", "journey router",
                     "character/citizen brain", "quest + mini-game",
                     "economy/credits/marketplace", "moderation/safety",
-                    "Starwire event/news index", "presence (ghost-"
-                    "labelled)", "provider router/health",
+                    "Starwire event/news index", "presence (live heartbeat + ghost fallback)", "provider router/health",
                     "background audit/index jobs", "CDN/SW cache"],
-        "storage": reg.counts()["storage"],
+        "storage": (additions.dynamic_counts(db) if db is not None else reg.counts())["storage"],
     }

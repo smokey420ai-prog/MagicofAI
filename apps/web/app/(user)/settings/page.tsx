@@ -5,6 +5,10 @@ import Card from "@/components/Card";
 import BackgroundPicker from "@/components/BackgroundPicker";
 import BlockManagerClient from "@/components/BlockManagerClient";
 import {
+  SYNC_GROUPS, SYNC_KEYS, deleteSyncGroup, fetchSyncExport,
+  type SyncKey,
+} from "@/lib/userSync";
+import {
   displayName, errorText, getAccountExport, getMe, listVoiceClones,
   updateMe, type RealUser,
 } from "@/lib/social";
@@ -41,6 +45,9 @@ export default function SettingsPage() {
   const [exporting, setExporting] = useState(false);
   const [exportMsg, setExportMsg] = useState<string | null>(null);
   const [cloneCount, setCloneCount] = useState<number | null>(null);
+  const [syncGroups, setSyncGroups] = useState<SyncKey[]>([]);
+  const [syncMsg, setSyncMsg] = useState<string | null>(null);
+  const [syncBusy, setSyncBusy] = useState(false);
   const [prefs, setPrefs] = useState<DevicePrefs>({
     likes: true, followers: true, renders: true, digest: false,
     publicProfile: true, sensitiveFilter: true,
@@ -76,6 +83,51 @@ export default function SettingsPage() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  const loadSyncGroups = useCallback(async () => {
+    const exported = await fetchSyncExport();
+    if (exported.ok) {
+      setSyncGroups(SYNC_KEYS.filter((k) => exported.sync[k]));
+      setSyncMsg("Account sync is on: home galaxy, quests, friendship/journal, brain memory, ship garage/crew/hologram, avatar looks, Royale stats, settings, Starquest/Open Universe/companion/studio/search saves sync across devices. On-device copies stay as offline fallback; conflicts ask you instead of overwriting.");
+    } else {
+      setSyncMsg("Account sync unreachable right now — changes stay safe on this device and queue for retry. Sign in if you are signed out.");
+    }
+  }, []);
+  useEffect(() => { void loadSyncGroups(); }, [loadSyncGroups]);
+
+  const exportSync = async () => {
+    setSyncBusy(true);
+    const exported = await fetchSyncExport();
+    setSyncBusy(false);
+    if (!exported.ok) { setSyncMsg("Sync export failed — try again in a moment. Nothing was changed."); return; }
+    const blob = new Blob([JSON.stringify({
+      exported_at: new Date().toISOString(), sync: exported.sync,
+      note: "Your synced Multiverse state only; no passwords, keys, or other user data.",
+    }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "magic-of-ai-synced-state.json"; a.click();
+    URL.revokeObjectURL(url);
+    setSyncMsg("✓ Downloaded magic-of-ai-synced-state.json (your synced groups only).");
+  };
+
+  const deleteSync = async (key: SyncKey) => {
+    if (!window.confirm(`Delete the server copy of "${SYNC_GROUPS[key].label}"? The on-device copy on this browser stays, and it will re-sync next time it changes unless you also clear it here. This does not delete your account, credits, creations, or block list.`)) return;
+    setSyncBusy(true);
+    const ok = await deleteSyncGroup(key);
+    if (ok) {
+      // Prevent the next page load from re-uploading the on-device
+      // copy as "migration"; a later explicit change resumes sync.
+      try { localStorage.setItem(`moa-sync-optout-${key}`, "1"); } catch { /* noop */ }
+    }
+    setSyncBusy(false);
+    if (ok) {
+      setSyncGroups((g) => g.filter((k) => k !== key));
+      setSyncMsg(`Server copy deleted: ${SYNC_GROUPS[key].label}. On-device fallback on this browser was not touched.`);
+    } else {
+      setSyncMsg("Delete failed — server copy was not removed. Try again in a moment.");
+    }
+  };
 
   const save = async () => {
     setSaving(true); setSaved(false); setError(null);
@@ -146,7 +198,7 @@ export default function SettingsPage() {
         <BackgroundPicker />
       </Card>
 
-      <Card title="Notifications & privacy" sub="Saved on this device right away. Account-wide sync is queued for owner approval — until then these apply to this browser/app only.">
+      <Card title="Notifications & privacy" sub="Saved on this device right away and synced to your account across devices (offline changes queue and retry; conflicts ask you, never silent overwrite).">
         <div className="divide-y divide-white/5">
           <Toggle on={prefs.likes} onChange={setPref("likes")} label="Likes" sub="When someone likes your post" />
           <Toggle on={prefs.followers} onChange={setPref("followers")} label="New followers" />
@@ -155,6 +207,41 @@ export default function SettingsPage() {
           <Toggle on={prefs.publicProfile} onChange={setPref("publicProfile")} label="Public profile" sub="Anyone can see your posts" />
           <Toggle on={prefs.sensitiveFilter} onChange={setPref("sensitiveFilter")} label="Sensitive content filter" sub="Blur flagged creations" />
         </div>
+      </Card>
+
+      <Card title="☁️ Account sync — your Multiverse follows you"
+        sub="Tenant-isolated server sync with on-device fallback. Export or delete your own synced groups anytime; safety tools (block/report) are always free and server-enforced. Synced progress/cosmetics are convenience copies — credits, purchases and ownership are verified by server records, never by sync data.">
+        {syncMsg && <p className="text-sm text-slate-300" role="status">{syncMsg}</p>}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => void exportSync()} disabled={syncBusy}
+            className="btn-ghost btn-sm disabled:opacity-50">
+            Export synced state
+          </button>
+          <button type="button" onClick={() => void loadSyncGroups()} disabled={syncBusy}
+            className="btn-ghost btn-sm disabled:opacity-50">
+            Refresh sync status
+          </button>
+        </div>
+        {syncGroups.length > 0 ? (
+          <ul className="mt-3 space-y-2">
+            {syncGroups.map((key) => (
+              <li key={key} className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-black/40 p-3 text-sm text-slate-200">
+                <span className="flex-1">✅ {SYNC_GROUPS[key].label}</span>
+                <button type="button" disabled={syncBusy}
+                  onClick={() => void deleteSync(key)}
+                  className="min-h-[44px] rounded-full bg-rose-500/20 px-4 text-xs font-bold text-rose-100 disabled:opacity-50">
+                  Delete server copy
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-xs text-slate-400">
+            No synced groups on the server yet — use the app signed in and your
+            home galaxy, quests, ship, looks and settings will appear here.
+            Signed-out use stays on-device only and is labelled as such.
+          </p>
+        )}
       </Card>
 
       <BlockManagerClient />

@@ -28,7 +28,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/home", label: "Home", icon: "🏠" },
       { href: "/create", label: "Galaxy Forge", icon: "✨" },
       { href: "/multiverse", label: "Multiverse Map", icon: "🗺️" },
-      { href: "/planets", label: "Planet Registry (200,153)", icon: "🪐" },
+      { href: "/planets", label: "Planet Registry (200,153+)", icon: "🪐" },
       { href: "/network", label: "Multiverse Network", icon: "🕸️" },
       { href: "/search-planet", label: "Oracle Lantern Search Planet", icon: "🏮" },
       { href: "/command-center", label: "Command Center", icon: "🧠" },

@@ -4,7 +4,7 @@
  * not copyrights then add another 50,000 similar game game scenes as
  * planets too all with Quests and many games... each planet has its
  * own app tool and Quests").
- * TOTAL: 150,153 planets = 50,153 apps/tools + 50,000 movie-scene
+ * TOTAL: 200,153 base planets = 50,153 apps/tools + 50,000 movie-scene + 50,000 game + 50,000 TV (plus James-published additions); scene catalog below is the movie/game slice
  * worlds + 50,000 game-scene planets.
  * HONEST METHOD: deterministic procedural generators. Every world is
  * seed-addressable (index 0–49,999 per class) and distinct by

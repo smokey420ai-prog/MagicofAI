@@ -12,6 +12,7 @@ configured (dev), clearly labeled cs_mock_. No-refund policy applies.
 
 from __future__ import annotations
 
+import re
 import secrets
 import uuid
 from decimal import Decimal
@@ -22,6 +23,7 @@ from sqlalchemy.orm import Session
 import db_models as m
 
 from core import marketplace_delivery
+from core import registry_additions
 from core.deps import get_db, stripe_mock_enabled
 from core.ids import as_uuid
 from core.security import get_current_user, get_optional_user
@@ -290,16 +292,24 @@ class UniqueBuyIn(_BaseModel):
 
 def _unique_out(p: m.Product) -> dict:
     meta = p.meta or {}
+    is_report = bool(meta.get("starwire_report"))
     return {
         "id": str(p.id), "name": p.name, "kind": meta.get("kind"),
         "category": p.category, "description": p.description,
         "credit_price": meta.get("credit_price"),
-        "status": p.status,  # active = for sale, sold = transferred
+        # active = for sale, sold = transferred, published = Starwire
+        # report on the screens/index (not purchasable unless the
+        # owner later lists that same original separately).
+        "status": "published" if is_report and p.status == "active" else p.status,
         "unique": True, "copies": 1,
         "seller_id": meta.get("seller_id"),
         "owner_id": meta.get("owner_id"),
+        "href": f"/starwire#report-{p.id}" if is_report else meta.get("href"),
+        "origin": "starwire_report" if is_report else "unique_listing",
         "provenance": meta.get("provenance", []),
-        "commission_rule": ("app/website: 90% seller credits / 10% Magic of AI"
+        "commission_rule": ("Published Starwire report — readable on the screens; not for sale"
+                            if is_report else
+                            "app/website: 90% seller credits / 10% Magic of AI"
                             if meta.get("kind") in ("app", "website")
                             else "non-app unique: 100% of credits to seller"),
         "created_at": p.created_at.isoformat() if p.created_at else None,
@@ -341,6 +351,78 @@ def unique_list(payload: UniqueListIn,
                            "final — no refunds.")}
 
 
+class StarwireReportIn(_BaseModel):
+    title: str
+    body: str = ""
+    idempotency_key: str
+
+
+_REPORT_BLOCKED = [
+    (re.compile(r"https?://|www\.", re.I), "links are not allowed in Starwire reports"),
+    (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "email addresses are not allowed in Starwire reports"),
+    (re.compile(r"\b(?:\+?1[-. ]?)?(?:\(\d{3}\)|\d{3})[-. ]\d{3}[-. ]\d{4}\b"), "phone numbers are not allowed in Starwire reports"),
+    (re.compile(r"\b(password|api[_ -]?key|secret key|card number|cvv)\b", re.I), "passwords, keys and card details must never be published"),
+    (re.compile(r"\b(kill yourself|hurt yourself)\b", re.I), "that wording is blocked; if someone is in danger, contact local emergency help"),
+]
+
+
+@router.post("/marketplace/starwire/reports")
+def starwire_report_publish(payload: StarwireReportIn,
+                            user: m.User = Depends(get_current_user),
+                            db: Session = Depends(get_db)):
+    """Persist a Starwire report into the universal published index.
+
+    The report row and the 1-credit publish charge land together;
+    moderation/locked/insufficient failures roll the row back and are
+    never charged. Retries with the same idempotency key return the
+    same published report without a second charge or duplicate row.
+    Owner James publishes free (0 credits).
+    """
+    from core import credits as _credits, plans as _plans
+    title = " ".join(payload.title.split())[:160]
+    body = payload.body.strip()[:4000]
+    key = payload.idempotency_key.strip()[:120]
+    if len(title) < 3 or not key:
+        raise HTTPException(status_code=422, detail="A headline of at least 3 characters and an idempotency key are required; nothing was charged.")
+    for pattern, message in _REPORT_BLOCKED:
+        if pattern.search(title) or pattern.search(body):
+            raise HTTPException(status_code=422, detail=f"Report not published — {message}. Nothing was charged.")
+    if _plans.get_user_tier(db, user) == "locked":
+        raise HTTPException(status_code=403, detail=_plans.lock_message(db, user))
+    # Idempotent replay: same publisher + key returns the same report.
+    recent = (db.query(m.Product).filter(m.Product.status.in_(("active", "sold")))
+              .order_by(m.Product.created_at.desc()).limit(500).all())
+    for row in recent:
+        meta = row.meta or {}
+        if (meta.get("starwire_report") and meta.get("report_key") == key
+                and meta.get("seller_id") == str(user.id)):
+            return {**_unique_out(row), "published": True,
+                    "charge": {"credits_charged": 0, "charged_now": False},
+                    "note": "Already published with this key — no duplicate, no second charge."}
+    product = m.Product(
+        name=title, category="Reports",
+        description=body or None,
+        price=Decimal("0"), currency="USD", status="active",
+        meta={"unique": True, "kind": "report", "credit_price": 0,
+              "starwire_report": True, "report_key": key,
+              "seller_id": str(user.id), "owner_id": str(user.id),
+              "provenance": [{"event": "published_report", "by": str(user.id)}]},
+    )
+    db.add(product)
+    db.flush()
+    try:
+        charge = _credits.spend_idempotent(
+            db, user, "publish_creation", f"starwire-report:{key}",
+            note=f"starwire-report:{title[:80]}")
+    except Exception:
+        db.rollback()
+        raise
+    db.commit()
+    db.refresh(product)
+    return {**_unique_out(product), "published": True, "charge": charge,
+            "note": "Persisted to Starwire screens + universal published index. Moderation/report/block apply; blocked publishers stay invisible to the blocker only."}
+
+
 @router.get("/marketplace/unique")
 def unique_index(db: Session = Depends(get_db),
                  viewer: m.User | None = Depends(get_optional_user),
@@ -362,8 +444,13 @@ def unique_index(db: Session = Depends(get_db),
         items = [i for i in items if i.get("seller_id") not in hidden]
     if status_filter in ("active", "sold"):
         items = [i for i in items if i["status"] == status_filter]
+    else:
+        # Anything published in the Multiverse is findable on Starwire:
+        # James-published planets/features/skills join the index as
+        # published (not purchasable unique items).
+        items = registry_additions.starwire_additions(db) + items
     return {"items": items[:limit], "total": len(items[:limit]),
-            "note": "Published/public unique items only; sold items stay in archive/provenance, not purchasable."}
+            "note": "Published/public items + James-published planets/features/skills only; private/unpublished/invite-only never appear. Sold unique items stay in archive/provenance, not purchasable."}
 
 
 @router.post("/marketplace/unique/{product_id}/buy")
@@ -382,6 +469,9 @@ def unique_buy(product_id: str, payload: UniqueBuyIn,
     if not product or not (product.meta or {}).get("unique"):
         raise HTTPException(status_code=404, detail="Unique item not found")
     meta = dict(product.meta or {})
+    if meta.get("starwire_report"):
+        raise HTTPException(status_code=409,
+                            detail="This is a published Starwire report, not a for-sale listing. No charge made.")
     if product.status != "active":
         raise HTTPException(status_code=409,
                             detail="Already sold — this is a one-of-one original; no copies exist.")

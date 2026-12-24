@@ -37,7 +37,7 @@ interface Look {
   skin: string; hairColor: string; outfitColor: string; glow: string;
 }
 const DEFAULT_LOOK: Look = {
-  kind: "avatar", name: "Nova Wanderer", title: "Explorer of the 150,153 Planets",
+  kind: "avatar", name: "Nova Wanderer", title: "Explorer of the 200,153 Planets",
   form: AVATAR_FORMS[0], body: BODIES[1], hair: HAIR[0], outfit: OUTFITS[0],
   accessory: ACCESSORIES[1], effect: EFFECTS[0], emote: EMOTES[0],
   voice: VOICES[0], personality: PERSONALITIES[0],
@@ -173,7 +173,7 @@ export default function AvatarCompanionCreatorClient() {
       localStorage.setItem("magic-avatar-looks", JSON.stringify(next));
       localStorage.setItem("magic-avatar-current", JSON.stringify(look));
     } catch { /* ignore */ }
-    setMsg(`💾 ${look.name} saved (${next.length} look${next.length === 1 ? "" : "s"}). This ${look.kind} travels with you across all 150,153 planets, your ship and studios.`);
+    setMsg(`💾 ${look.name} saved (${next.length} look${next.length === 1 ? "" : "s"}). This ${look.kind} travels with you across all 200,153 planets, your ship and studios.`);
   };
   const exportCard = () => {
     const blob = new Blob([JSON.stringify(look, null, 2)], { type: "application/json" });

@@ -21,11 +21,15 @@ const DISALLOW = [
   "/subscription", "/credits", "/profile", "/notifications", "/settings",
   "/support", "/billing", "/rewards", "/search", "/universe", "/phone",
   "/pipeline", "/rag", "/wallpapers",
+  "/starwire", "/multiverse", "/search-planet", "/tv-worlds",
+  "/scene-worlds", "/avatar-creator", "/choose-plan", "/update",
+  "/magic-pot-world", "/team-magic-avenge", "/magic-royale",
+  "/starquest", "/ship-ai", "/home-galaxy", "/creator-commission",
 ];
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [{ userAgent: "*", allow: "/", disallow: DISALLOW }],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/planets/sitemap.xml`],
   };
 }

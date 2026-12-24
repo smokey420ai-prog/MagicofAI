@@ -1,5 +1,5 @@
 "use client";
-/* The Three Stars — legendary main quests of the 150,153-planet
+/* The Three Stars — legendary main quests of the 200,153-planet
  * system (Dec 23, 2026, James). Each Star begins on a really small
  * HIDDEN MOON orbiting a different planet, concealed inside the moon
  * behind a riddle lock and a character keeper. Moon locations are
@@ -125,7 +125,7 @@ export default function ThreeStarsClient() {
     <Card title="⭐ The Three Stars — legendary main quests of the whole system">
       <p className="text-sm text-slate-300">
         Three epic quests hidden on <b className="text-white">really small moons</b> orbiting different
-        planets across the 150,153-planet multiverse — concealed inside the moons, never on the map,
+        planets across the 200,153-planet multiverse — concealed inside the moons, never on the map,
         search or any API. Clues hide with planet characters, quest moons and constellation riddles;
         hints are always free. Rewards are legendary titles, cosmetics and secret-galaxy access —
         digital only, never pay-to-win.

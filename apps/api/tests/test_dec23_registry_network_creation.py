@@ -103,7 +103,7 @@ def test_network_layers_journey_events_databases():
     assert len(j["layers"]) == 8
     assert j["graph"]["planets"] == 200153
     assert j["graph"]["citizens_min"] == 265009500
-    assert j["presence"]["mode"] == "ghost_labelled"
+    assert j["presence"]["mode"] == "live_heartbeat_ghost_fallback"
     j = client.get("/v1/network/journey",
                    params={"from_id": "movie-1", "to_id": "tv-42"}).json()
     classes = [p["cls"] for p in j["route"]]

@@ -11,7 +11,7 @@
  * no fake activity or top users (AI citizens labelled), owner
  * announcements only with James approval. */
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Card from "@/components/Card";
 import PlanetCast from "@/components/PlanetCast";
 import PlanetPackagePanel from "@/components/PlanetPackagePanel";
@@ -21,7 +21,40 @@ type UniqueItem = {
   id: string; name: string; kind: string; category: string;
   description?: string; credit_price: number; status: string;
   commission_rule: string; provenance: unknown[];
+  href?: string; origin?: string;
 };
+type RegistryCounts = {
+  total: number; base_total?: number;
+  by_class?: Record<string, number>;
+  james_published_additions?: { planets: number; features: number; skills: number };
+};
+function matchesCategory(item: UniqueItem, category: string): boolean {
+  if (category === "All published") return true;
+  const kind = (item.kind || "").toLowerCase();
+  const cat = (item.category || "").toLowerCase();
+  const text = `${kind} ${cat} ${item.name}`.toLowerCase();
+  switch (category) {
+    case "Planets": return kind === "planet" || cat.includes("planet") || cat.includes("world");
+    case "Apps/Websites": return kind === "app" || kind === "website" || kind === "feature" || kind === "skill";
+    case "Music": return /music|song|audio/.test(text);
+    case "Video/Episodes": return /video|episode|movie|tv/.test(text);
+    case "Books/Audiobooks": return /book|audiobook|story|novel/.test(text);
+    case "Images": return /image|art|design|wallpaper/.test(text);
+    case "Games": return /game|royale|mini/.test(text);
+    case "Quests": return kind === "quest" || /quest/.test(text);
+    case "Characters": return kind === "character" || /character|companion|avatar/.test(text);
+    case "Ships": return kind === "ship" || /ship/.test(text);
+    case "Outfits": return kind === "outfit" || /outfit/.test(text);
+    case "Agent/Hologram designs": return kind === "agent_design" || kind === "hologram_design";
+    case "World designs": return kind === "world_design" || kind === "planet";
+    case "Reports": return kind === "report" || cat === "reports";
+    case "Marketplace": return item.status === "active" || item.status === "sold";
+    case "Events": return /event|tournament|festival/.test(text);
+    case "Guilds": return /guild/.test(text);
+    case "Creators": return item.origin === "james_published_addition" || item.status === "published";
+    default: return text.includes(category.toLowerCase());
+  }
+}
 const DISTRICTS = [
   { name: "Mega-Screen Plaza", icon: "🖥️", shows: "Universe counts, featured planets, live events, James's announcements (owner-approved only)" },
   { name: "Ticker Ring Towers", icon: "📈", shows: "New planets added, marketplace listings/sales, tournament & Magic Royale results" },
@@ -56,19 +89,38 @@ export default function StarwirePrimeClient() {
   const [listPrice, setListPrice] = useState(100);
   const [log, setLog] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [counts, setCounts] = useState<RegistryCounts | null>(null);
+  const reportKeyRef = useRef<string>("");
   const say = (m: string) => setLog((l) => [m, ...l].slice(0, 6));
 
   const loadIndex = async () => {
     try {
-      const res = await fetch("/api/backend/marketplace/unique?status=all&limit=100", { cache: "no-store" });
-      const data = await res.json().catch(() => null);
-      if (res.ok && Array.isArray(data?.items)) {
-        setItems(data.items);
-        setIndexNote(data.items.length
-          ? `${data.items.length} published unique item(s) on the screens right now — for-sale and sold archive.`
-          : "No user-published unique items yet — be the first on the mega-screens. Featured planets below are live catalog.");
-      } else {
-        setIndexNote("Published index needs sign-in to load live listings — featured catalog below is real and open.");
+      const [marketRes, additionsRes, countsRes] = await Promise.all([
+        fetch("/api/backend/marketplace/unique?status=all&limit=100", { cache: "no-store" }),
+        fetch("/api/registry/planets/starwire-additions", { cache: "no-store" }),
+        fetch("/api/registry/planets/counts", { cache: "no-store" }),
+      ]);
+      const market = await marketRes.json().catch(() => null);
+      const additions = await additionsRes.json().catch(() => null);
+      const registryCounts = await countsRes.json().catch(() => null);
+      if (countsRes.ok && registryCounts?.total) setCounts(registryCounts);
+      const merged = new Map<string, UniqueItem>();
+      for (const item of (Array.isArray(additions?.items) ? additions.items : [])) {
+        merged.set(String(item.id), item as UniqueItem);
+      }
+      for (const item of (Array.isArray(market?.items) ? market.items : [])) {
+        if (!merged.has(String(item.id))) merged.set(String(item.id), item as UniqueItem);
+      }
+      const items = Array.from(merged.values());
+      setItems(items);
+      const published = items.filter((i) => i.status === "published").length;
+      const forSale = items.filter((i) => i.status === "active").length;
+      const sold = items.filter((i) => i.status === "sold").length;
+      setIndexNote(items.length
+        ? `${items.length} published item(s) on the screens right now — ${published} published planet/feature/skill/report portal(s), ${forSale} one-of-one for sale, ${sold} sold archive. James-published additions merge here automatically; drafts/private items never appear.`
+        : "No published items on the screens yet — be the first. Featured planets below are live catalog; James-published additions will appear here automatically.");
+      if (!marketRes.ok && !additionsRes.ok) {
+        setIndexNote("Published index unreachable right now — featured catalog below is real and open.");
       }
     } catch {
       setIndexNote("Published index unreachable right now — featured catalog below is real and open.");
@@ -77,27 +129,34 @@ export default function StarwirePrimeClient() {
   useEffect(() => { void loadIndex(); }, []);
 
   const shownItems = useMemo(() => items.filter((i) =>
-    (!query || `${i.name} ${i.kind} ${i.category}`.toLowerCase().includes(query.toLowerCase())) &&
-    (category === "All published" || category === "Marketplace" ||
-      (category === "Apps/Websites" && (i.kind === "app" || i.kind === "website")) ||
-      i.category.toLowerCase().includes(category.toLowerCase().split("/")[0]))),
+    (!query || `${i.name} ${i.kind} ${i.category} ${i.description || ""}`.toLowerCase().includes(query.toLowerCase())) &&
+    matchesCategory(i, category)),
     [items, query, category]);
   const shownFeatured = useMemo(() => FEATURED.filter((f) =>
     !query || `${f.name} ${f.cls} ${f.note}`.toLowerCase().includes(query.toLowerCase())), [query]);
 
   const publishReport = async () => {
     if (!reportTitle.trim()) return;
+    if (!reportKeyRef.current) {
+      reportKeyRef.current = `report-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    }
     setBusy(true);
     try {
-      const res = await fetch("/api/backend/tools/action/charge", {
+      const res = await fetch("/api/backend/marketplace/starwire/reports", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "publish_creation", ref: reportTitle.slice(0, 60), idempotency_key: `report:${Date.now()}` }),
+        body: JSON.stringify({
+          title: reportTitle.trim(), body: reportBody.trim(),
+          idempotency_key: reportKeyRef.current,
+        }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) { say(`📰 Report not published — ${data?.detail || `HTTP ${res.status}`}. Failed/blocked actions are never charged.`); return; }
-      say(`📰 "${reportTitle}" published to Starwire screens + universal index (${data?.owner_free ? "owner 0 credits" : `${data?.credits_charged} credit`}). Moderation + anti-spam apply; monetized reports follow creator rules. Find it here anytime — anything published in the Multiverse lives on this planet.`);
-      setReportTitle(""); setReportBody("");
-    } catch { say("📰 Backend unreachable — report not published, nothing charged."); }
+      const charged = data?.charge?.credits_charged ?? 0;
+      say(`📰 "${data?.name || reportTitle}" is persisted on Starwire screens + the universal published index (${charged === 0 ? "owner 0 credits / already published with this key" : `${charged} credit, charged on success`}). Find it in Reports below — anything published in the Multiverse lives on this planet. Moderation, report and block apply.`);
+      setReportTitle(""); setReportBody(""); reportKeyRef.current = "";
+      setCategory("Reports");
+      void loadIndex();
+    } catch { say("📰 Backend unreachable — report not published, nothing charged. Retrying keeps the same key, so it cannot double-post or double-charge."); }
     finally { setBusy(false); }
   };
 
@@ -140,7 +199,7 @@ export default function StarwirePrimeClient() {
       <Card title="📡 Starwire Prime — biggest planet in the Multiverse">
         <div className="overflow-hidden rounded-3xl border border-cyan-300/30 bg-black/70" aria-label="Starwire ticker">
           <p className="whitespace-nowrap px-3 py-2 text-xs font-black tracking-wide text-cyan-200">
-            📡 LIVE FROM STARWIRE PRIME · 200,153 PLANETS MIXED TOGETHER · 50,153 APP/TOOL · 50,000 MOVIE · 50,000 GAME · 50,000 TV · 500+ CITIZENS PER PLANET · EVERYTHING PUBLISHED IS FINDABLE HERE · ONE-OF-ONE MARKETPLACE OPEN · THREE STARS STILL HIDDEN · OWNER ANNOUNCEMENTS ONLY WITH JAMES'S APPROVAL
+            📡 LIVE FROM STARWIRE PRIME · {(counts?.total ?? 200153).toLocaleString()} PLANETS MIXED TOGETHER (200,153 BASE + {(counts?.james_published_additions?.planets ?? 0).toLocaleString()} JAMES-PUBLISHED) · {(counts?.by_class?.app_tool ?? 50153).toLocaleString()} APP/TOOL · {(counts?.by_class?.movie ?? 50000).toLocaleString()} MOVIE · {(counts?.by_class?.game ?? 50000).toLocaleString()} GAME · {(counts?.by_class?.tv ?? 50000).toLocaleString()} TV · 500+ CITIZENS PER PLANET · EVERYTHING PUBLISHED IS FINDABLE HERE · ONE-OF-ONE MARKETPLACE OPEN · THREE STARS STILL HIDDEN · OWNER ANNOUNCEMENTS ONLY WITH JAMES'S APPROVAL
           </p>
         </div>
         <p className="mt-3 text-sm text-slate-300">
@@ -175,11 +234,13 @@ export default function StarwirePrimeClient() {
           <section className="rounded-3xl border border-fuchsia-300/25 bg-fuchsia-500/5 p-4" aria-label="Universe counts">
             <p className="text-sm font-black text-white">🌌 Universe counts — exact</p>
             <ul className="mt-1 space-y-0.5 text-xs text-slate-200">
-              <li>🤖 Apps/tools: <b>50,153</b> / 50,000</li>
-              <li>🎬 Movie worlds: <b>50,000</b> / 50,000</li>
-              <li>🎮 Game planets: <b>50,000</b> / 50,000</li>
-              <li>📺 TV worlds: <b>50,000</b> / 50,000</li>
-              <li>🌌 Total: <b>200,153</b> planets, all mixed together</li>
+              <li>🤖 Apps/tools: <b>{(counts?.by_class?.app_tool ?? 50153).toLocaleString()}</b> (50,153 base)</li>
+              <li>🎬 Movie worlds: <b>{(counts?.by_class?.movie ?? 50000).toLocaleString()}</b> (50,000 base)</li>
+              <li>🎮 Game planets: <b>{(counts?.by_class?.game ?? 50000).toLocaleString()}</b> (50,000 base)</li>
+              <li>📺 TV worlds: <b>{(counts?.by_class?.tv ?? 50000).toLocaleString()}</b> (50,000 base)</li>
+              {counts?.by_class?.featured ? <li>👑 James featured: <b>{counts.by_class.featured.toLocaleString()}</b></li> : null}
+              <li>🌌 Total: <b>{(counts?.total ?? 200153).toLocaleString()}</b> planets = 200,153 base + {(counts?.james_published_additions?.planets ?? 0).toLocaleString()} James-published, all mixed together</li>
+              <li>🧩 James-published features/skills on screens: <b>{((counts?.james_published_additions?.features ?? 0) + (counts?.james_published_additions?.skills ?? 0)).toLocaleString()}</b></li>
               <li>👥 500+ citizens/planet · 🤖 5,000-agent owner workforce (owner-only)</li>
             </ul>
           </section>
@@ -211,12 +272,20 @@ export default function StarwirePrimeClient() {
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {shownItems.map((i) => (
               <article key={i.id} className="rounded-3xl border border-white/10 bg-white/5 p-3">
-                <p className="text-sm font-black text-white">{i.status === "sold" ? "✅ SOLD · " : "🏷️ "}{i.name}</p>
+                <p className="text-sm font-black text-white">{i.status === "sold" ? "✅ SOLD · " : i.status === "published" ? "📡 PUBLISHED · " : "🏷️ "}{i.name}</p>
                 <p className="mt-0.5 text-[11px] text-slate-300">
-                  {i.kind} · one-of-one · {i.credit_price} credits · {i.commission_rule}
+                  {i.kind} · {i.category} · {i.status === "published" ? "published portal/report — not a buyable copy" : `one-of-one · ${i.credit_price} credits`} · {i.commission_rule}
                 </p>
                 {i.description && <p className="mt-1 text-[11px] text-slate-400">{i.description}</p>}
-                {i.status === "active" ? (
+                {i.status === "published" ? (
+                  i.href ? (
+                    <Link href={i.href} className="btn-primary mt-2 flex min-h-[48px] w-full items-center justify-center px-3 text-sm font-bold">
+                      🌀 Open published {i.kind || "item"} →
+                    </Link>
+                  ) : (
+                    <p className="mt-2 text-[11px] font-bold text-cyan-200">Published on the screens + universal index. Reports stay readable here; planet/feature/skill portals open their live pages.</p>
+                  )
+                ) : i.status === "active" ? (
                   <button type="button" disabled={busy} onClick={() => void buyUnique(i)}
                     className="btn-primary mt-2 min-h-[48px] w-full px-3 text-sm font-bold disabled:opacity-40">
                     🛒 Buy unique original · {i.credit_price} credits
@@ -304,7 +373,7 @@ export default function StarwirePrimeClient() {
       <p className="text-[11px] text-slate-400">
         Reporter quests vs the Rumor Trickster (family-safe media-literacy boss: verify before you
         amplify), camera-chase and trivia mini-games on top of the News Studio core — core never gated.
-        Starwire Prime counts as a featured flagship within the 200,153; population largest tier
+        Starwire Prime counts as a featured flagship within the 200,153 base planets (James-published additions merge into its screens/counts automatically); population largest tier
         (5,000+ citizens, anchors/reporters/camera bots). Owner curation/announcements via Sovereign only.
       </p>
     </div>

@@ -220,6 +220,7 @@ from .v11 import (
 )
 from .wallpapers import WALLPAPER_ASPECTS, WALLPAPER_PURPOSES, Wallpaper
 from .planets import (CreationProposal, MainMultiverseAddition,
+                      PlanetChatMessage, PlanetPresence,
                       PlanetRegistryMeta, UserPlanetState, UserSyncState)
 
 # --------------------------------------------------------------------------- #

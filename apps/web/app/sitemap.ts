@@ -20,6 +20,9 @@ const PUBLIC_PATHS = [
   "/legal/privacy",
   "/legal/terms",
   "/legal/refunds",
+  "/legal/creator-commission",
+  "/planets",
+  "/network",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
