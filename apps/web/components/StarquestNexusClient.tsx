@@ -12,6 +12,7 @@ import Link from "next/link";
 import Card from "@/components/Card";
 import PlanetCast from "@/components/PlanetCast";
 import { godPost } from "@/lib/god";
+import FlagshipDepthPanel from "@/components/FlagshipDepthPanel";
 
 const IN = "w-full rounded-lg bg-black/40 px-3 py-2 text-slate-100 outline-none ring-1 ring-white/10 focus:ring-violet-500";
 const BTN = "rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-violet-300";
@@ -501,6 +502,7 @@ export default function StarquestNexusClient() {
       )}
 
       <PlanetCast planet="Starquest Nexus" galaxy="Wonderverse Galaxy" featured />
+      <FlagshipDepthPanel id="starquest-nexus" />
     </div>
   );
 }

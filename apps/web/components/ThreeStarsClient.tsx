@@ -15,6 +15,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Card from "@/components/Card";
 import { godGet } from "@/lib/god";
+import FlagshipDepthPanel from "@/components/FlagshipDepthPanel";
 
 interface StarDef {
   id: string; name: string; icon: string; difficulty: string;
@@ -213,6 +214,7 @@ export default function ThreeStarsClient() {
         access and can see/control moon locations from the owner panel — nobody else can. Anti-cheat:
         profit, exploration and harmony milestones are ledger/activity-verified, never self-declared.
       </p>
+      <FlagshipDepthPanel id="three-stars" />
     </Card>
   );
 }

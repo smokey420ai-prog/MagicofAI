@@ -16,6 +16,7 @@ import Card from "@/components/Card";
 import PlanetCast from "@/components/PlanetCast";
 import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetQuestLayer from "@/components/PlanetQuestLayer";
+import FlagshipDepthPanel from "@/components/FlagshipDepthPanel";
 
 type UniqueItem = {
   id: string; name: string; kind: string; category: string;
@@ -376,6 +377,7 @@ export default function StarwirePrimeClient() {
         Starwire Prime counts as a featured flagship within the 200,153 base planets (James-published additions merge into its screens/counts automatically); population largest tier
         (5,000+ citizens, anchors/reporters/camera bots). Owner curation/announcements via Sovereign only.
       </p>
+      <FlagshipDepthPanel id="starwire-prime" />
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 import Card from "@/components/Card";
 import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetQuestLayer from "@/components/PlanetQuestLayer";
+import FlagshipDepthPanel from "@/components/FlagshipDepthPanel";
 
 const POWERS = ["Starlight Blasts", "Storm Calling", "Mystic Portals", "Super Strength", "Sky Flight", "Tech Armor", "Nature Binding", "Time Echoes", "Crystal Shields", "Speed Comet"];
 const ROLES = ["Captain", "Inventor", "Thunder Guardian", "Mystic", "Archer Scout", "Powerhouse", "Cosmic Traveler", "Young Hero"];
@@ -227,6 +228,7 @@ export default function TeamMagicAvengeClient() {
       <PlanetPackagePanel cls="featured" featured name="Team Magic Avenge" genre="Superhero" setting="hero headquarters sky-city" coreLabel="Hero Forge" castNames={["Captain Aurora Vale","Tova Thunderpeak","The Shard Collector"]} />
       <PlanetQuestLayer planet="Team Magic Avenge" galaxy="Hero"
         skills={["teamwork", "hero forge", "cosmic defense"]} coreLabel="Hero Forge" />
+      <FlagshipDepthPanel id="team-magic-avenge" />
     </Card>
   );
 }
