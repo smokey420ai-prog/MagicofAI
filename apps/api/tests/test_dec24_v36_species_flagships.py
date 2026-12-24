@@ -150,8 +150,8 @@ def test_manual_and_version_v36():
         assert name in MANUAL, name
     version = read(WEB / "lib" / "version.ts")
     sw = read(WEB / "public" / "sw.js")
-    assert "v36-2026-12-24-species-genre-flagships" in version
-    assert "v36-2026-12-24-species-genre-flagships" in sw
+    assert "v37-2026-12-24-stories-everywhere" in version
+    assert "v37-2026-12-24-stories-everywhere" in sw
     assert "1,000,153" in version
 
 

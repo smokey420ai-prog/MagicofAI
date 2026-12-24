@@ -20,6 +20,8 @@ import EmblemBadge from "@/components/EmblemBadge";
 import EmblemCostumeForge from "@/components/EmblemCostumeForge";
 import StoryLootPanel from "@/components/StoryLootPanel";
 import StoryProgressPanel from "@/components/StoryProgressPanel";
+import StoryEverywherePanel from "@/components/StoryEverywherePanel";
+import CelestialPanel from "@/components/CelestialPanel";
 import { costumeFor, emblemFor } from "@/lib/emblemCostumeV36";
 import LivingFace from "@/components/LivingFace";
 import type { Expression } from "@/lib/livingFace";
@@ -180,6 +182,10 @@ export default function GenreFlagshipClient({ flagship }: { flagship: GenreFlags
           hints and accessibility alternatives; no pay-to-win.
         </p>
       </Card>
+
+      <StoryEverywherePanel planet={planet} />
+
+      <CelestialPanel planet={planet} />
     </div>
   );
 }

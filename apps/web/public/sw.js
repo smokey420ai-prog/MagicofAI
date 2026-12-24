@@ -23,7 +23,7 @@
    - Logout clears the runtime cache (message from the page, and the
      SW also clears it when it sees the /api/auth/logout request). */
 
-const SW_VERSION = "v36-2026-12-24-species-genre-flagships";
+const SW_VERSION = "v37-2026-12-24-stories-everywhere";
 const SHELL_CACHE = "acol-shell-" + SW_VERSION;
 const RUNTIME_CACHE = "acol-runtime-" + SW_VERSION;
 const SHELL = [

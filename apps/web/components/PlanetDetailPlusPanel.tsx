@@ -14,7 +14,8 @@ import CharacterPortraitPlus from "@/components/CharacterPortraitPlus";
 import LivingFace from "@/components/LivingFace";
 import type { Expression } from "@/lib/livingFace";
 import { planetDetailPlus } from "@/lib/planetDetailPlus";
-import StoryDepthPanel from "@/components/StoryDepthPanel";
+import StoryEverywherePanel from "@/components/StoryEverywherePanel";
+import CelestialPanel from "@/components/CelestialPanel";
 import KeylessAiPanel from "@/components/KeylessAiPanel";
 import SpeciesPanel from "@/components/SpeciesPanel";
 import StoryLootPanel from "@/components/StoryLootPanel";
@@ -111,7 +112,9 @@ export default function PlanetDetailPlusPanel({
         </p>
       </Card>
 
-      <StoryDepthPanel planet={planet} />
+      <StoryEverywherePanel planet={planet} />
+
+      <CelestialPanel planet={planet} />
 
       <KeylessAiPanel planetName={planet.name ?? "this planet"}
         text={[d.arrival, d.sensory.sky, d.sensory.sound, d.ecology.stewardship,

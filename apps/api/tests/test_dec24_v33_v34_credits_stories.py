@@ -48,8 +48,8 @@ def test_no_misleading_free_action_descriptions():
 def test_everything_costs_credits_descriptions_present():
     manual = read(WEB / "lib" / "manual.ts")
     assert "EVERYTHING costs credits other than for James" in manual
-    assert "8-chapter main story" in manual
-    assert "5-beat side-quest little story" in manual
+    assert "12-chapter main storyline" in manual  # v37 supersedes v34 8-chapter
+    assert "3 side-quest story arcs" in manual  # v37 supersedes v34 5-beat side story
     policy = read(WEB / "lib" / "creditPolicy.ts")
     assert "Everything you do in Magic of AI Multiverse costs credits" in policy
     assert "owner always free" in policy
@@ -103,13 +103,13 @@ def test_longer_story_generator_shape_and_pools():
     panel = read(WEB / "components" / "StoryDepthPanel.tsx")
     assert "The longer story of this planet" in panel
     detail = read(WEB / "components" / "PlanetDetailPlusPanel.tsx")
-    assert "<StoryDepthPanel planet={planet} />" in detail
+    assert "<StoryEverywherePanel planet={planet} />" in detail  # v37 panel supersedes v33 mount
 
 
 def test_version_markers_together_v34():
     version = read(WEB / "lib" / "version.ts")
     sw = read(WEB / "public" / "sw.js")
     # Marker superseded by v35 keyless wave; markers move together.
-    marker = "v36-2026-12-24-species-genre-flagships"
+    marker = "v37-2026-12-24-stories-everywhere"
     assert marker in version and marker in sw
     assert "1,000,153" in version
