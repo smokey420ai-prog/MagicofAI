@@ -433,3 +433,16 @@ unified price.
   Starphone/manual/Theater-party/404/Sovereign verification,
   James two-account eyeball (friend/call/map/flight/teleport/
   party/games/HD export/credits/owner-0).
+
+## Deploy fix (Dec 24, 2026, during James-approved v38 deploy)
+
+First push a8b7f35: web deployment queued; API build failed in
+`scripts/vercel_migrate.py` — migration 0021 index
+`ix_starphone_calls_caller` referenced `created_at`, but
+`starphone_calls` has `started_at` (model index already correct).
+Transactional DDL rolled the migration back; production DB stayed
+at 0020 and the previous API kept serving. Fix: index column
+`created_at` → `started_at` in 0021 only, mechanically verified
+every index column exists in its table (9 indexes, 0 bad), then
+re-pushed as the v38 deploy fix commit. No manual prod DB change;
+0021 applies through the normal build migration path.

@@ -101,7 +101,7 @@ def upgrade() -> None:
     op.create_index("ix_starphone_calls_callee", "starphone_calls",
                     ["callee_id", "status"])
     op.create_index("ix_starphone_calls_caller", "starphone_calls",
-                    ["caller_id", "created_at"])
+                    ["caller_id", "started_at"])
 
     op.create_table(
         "party_sessions",
