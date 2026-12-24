@@ -215,6 +215,48 @@ export function playableGamesForPlanet(
   });
 }
 
+/** v41 daily 5th mini-game rotation: one bonus game per planet per
+ * day, always distinct from the planet's regular 4. Deterministic
+ * from planet id + UTC date (same day boundary as the 1-credit/
+ * planet/game/day charge idempotency), so it rotates daily and is
+ * identical for every visitor that day.
+ * Same rules as the regular 4: preview/how-to free, play 1 credit
+ * per planet/game/day shown first, charged only on successful
+ * start, same-day replays included, owner James 0. The bonus is
+ * drawn from the 20 engines outside the regular 4 (date-seeded
+ * candidate instances, first distinct engine wins), so the
+ * rotation genuinely varies day to day instead of alternating
+ * between two fixed extras. */
+export function dailyBonusGameForPlanet(
+  p: PlanetVisualInput, dateISO: string,
+): PlayableGameInstance {
+  const regular = new Set(
+    playableGamesForPlanet(p, 4).map((g) => g.engineId));
+  let bonus: PlayableGameInstance | undefined;
+  for (let attempt = 0; attempt < 24 && !bonus; attempt++) {
+    const candidates = playableGamesForPlanet(
+      { ...p, id: `${p.id}|daily-bonus-v41|${dateISO}|${attempt}` }, 4);
+    bonus = candidates.find((g) => !regular.has(g.engineId));
+  }
+  // Unreachable in practice (24 engines, 4 regular); fall back to a
+  // regular instance relabelled rather than ever throwing.
+  bonus = bonus ?? playableGamesForPlanet(p, 4)[0];
+  return {
+    ...bonus,
+    slot: 5,
+    title: `⭐ Daily bonus: ${bonus.title}`,
+    lore: bonus.lore +
+      ` Today's rotating 5th game on this planet (${dateISO} UTC) —` +
+      " a different engine from the regular 4, back tomorrow as a" +
+      " new rotation. Preview free; play 1 credit/planet/game/day" +
+      " shown first, success-only, same-day replays included," +
+      " owner James 0.",
+    dailyWeekly: "Daily bonus rotation: reseeds every UTC day from" +
+      " the engines outside this planet's regular 4; reward" +
+      " claim-once per day anti-farm, same as the regular games.",
+  };
+}
+
 /** Deterministic simulated play for audit: proves each mechanic
  * family has a real win/lose rule, not just catalog copy. */
 export function simulateGame(instance: PlayableGameInstance,

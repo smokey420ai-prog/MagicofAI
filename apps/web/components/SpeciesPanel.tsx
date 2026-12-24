@@ -29,6 +29,30 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
+/* v41 festival clothing variant: seeded per citizen from the same
+ * planet+name seed as their everyday clothing, so the festival look
+ * is stable every visit and continuous with species/emblem. Viewing
+ * is free (ambient species life); creating/customizing an outfit
+ * keeps existing credit rules shown first, owner James 0. */
+const FESTIVAL_TRIMS = ["lantern-gold sash over the everyday top",
+  "comet-ribbon hat band with tiny bell charms",
+  "moonberry-dyed festival cloak, emblem re-stitched in bright thread",
+  "aurora-gradient scarf knotted in the district style",
+  "story-tree leaf garland worn over one shoulder",
+  "harbor-bell chime bracelet that rings softly while dancing",
+  "kite-tail ribbons braided into hair, horns, fins or antennae as fitting",
+  "second-chance patchwork festival vest, one patch per helped neighbor"] as const;
+const FESTIVAL_ACCENTS = ["warm gold", "aurora teal", "moonberry violet",
+  "comet rose", "lantern amber", "starlight silver"] as const;
+function festivalVariant(planetId: string, name: string, hue: number) {
+  const h = hash(`${planetId}|${name}|festival-outfit-v41`);
+  return {
+    trim: FESTIVAL_TRIMS[h % FESTIVAL_TRIMS.length],
+    accent: FESTIVAL_ACCENTS[(h >> 4) % FESTIVAL_ACCENTS.length],
+    accentHue: (hue + 40 + (h % 80)) % 360,
+  };
+}
+
 export default function SpeciesPanel({ planet }: { planet: SpeciesPlanetInput }) {
   const mix = useMemo(() => planetSpeciesMix(planet), [planet]);
   const realms = useMemo(() => planetRealms(planet), [planet]);
@@ -72,7 +96,16 @@ export default function SpeciesPanel({ planet }: { planet: SpeciesPlanetInput })
           <li key={c.fingerprint}
             className="flex gap-3 rounded-2xl border border-white/10 bg-white/5 p-3">
             <div className="flex shrink-0 flex-col items-center gap-1">
-              <SpeciesPortrait citizen={c} name={name} size={96} />
+              <div className="relative rounded-full p-1"
+                style={{ boxShadow: `0 0 0 2px hsl(${festivalVariant(planet.id, name, c.hue).accentHue} 85% 65%), 0 0 14px hsl(${festivalVariant(planet.id, name, c.hue).accentHue} 85% 60% / 0.55)` }}
+                role="img"
+                aria-label={`Festival portrait accent for ${name}: ${festivalVariant(planet.id, name, c.hue).accent} trim ring`}>
+                <SpeciesPortrait citizen={c} name={name} size={96} />
+                <span aria-hidden
+                  className="absolute -right-1 -top-1 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-black">
+                  🎉
+                </span>
+              </div>
               <EmblemBadge size={44}
                 emblem={emblemFor(`${planet.id}|${name}`, c.hue)}
                 label={`Original emblem of ${name}: ${emblemFor(`${planet.id}|${name}`, c.hue).name}`} />
@@ -118,6 +151,14 @@ export default function SpeciesPanel({ planet }: { planet: SpeciesPlanetInput })
                 {" "}{costumeFor(`${planet.id}|${name}`, { role: c.job, features: c.features, baseHue: c.hue }).jewelry};
                 pattern: {costumeFor(`${planet.id}|${name}`, { role: c.job, features: c.features, baseHue: c.hue }).pattern};
                 clothing fingerprint {costumeFor(`${planet.id}|${name}`, { role: c.job, features: c.features, baseHue: c.hue }).clothingFingerprint}.
+              </p>
+              <p className="mt-1 text-xs text-amber-100/90">
+                🎉 Festival outfit variant: {festivalVariant(planet.id, name, c.hue).trim};
+                portrait accent ring in {festivalVariant(planet.id, name, c.hue).accent} —
+                same species, emblem and clothing fingerprint underneath,
+                dressed for this planet&apos;s festival. Viewing free;
+                creating/customizing your own festival outfit costs
+                credits shown first, success-only, owner James 0.
               </p>
             </div>
           </li>

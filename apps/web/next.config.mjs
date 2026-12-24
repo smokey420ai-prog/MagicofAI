@@ -35,6 +35,14 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
+  // v41 runtime/perf evidence: experimental.optimizePackageImports
+  // (["three","shaders"] — the heavy libs actually used) was tried
+  // and REVERTED: production build shared First Load rose
+  // 88.5 -> 88.6 kB with no route win, so it stays queued until a
+  // Next upgrade re-measures it. No next/image usage exists in
+  // app/components/lib, so images.formats (avif/webp) is
+  // intentionally not set — add it with the first next/image
+  // adoption. No major Next/React version jump in this slice.
   async redirects() {
     return [
       { source: "/privacy", destination: "/legal/privacy", permanent: false },

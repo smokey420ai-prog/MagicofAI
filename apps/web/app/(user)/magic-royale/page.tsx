@@ -1,17 +1,9 @@
-import dynamic from "next/dynamic";
-import MagicRoyaleClient from "@/components/MagicRoyaleClient";
-import CreditPackStore from "@/components/CreditPackStore";
-import PlanetCoopPanel from "@/components/PlanetCoopPanel";
+import RoyalePanelsClient from "@/components/RoyalePanelsClient";
 
-/* v40 human lobby: dynamic-imported so the arena first load does
- * not carry the lobby chunk until it streams in. */
-const RoyaleLobbyPanel = dynamic(
-  () => import("@/components/RoyaleLobbyPanel"),
-  { loading: () => (
-    <p role="status" className="glass rounded-3xl p-6 text-sm text-slate-300">
-      👥 Summoning the human lobby…
-    </p>) });
-
+/* v41 payload trim: lobby/arena/co-op/store are ssr:false lazy
+ * chunks behind labelled placeholders (see RoyalePanelsClient) —
+ * /magic-royale First Load was 200 kB in v40. Same components and
+ * credit rules; only the loading split changed. */
 export const metadata = {
   title: "Magic Royale AI — Battle Royale Planet",
   description:
@@ -21,12 +13,7 @@ export const metadata = {
 export default function MagicRoyalePage() {
   return (
     <div className="space-y-4">
-      <RoyaleLobbyPanel />
-      <div id="magic-royale-arena">
-        <MagicRoyaleClient />
-      </div>
-      <PlanetCoopPanel planetId="magic-royale" planetName="Magic Royale AI" />
-      <CreditPackStore worldName="Magic Royale AI" returnTo="/magic-royale" />
+      <RoyalePanelsClient />
     </div>
   );
 }

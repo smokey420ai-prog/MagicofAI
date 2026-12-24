@@ -151,14 +151,24 @@ def should_init_db() -> bool:
     return not is_prod_or_serverless()
 
 
-_connect_args = {"check_same_thread": False} if settings.is_sqlite else {}
+_connect_args = ({"check_same_thread": False} if settings.is_sqlite
+                 # psycopg: fail a dead Neon connect in 10s, not the
+                 # OS default, inside the 60s function cap.
+                 else {"connect_timeout": 10})
 _engine_kwargs: dict = {"connect_args": _connect_args, "future": True}
 if not settings.is_sqlite:
     # Serverless/Neon-friendly pool: tiny per-instance pool, verify
     # connections on checkout (instances freeze between requests),
-    # recycle before Neon closes idle connections.
+    # recycle before Neon closes idle connections. v41: pool_timeout
+    # 10s (was SQLAlchemy default 30s) so a saturated pool fails fast
+    # and retryable instead of eating half the 60s function budget.
+    # Prod DATABASE_URL should be Neon's POOLED connection string
+    # (the "-pooler" host) so many function instances share PgBouncer
+    # instead of exhausting direct connections — config name only,
+    # value lives in Vercel env, never in code.
     _engine_kwargs.update(
-        pool_pre_ping=True, pool_size=2, max_overflow=2, pool_recycle=300
+        pool_pre_ping=True, pool_size=2, max_overflow=2,
+        pool_recycle=300, pool_timeout=10,
     )
 
 engine = create_engine(normalize_database_url(settings.DATABASE_URL), **_engine_kwargs)

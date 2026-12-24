@@ -10,12 +10,30 @@
  * 1 credit or creator ticket shown first, success-only, owner free.
  * No piracy sources, no unauthorized downloads, ever. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+
+/* v41 AI labels for user premieres: lazy chunk, steps + caption only
+ * for video/audio (no labelled-file download here, so nothing can
+ * bypass existing publish/download charges). */
+const AiLabelSharePanel = dynamic(
+  () => import("@/components/AiLabelSharePanel"),
+  { ssr: false, loading: () => (
+    <p role="status" className="mt-3 text-sm opacity-80">
+      🏷️ Summoning AI-label share steps…
+    </p>) });
 import { godGet, godPost } from "@/lib/god";
 import { chargeLocalTool } from "@/lib/localToolCharge";
 import CreditPackStore from "@/components/CreditPackStore";
 import LivingFace from "@/components/LivingFace";
-import AvatarMovementStage from "@/components/AvatarMovementStage";
+/* v41: below-fold planet-life scene is a lazy chunk so Theater
+ * first load does not carry the movement stage. */
+const AvatarMovementStage = dynamic(
+  () => import("@/components/AvatarMovementStage"),
+  { ssr: false, loading: () => (
+    <p role="status" className="text-sm opacity-80">
+      🚶 Summoning the Theater planet-life scene…
+    </p>) });
 import { planetScene } from "@/lib/planetScene";
 
 type Item = Record<string, any>;
@@ -610,6 +628,30 @@ export default function MagicTheaterClient() {
         <button disabled={busy === "publish"} onClick={publish}
           className="mt-3 min-h-[44px] rounded-full bg-fuchsia-600 px-6 font-bold text-white disabled:opacity-50">
           {busy === "publish" ? "Publishing…" : "🌟 Publish to Magic Theater Planet · 1 credit on success"}</button>
+        {/* v41: posting your premiere/promo clip elsewhere — exact
+            destination AI-label steps + caption disclosure (free).
+            Video/audio note: realistic AI voice or video must carry
+            the platform's own AI label; this panel exports nothing,
+            so publish/download charges above are unchanged. */}
+        <div className="mt-3 rounded-2xl border border-cyan-300/25 bg-cyan-500/5 p-3">
+          <p className="text-sm">
+            🎬🔊 <b>Sharing this premiere or a promo clip/audio elsewhere?</b>{" "}
+            AI-made or AI-edited video and audio — especially realistic
+            AI voices, faces or scenes that could be mistaken for real
+            people or footage — should carry the destination app&apos;s
+            own AI label plus a caption disclosure. Pick the destination
+            for the exact label step (Instagram / Facebook / TikTok /
+            YouTube) and copy the caption line free. This adds steps +
+            caption only: it does not export or download your film, and
+            existing publish (1 credit on success, owner free) and
+            download charges are unchanged.
+          </p>
+          <AiLabelSharePanel
+            title={form.title || selected?.title || "My Magic Theater premiere"}
+            defaultRealistic
+            exportHint="Video/audio premiere: no labelled-file download here — use the destination AI-label step + caption line above when you post the clip or audio. Exporting/rendering and downloading keep their existing charges shown on those buttons; label steps and caption copy are free."
+          />
+        </div>
         <p className="mt-2 text-sm opacity-80">Made it in <Link className="underline" href="/movies">Movie Maker</Link> /{" "}
           <Link className="underline" href="/videos">Starframe Cinema</Link>? Export/render your film, host the file
           (your storage / a lawful host), then publish its https link here. Storyboard-only packages stay pending

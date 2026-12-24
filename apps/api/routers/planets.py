@@ -517,6 +517,7 @@ def studio_publish(addition_id: str, body: PublishIn,
             prop.review_note = ("Adopted and built by James's agents; "
                                 "proposer credited.")
     db.commit()
+    additions.invalidate_counts_cache()
     counts = additions.dynamic_counts(db)
     return {**_addition_out(row),
             "public_total": counts["total"],
@@ -542,6 +543,7 @@ def studio_rollback(addition_id: str, body: PublishIn,
     row.status = "rolled_back"
     row.version = (row.version or 1) + 1
     db.commit()
+    additions.invalidate_counts_cache()
     counts = additions.dynamic_counts(db)
     return {**_addition_out(row), "public_total": counts["total"],
             "skills_total": counts["skills_total"],

@@ -18,6 +18,7 @@ import {
   type FighterState, type StoryProgressState,
 } from "@/lib/storyProgressV36";
 import { chargeLocalTool, localChargeNote } from "@/lib/localToolCharge";
+import { syncStoryProgress } from "@/lib/serverSyncV41";
 
 function Bar({ label, icon, value, max, color }: {
   label: string; icon: string; value: number; max: number; color: string;
@@ -80,7 +81,25 @@ export default function StoryProgressPanel({ planet }: {
   const [state, setState] = useState<StoryProgressState>(freshProgress);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setState(loadProgress()); }, []);
+  /* v41: honest sync label — server-validated vs on-device only. */
+  const [syncNote, setSyncNote] = useState(
+    "Progress saves on this device; server validation syncs " +
+    "monotonically (highest chapter kept, never rewinds) when reachable.");
+  function syncProgress(chapterReached: number, st: StoryProgressState) {
+    if (chapterReached <= 0) return;
+    void syncStoryProgress({
+      planetId: planet.id, planetName: planet.name,
+      chapterReached, checkpointsTotal: CHECKPOINT_NAMES.length,
+      victories: st.victories, defeats: st.defeats,
+      avatarLevel: st.avatar.level, companionLevel: st.companion.level,
+    }).then((r) => setSyncNote(r.note));
+  }
+  useEffect(() => {
+    const loaded = loadProgress();
+    setState(loaded);
+    syncProgress(loaded.checkpoints[planet.id] ?? 0, loaded);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const reached = state.checkpoints[planet.id] ?? 0;
   const planetName = planet.name ?? "this planet";
 
@@ -119,6 +138,7 @@ export default function StoryProgressPanel({ planet }: {
         victories: state.victories + 1,
       };
       setState(next); saveProgress(next);
+      syncProgress(reached + 1, next);
       return `🚩 Checkpoint saved: ${CHECKPOINT_NAMES[chapter]} on ${planetName} ` +
         `(${reached + 1}/${CHECKPOINT_NAMES.length}). Auto-saved story state, ` +
         `inventory and companion.${firstTime ? " +25 avatar XP, +20 companion XP." : " Replay: no duplicate XP."}${levelNote}`;
@@ -222,11 +242,10 @@ export default function StoryProgressPanel({ planet }: {
         </button>
       </div>
       {msg && <p role="status" aria-live="polite" className="mt-3 text-sm text-indigo-100">{msg}</p>}
-      <p className="mt-3 text-xs text-slate-400">
+      <p className="mt-3 text-xs text-slate-400" role="status">
         Journal: {reached}/{CHECKPOINT_NAMES.length} checkpoints on {planetName} ·
         {" "}{state.victories} chapters played · {state.defeats} checkpoint respawns.
-        Progress saves on this device and syncs with account groups where
-        enabled; replaying chapters never duplicates XP or loot. Horror
+        {syncNote} Replaying chapters never duplicates XP or loot. Horror
         planets keep intensity labels and opt-in harder modes; defeat is
         always family-safe. {PROGRESS_CREDITS_NOTE}
       </p>

@@ -15,6 +15,17 @@ import {
   type InventoryEntry, type LootItem,
 } from "@/lib/storyLootV36";
 import { chargeLocalTool, localChargeNote } from "@/lib/localToolCharge";
+import { claimLootOnServer } from "@/lib/serverSyncV41";
+
+/* v41: item ids the server has validated (claim-once). Anything not
+ * in this set is honestly labelled on-device only. */
+const SERVER_VALIDATED_KEY = "moa-loot-server-validated-v41";
+function loadValidated(): Set<string> {
+  try {
+    return new Set(JSON.parse(
+      localStorage.getItem(SERVER_VALIDATED_KEY) ?? "[]") as string[]);
+  } catch { return new Set(); }
+}
 
 function loadInventory(): InventoryEntry[] {
   try {
@@ -29,7 +40,8 @@ export default function StoryLootPanel({ planet }: {
   const [inv, setInv] = useState<InventoryEntry[]>([]);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setInv(loadInventory()); }, []);
+  const [validated, setValidated] = useState<Set<string>>(new Set());
+  useEffect(() => { setInv(loadInventory()); setValidated(loadValidated()); }, []);
   const owned = new Set(inv.map((e) => e.itemId));
 
   function persist(next: InventoryEntry[]) {
@@ -37,18 +49,38 @@ export default function StoryLootPanel({ planet }: {
     try { localStorage.setItem(LOOT_INVENTORY_KEY, JSON.stringify(next.slice(-400))); }
     catch { /* storage full/blocked: keep in-memory */ }
   }
-  function claim(item: LootItem, to: "avatar" | "companion") {
+  async function claim(item: LootItem, to: "avatar" | "companion") {
     if (owned.has(item.id)) {
-      setMsg(`Already in your collection — repeats diminish, no farming. Equip it from your inventory below.`);
+      setMsg(`Already in your collection — repeats diminish, no farming. Equip it from your inventory below.${validated.has(item.id) ? " Server-validated claim-once ✓." : " On-device record only (not server-validated yet)."}`);
       return;
     }
+    /* On-device first (earned pickup is free, never blocked), then
+     * server claim-once validation; offline/404 keeps the honest
+     * on-device label. */
     persist([...inv, {
       itemId: item.id, name: item.name, icon: item.icon,
       category: item.category, rarityLabel: item.rarityLabel,
       planetId: planet.id, planetName: planet.name ?? planet.id,
       equippedTo: to, claimedAt: new Date().toISOString(),
     }]);
-    setMsg(`${item.icon} ${item.name} (${item.rarityLabel}) picked up for your ${to}! Free — earned through the ${item.source}. ${item.bound ? "Account-bound power/skill." : item.tradableUnique ? "Designated unique: tradable one-of-one in the marketplace (creator 90% / James 10%)." : ""}`);
+    const base = `${item.icon} ${item.name} (${item.rarityLabel}) picked up for your ${to}! Free — earned through the ${item.source}. ${item.bound ? "Account-bound power/skill." : item.tradableUnique ? "Designated unique: tradable one-of-one in the marketplace (creator 90% / James 10%)." : ""}`;
+    setMsg(`${base} Recording claim…`);
+    const result = await claimLootOnServer({
+      planetId: planet.id, planetName: planet.name,
+      itemId: item.id, itemName: item.name, category: item.category,
+      rarityLabel: item.rarityLabel, equippedTo: to,
+    });
+    if (result.status !== "on-device") {
+      setValidated((prev) => {
+        const next = new Set(prev); next.add(item.id);
+        try {
+          localStorage.setItem(SERVER_VALIDATED_KEY,
+            JSON.stringify(Array.from(next).slice(-400)));
+        } catch { /* in-memory badge still shows this session */ }
+        return next;
+      });
+    }
+    setMsg(`${base} ${result.note}`);
   }
   function equip(itemId: string, to: "avatar" | "companion" | "stored") {
     persist(inv.map((e) => e.itemId === itemId ? { ...e, equippedTo: to } : e));
@@ -84,14 +116,16 @@ export default function StoryLootPanel({ planet }: {
             <div className="mt-2 flex flex-wrap gap-2">
               {owned.has(item.id) ? (
                 <span className="rounded-full bg-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-100">
-                  ✓ In your collection
+                  ✓ In your collection · {validated.has(item.id)
+                    ? "server-validated claim-once"
+                    : "on-device only (not server-validated yet)"}
                 </span>
               ) : (<>
-                <button type="button" onClick={() => claim(item, "avatar")}
+                <button type="button" onClick={() => void claim(item, "avatar")}
                   className="btn-primary min-h-[44px] px-3 py-1.5 text-xs">
                   🎒 Pick up for avatar · free
                 </button>
-                <button type="button" onClick={() => claim(item, "companion")}
+                <button type="button" onClick={() => void claim(item, "companion")}
                   className="min-h-[44px] rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/25">
                   🐾 Companion fetch · free
                 </button>
@@ -111,7 +145,7 @@ export default function StoryLootPanel({ planet }: {
           🎒 Your story-loot inventory ({inv.length}) — avatar &amp; companion loadouts
         </summary>
         {inv.length === 0 ? (
-          <p className="py-2 text-xs">Nothing claimed yet — pick up loot above or finish a quest chapter. Inventory saves on this device and syncs with your account groups where enabled.</p>
+          <p className="py-2 text-xs">Nothing claimed yet — pick up loot above or finish a quest chapter. Claims save on this device first, then validate claim-once on the server when reachable; anything marked 📱 on-device only is not server-validated yet.</p>
         ) : (
           <ul className="space-y-1.5 py-2">
             {inv.slice(-30).reverse().map((e) => (
@@ -120,6 +154,9 @@ export default function StoryLootPanel({ planet }: {
                 <span className="min-w-0 flex-1">
                   <b className="text-white">{e.name}</b> · {e.rarityLabel} {e.category}
                   {" "}· from {e.planetName} · equipped: {e.equippedTo}
+                  {" "}· {validated.has(e.itemId)
+                    ? "✓ server-validated"
+                    : "📱 on-device only"}
                 </span>
                 {(["avatar", "companion", "stored"] as const).map((to) => (
                   <button key={to} type="button" onClick={() => equip(e.itemId, to)}

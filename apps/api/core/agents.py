@@ -21,7 +21,6 @@ import datetime as dt
 import re
 from typing import TypedDict
 
-from langgraph.graph import END, StateGraph
 from sqlalchemy.orm import Session
 
 import db_models as m
@@ -316,6 +315,9 @@ def run_agent_job(
             return "finalize"
         return "editor"
 
+    # Lazy: langgraph+langchain import is ~1s of cold start and
+    # only an actual agent run needs it (v41 runtime pass).
+    from langgraph.graph import END, StateGraph
     graph = StateGraph(AgentState)
     graph.add_node("planner", planner_node)
     graph.add_node("writer", writer_node)

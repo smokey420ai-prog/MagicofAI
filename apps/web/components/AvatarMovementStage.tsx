@@ -267,16 +267,62 @@ export default function AvatarMovementStage({ scene: sceneProp }: { scene?: Plan
       el?.focus({ preventScroll: true });
     }, 60);
   }
+  /* v41 citizen dialogue depth: festival / weather-sky / quest-help
+   * topic lines, seeded deterministically per citizen+scene so the
+   * same citizen answers consistently. Topic chat is part of the
+   * free dialogue preview; accepting the mini-quest keeps its
+   * existing 1-credit-on-success charge (owner James 0). */
+  const citizenTopicLine = (
+    cit: (typeof scene.citizens)[number],
+    topic: "festival" | "weather" | "quest-help",
+  ) => {
+    let h = 2166136261;
+    const seed = `${scene.seedPrefix}|${cit.seed}|topic-v41|${topic}`;
+    for (let i = 0; i < seed.length; i++) {
+      h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619);
+    }
+    const pickFrom = (arr: string[]) => arr[(h >>> 0) % arr.length];
+    if (topic === "festival") return `${cit.name}: "${pickFrom([
+      `Festival days, I wear my good trim and my ${cit.role} tools get ribbons. Come back when the lanterns go up — the whole plaza sings the first verse together.`,
+      `Our festival route passes right by my spot. I save the corner for elders and small citizens, and I always keep a spare ribbon for a traveler.`,
+      `When the festival drums start, even the shadow echoes keep time. Help with my mini-quest before then and I'll save you a place on the route.`,
+      `Festival food first, festival feelings second, festival parade third — that is the order my grandmother taught, and she was never wrong about a celebration.`,
+    ])}"`;
+    if (topic === "weather") return `${cit.name}: "${pickFrom([
+      `Sky over this scene? ${scene.crowdNote ? "Calm enough for citizens to gather" : "Clear and kind"} — watch the moons tonight, they tell us when to plant, parade, or stay in and tell stories.`,
+      `Weather here follows the story, traveler. A bright sky before a quest, a thoughtful fog after. Either way, my ${cit.role} work goes on under it.`,
+      `If the wind picks up, follow the lanterns — they lean toward shelter and soup. If it rains, we hold the festival anyway, just with doubled lanterns.`,
+      `I read the sky the way others read the quest board: sun for errands, stars for promises, and that one bright moon for remembering who helped us.`,
+    ])}"`;
+    return `${cit.name}: "${pickFrom([
+      `Quest help, gladly: ${citizenQuestText(cit)} Your companion can fetch, your journal remembers, and checkpoints keep your progress — accepting is 1 credit on success, owner free, and reporting back here is included.`,
+      `Stuck? Talk to neighbors, check the glowing quest item in this scene, and use the free hints — kindness paths always work here. My ask stands: ${citizenQuestText(cit)}`,
+      `Help travels in circles here: finish a citizen mini-quest and the next citizen's door opens easier. Mine first, if you're willing — accept below, 1 credit on success, owner James 0.`,
+    ])}"`;
+  };
+  function citizenTopic(topic: "festival" | "weather" | "quest-help") {
+    if (!dialogue) return;
+    const line = citizenTopicLine(dialogue, topic);
+    setCitizenLine(line);
+    if (speak) speakLine(line);
+  }
   function citizenRespond(text: string, aloud: boolean) {
     if (!dialogue) return;
     const t = text.toLowerCase();
-    const line = /quest|help|task/.test(t)
+    const topicLine = /festival|parade|celebrat/.test(t)
+      ? citizenTopicLine(dialogue, "festival")
+      : /weather|sky|rain|storm|sun|moonlight|wind/.test(t)
+        ? citizenTopicLine(dialogue, "weather")
+        : /stuck|hint|how do i|quest help|help me/.test(t)
+          ? citizenTopicLine(dialogue, "quest-help")
+          : null;
+    const line = topicLine ?? (/quest|help|task/.test(t)
       ? `${dialogue.name}: "${citizenQuestText(dialogue)} Accept below when ready — 1 credit, charged only on success, owner free."`
       : /moon/.test(t)
         ? `${dialogue.name}: "Three Hidden Moons, hidden in a dark place inside a dark room inside a dark place. My mini-quest earns the local echo of that clue — never the location itself."`
         : /hello|hi|hey|well met/.test(t)
           ? `${dialogue.name}: "And a bright day to you. Ask me about my quest, or the moons, or just accept and explore."`
-          : `${dialogue.name}: "Heard you: \u201c${text.slice(0, 90)}\u201d. Around here we answer with kindness and a small quest. Ask about the quest or the moons."`;
+          : `${dialogue.name}: "Heard you: \u201c${text.slice(0, 90)}\u201d. Around here we answer with kindness and a small quest. Ask about the festival, the weather and sky, quest help, or the moons."`);
     setCitizenLine(line);
     if (aloud || speak) speakLine(line);
   }
@@ -676,11 +722,25 @@ export default function AvatarMovementStage({ scene: sceneProp }: { scene?: Plan
                 </span>
               )}
             </div>
+            <div className="flex flex-wrap gap-2" role="group"
+              aria-label={`Ask ${dialogue.name} about a topic (free dialogue preview)`}>
+              <span className="inline-flex min-h-[44px] items-center text-xs font-semibold text-slate-300">
+                Ask about (free preview):
+              </span>
+              {([["festival", "🎉 Festival"], ["weather", "🌤️ Weather & sky"],
+                 ["quest-help", "🧭 Quest help"]] as const).map(([topic, label]) => (
+                <button key={topic} type="button" aria-label={`Ask about ${label}`}
+                  onClick={() => citizenTopic(topic)}
+                  className="min-h-[44px] rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white ring-1 ring-white/20">
+                  {label}
+                </button>
+              ))}
+            </div>
             <form className="flex flex-wrap gap-2"
               onSubmit={(e) => { e.preventDefault(); if (reply.trim()) citizenRespond(reply, false); }}>
               <input value={reply} onChange={(e) => setReply(e.target.value)}
                 aria-label={`Reply to ${dialogue.name}`}
-                placeholder='Reply… try "tell me about your quest" or "the moons"'
+                placeholder='Reply… try "festival", "weather", "quest help" or "the moons"'
                 className="min-h-[44px] min-w-[220px] flex-1 rounded-lg bg-black/40 px-3 py-2 text-white outline-none ring-1 ring-white/15 focus:ring-amber-300" />
               <button type="submit" className="btn-primary min-h-[44px]">Send reply</button>
             </form>

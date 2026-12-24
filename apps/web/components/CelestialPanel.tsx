@@ -130,6 +130,77 @@ export default function CelestialPanel({ planet }: { planet: PlanetVisualInput }
             stories from neighbor planets.
           </p>
         )}
+        {/* v41 moon-visit scene card: a named-moon visit quest preview
+            inside this planet panel — not a separate route or planet,
+            never inflates the exact 1,000,153 base. Preview free;
+            travel/quest credits shown first under existing rules. */}
+        {c.moons.length > 0 ? (
+          <article aria-label={`Moon-visit scene preview: ${c.moons[0].name}`}
+            className="mt-3 rounded-2xl border border-indigo-300/30 bg-indigo-500/10 p-4 text-sm text-slate-200">
+            <p className="font-bold text-white">
+              🚀 Moon-visit scene preview — {c.moons[0].name}
+              <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-indigo-100">
+                preview free · inside this planet, not a separate route
+              </span>
+            </p>
+            <p className="mt-1">
+              Your ship crosses the portal lane as {c.moons[0].name} hangs{" "}
+              {c.moons[0].phase} over {planet.name ?? "this planet"}; below,
+              a {c.moons[0].surface} shore, {c.moons[0].craters}, and the
+              lights of {c.moons[0].cities}. Citizens here say:{" "}
+              <i>{c.moons[0].myth}</i>. Tides back home answer with{" "}
+              {c.moons[0].tide}, and the landing shrine keeps a checkpoint
+              lantern lit for returning travelers.
+            </p>
+            <p className="mt-1">
+              <b className="text-white">Visit quest preview:</b>{" "}
+              {c.quests[0] ?? `Carry a festival lantern to ${c.moons[0].name} and bring back one true story`} —
+              moon-phase timing, a citizen guide, and a claim-once keepsake
+              reward; accessibility alternatives and free hints included.
+            </p>
+            <p className="mt-1 text-xs text-indigo-100">
+              Costs shown first, existing rules: moon travel{" "}
+              <b className="text-white">1 credit</b> + visit quest{" "}
+              <b className="text-white">1 credit</b>, each charged only on
+              real success, higher tiers pay less (minimum 1), owner
+              James always 0/unlimited. Reading this scene preview is
+              free. Travel starts from your ship/portal flow on this
+              planet — this card is a preview, not a new route, and
+              moons never add to the exact 1,000,153 planet count.
+              Insufficient credits opens this planet&apos;s Credit Pack
+              Store; packs never raise planet allowance; no refunds.
+            </p>
+          </article>
+        ) : (
+          <article aria-label="Star-calendar visit scene preview"
+            className="mt-3 rounded-2xl border border-indigo-300/30 bg-indigo-500/10 p-4 text-sm text-slate-200">
+            <p className="font-bold text-white">
+              🌌 Star-calendar visit scene preview
+              <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-indigo-100">
+                preview free · inside this planet, not a separate route
+              </span>
+            </p>
+            <p className="mt-1">
+              This world has no moon to visit, so citizens sail the
+              star-occultation calendar instead: a night platform above{" "}
+              {planet.name ?? "this planet"}, {c.starDensity}, and a
+              borrowed-moonlight story circle under {c.nebula}.
+            </p>
+            <p className="mt-1">
+              <b className="text-white">Visit quest preview:</b>{" "}
+              {c.quests[0] ?? "Chart one occultation with the citizen astronomers and bring back a star story"} —
+              claim-once keepsake reward, free hints, accessibility
+              alternatives included.
+            </p>
+            <p className="mt-1 text-xs text-indigo-100">
+              Costs shown first, existing rules: sky-platform travel{" "}
+              <b className="text-white">1 credit</b> + visit quest{" "}
+              <b className="text-white">1 credit</b>, success-only,
+              owner James always 0. Preview free; not a new route and
+              never adds to the exact 1,000,153 planet count.
+            </p>
+          </article>
+        )}
       </Card>
 
       <details className="glass rounded-3xl p-4">

@@ -23,7 +23,7 @@ export default function StoryEverywherePanel({ planet }: { planet: PlanetVisualI
   return (
     <div className="space-y-5">
       <Card title={`📖 ${s.title}`}
-        sub={`${s.arcLabel}. This planet's own special story — 12 chapters, 4 twists and turns, quests and games all along the way, different from the last planet. ${s.contentLabel}.`}>
+        sub={`${s.arcLabel}. This planet's own special story — 12 chapters plus a Chapter 13 epilogue with sequel hook, 4 twists and turns, quests and games all along the way, different from the last planet. ${s.contentLabel}.`}>
         <p className="text-sm text-slate-200"><b className="text-white">Logline (free preview):</b> {s.logline}</p>
         <p className="mt-2 text-sm text-slate-300">{s.premise}</p>
         <ul className="mt-3 grid gap-2 text-xs text-slate-300 sm:grid-cols-2">
@@ -58,6 +58,33 @@ export default function StoryEverywherePanel({ planet }: { planet: PlanetVisualI
             </li>
           ))}
         </ol>
+        {/* v41 depth: Chapter 13 epilogue + sequel hook, spoiler-gated
+            with the same toggle as twists/endings. */}
+        <div className="mt-3 rounded-2xl border border-amber-300/25 bg-amber-500/10 p-3 text-sm text-amber-50">
+          <p><b className="text-white">🌅 {s.epilogue.title}</b>
+            <span className="text-xs text-amber-200/80">
+              {" "}· 🚩 {s.epilogue.checkpoint} · preview free
+            </span>
+          </p>
+          {spoilers ? (
+            <>
+              <p className="mt-1">{s.epilogue.body}</p>
+              <p className="mt-1 text-emerald-100">{s.epilogue.sequelHook}</p>
+              <p className="mt-1 text-xs text-amber-100/90">
+                {s.epilogue.questPreview}
+              </p>
+            </>
+          ) : (
+            <p className="mt-1 text-slate-300">
+              🔒 One season after the ending, this planet keeps something
+              with your name on it — and a sequel hook waits at{" "}
+              {s.place}. Tap “Show twists &amp; endings” above to spoil
+              the epilogue, or play through chapter 12 and live it.
+              Reading the preview is free; playing the epilogue quest
+              is 1 credit shown first, success-only, owner James 0.
+            </p>
+          )}
+        </div>
         <p className="mt-3 rounded-2xl border border-indigo-300/25 bg-indigo-500/10 p-3 text-sm text-indigo-50">
           🌑 <b>Three Hidden Moons echo:</b> {s.moonEcho}
         </p>

@@ -8,8 +8,10 @@ Draft/preview/rolled-back/proposal/test records never inflate counts.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import re
+import time
 from xml.sax.saxutils import escape
 
 from sqlalchemy.orm import Session
@@ -137,7 +139,33 @@ def planet_summaries(db: Session) -> list[dict]:
             for i, r in enumerate(published_rows(db, "planet"))]
 
 
+# v41 runtime: /counts, /databases, audit and network status all
+# recomputed this (3 DB queries) per request. The only inputs are
+# James-published additions, which change rarely and invalidate
+# explicitly on publish/rollback (routers/planets.py); a 30s
+# in-process TTL bounds staleness on other instances. Deepcopy on
+# the way out so callers mutating the dict cannot poison the cache.
+_COUNTS_CACHE: dict = {"at": 0.0, "value": None}
+_COUNTS_TTL_SECONDS = 30.0
+
+
+def invalidate_counts_cache() -> None:
+    _COUNTS_CACHE["at"] = 0.0
+    _COUNTS_CACHE["value"] = None
+
+
 def dynamic_counts(db: Session) -> dict:
+    now = time.monotonic()
+    if (_COUNTS_CACHE["value"] is not None
+            and now - _COUNTS_CACHE["at"] < _COUNTS_TTL_SECONDS):
+        return copy.deepcopy(_COUNTS_CACHE["value"])
+    out = _dynamic_counts_uncached(db)
+    _COUNTS_CACHE["at"] = now
+    _COUNTS_CACHE["value"] = copy.deepcopy(out)
+    return out
+
+
+def _dynamic_counts_uncached(db: Session) -> dict:
     planets = planet_summaries(db)
     features = published_rows(db, "feature")
     skills = published_rows(db, "skill")

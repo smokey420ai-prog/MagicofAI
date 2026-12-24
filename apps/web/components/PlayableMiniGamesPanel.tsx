@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Card from "@/components/Card";
 import {
-  DIFFICULTIES_V38, playableGamesForPlanet,
+  DIFFICULTIES_V38, dailyBonusGameForPlanet, playableGamesForPlanet,
   type PlayableGameInstance,
 } from "@/lib/playableGamesV38";
 import type { PlanetVisualInput } from "@/lib/planetVisuals";
@@ -57,7 +57,15 @@ const QUIZ: { q: string; choices: string[]; answer: number }[] = [
 export default function PlayableMiniGamesPanel({
   planet,
 }: { planet: PlanetVisualInput }) {
-  const games = useMemo(() => playableGamesForPlanet(planet, 4), [planet]);
+  /* v41: regular 4 + today's rotating daily-bonus 5th game (distinct
+   * engine, UTC-day rotation, same 1 credit/planet/game/day rule,
+   * preview free, owner James 0). */
+  const todayUTC = useMemo(
+    () => new Date().toISOString().slice(0, 10), []);
+  const games = useMemo(
+    () => [...playableGamesForPlanet(planet, 4),
+           dailyBonusGameForPlanet(planet, todayUTC)],
+    [planet, todayUTC]);
   const [selected, setSelected] = useState(0);
   const game: PlayableGameInstance = games[selected] ?? games[0];
   const [difficulty, setDifficulty] = useState(game.difficulty);
@@ -531,8 +539,8 @@ export default function PlayableMiniGamesPanel({
   }
 
   return (
-    <Card title="🎮 Playable mini-games — 4 on this planet (full detail)"
-      sub="At least 3 playable mini-games on every planet: here are 4 themed instances from the 24-engine catalog (8 mechanic families), plus the earlier 15-engine game in the planet package below. Preview/how-to free; play 1 credit/planet/game/day on successful start, owner James free; no gambling, no pay-to-win.">
+    <Card title="🎮 Playable mini-games — 4 + today's daily-bonus 5th (full detail)"
+      sub={`At least 3 playable mini-games on every planet: 4 themed instances from the 24-engine catalog (8 mechanic families) plus a rotating daily-bonus 5th game — a different engine every UTC day (today ${todayUTC}) — and the earlier 15-engine game in the planet package below. Preview/how-to free; play 1 credit/planet/game/day on successful start, same-day replays included, owner James free; no gambling, no pay-to-win.`}>
       <div className="grid gap-2 sm:grid-cols-2">
         {games.map((item, i) => (
           <button key={item.engineId + item.slot}
@@ -542,6 +550,10 @@ export default function PlayableMiniGamesPanel({
                 ? "border-fuchsia-300/70 bg-fuchsia-500/15 text-white"
                 : "border-white/10 bg-white/5 text-slate-200"}`}>
             <b>{item.slot}. {item.title}</b>
+            {item.slot === 5 && (
+              <span className="ml-2 rounded-full bg-amber-400/25 px-2 py-0.5 text-[11px] font-bold text-amber-100">
+                ⭐ daily bonus · rotates {todayUTC} UTC · same 1 credit/day rule
+              </span>)}
             <span className="block text-xs text-slate-300">
               {item.kind} · mechanic {item.mechanic} · {item.difficulty} ·
               🤖 bot target {item.botTarget} · reward {item.reward}

@@ -227,6 +227,9 @@ from .starphone import (FlightSession, FriendLink, PartyEvent,
                         StarphoneCall, StarphoneInvite)
 from .royale import (RoyaleMatch, RoyaleMatchEvent, RoyaleMatchPlayer,
                      RoyaleRewardClaim)
+from .loot_progress import (LOOT_RARITIES, LOOT_SLOTS_PER_PLANET,
+                            MAX_STORY_CHAPTER, MAX_STORY_CHECKPOINT,
+                            LootClaim, StoryProgress)
 
 # --------------------------------------------------------------------------- #
 # Legacy aliases — previous scaffold names used by early API code.

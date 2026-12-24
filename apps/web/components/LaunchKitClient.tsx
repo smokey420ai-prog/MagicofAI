@@ -4,7 +4,18 @@
  * keywords/sentiment + CC media in one pack, saved to Universe.
  * 5 credits on success, owner free. Starter+ (Universe = all features; Multiverse = all features + most credits/lowest costs/highest caps). */
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { godPost } from "@/lib/god";
+
+/* v41 AI labels on the promo/share surface: lazy chunk, destination
+ * label steps + caption only (no extra export; the kit's existing
+ * 5-credit charge is unchanged, label steps/caption free). */
+const AiLabelSharePanel = dynamic(
+  () => import("@/components/AiLabelSharePanel"),
+  { ssr: false, loading: () => (
+    <p role="status" className="mt-3 text-sm text-slate-300">
+      🏷️ Summoning AI-label share steps…
+    </p>) });
 
 interface Kit {
   title: string;
@@ -103,6 +114,18 @@ export default function LaunchKitClient() {
                 </li>))}
             </ul>)}
           {kit.note && <p className="text-xs text-slate-500">{kit.note}</p>}
+          <p className="pt-1 text-xs text-slate-300">
+            📣 Posting this launch promo (image, video or audio) on
+            socials? AI-made or AI-edited promo media — especially
+            realistic AI voices, faces or scenes — should carry the
+            destination app&apos;s own AI label plus a caption
+            disclosure. Exact steps + free caption copy below; this
+            exports nothing extra and the kit charge above is unchanged.
+          </p>
+          <AiLabelSharePanel
+            title={kit.title || title || "My launch"}
+            exportHint="Promo share: steps + caption only here — your kit (QR/palette/media) above is the export you already paid for (5 credits on success, owner free). Use the destination AI-label step + caption line when you post; label steps and caption copy are free."
+          />
         </div>)}
     </section>
   );

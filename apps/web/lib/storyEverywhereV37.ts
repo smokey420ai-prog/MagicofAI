@@ -463,6 +463,15 @@ export interface StoryEverywhere {
   games: StoryGame[];
   cast: CastArc[];
   journal: string[];
+  /* v41 depth: Chapter 13 epilogue + sequel hook, appended from the
+   * same seed fields (festival/object/place/faction/sequel) with its
+   * own rng stream so chapters 1–12 never reshuffle. Spoiler-gated
+   * in the panel; preview free, playing its quest 1 credit shown
+   * first success-only, owner James 0. */
+  epilogue: {
+    title: string; body: string; sequelHook: string;
+    questPreview: string; checkpoint: string;
+  };
   moonEcho: string;
   wordCount: number;
   fingerprint: string; signature: string;
@@ -652,6 +661,29 @@ export function storyEverywhere(p: PlanetVisualInput): StoryEverywhere {
     sideArcs.reduce((s, a) => s + a.beats.join(" ").split(/\s+/).length, 0) +
     citizenChains.reduce((s, a) => s + a.beats.join(" ").split(/\s+/).length, 0);
 
+  /* v41 Chapter 13 epilogue — separate rng stream, existing seed
+   * fields only, so every planet's chapters 1–12 stay identical. */
+  const er = rng(`${p.id}|story-ch13-epilogue-v41`);
+  const epilogueBeat = pick(er, [
+    `One season after ${festival}, ${place} keeps a bench with your name carved small, and ${faction} argue happily about whose turn it is to polish it`,
+    `The next ${festival} opens with the story of your choice told by the smallest citizen, slightly wrong in the kindest places, and nobody corrects them`,
+    `${cap(object)} rests now where everyone can see it and nobody needs it, which the keeper calls the only safe kind of treasure`,
+    `Travelers arriving at ${place} are told your story before they are told the street names, and the district drums keep your walking pace`,
+    `Your companion's tiny honorary title has become an actual festival office, with a sash, a stamp, and a queue of citizens seeking very small blessings`,
+    `The wall of helpers gained a second wall, because the first filled up the winter after you left — your name is the hinge between them`,
+  ] as const);
+  const epilogue = {
+    title: `Chapter 13 — Epilogue: ${pick(er, [
+      "The Season After", "What the Festival Kept", "A Bench With Your Name",
+      "The Second Wall of Helpers", "The Story Told Slightly Wrong",
+      "Where the Object Rests",
+    ] as const)}`,
+    body: `${epilogueBeat}. ${cap(resolution)} — and the planet, being itself, has already turned that ending into a custom, a recipe, and one new verse nobody remembers learning. Citizens greet returning travelers by the choice in your journal, and ${keeper} keeps a warm cup ready at ${place2} for the day your ship crosses the portal ring again.`,
+    sequelHook: `Sequel hook: ${sequel}. A chapter-two chain waits at ${place} — new citizens, the same beloved streets, and one Three Hidden Moons echo pointing onward to another planet's story, never to the hiding place itself.`,
+    questPreview: `Epilogue quest preview (free to read): return during ${festival}, help ${faction} with the ${pick(er, QUEST_TYPES)} work your ending created, and choose what the second wall of helpers should hold. Playing it costs 1 credit shown first, charged only on success, owner James 0; checkpoint resume and earned loot included, rewards claim-once.`,
+    checkpoint: "Epilogue Shrine — Chapter 13",
+  };
+
   const signature = [motif, tone, secret, faction, festival, object,
     ...twists.map((t) => t.id), ...games.map((g) => g.engineId),
     ...questTypes].map((s) => s.slice(0, 22)).join(" · ");
@@ -677,7 +709,7 @@ export function storyEverywhere(p: PlanetVisualInput): StoryEverywhere {
       `the full set unlocks a keepsake and a Three Hidden Moons echo.`,
     dailyEvent: pick(r, DAILY_EVENTS),
     weeklyEvent: pick(r, WEEKLY_EVENTS),
-    games, cast, journal,
+    games, cast, journal, epilogue,
     moonEcho: `This planet's echo hides inside "${title}" — a clue in the ` +
       `chapter 6 twist and the exploration tokens, pointing onward to another ` +
       `world's story, never to where a Hidden Moon sleeps.`,
