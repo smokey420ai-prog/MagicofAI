@@ -112,6 +112,10 @@ export const CREDIT_FREE_EXCEPTIONS: string[] = [
   "Ambient citizen life happening around you",
   "Presence, proximity/party/guild chat, emotes, likes and comments (social safety layer)",
   "Favoriting, revisiting explored planets, and your own home-galaxy visits",
+  "Basic avatar/companion movement, navigation and accessibility controls",
+  "Ambient living faces (blink/breathe/expressions) and citizen life around you",
+  "Reading the Manual, rules and story/planet previews",
+  "Free Networks launch click to the official network (their content is free/ad-supported there; watching inside Magic Theater Planet costs credits shown first)",
 ];
 
 /** Tier credit rate: fraction of base cost (owner 0, minimum 1). */

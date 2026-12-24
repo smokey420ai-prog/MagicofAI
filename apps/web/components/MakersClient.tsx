@@ -3084,7 +3084,7 @@ function MakersClientInner() {
                   <label className="label" htmlFor="mk-pres-notes">Points to include (optional)</label>
                   <input id="mk-pres-notes" className="input" maxLength={500}
                          value={presNotes} onChange={(e) => setPresNotes(e.target.value)}
-                         placeholder="e.g. mention the 41 AI makers and the free daily idea" />
+                         placeholder="e.g. mention the 41 AI makers and the daily idea (maker generations cost credits shown first, owner free)" />
                 </div>
               </div>
             )}

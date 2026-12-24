@@ -49,7 +49,7 @@ const RULES: { keys: RegExp; steps: Step[] }[] = [
     { icon: "💸", name: "Publish & earn 90/10", href: "/creator-commission", where: "Runs inside", cost: "Free to view", why: "Monetize what you make; you keep 90%" },
   ]},
   { keys: /app|website|game|code|software|tool|build/i, steps: [
-    { icon: "💻", name: "Spellcode Playground", href: "/workbench", where: "Runs inside", cost: "Free run", why: "Prototype HTML/CSS/JS with live preview" },
+    { icon: "💻", name: "Spellcode Playground", href: "/workbench", where: "Runs inside", cost: "1 credit run", why: "Prototype HTML/CSS/JS with live preview" },
     { icon: "🛠️", name: "AI App Builder", href: "/app-builder", where: "Runs inside", cost: "50 base", why: "Idea → working app/site" },
     { icon: "🎮", name: "Game Maker", href: "/games", where: "Runs inside", cost: "50 base", why: "Playable game prototypes" },
     { icon: "💸", name: "Publish & earn 90/10", href: "/creator-commission", where: "Runs inside", cost: "Free to view", why: "Sell your app/website through Magic of AI Multiverse" },

@@ -85,7 +85,7 @@ export default function SearchPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="page-title">Search</h1>
-        <p className="page-sub">🌐 AI internet search — search anything on the internet with cited sources, or search everything you have made — projects, characters, stories, marketplace assets and your notes. Ranked by relevance, local and free.</p>
+        <p className="page-sub">🌐 AI internet search — search anything on the internet with cited sources, or search everything you have made — projects, characters, stories, marketplace assets and your notes. Ranked by relevance. Browsing previews is free; internet search costs 1 credit when real sources return, charged only on success (owner free).</p>
       </div>
 
       {backendDown && (

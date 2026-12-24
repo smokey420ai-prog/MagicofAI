@@ -5,7 +5,9 @@
  * HONEST MULTIPLAYER: playable now vs labeled AI character bots
  * (async ghosts/real-time instanced multiplayer roadmap) — never
  * claim 100 real humans when bots fill the lobby.
- * Free casual entry; cosmetics via stars/credits, NO pay-to-win,
+ * Match entry costs 1 credit shown first, charged on drop-in
+ * success via server receipt (owner James 0, failed/blocked
+ * uncharged); cosmetics via stars/credits, NO pay-to-win,
  * no gambling/loot boxes, family-safe cartoon magic elimination,
  * no gore, stranger voice off (quick-chat/emotes only).
  * Core tool = battle + loadout creator front and center; cast,
@@ -16,6 +18,7 @@ import PlanetQuestLayer from "@/components/PlanetQuestLayer";
 import FlagshipDepthPanel from "@/components/FlagshipDepthPanel";
 import AvatarMovementStage from "@/components/AvatarMovementStage";
 import { flagshipScene } from "@/lib/fineDetailV31";
+import { chargeLocalTool } from "@/lib/localToolCharge";
 
 const W = 720, H = 480;
 const MAPS = ["Crystal Forest", "Neon City Ruins", "Candy Nebula", "Sky Islands", "Lava Forge", "Ice Kingdom"];
@@ -35,7 +38,7 @@ export default function MagicRoyaleClient() {
   const raf = useRef(0);
   const [mode, setMode] = useState<"solo" | "duo" | "squad" | "rumble">("solo");
   const [map, setMap] = useState(MAPS[0]);
-  const [hud, setHud] = useState({ alive: 0, hp: 100, shield: 0, placement: 0, kills: 0, status: "Drop in when ready — free casual entry, owner free." });
+  const [hud, setHud] = useState({ alive: 0, hp: 100, shield: 0, placement: 0, kills: 0, status: "Drop in when ready — 1 credit per match, shown first, charged on drop-in success; owner free." });
   const [stats, setStats] = useState({ matches: 0, wins: 0, best: 0, stars: 0 });
   const [loadout, setLoadout] = useState({ blaster: "Starwand Blaster", trail: "Comet Trail", emote: "Victory Jump", companion: "Pocket Dragon (original)" });
 
@@ -48,7 +51,12 @@ export default function MagicRoyaleClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const start = useCallback(() => {
+  const start = useCallback(async () => {
+    const receipt = await chargeLocalTool("royale-match");
+    if (!receipt.ok) {
+      setHud((h) => ({ ...h, status: receipt.error }));
+      return;
+    }
     const total = 24; // labeled AI bot lobby slice; 100-player real-time roadmap
     const teamSize = mode === "solo" ? 1 : mode === "duo" ? 2 : 4;
     const fighters: Fighter[] = Array.from({ length: total }, (_, i) => ({
@@ -253,7 +261,7 @@ export default function MagicRoyaleClient() {
         outrun the shrinking <b className="text-white">Nebula Collapse</b>, last avatar/team standing wins.
         Playable now vs <b className="text-white">labeled AI character bots</b> (24-fighter lobby slice;
         real-time 100-player instanced matches are roadmap — never faked as real humans).
-        Free casual entry, owner free; cosmetics only, no pay-to-win, no loot boxes, family-safe
+        1 credit per match shown first, charged on drop-in success, owner free; cosmetics only, no pay-to-win, no loot boxes, family-safe
         cartoon magic eliminations. Quick-chat/emotes only — no stranger voice.
       </p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Match mode">
@@ -268,7 +276,7 @@ export default function MagicRoyaleClient() {
           {MAPS.map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
         <button type="button" onClick={start} className="btn-primary min-h-[48px] px-5 text-sm font-black">
-          🪂 Drop in — free
+          🪂 Drop in — 1 credit (owner free)
         </button>
         <span className="self-center text-xs font-bold text-violet-200">
           Matches {stats.matches} · Wins {stats.wins} · Best {stats.best ? `#${stats.best}` : "—"} · ⭐ {stats.stars}

@@ -50,7 +50,7 @@ const GROUPS = [
     points: [
       "New planets to explore each month: Starter ($5) 1,000 + 500 credits · Creator ($10) 5,000 + 1,500 · Pro ($20) 15,000 + 4,000 · Studio ($50) 30,000 + 10,000 · Universe ($70) 45,000 + 15,000 · Multiverse ($100) ALL planets unlimited + 30,000",
       "7-day trial = Universe (45,000 planets + 15,000 credits); Multiverse = ALL planets, unlimited exploration",
-      "Revisits and favorites never count again — allowance used up? Preview new planets and talk with their cast free; only portals lock until upgrade/reset",
+      "Revisits and favorites never count again — allowance used up? Preview new planets free; entering, talking with their cast, quests and actions cost credits shown first (owner free); portals lock until upgrade/reset",
       "Ten credit packs ($3–$300) add spendable credits only — packs never raise your planet allowance; credits roll over with no expiry and land only after verified Stripe payment",
       "Per-action costs tier-discounted 100/90/75/50/25/15% of base (minimum 1, success-only); credit-paid actions inside planets never need owner approval — only actions costing the platform real money queue for approval, with a free alternative",
     ],

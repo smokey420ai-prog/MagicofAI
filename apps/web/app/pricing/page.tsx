@@ -34,7 +34,7 @@ export default function PricingPage() {
               <span className="text-base font-normal text-slate-400"> · 7 days</span>
             </p>
             <p className="mt-1 text-sm font-semibold text-fuchsia-300">
-              {TRIAL.monthlyCredits?.toLocaleString()} free credits included
+              {TRIAL.monthlyCredits?.toLocaleString()} trial credits included
             </p>
             <p className="mt-0.5 text-sm font-semibold text-cyan-300">
               🪐 {planetAllowanceLabel(TRIAL)} to explore
@@ -53,7 +53,7 @@ export default function PricingPage() {
               <span className="text-base font-normal text-slate-400">/mo</span>
             </p>
             <p className="mt-1 text-sm font-semibold text-fuchsia-300">
-              {TIERS.starter.monthlyCredits?.toLocaleString()} free credits / month
+              {TIERS.starter.monthlyCredits?.toLocaleString()} included credits / month
             </p>
             <p className="mt-0.5 text-sm font-semibold text-cyan-300">
               🪐 {planetAllowanceLabel(TIERS.starter)} to explore
@@ -76,7 +76,7 @@ export default function PricingPage() {
                 <span className="text-base font-normal text-slate-400">/mo</span>
               </p>
               <p className="mt-1 text-sm font-semibold text-fuchsia-300">
-                {TIERS.creator.monthlyCredits?.toLocaleString()} free credits / month
+                {TIERS.creator.monthlyCredits?.toLocaleString()} included credits / month
               </p>
               <p className="mt-0.5 text-sm font-semibold text-cyan-300">
                 🪐 {planetAllowanceLabel(TIERS.creator)} to explore
@@ -97,7 +97,7 @@ export default function PricingPage() {
                 <span className="text-base font-normal text-slate-400">/mo</span>
               </p>
               <p className="mt-1 text-sm font-semibold text-fuchsia-300">
-                {TIERS[id].monthlyCredits?.toLocaleString()} free credits / month
+                {TIERS[id].monthlyCredits?.toLocaleString()} included credits / month
               </p>
               <p className="mt-0.5 text-sm font-semibold text-cyan-300">
                 🪐 {planetAllowanceLabel(TIERS[id])} to explore
@@ -210,7 +210,7 @@ export default function PricingPage() {
           marketplace purchases, credits/packs, themes, and anything else paid in the app are
           not refunded. Cancel anytime to stop future billing; you keep access until the period
           ends. Pay for subscriptions with any card or Cash App Pay (Apple Pay, Google Pay and Link where available) — Stripe shows the methods you're eligible for at checkout. Buy-now-pay-later options such as Klarna, Affirm or Afterpay, when Stripe shows them, are for eligible one-time purchases (like credit packs), not subscriptions (any card: Visa, Mastercard, Amex, Discover and more), all inside the app and website through secure Stripe checkout. No charge is made during your
-          7-day free trial with 45,000 planets to explore + 15,000 free credits (same as Universe $70);
+          7-day free trial with 45,000 planets to explore + 15,000 trial credits (same as Universe $70);
           when the trial ends the account locks until you subscribe, and a locked account can't buy
           or spend credits. See the <Link href="/legal/refunds" className="underline">No-Refunds Policy</Link>.
         </p>

@@ -32,7 +32,7 @@ export default function MakersPage() {
           thumbnails, book covers, ringtones, names, stronger prompts,
           coloring pages, flyers, business cards, poems, recipes,
           greeting cards, tattoo designs, room designs, pet portraits,
-          workout plans, resumes, outfits, translations, brand kits, a free daily idea,
+          workout plans, resumes, outfits, translations, brand kits, a daily idea,
           dream journals, presentations, social calendars, and comic pages —
           describe it, pick a style, and it lands in your gallery. Or just ask
           Gody in chat to make one for you.

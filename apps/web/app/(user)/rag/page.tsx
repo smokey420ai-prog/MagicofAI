@@ -77,7 +77,7 @@ export default function RagPage() {
           Memory <span className="galaxy-heading">search your universe</span>
         </h1>
         <p className="page-sub">
-          Magic of AI Multiverse remembers your projects and canon. Retrieval runs locally and free —
+          Magic of AI Multiverse remembers your projects and canon. Browsing your own library is free; memory search costs 1 credit on success (owner free) —
           every result cites its source document and snippet.
         </p>
         {backendDown && (

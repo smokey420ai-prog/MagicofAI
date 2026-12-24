@@ -536,6 +536,9 @@ REAL_TOOL_IDS = {
     "mirror-remixrelay", "mirror-voicebooth", "mirror-flashcomet",
     "mirror-brandnebula", "mirror-citationtrail", "mirror-masterdock",
     "mirror-avatartalk", "mirror-storyboard", "starquest-relic",
+    # Magic Royale match entry (v33 credit-leak fix): 1 credit on
+    # drop-in success, owner 0, failed/blocked uncharged.
+    "royale-match",
 }
 
 

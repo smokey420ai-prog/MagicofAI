@@ -30,7 +30,7 @@ export default function CreditsPage() {
         <p className="hud-chip">🪙 Credits</p>
         <h1 className="page-title mt-2">Buy Credits</h1>
         <p className="page-sub">
-          Every subscription includes free credits every month — Starter 500 ·
+          Every subscription includes credits every month (everything you do costs credits; owner James always free) — Starter 500 ·
           Creator 1,500 · Pro 4,000 · Studio 10,000 · Universe 15,000 · Multiverse 30,000.
           Ten packs from 500/$3 to 200,000/$300. The 7-day free trial
           includes 15,000 credits, the same as Universe ($70). Need more this month?

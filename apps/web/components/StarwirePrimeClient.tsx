@@ -72,7 +72,7 @@ const INDEX_CATEGORIES = ["All published", "Planets", "Apps/Websites", "Music", 
 const FEATURED = [
   { name: "Magic Pot World", cls: "🎬 Movie planet", href: "/magic-pot-world", note: "Wizard academy flagship — Potion Lab core, 13 scene quests" },
   { name: "Team Magic Avenge", cls: "🎬 Movie planet", href: "/team-magic-avenge", note: "Hero-team cosmic planet — Hero Forge core, 9-quest arc" },
-  { name: "Magic Royale AI", cls: "🎮 Game planet", href: "/magic-royale", note: "Battle royale vs labelled AI bots, free casual" },
+  { name: "Magic Royale AI", cls: "🎮 Game planet", href: "/magic-royale", note: "Battle royale vs labelled AI bots, 1 credit per match shown first, owner free" },
   { name: "Fameforge Heroes", cls: "📺 TV world", href: "/tv-worlds", note: "Family-safe corporate-hero satire flagship" },
   { name: "Starquest Nexus", cls: "🌌 Center galaxy", href: "/starquest", note: "Avatar hub, ships, Three Hidden Moons rumors, mixed-universe portals" },
   { name: "500K Scene Worlds", cls: "🎬🎮 Movie + Game", href: "/scene-worlds", note: "250,000 movie worlds + 250,000 game planets catalog" },
