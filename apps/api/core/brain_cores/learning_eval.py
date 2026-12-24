@@ -15,5 +15,5 @@ META={"id":"learning_eval","number":70,"name":"Learning & Eval Core","method":"p
 def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dict:
     from core import tool_graph as tg
     sig=tg.learning_signal([{'tool':'search','provider':'keyless','success':True},{'tool':'directory','provider':'external_free','success':True,'prompt':'private text stripped'}])
-    return {'learning_eval':sig,'summary':'Privacy-safe learning signal aggregated; private fields stripped, eval feedback feeds routing/recommendations.','done':['learning aggregation','privacy strip verified'],'missing':[],'verification':'verified-green'}
+    return {'learning_eval':sig,'summary':'Privacy-safe learning signal aggregated over a labelled sample; private fields stripped. Live learning runs through activity_learning (owner full, users anonymous/consented, opt-out honored).','done':['sample learning aggregation','privacy strip verified'],'missing':['sample only in this core — live signals come from real activity, never fabricated'],'verification':'verified-green'}
 def build_code(db,user,task,prompt): return build_code_for(db,user,task,prompt,META["code_kind"],META["domain"])

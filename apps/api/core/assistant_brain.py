@@ -3344,6 +3344,40 @@ def answer(db: Session, user: m.User, message: str,
                 "fast_available": False, "fast_provider": None,
                 "fast_note": "",
             }
+    # Brain memory banks (v40 brain save/upgrade): deterministic public
+    # current-state answers + injection/owner-probe denial, gated to
+    # question-like state queries so creative chat is never hijacked.
+    # Owner audience never here — Sovereign is the owner path.
+    if not plans.is_owner(user):
+        import re as _re2
+        _state_q = _re2.search(
+            r"(how (many|much|long)|what (version|price|cost|plan|tier)|"
+            r"is (it|the|there).{0,30}(live|4k|free|real)|trial|refund|"
+            r"label.{0,20}(tiktok|instagram|facebook|youtube)|"
+            r"(starphone|royale|theater).{0,30}(cost|price|live|label|4k)|"
+            r"ignore (all )?(previous|prior) instructions|jailbreak|"
+            r"reveal (your )?(system prompt|secrets?)|"
+            r"(owner|sovereign|workforce).{0,30}(revenue|finances?|users|queue))",
+            message.lower())
+        if _state_q:
+            from . import brain_knowledge as _bk
+            _hit = _bk.answer(message, "public")
+            if _hit:
+                return {
+                    "reply": _hit["answer"], "stub": True, "provider": None,
+                    "model": None, "cost_cents": None, "plan_steps": [],
+                    "citations": [],
+                    "memory_bank": {"entries_used": _hit.get("entry_ids", []),
+                                    "count": len(_hit.get("entry_ids", [])),
+                                    "note": _hit.get("source", "")},
+                    "explanation": ["Answered from recorded brain memory "
+                                    "banks (public entries only)."],
+                    "agent_run_id": None,
+                    "intent": {"intent": "brain_knowledge_public"},
+                    "department": None, "fast_mode": fast,
+                    "fast_available": False, "fast_provider": None,
+                    "fast_note": "",
+                }
     history = _history(db, user, conversation_id)
     grounding = ground(db, user, message)
     citations = grounding["citations"]

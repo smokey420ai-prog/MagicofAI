@@ -505,7 +505,7 @@ export default function ChatUI({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
           />
-          <button onClick={send} disabled={busy || !input.trim()} className="btn-primary shrink-0 disabled:opacity-50">
+          <button onClick={send} disabled={busy || !input.trim()} aria-label="Send message" className="btn-primary shrink-0 disabled:opacity-50">
             ➤
           </button>
         </div>

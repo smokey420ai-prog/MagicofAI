@@ -931,6 +931,14 @@ def is_owner(user: m.User) -> bool:
 
 
 def latest_subscription(db: Session, user: m.User) -> m.Subscription | None:
+    """Newest subscription row, whatever its status.
+
+    WARNING (v40 abandoned-checkout fix): checkout inserts a newest
+    ``incomplete`` row before payment, so the newest row is NOT
+    necessarily the row that grants access. Tier/access resolution
+    must use :func:`access_subscription` /
+    :func:`effective_subscription`; this stays for literal-latest
+    reads and as the fallback when nothing grants access."""
     return (
         db.query(m.Subscription)
         .filter(m.Subscription.user_id == user.id)
@@ -939,18 +947,44 @@ def latest_subscription(db: Session, user: m.User) -> m.Subscription | None:
     )
 
 
+def _subscriptions_newest_first(db: Session,
+                                user: m.User) -> list[m.Subscription]:
+    return (
+        db.query(m.Subscription)
+        .filter(m.Subscription.user_id == user.id)
+        .order_by(m.Subscription.created_at.desc())
+        .all()
+    )
+
+
+def _trial_ends_at(db: Session, user: m.User) -> dt.datetime | None:
+    """Account trial end: the user row's 7-day trial, extended only
+    by a genuinely trialing subscription row. An abandoned
+    (incomplete/incomplete_expired/unpaid) checkout row copies
+    ``user.trial_ends_at`` at creation and must neither shorten nor
+    veto the trial (v40)."""
+    candidates = [_as_aware(user.trial_ends_at)]
+    for sub in _subscriptions_newest_first(db, user):
+        if sub.status == "trialing" and sub.trial_ends_at:
+            candidates.append(_as_aware(sub.trial_ends_at))
+    known = [c for c in candidates if c is not None]
+    return max(known) if known else None
+
+
 def trial_active(db: Session, user: m.User) -> bool:
-    """True while the user's 7-day trial is still running."""
-    sub = latest_subscription(db, user)
-    ends = sub.trial_ends_at if sub and sub.trial_ends_at else user.trial_ends_at
-    return bool(_as_aware(ends) and _as_aware(ends) > _utcnow() and (not sub or sub.status in ("trialing", "active", "incomplete")))
+    """True while the user's 7-day trial is still running.
+
+    The trial is account-level: an abandoned checkout on top of it
+    (incomplete/incomplete_expired/unpaid newest row) leaves the
+    trial running; incomplete never grants a paid tier by itself."""
+    ends = _trial_ends_at(db, user)
+    return bool(ends and ends > _utcnow())
 
 
 def _trial_days_left(db: Session, user: m.User) -> int:
     if not trial_active(db, user):
         return 0
-    sub = latest_subscription(db, user)
-    ends = _as_aware(sub.trial_ends_at if sub and sub.trial_ends_at else user.trial_ends_at)
+    ends = _trial_ends_at(db, user)
     if not ends:
         return 0
     import math
@@ -1014,11 +1048,39 @@ def subscription_access(db: Session, user: m.User, sub) -> tuple[bool, str]:
     return False, f"status_{sub.status}"
 
 
+def access_subscription(db: Session,
+                        user: m.User) -> m.Subscription | None:
+    """Newest subscription row that actually GRANTS access (v40).
+
+    Abandoned-checkout fix (James-approved): checkout creates the
+    newest row as ``incomplete`` before payment, so a paying Creator
+    who abandons a Multiverse checkout used to read as locked.
+    Resolution now scans newest-first and picks the first row whose
+    status/period grants access (active/trialing in period,
+    canceled until period end, past_due inside grace), ignoring
+    incomplete/incomplete_expired/unpaid rows whenever a granting
+    row exists. Incomplete never grants a tier by itself."""
+    for sub in _subscriptions_newest_first(db, user):
+        access, _reason = subscription_access(db, user, sub)
+        if access:
+            return sub
+    return None
+
+
+def effective_subscription(db: Session,
+                           user: m.User) -> m.Subscription | None:
+    """The subscription that represents the account: the granting
+    row when one exists, else the literal newest row (so lock
+    reasons/messages and cancel/reactivate of a lone abandoned
+    checkout keep their pre-v40 behavior)."""
+    return access_subscription(db, user) or latest_subscription(db, user)
+
+
 def lock_reason(db: Session, user: m.User) -> str | None:
     """Why the account is locked (None = not locked / owner)."""
     if is_owner(user):
         return None
-    sub = latest_subscription(db, user)
+    sub = effective_subscription(db, user)
     access, reason = subscription_access(db, user, sub)
     if access or trial_active(db, user):
         return None
@@ -1051,9 +1113,8 @@ def get_user_tier(db: Session, user: m.User) -> str:
     """Effective tier: owner|<plan>|trial|locked (lapse = locked)."""
     if is_owner(user):
         return "owner"
-    sub = latest_subscription(db, user)
-    access, _reason = subscription_access(db, user, sub)
-    if access:
+    sub = access_subscription(db, user)
+    if sub is not None:
         return sub.plan
     if trial_active(db, user):
         return "trial"
@@ -1071,8 +1132,11 @@ def limits_for_tier(tier: str) -> dict[str, int | None]:
 def entitlements_for(db: Session, user: m.User) -> dict:
     """Tier + feature-flag map + limits for the current user."""
     tier = get_user_tier(db, user)
-    sub = latest_subscription(db, user)
+    # Effective (granting) row, not an abandoned incomplete checkout
+    # sitting on top of a paying subscription (v40).
+    sub = effective_subscription(db, user)
     allowed = features_for_tier(tier)
+    trial_ends = _trial_ends_at(db, user)
     from core import credits as _credits
     _c = _credits.ensure_grants(db, user)
     return {
@@ -1092,11 +1156,7 @@ def entitlements_for(db: Session, user: m.User) -> dict:
         "trial_active": trial_active(db, user),
         "trial_days": TRIAL_DAYS,
         "trial_days_left": _trial_days_left(db, user),
-        "trial_ends_at": (
-            _as_aware(sub.trial_ends_at if sub and sub.trial_ends_at else user.trial_ends_at).isoformat()
-            if (sub and sub.trial_ends_at) or user.trial_ends_at
-            else None
-        ),
+        "trial_ends_at": trial_ends.isoformat() if trial_ends else None,
         "features": {name: name in allowed for name in ALL_FEATURES
                      if tier == "owner" or name not in OWNER_ONLY_FEATURES},
         "limits": {k: v for k, v in limits_for_tier(tier).items()

@@ -458,7 +458,23 @@ def _blockers_section(db: Session) -> dict:
                           "withdrawals need explicit approval + owner passkey.")}}
 
 
+def _brain_state_section(db: Session, owner: m.User) -> dict:
+    """Dec 24, 2026 brain save: Sovereign briefs from the recorded
+    memory-bank entries (core/brain_knowledge.py) and idempotently
+    seeds them into the durable knowledge bank under James's account,
+    so the save survives deploys. Counts/version/pricing/money gates/
+    James steps all come from those entries — one source of truth."""
+    from core import brain_knowledge as bk
+    state = bk.sovereign_briefing()
+    state["memory_bank_seed"] = _section(
+        lambda: bk.seed_memory_banks(db, owner))
+    state["retrieval_eval"] = {
+        k: bk.run_evals()[k] for k in ("passed", "total", "all_passed")}
+    return state
+
+
 def build_briefing(db: Session, owner: m.User) -> dict:
+    brain_state = _section(lambda: _brain_state_section(db, owner))
     approvals = _section(lambda: _approvals_section(db))
     money = _section(lambda: _money_section(db, owner))
     systems = _section(_systems_section)
@@ -466,6 +482,10 @@ def build_briefing(db: Session, owner: m.User) -> dict:
     blockers = _section(lambda: _blockers_section(db))
 
     needs_done: list[str] = []
+    if isinstance(brain_state, dict) and brain_state.get("james_steps"):
+        needs_done.append(
+            "Steps only you can do, James: "
+            + "; ".join(brain_state["james_steps"]) + ".")
     doesnt_need: list[str] = [
         "The 5,000-agent roster needs nothing — standby agents cost nothing until dispatched.",
         "No refunds to process: policy is no refunds; failed generations are simply not charged.",
@@ -503,12 +523,20 @@ def build_briefing(db: Session, owner: m.User) -> dict:
          "risk": "high if rushed", "cost": "varies — never auto-executed"},
     ]
     spoken = ("James, here is your briefing. "
+              + (f"{brain_state['live_version']} is live "
+                 f"(commit {brain_state['commit']}, migration "
+                 f"{brain_state['migration']}, {brain_state['tables']} "
+                 f"tables); {brain_state['total_planets']:,} base "
+                 f"planets. Building: {brain_state['building']}. "
+                 if isinstance(brain_state, dict)
+                 and brain_state.get("live_version") else "")
               + (" ".join(needs_done) if needs_done else "Nothing needs you right now. ")
               + (f"Money: gross settled {money['gross_settled']}, pending "
                  f"{money['pending_revenue']}, MRR {money['mrr']}. "
                  if isinstance(money, dict) and money.get("gross_settled") else
                  "Money snapshot unavailable right now — labelled in the cards. "))
     return {"assistant": ASSISTANT, "spoken_summary": spoken,
+            "brain_state": brain_state,
             "needs_done": needs_done, "doesnt_need": doesnt_need,
             "approvals_waiting": approvals, "money": money, "systems": systems,
             "harvest": harvest, "blockers": blockers,
@@ -661,6 +689,27 @@ def _handle_command(db: Session, owner: m.User, text: str, lower: str,
                     body: CommandIn) -> dict:
     confirm = body.confirm
     is_question = lower.startswith(("what", "how", "when", "is ", "are ", "show", "list"))
+
+    # 0) Brain memory-bank questions (Dec 24, 2026 save): version /
+    # counts / pricing / credits / Theater / Starphone / Royale /
+    # labels / billing / brain / James steps answered deterministically
+    # from recorded entries — no provider quota, no invented facts.
+    # Action verbs (approve/dispatch/withdraw/...) never take this path.
+    if (is_question or "?" in text) and not re.search(
+            r"\b(approve|reject|dispatch|withdraw|pause|cancel|resume|"
+            r"prioritize|reprioritize|approval|approvals|revenue|money|"
+            r"earnings|mrr|balance|income|harvest|briefing|roster|"
+            r"agent_id)\b", lower):
+        from core import brain_knowledge as bk
+        found = bk.answer(text, audience="owner")
+        if found is not None and not found.get("denied"):
+            return _reply("brain_knowledge", found["answer"],
+                          data={"entry_ids": found["entry_ids"],
+                                "topics": found["topics"],
+                                "status": found["status"],
+                                "facts": found["facts"],
+                                "as_of": found["as_of"],
+                                "source": found["source"]})
 
     # 1) Withdrawal / money movement — NEVER executed here.
     if re.search(r"\b(withdraw|pay ?out|send (the )?money|transfer \$|"

@@ -283,9 +283,9 @@ function SlidesTab({ ai, busy, charge, setMsg }: { ai: AiFn; busy: boolean; char
               onChange={(e) => setSlides(slides.map((x, j) => (j === i ? { ...x, notes: e.target.value } : x)))}
               className="mt-2 w-full rounded bg-black/30 px-2 py-1 text-sm text-slate-300 outline-none placeholder:text-slate-500" />
             <div className="mt-3 flex gap-2 text-sm">
-              <button className="rounded bg-white/15 px-2 py-1 text-white" disabled={i === 0}
+              <button aria-label={`Move slide ${i + 1} up`} className="rounded bg-white/15 px-2 py-1 text-white" disabled={i === 0}
                 onClick={() => { const n = [...slides]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; setSlides(n); }}>↑</button>
-              <button className="rounded bg-white/15 px-2 py-1 text-white" disabled={i === slides.length - 1}
+              <button aria-label={`Move slide ${i + 1} down`} className="rounded bg-white/15 px-2 py-1 text-white" disabled={i === slides.length - 1}
                 onClick={() => { const n = [...slides]; [n[i + 1], n[i]] = [n[i], n[i + 1]]; setSlides(n); }}>↓</button>
               <button className="rounded bg-white/15 px-2 py-1 text-white"
                 onClick={() => setSlides([...slides.slice(0, i + 1), { title: "New slide", bullets: ["Point one"], notes: "" }, ...slides.slice(i + 1)])}>+ Slide</button>

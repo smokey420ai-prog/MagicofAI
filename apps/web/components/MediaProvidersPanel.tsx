@@ -11,9 +11,20 @@
  * animated; photoreal text-to-video is launch/embed planets only.
  * Credits shown first, success-only, owner free. */
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import Card from "@/components/Card";
 import { godGet, godPost } from "@/lib/god";
+
+/* v40 AI labels: lazy chunk, shown at the generated-image
+ * download/share point (generation charge unchanged). */
+const AiLabelSharePanel = dynamic(
+  () => import("@/components/AiLabelSharePanel"),
+  { ssr: false, loading: () => (
+    <p role="status" className="mt-3 text-sm text-slate-300">
+      🏷️ Summoning AI-label share steps…
+    </p>) });
+
 
 interface Provider { provider: string; kind: string; free_limits: string;
   commercial: string; key_needed: boolean; env_names: string[];
@@ -29,7 +40,7 @@ export default function MediaProvidersPanel() {
   const [kind, setKind] = useState<"image" | "video">("image");
   const [stock, setStock] = useState<StockItem[]>([]);
   const [prompt, setPrompt] = useState("A dreamy galaxy wizard planet with lanterns, cinematic");
-  const [image, setImage] = useState<{ url: string; provider: string; license: string } | null>(null);
+  const [image, setImage] = useState<{ url: string; provider: string; license: string; prompt: string } | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -73,7 +84,7 @@ export default function MediaProvidersPanel() {
     setBusy(false);
     if (r?.live && r.data) {
       setImage({ url: r.data.image_data_url, provider: r.data.provider,
-                 license: r.data.license });
+                 license: r.data.license, prompt });
       setNote(`Image generated via ${r.data.provider}`
         + (r.data.credits_charged ? ` · ${r.data.credits_charged} credits charged` : " · owner free")
         + `. ${r.data.license}`);
@@ -108,7 +119,15 @@ export default function MediaProvidersPanel() {
                 Via {image.provider} · {image.license}
               </figcaption>
               <a href={image.url} download="magic-of-ai-image.png"
-                className="text-cyan-200 text-sm hover:underline">Download image</a>
+                className="text-cyan-200 text-sm hover:underline">Download image (original, unchanged)</a>
+              <AiLabelSharePanel
+                title={image.prompt.slice(0, 80)}
+                defaultRealistic
+                imageUrl={image.url}
+                originalUrl={image.url}
+                originalFilename="magic-of-ai-image.png"
+                filename="magic-of-ai-image-ai-labelled.png"
+              />
             </figure>
           )}
           <div className="flex flex-wrap gap-2">

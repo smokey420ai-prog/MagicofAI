@@ -477,7 +477,7 @@ export default function MagicTheaterClient() {
                     onClick={() => setWatchlist((w) => w.includes(item.id) ? w.filter((x) => x !== item.id) : [...w, item.id])}>
                     {watchlist.includes(item.id) ? "★ Watchlist" : "☆ Watchlist"}</button>
                   <span aria-label="Your rating">{[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} className="min-h-[44px] px-1 text-lg"
+                    <button key={n} aria-label={`Rate ${n} star${n === 1 ? "" : "s"}`} aria-pressed={(ratings[item.id] ?? 0) === n} className="min-h-[44px] px-1 text-lg"
                       onClick={() => setRatings((r) => ({ ...r, [item.id]: n }))}>
                       {(ratings[item.id] ?? 0) >= n ? "⭐" : "☆"}</button>))}</span>
                 </div>

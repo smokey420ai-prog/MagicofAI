@@ -330,10 +330,10 @@ export default function StarquestGalaxyClient() {
               ))}
             </div>
             <div className="mt-2 flex gap-1">
-              <button className={GHOST} onClick={() => moveMaze(-5)}>⬆️</button>
-              <button className={GHOST} onClick={() => moveMaze(-1)}>⬅️</button>
-              <button className={GHOST} onClick={() => moveMaze(1)}>➡️</button>
-              <button className={GHOST} onClick={() => moveMaze(5)}>⬇️</button>
+              <button className={GHOST} aria-label="Move up in the maze" onClick={() => moveMaze(-5)}>⬆️</button>
+              <button className={GHOST} aria-label="Move left in the maze" onClick={() => moveMaze(-1)}>⬅️</button>
+              <button className={GHOST} aria-label="Move right in the maze" onClick={() => moveMaze(1)}>➡️</button>
+              <button className={GHOST} aria-label="Move down in the maze" onClick={() => moveMaze(5)}>⬇️</button>
               <button className={GHOST} onClick={() => { setMazePos(0); setMazeMoves(0); }}>Reset</button>
             </div>
           </div>

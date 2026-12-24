@@ -16,5 +16,8 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
     plan=blueprint.god_plan(prompt or "Create something amazing")
     return {"universal_creation":plan,
       "summary":f"Planned {len(plan['tasks'])} stages for {plan['department']} ({plan['orchestration_mode']}); approval_required={plan['approval_required']}.",
-      "done":[t["title"] for t in plan["tasks"]],"missing":[],"verification":"verified-green"}
+      "done":["multi-department plan composed"],
+      "missing":["stages are planned, not executed — dispatch runs them "
+                 "under approval bounds; plan titles are never reported "
+                 "as completed work"],"verification":"verified-green"}
 def build_code(db,user,task,prompt): return build_code_for(db,user,task,prompt,META["code_kind"],META["domain"])

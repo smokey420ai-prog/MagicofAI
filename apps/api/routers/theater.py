@@ -283,10 +283,16 @@ def watch(payload: WatchIn, user: m.User = Depends(get_current_user),
                 "download_enabled": bool(meta.get("download_enabled")),
                 "note": "Free watch (free ticket, creator, or owner James)."}
     _credits.ensure_grants(db, user)
+    # v40 credit atomicity: per-user charge lock held across the
+    # balance/idempotency recheck and this ticket transfer's
+    # single commit, so overlapping spends cannot go negative.
+    _credits.lock_user_for_charge(db, user)
     if _credits.balance(db, user) < ticket:
+        bal = _credits.balance(db, user)
+        db.rollback()  # release charge lock; nothing written
         raise HTTPException(402, f"Not enough credits: this ticket is "
                             f"{ticket} credits and your balance is "
-                            f"{_credits.balance(db, user)}. Buy a credit "
+                            f"{bal}. Buy a credit "
                             "pack on this planet or wait for renewal. "
                             "No charge made.")
     key = f"theater-watch:{product.id}:{payload.idempotency_key}"[:200]
@@ -294,10 +300,12 @@ def watch(payload: WatchIn, user: m.User = Depends(get_current_user),
                 .filter(m.CreditLedgerEntry.user_id == user.id,
                         m.CreditLedgerEntry.grant_key == key).first())
     if existing is not None:
-        return {"ok": True, "credits_charged": 0, "charged_now": False,
-                "ticket_credits": ticket, "video_url": meta.get("video_url"),
-                "download_enabled": bool(meta.get("download_enabled")),
-                "note": "Ticket already bought with this key — no double charge."}
+        out = {"ok": True, "credits_charged": 0, "charged_now": False,
+               "ticket_credits": ticket, "video_url": meta.get("video_url"),
+               "download_enabled": bool(meta.get("download_enabled")),
+               "note": "Ticket already bought with this key — no double charge."}
+        db.rollback()  # release charge lock; nothing written
+        return out
     commission = (ticket * 10) // 100
     creator_amount = ticket - commission
     db.add(m.CreditLedgerEntry(user_id=user.id, amount=-ticket,

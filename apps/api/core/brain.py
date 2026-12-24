@@ -41,7 +41,7 @@ ROSTER
 23  long_context           Long-Context Core (Gemini free)
 24  local_models           Cloud Models Core (cloud network, no device)
 25  openrouter             OpenRouter Core (free :free models)
-26  voice                  Voice Core (Kokoro / Edge TTS / Chatterbox)
+26  voice                  Voice Core (browser speech / Kokoro / Edge TTS; Chatterbox retired)
 27  vision                 Vision Core (Gemini cloud vision)
 28  image_media            Image + Media Core (Pollinations / AI Horde / browser CPU WebM)
 29  search_knowledge       Search + Knowledge Core (Tavily / local RAG)
@@ -53,7 +53,7 @@ ROSTER
 35  character_maker        Character Maker Core (full sheets, 14-effect library)
 36  model_3d_maker         3D Model Maker Core (procedural Three.js / fal.ai)
 37  cartoon_maker          Cartoon Maker Core (Pollinations frames + browser CPU WebM)
-38  voice_maker            Voice Maker Core (Kokoro / Edge TTS / Chatterbox)
+38  voice_maker            Voice Maker Core (browser speech / Kokoro / Edge TTS)
 39  app_website_maker      App + Website Maker Core (scaffolds + proof pipeline)
 40  tv_movie_maker         TV Show + Movie Maker Core (17-stage pipeline)
 41  episode_maker          Episode Maker Core (episodes / scenes tables)
@@ -81,7 +81,7 @@ ROSTER
 63  music_maker              Music Maker Core
 64  knowledge_graph          Knowledge Graph Core
 65  agent_orchestration      Agent Orchestration Core
-66  tool_graph               Tool Graph Core (50,153-tool unified registry, 614 run inside)
+66  tool_graph               Tool Graph Core (250,153 app/tool planets: 200,614 inside + 49,539 launch)
 67  search_synthesis         Search Synthesis Core
 68  workflow_composition     Workflow Composition Core
 69  provider_health_quota    Provider Health & Quota Core
@@ -99,7 +99,9 @@ docs/INTELLIGENCE-SOURCES.md §17/§20; limits are quoted as published and
 re-checked at runtime, never hard-coded as permanent):
 - Gemini (free, no card): real text generation — the speed path — plus
   long context (up to 1M tokens) + vision. (Dec 10, 2026: Groq dropped
-  entirely per owner direction; Gemini is the primary free provider.)
+  entirely per owner direction. Routing is non-Google/keyless first
+  — Cloudflare/OpenRouter, then Kilo/Pollinations/browser CPU — with
+  Gemini last and labelled, never the default or sole brain.)
   Catch: free-tier prompts may be used to improve Google products.
 - Tavily (1,000 free credits/mo): live web research.
 - Cloud Network only: all models run in the cloud; no device needs to be connected.
@@ -180,8 +182,8 @@ CORE_META = {
                      {"provider": "cloud_network", "limit": "Cloud free tiers; no local server or device required."}),
     "openrouter": (25, "OpenRouter Core", "free-model variety: one key for many :free models", "openrouter",
                    {"provider": "openrouter", "limit": "Free models (:free): 20 req/min, 50 req/day. 1,000/day only after a one-time $10 top-up — NOT spent by this build (published Dec 2026 — re-check; limits change)."}),
-    "voice": (26, "Voice Core", "free voice, local-first: Kokoro + faster-whisper + Edge TTS + Chatterbox", None,
-              {"provider": "kokoro/edge_tts/chatterbox", "limit": "Kokoro: offline, commercial-safe. Edge TTS: free, no key, 400+ voices. Chatterbox: MIT, cloning needs consent, non-commercial."}),
+    "voice": (26, "Voice Core", "free voice: browser speech + Kokoro + faster-whisper + Edge TTS (Chatterbox retired Aug 2026)", None,
+              {"provider": "browser_speech/kokoro/edge_tts", "limit": "Browser speech: keyless, on-device TTS. Kokoro: offline, commercial-safe. Edge TTS: free, no key, 400+ voices, commercial status uncertain. Chatterbox retired — do not build on it."}),
     "vision": (27, "Vision Core", "free cloud vision: Gemini free-tier", "google_ai",
                {"provider": "google_ai", "limit": "Gemini free tier: 2.5 Flash vision, per-model quotas (published Dec 2026 — re-check; limits change)."}),
     "image_media": (28, "Image + Media Core", "free media: Pollinations + AI Horde + browser CPU Canvas/WebM motion + CC audio sources", None,
@@ -471,6 +473,11 @@ def _free_tier_for_core(core_id: str) -> dict | None:
 
 
 def core_status(db: Session) -> list[dict]:
+    # Dec 24, 2026 brain save/upgrade: every core carries its truth
+    # label (real-function vs real-but-bounded, provider/approval
+    # gated) with evidence — "available" alone never claims more than
+    # the code does. See core/brain_knowledge.py core_truth().
+    from core import brain_knowledge as _bk
     out: list[dict] = []
     for core_id, (number, name, method, key_required, _free) in CORE_META.items():
         present = _key_present_for_core(db, core_id)
@@ -486,6 +493,7 @@ def core_status(db: Session) -> list[dict]:
             "status": status, "key_required": key_required, "key_present": present,
             "last_verification": last,
             "free_tier": _free_tier_for_core(core_id),
+            "truth": _bk.core_truth(core_id),
         })
     return out
 
@@ -495,13 +503,27 @@ def engines_status(db: Session) -> list[dict]:
 
 
 def overview(db: Session) -> dict:
+    from core import brain_knowledge as _bk
+    _truth = _bk.core_registry_truth()
     return {
         "brain": {"id": "brain", "number": 1, "name": "Brain Core",
                   "method": "front door + router: classifies, plans, routes, verifies, reports",
                   "status": "available", "key_required": None, "key_present": True,
+                  "truth": _bk.core_truth("brain"),
                   "last_verification": brain_engines.last_verification(db, "core", "brain")},
         "engines": engines_status(db),
         "cores": core_status(db),
+        # Brain save Dec 24, 2026: recorded current state + registry
+        # truth counts (owner surface only — brain overview is
+        # require_owner; Gody/users never see this block).
+        "knowledge": _bk.summary(),
+        "registry_truth": {
+            "total_subsystems": _truth["total_subsystems"],
+            "numbers_1_to_72_complete": _truth["numbers_1_to_72_complete"],
+            "by_implementation": _truth["by_implementation"],
+            "by_activation": _truth["by_activation"],
+            "planned_dormant": _truth["planned_dormant"],
+        },
         "parallel": __import__("core.brain_parallel", fromlist=["status"]).status(),
     }
 

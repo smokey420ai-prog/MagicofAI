@@ -57,7 +57,7 @@ export default function CryptoAgentsClient(){
     </div>}
     <div className="galaxy-panel p-4"><h2 className="mb-3 font-bold text-white">Live market (CoinGecko){asOf?` · as of ${new Date(asOf).toLocaleTimeString()}`:""}</h2>
       <div className="space-y-2">{coins.map(c=><div key={c.symbol} className="flex flex-wrap items-center gap-3 border-b border-white/5 py-2 text-sm">
-        <button onClick={()=>toggleWatch(c.symbol)}>{watch.includes(c.symbol)?"⭐":"☆"}</button>
+        <button onClick={()=>toggleWatch(c.symbol)} aria-pressed={watch.includes(c.symbol)} aria-label={`${watch.includes(c.symbol) ? "Remove" : "Add"} ${c.symbol} ${watch.includes(c.symbol) ? "from" : "to"} watchlist`}>{watch.includes(c.symbol)?"⭐":"☆"}</button>
         <b className="w-16 text-white">{c.symbol}</b><span className="w-28">{money(c.price_usd)}</span>
         <span className={(c.change_24h_pct||0)>=0?"text-emerald-300":"text-red-300"}>{c.change_24h_pct?.toFixed(2)}% 24h</span>
         <Spark data={c.sparkline}/></div>)}</div></div>

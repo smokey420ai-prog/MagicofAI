@@ -136,10 +136,26 @@ def record_lane_result(provider: str, ok: bool,
         st["opened_at"] = now
 
 
-def circuit_snapshot() -> dict[str, dict]:
-    """Owner-observability snapshot (counts only, no content)."""
-    return {k: {"failures": v["failures"],
-                "open": circuit_open(k)} for k, v in _CIRCUIT.items()}
+def circuit_snapshot(now: float | None = None) -> dict[str, dict]:
+    """Owner-observability snapshot (counts/state only, no content).
+
+    Dec 24, 2026 brain upgrade: state is exposed honestly —
+    ``closed`` (healthy), ``open`` (resting until cooldown ends, with
+    seconds remaining), ``half_open_eligible`` (cooldown over, next
+    real call is the probe; success closes, failure re-opens)."""
+    now = now or time.monotonic()
+    out: dict[str, dict] = {}
+    for k, v in _CIRCUIT.items():
+        if v["failures"] < FAILURE_THRESHOLD:
+            state, remaining = "closed", 0.0
+        elif now < v["opened_at"] + COOLDOWN_S:
+            state = "open"
+            remaining = round(v["opened_at"] + COOLDOWN_S - now, 1)
+        else:
+            state, remaining = "half_open_eligible", 0.0
+        out[k] = {"failures": v["failures"], "open": state == "open",
+                  "state": state, "cooldown_remaining_s": remaining}
+    return out
 
 
 # ------------------------------------------------------------------
@@ -381,3 +397,136 @@ def matrix_summary() -> dict:
     out["total"] = len(MATRIX)
     out["new_keys_for_james"] = 0
     return out
+
+
+# ------------------------------------------------------------------
+# Per-surface routing plan (Dec 24, 2026 brain upgrade).
+# Capability map per surface + health-aware fallback order, as data
+# the gateway/Sovereign/QA can all read. Rules unchanged: existing
+# non-Google lanes, then keyless, then prior-queue keyed lanes only
+# if already pasted, Gemini LAST and labelled, deterministic CPU
+# fallback after that (labelled, uncharged on failure). Trial/card/
+# top-up/ad/research/license-barred lanes (NEVER_AUTO_ROUTE) are
+# excluded even if a caller lists them as configured.
+# ------------------------------------------------------------------
+
+#: surface -> (capability, ordered candidate lanes, deterministic floor)
+SURFACE_ROUTING: dict[str, dict] = {
+    "gody_chat": {
+        "capability": "chat",
+        "lanes": ["cloudflare_workers_ai", "openrouter", "kilo",
+                  "pollinations", "zai", "siliconflow", "requesty",
+                  "gonka", "gemini"],
+        "floor": "deterministic in-character reply, labelled",
+        "privacy": "public planet/tool content only; owner data never "
+                   "sent to keyless lanes",
+    },
+    "sovereign_owner": {
+        "capability": "chat",
+        "lanes": ["cloudflare_workers_ai", "openrouter", "kilo",
+                  "pollinations", "gemini"],
+        "floor": "deterministic briefing from brain memory banks "
+                 "(core/brain_knowledge.py), labelled",
+        "privacy": "owner finances/users/workforce answered from local "
+                   "records only — never sent to keyless/public lanes",
+    },
+    "citizen_character": {
+        "capability": "chat",
+        "lanes": ["kilo", "pollinations", "cloudflare_workers_ai",
+                  "openrouter", "gemini"],
+        "floor": "seeded deterministic citizen brain, labelled",
+        "privacy": "planet/story content only; citizens have no owner "
+                   "or other-user data access",
+    },
+    "studios_makers": {
+        "capability": "generation",
+        "lanes": ["cloudflare_workers_ai", "openrouter", "kilo",
+                  "pollinations", "gemini"],
+        "floor": "browser/serverless CPU tools (Canvas/WebM/WAV), "
+                 "honest limits labelled",
+        "privacy": "user creation prompts only with their action; "
+                   "charge only on real success",
+    },
+    "search_oracle": {
+        "capability": "search",
+        "lanes": ["tavily", "keyless-search"],
+        "floor": "Wikipedia/Hacker News cited floor, degraded "
+                 "labelled; no source = no charge",
+        "privacy": "query only",
+    },
+    "voice_speech": {
+        "capability": "voice",
+        "lanes": ["browser-speech"],
+        "floor": "typed/touch/keyboard/controller always work; "
+                 "captions + transcript always present",
+        "privacy": "on-device TTS; recognition vendor-labelled, "
+                   "opt-in mic only",
+    },
+    "image_media": {
+        "capability": "image",
+        "lanes": ["cloudflare_workers_ai", "pollinations-image",
+                  "ai-horde"],
+        "floor": "seeded planet art / CPU canvas, labelled",
+        "privacy": "public-cache caution on keyless image lanes; no "
+                   "private images",
+    },
+}
+
+
+def routing_plan(surface: str, configured: set[str] | None = None,
+                 now: float | None = None) -> dict:
+    """Health-aware fallback order for one surface.
+
+    ``configured=None`` means "assume the lane could be present"
+    (plan view); pass the actually-configured set for a live view —
+    unconfigured keyed lanes are then listed as ``key_pending``,
+    never silently tried or claimed live. Keyless/browser lanes need
+    no configuration. Circuit-open lanes rest (skipped, named);
+    never-auto-route lanes are excluded outright; Gemini, when
+    present, is always last among real lanes and labelled.
+    """
+    spec = SURFACE_ROUTING.get(surface)
+    if spec is None:
+        return {"surface": surface, "known": False,
+                "surfaces": sorted(SURFACE_ROUTING),
+                "note": "unknown surface — no route invented"}
+    keyless = {"kilo", "pollinations", "pollinations-image", "ai-horde",
+               "keyless-search", "browser-speech", "browser-cpu",
+               "seeded-worlds"}
+    order, resting, key_pending, excluded = [], [], [], []
+    for lane in spec["lanes"]:
+        if lane in NEVER_AUTO_ROUTE:
+            excluded.append(lane)
+            continue
+        if circuit_open(lane, now=now):
+            resting.append(lane)
+            continue
+        if (configured is not None and lane not in keyless
+                and lane not in configured):
+            key_pending.append(lane)
+            continue
+        order.append({
+            "lane": lane, "tier": lane_tier(lane),
+            "keyless": lane in keyless,
+            "label": ("Gemini — labelled last fallback, never default"
+                      if lane == "gemini" else
+                      "keyless free lane, shared quota, labelled"
+                      if lane in keyless else
+                      "existing installed free lane"),
+            "circuit": circuit_snapshot(now=now).get(
+                lane, {"state": "closed", "failures": 0}),
+        })
+    # Tier order is the contract; Gemini (tier 9) can never jump ahead.
+    order.sort(key=lambda row: row["tier"])
+    return {
+        "surface": surface, "known": True,
+        "capability": spec["capability"], "order": order,
+        "resting_circuit_open": resting, "key_pending": key_pending,
+        "excluded_never_auto": excluded,
+        "deterministic_floor": spec["floor"], "privacy": spec["privacy"],
+        "gemini_last_labelled": all(
+            row["lane"] != "gemini" or i == len(order) - 1
+            for i, row in enumerate(order)),
+        "charge_rule": "charge only on real success; fallthrough and "
+                       "deterministic floor failures are uncharged",
+    }

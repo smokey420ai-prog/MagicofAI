@@ -9,7 +9,7 @@
  * allowance + credits (shown first, success-only, owner free);
  * directory planets open through the signed-in 1-credit launcher —
  * no launch URL is exposed here. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import Card from "@/components/Card";
@@ -55,6 +55,45 @@ const PlanetCoopPanel = dynamic(() => import("@/components/PlanetCoopPanel"),
 const PlanetPresencePanel = dynamic(
   () => import("@/components/PlanetPresencePanel"),
   { ssr: false, loading: panelPlaceholder("planet presence") });
+
+/* v40 payload: IntersectionObserver gate for below-fold panels.
+ * The dynamic chunk is not even requested until the placeholder
+ * nears the viewport (400px root margin), so planet first load
+ * carries header/core/store/detail-plus only. Placeholder keeps
+ * reserved height + an accessible loading label; once visible
+ * the panel mounts permanently (no unmount on scroll-away, so
+ * panel state — co-op party, presence — is never lost). Browsers
+ * without IntersectionObserver mount immediately. */
+function LazyOnVisible({ label, minHeight = 220, children }: {
+  label: string; minHeight?: number; children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        setVisible(true);
+        io.disconnect();
+      }
+    }, { rootMargin: "400px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  if (visible) return <>{children}</>;
+  return (
+    <div ref={ref} role="status" aria-busy="true"
+      aria-label={`Loading ${label}`}
+      className="glass grid place-items-center rounded-3xl p-6 text-sm text-slate-300"
+      style={{ minHeight }}>
+      ✨ Summoning {label}…
+    </div>
+  );
+}
 import { planetScene } from "@/lib/planetScene";
 import type { PlanetClass } from "@/lib/planetPackage";
 import { godPost } from "@/lib/god";
@@ -224,11 +263,13 @@ export default function PlanetDetailClient({ id }: { id: string }) {
 
       <PlanetDetailPlusPanel planet={panelPlanet} />
 
-      <AvatarMovementStage scene={planetScene({
-        id: planet.id, name: planet.name, cls: planet.cls,
-        genre: planet.genre, subcollection: planet.subcollection,
-        hue: planet.hue, districts: planet.districts,
-      })} />
+      <LazyOnVisible label="the walkable planet scene" minHeight={420}>
+        <AvatarMovementStage scene={planetScene({
+          id: planet.id, name: planet.name, cls: planet.cls,
+          genre: planet.genre, subcollection: planet.subcollection,
+          hue: planet.hue, districts: planet.districts,
+        })} />
+      </LazyOnVisible>
 
       <Card title="🎭 All-genres tags · quest difficulty · story characters"
         sub="Every planet carries primary + canonical genre tags; quests tell this planet's own mini storyline feeding the Three Hidden Moons main arc.">
@@ -275,25 +316,38 @@ export default function PlanetDetailClient({ id }: { id: string }) {
         )}
       </Card>
 
-      <PlanetCast planet={planet.name} galaxy={planet.class_label}
-        skills={planet.skill_labels} description={planet.flavor}
-        runsInside={!!planet.runs_inside}
-        equivalent={planet.equivalent || "/create"} />
+      <LazyOnVisible label="the planet cast">
+        <PlanetCast planet={planet.name} galaxy={planet.class_label}
+          skills={planet.skill_labels} description={planet.flavor}
+          runsInside={!!planet.runs_inside}
+          equivalent={planet.equivalent || "/create"} />
+      </LazyOnVisible>
 
-      <PlanetPackagePanel cls={cls} name={planet.name} genre={planet.genre}
-        setting={planet.setting} coreLabel={planet.core.label}
-        skillLabels={planet.skill_labels} />
+      <LazyOnVisible label="the full planet package" minHeight={320}>
+        <PlanetPackagePanel cls={cls} name={planet.name} genre={planet.genre}
+          setting={planet.setting} coreLabel={planet.core.label}
+          skillLabels={planet.skill_labels} />
+      </LazyOnVisible>
 
+      <LazyOnVisible label="inside stories">
+        <InsideStoriesPanel planet={panelPlanet} />
+      </LazyOnVisible>
 
-      <InsideStoriesPanel planet={panelPlanet} />
+      <LazyOnVisible label="playable mini-games">
+        <PlayableMiniGamesPanel planet={panelPlanet} />
+      </LazyOnVisible>
 
-      <PlayableMiniGamesPanel planet={panelPlanet} />
+      <LazyOnVisible label="HD planet detail">
+        <HdPlanetPanel planet={panelPlanet} />
+      </LazyOnVisible>
 
-      <HdPlanetPanel planet={panelPlanet} />
+      <LazyOnVisible label="same-planet co-op">
+        <PlanetCoopPanel planetId={planet.id} planetName={planet.name} />
+      </LazyOnVisible>
 
-      <PlanetCoopPanel planetId={planet.id} planetName={planet.name} />
-
-      <PlanetPresencePanel planetId={planet.id} planetName={planet.name} />
+      <LazyOnVisible label="planet presence">
+        <PlanetPresencePanel planetId={planet.id} planetName={planet.name} />
+      </LazyOnVisible>
 
       <Card title="🕸️ Multiverse Network card"
         sub="Mixed neighbors, same-genre kin, skill kin and citizen referrals — the next planet is a different kind.">

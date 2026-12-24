@@ -451,12 +451,10 @@ def password_reset_confirm(payload: s.PasswordResetConfirmIn, request: Request, 
 
 @router.get("/me", response_model=s.MeOut)
 def me(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    sub = (
-        db.query(m.Subscription)
-        .filter(m.Subscription.user_id == user.id)
-        .order_by(m.Subscription.created_at.desc())
-        .first()
-    )
+    from core import plans as _plans
+    # v40: report the granting subscription, not an abandoned
+    # incomplete checkout row sitting on top of a paying plan.
+    sub = _plans.effective_subscription(db, user)
     status_ = sub.status if sub else None
     trial_ends = (sub.trial_ends_at if sub and sub.trial_ends_at else user.trial_ends_at)
     return s.MeOut(

@@ -385,3 +385,76 @@ class FlightSession(Base):
         DateTime(timezone=True), nullable=False, default=utcnow)
     landed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True))
+
+
+class PartyEvent(Base):
+    """Append-only party board feed row (v40, migration 0023).
+
+    Sequenced per party_code (unique party_code+seq) so members
+    poll GET /party/{code}/board?since_seq=N with zero loss.
+    Kinds: created | joined | started | objective_progress |
+    objective_completed | revive | reward_claimed | left.
+    Payloads are small server-built dicts; members-only read.
+    """
+    __tablename__ = "party_events"
+    __table_args__ = (
+        UniqueConstraint("party_code", "seq",
+                         name="uq_party_events_code_seq"),
+        Index("ix_party_events_code_seq", "party_code", "seq"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    party_code: Mapped[str] = mapped_column(String(40), nullable=False)
+    seq: Mapped[int] = mapped_column(Integer, nullable=False)
+    kind: Mapped[str] = mapped_column(String(40), nullable=False)
+    member_id: Mapped[uuid.UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
+    payload: Mapped[dict[str, Any]] = mapped_column(
+        JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class PartyObjectiveToken(Base):
+    """Per-member-per-objective completion token (v40).
+
+    Issued on party start (and lazily to late joiners via the
+    board); only the SHA-256 hash is stored. The board completion
+    endpoint requires the token plus a per-member cooldown and a
+    minimum elapsed time since issue. Honest limit: objective
+    completion is still client-attested — the token + cooldown +
+    monotonic clamped progress + claim-once reward are friction
+    against scripted farming, not cryptographic proof of play.
+    """
+    __tablename__ = "party_objective_tokens"
+    __table_args__ = (
+        UniqueConstraint("party_id", "user_id", "objective_key",
+                         name="uq_party_objective_tokens_member_objective"),
+        Index("ix_party_objective_tokens_party_user",
+              "party_id", "user_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    party_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("party_sessions.id", ondelete="CASCADE"),
+        nullable=False)
+    party_code: Mapped[str] = mapped_column(String(40), nullable=False,
+                                            default="")
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False)
+    objective_key: Mapped[str] = mapped_column(String(100),
+                                               nullable=False,
+                                               default="main")
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    issued_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow)
+    last_completed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True))
+    completions: Mapped[int] = mapped_column(Integer, nullable=False,
+                                             default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow)

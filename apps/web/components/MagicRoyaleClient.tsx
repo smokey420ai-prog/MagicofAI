@@ -2,9 +2,13 @@
 /* Magic Royale AI — original battle royale planet (Dec 23, 2026,
  * James's chosen name). Original art/mechanics naming: no copied battle-royale
  * assets/characters/map/items/emotes/trade dress in UI.
- * HONEST MULTIPLAYER: playable now vs labeled AI character bots
- * (async ghosts/real-time instanced multiplayer roadmap) — never
- * claim 100 real humans when bots fill the lobby.
+ * HONEST MULTIPLAYER (v40): human lobby above (RoyaleLobbyPanel)
+ * — "Human lobby, synchronized drop and results; movement runs
+ * on your device." Queue/ready/leave free, server charges the
+ * 1-credit drop (owner 0) and this arena must NOT charge its
+ * local royale-match receipt again for a dropped lobby match.
+ * Solo mode vs labeled AI character bots is unchanged — never
+ * claim bots are real humans.
  * Match entry costs 1 credit shown first, charged on drop-in
  * success via server receipt (owner James 0, failed/blocked
  * uncharged); cosmetics via stars/credits, NO pay-to-win,
@@ -19,11 +23,16 @@ import FlagshipDepthPanel from "@/components/FlagshipDepthPanel";
 import AvatarMovementStage from "@/components/AvatarMovementStage";
 import { flagshipScene } from "@/lib/fineDetailV31";
 import { chargeLocalTool } from "@/lib/localToolCharge";
+import {
+  ROYALE_HANDOFF_EVENT, clearRoyaleHandoff, loadRoyaleHandoff,
+  reportRoyaleResult, royaleSeededRandom, saveRoyaleHandoff,
+  type RoyaleHandoff,
+} from "@/lib/royaleLobby";
 
 const W = 720, H = 480;
 const MAPS = ["Crystal Forest", "Neon City Ruins", "Candy Nebula", "Sky Islands", "Lava Forge", "Ice Kingdom"];
 const BOT_NAMES = ["Nova Sparks", "Pip", "Fern", "Juno Circuit", "Willa Wisp", "Sprocket", "Fenn", "Coral", "Miri", "Sef", "Starla", "Boulder", "Fizz", "Tide", "Carlo", "Luma", "Reyes", "Mirage", "Nox", "Prism"];
-interface Fighter { id: number; name: string; x: number; y: number; hp: number; shield: number; alive: boolean; hue: number; team: number; bot: boolean; cool: number }
+interface Fighter { id: number; name: string; x: number; y: number; hp: number; shield: number; alive: boolean; hue: number; team: number; bot: boolean; human?: boolean; cool: number }
 interface Loot { x: number; y: number; kind: "heal" | "shield" | "power" | "wings"; taken: boolean }
 interface Wall { x: number; y: number; hp: number }
 interface Shot { x: number; y: number; vx: number; vy: number; from: number; team: number }
@@ -41,47 +50,142 @@ export default function MagicRoyaleClient() {
   const [hud, setHud] = useState({ alive: 0, hp: 100, shield: 0, placement: 0, kills: 0, status: "Drop in when ready — 1 credit per match, shown first, charged on drop-in success; owner free." });
   const [stats, setStats] = useState({ matches: 0, wins: 0, best: 0, stars: 0 });
   const [loadout, setLoadout] = useState({ blaster: "Starwand Blaster", trail: "Comet Trail", emote: "Victory Jump", companion: "Pocket Dragon (original)" });
+  const [lobby, setLobby] = useState<RoyaleHandoff | null>(null);
+  const killsRef = useRef(0);
+  const endedRef = useRef(false);
 
   useEffect(() => {
+    setLobby(loadRoyaleHandoff());
+    const onHandoff = () => setLobby(loadRoyaleHandoff());
+    window.addEventListener(ROYALE_HANDOFF_EVENT, onHandoff);
     try { setStats(JSON.parse(localStorage.getItem("magic-royale-stats") || JSON.stringify(stats))); } catch { /* ignore */ }
     const down = (e: KeyboardEvent) => state.current.keys.add(e.key.toLowerCase());
     const up = (e: KeyboardEvent) => state.current.keys.delete(e.key.toLowerCase());
     window.addEventListener("keydown", down); window.addEventListener("keyup", up);
-    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); cancelAnimationFrame(raf.current); };
+    return () => { window.removeEventListener(ROYALE_HANDOFF_EVENT, onHandoff); window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); cancelAnimationFrame(raf.current); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const start = useCallback(async () => {
-    const receipt = await chargeLocalTool("royale-match");
-    if (!receipt.ok) {
-      setHud((h) => ({ ...h, status: receipt.error }));
+    /* v40 lobby gate: a queued-but-not-dropped lobby match must
+     * drop through the lobby panel (server charges 1 credit,
+     * owner 0) — never bypass it here, and never double-charge
+     * a match the server already charged on drop. */
+    const handoff = loadRoyaleHandoff();
+    let rng: () => number = Math.random;
+    let effMode = mode;
+    let effMap = map;
+    if (handoff && !handoff.dropped) {
+      setHud((h) => ({ ...h, status: `👥 You're in human lobby ${handoff.code} — use “Drop” in the lobby panel above (1 credit shown first, server-charged on drop success, owner free; leave free before drop). This arena button won't charge you a second time. To play solo vs AI bots instead, leave the lobby first.` }));
+      document.getElementById("magic-royale-arena")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    const total = 24; // labeled AI bot lobby slice; 100-player real-time roadmap
-    const teamSize = mode === "solo" ? 1 : mode === "duo" ? 2 : 4;
-    const fighters: Fighter[] = Array.from({ length: total }, (_, i) => ({
-      id: i, name: i === 0 ? "You (Avatar)" : i < teamSize ? `Teammate ${BOT_NAMES[i]} (AI)` : `${BOT_NAMES[i % BOT_NAMES.length]} (AI bot)`,
-      x: 60 + Math.random() * (W - 120), y: 50 + Math.random() * (H - 100),
+    if (handoff?.dropped && handoff.arenaStarted) {
+      setHud((h) => ({ ...h, status: `🪂 Lobby ${handoff.code} already landed from its paid drop — queue again in the lobby panel for a new match (queue free, drop 1 credit, owner free), or leave/finish it to return to solo AI-bot matches.` }));
+      return;
+    }
+    if (handoff?.dropped) {
+      // Server already charged the drop: NO local charge here.
+      rng = royaleSeededRandom(`${handoff.seed}|${handoff.code}`);
+      if (["solo", "duo", "squad", "rumble"].includes(handoff.mode)) {
+        effMode = handoff.mode as typeof mode;
+        setMode(effMode);
+      }
+      if (MAPS.includes(handoff.map)) { effMap = handoff.map; setMap(effMap); }
+      saveRoyaleHandoff({ ...handoff, arenaStarted: true });
+      setLobby({ ...handoff, arenaStarted: true });
+    } else {
+      const receipt = await chargeLocalTool("royale-match");
+      if (!receipt.ok) {
+        setHud((h) => ({ ...h, status: receipt.error }));
+        return;
+      }
+    }
+    killsRef.current = 0;
+    endedRef.current = false;
+    const total = 24; // labeled lobby slice; bots fill empty seats
+    const teamSize = effMode === "solo" ? 1 : effMode === "duo" ? 2 : 4;
+    const teamOf = (team: string, fallback: number) => {
+      const n = Number.parseInt(team, 10);
+      if (Number.isFinite(n)) return n;
+      if (!team) return fallback;
+      let h = 0;
+      for (let i = 0; i < team.length; i++) h = (h * 31 + team.charCodeAt(i)) >>> 0;
+      return h % 24;
+    };
+    type Seat = { name: string; bot: boolean; human: boolean; team: number };
+    let seats: Seat[];
+    if (handoff?.dropped && handoff.players.length) {
+      const roster = [...handoff.players];
+      const meIdx = roster.findIndex((p) => p.is_me);
+      const meSeat = meIdx >= 0 ? roster.splice(meIdx, 1)[0]
+        : roster.find((p) => !p.is_bot)
+          ? roster.splice(roster.findIndex((p) => !p.is_bot), 1)[0]
+          : undefined;
+      seats = [{
+        name: "You (Avatar)", bot: false, human: true,
+        team: teamOf(meSeat?.team ?? "", 0),
+      }, ...roster.map((p) => ({
+        name: p.is_bot
+          ? (/AI bot/i.test(p.display_name) ? p.display_name : `${p.display_name} (AI bot)`)
+          : `${p.display_name} 👤`,
+        // Other avatars are simulated on this device (movement
+        // runs on your device); human/bot labelling stays exact.
+        bot: true, human: !p.is_bot,
+        team: teamOf(p.team, 99),
+      }))].slice(0, total);
+      // Unteamed roster entries get their own teams (solo-style)
+      // unless duo/squad grouping by seat order applies.
+      seats = seats.map((seat, i) => seat.team === 99
+        ? { ...seat, team: Math.floor(i / teamSize) } : seat);
+      let pad = 0;
+      while (seats.length < total) {
+        seats.push({
+          name: `${BOT_NAMES[(seats.length + pad) % BOT_NAMES.length]} (AI bot)`,
+          bot: true, human: false,
+          team: Math.floor(seats.length / teamSize),
+        });
+        pad++;
+      }
+    } else {
+      seats = Array.from({ length: total }, (_, i) => ({
+        name: i === 0 ? "You (Avatar)"
+          : i < teamSize ? `Teammate ${BOT_NAMES[i]} (AI)`
+          : `${BOT_NAMES[i % BOT_NAMES.length]} (AI bot)`,
+        bot: i !== 0, human: i === 0, team: Math.floor(i / teamSize),
+      }));
+    }
+    const fighters: Fighter[] = seats.map((seat, i) => ({
+      id: i, name: seat.name,
+      x: 60 + rng() * (W - 120), y: 50 + rng() * (H - 100),
       hp: 100, shield: 0, alive: true, hue: (i * 47) % 360,
-      team: Math.floor(i / teamSize), bot: i !== 0, cool: Math.random() * 40,
+      team: seat.team, bot: seat.bot, human: seat.human,
+      cool: rng() * 40,
     }));
     fighters[0].x = W / 2; fighters[0].y = H / 2;
     state.current = {
       running: true, fighters,
       loot: Array.from({ length: 26 }, () => ({
-        x: 30 + Math.random() * (W - 60), y: 30 + Math.random() * (H - 60),
-        kind: (["heal", "shield", "power", "wings"] as const)[Math.floor(Math.random() * 4)], taken: false,
+        x: 30 + rng() * (W - 60), y: 30 + rng() * (H - 60),
+        kind: (["heal", "shield", "power", "wings"] as const)[Math.floor(rng() * 4)], taken: false,
       })),
       walls: [], shots: [], ring: 430, tick: 0, keys: new Set(),
       aim: { x: 1, y: 0 }, power: 1, wings: 0,
     };
-    setHud({ alive: total, hp: 100, shield: 0, placement: 0, kills: 0, status: `🪂 Dropped onto ${map}! ${total} fighters — you${teamSize > 1 ? ` + ${teamSize - 1} AI teammates` : ""} vs labeled AI bots. Loot, build, survive the Nebula Collapse.` });
+    const humans = seats.filter((seat) => seat.human).length;
+    setHud({ alive: total, hp: 100, shield: 0, placement: 0, kills: 0,
+      status: handoff?.dropped
+        ? `🪂 Landed with lobby ${handoff.code} on ${handoff.map || effMap}! 👤 ${humans} human(s) + 🤖 ${total - humans} labelled AI bots, shared seed layout. Human lobby, synchronized drop and results; movement runs on your device — other avatars are simulated here and your placement is reported back. No second charge: the server charged the drop.`
+        : `🪂 Dropped onto ${effMap}! ${total} fighters — you${teamSize > 1 ? ` + ${teamSize - 1} AI teammates` : ""} vs labeled AI bots (solo mode). Loot, build, survive the Nebula Collapse.` });
     cancelAnimationFrame(raf.current);
     raf.current = requestAnimationFrame(loop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, map]);
 
   const endMatch = (placement: number, kills: number) => {
+    if (endedRef.current) return;
+    endedRef.current = true;
     state.current.running = false;
     const next = {
       matches: stats.matches + 1,
@@ -94,6 +198,18 @@ export default function MagicRoyaleClient() {
     setHud((h) => ({ ...h, placement, status: placement === 1
       ? `🏆 MAGIC ROYALE CHAMPION! Last avatar standing on ${map}. +stars, XP and a CGI highlight moment saved to your story.`
       : `✨ Eliminated in a puff of starlight — placement #${placement} of 24. Spectate the bots or drop again. Stars earned for placement + eliminations.` }));
+    /* v40: report placement/kills to the human lobby, then clear
+     * the handoff so this paid drop cannot be replayed free. */
+    const handoff = loadRoyaleHandoff();
+    if (handoff?.dropped) {
+      clearRoyaleHandoff();
+      setLobby(null);
+      void reportRoyaleResult(handoff.code, placement, kills)
+        .then((r) => setHud((h) => ({ ...h, status: `${h.status} ${r.live
+          ? `📋 Result reported to lobby ${handoff.code}: #${placement}, ${kills} eliminations — shared results update in the lobby panel.`
+          : `📋 Could not report the result to lobby ${handoff.code} (${r.error || "backend unreachable"}) — no charge for reporting; your placement #${placement} is saved on this device.`}` })))
+        .catch(() => {});
+    }
   };
 
   const loop = () => {
@@ -164,8 +280,8 @@ export default function MagicRoyaleClient() {
       const alive = s.fighters.filter((f) => f.alive);
       const aliveTeams = new Set(alive.map((f) => f.team)).size;
       setHud((h) => ({ ...h, alive: alive.length, hp: Math.max(0, Math.round(me.hp)), shield: Math.round(me.shield) }));
-      if (!me.alive && mode !== "rumble") { endMatch(alive.length + 1, hud.kills); }
-      else if (aliveTeams <= 1 && me.alive) { endMatch(1, hud.kills); }
+      if (!me.alive && mode !== "rumble") { endMatch(alive.length + 1, killsRef.current); }
+      else if (aliveTeams <= 1 && me.alive) { endMatch(1, killsRef.current); }
       else if (!me.alive && mode === "rumble") { me.hp = 100; me.x = W / 2; me.y = H / 2; me.alive = true; }
     }
     draw(ctx);
@@ -179,7 +295,7 @@ export default function MagicRoyaleClient() {
     f.hp -= rest;
     if (f.hp <= 0 && f.alive) {
       f.alive = false;
-      if (from === 0) setHud((h) => ({ ...h, kills: h.kills + 1, status: `💫 You eliminated ${f.name} in a burst of starlight!` }));
+      if (from === 0) { killsRef.current += 1; setHud((h) => ({ ...h, kills: killsRef.current, status: `💫 You eliminated ${f.name} in a burst of starlight!` })); }
     }
     void s;
   };
@@ -245,7 +361,7 @@ export default function MagicRoyaleClient() {
       ctx.strokeStyle = f.id === 0 ? "#fff" : f.team === 0 ? "#34d399" : "rgba(255,255,255,.5)";
       ctx.lineWidth = f.id === 0 ? 3 : 2; ctx.stroke();
       ctx.font = "13px sans-serif"; ctx.fillStyle = "#fff";
-      ctx.fillText(f.id === 0 ? "🧑‍🚀" : "🤖", f.x - 8, f.y + 5);
+      ctx.fillText(f.id === 0 ? "🧑‍🚀" : f.human ? "👤" : "🤖", f.x - 8, f.y + 5);
       ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(f.x - 16, f.y - 26, 32, 5);
       ctx.fillStyle = "#34d399"; ctx.fillRect(f.x - 16, f.y - 26, 32 * Math.max(0, f.hp) / 100, 5);
       if (f.shield > 0) { ctx.fillStyle = "#38bdf8"; ctx.fillRect(f.x - 16, f.y - 32, 32 * Math.min(60, f.shield) / 60, 4); }
@@ -259,11 +375,25 @@ export default function MagicRoyaleClient() {
       <p className="text-sm text-slate-300">
         Drop from your spaceship onto an island-planet, loot magic gear, raise starlight walls,
         outrun the shrinking <b className="text-white">Nebula Collapse</b>, last avatar/team standing wins.
-        Playable now vs <b className="text-white">labeled AI character bots</b> (24-fighter lobby slice;
-        real-time 100-player instanced matches are roadmap — never faked as real humans).
-        1 credit per match shown first, charged on drop-in success, owner free; cosmetics only, no pay-to-win, no loot boxes, family-safe
+        Queue in the <b className="text-white">human lobby above</b> or drop solo vs{" "}
+        <b className="text-white">labeled AI character bots</b> (24-fighter slice;
+        bots are never faked as real humans). Human lobby, synchronized drop and
+        results; movement runs on your device.
+        1 credit per match shown first, charged on drop-in success (lobby drop is
+        server-charged — this arena never charges it twice), owner free; cosmetics only, no pay-to-win, no loot boxes, family-safe
         cartoon magic eliminations. Quick-chat/emotes only — no stranger voice.
       </p>
+      {lobby && (
+        <p className="mt-3 rounded-2xl border border-fuchsia-300/30 bg-fuchsia-500/10 p-3 text-sm text-fuchsia-50" aria-live="polite">
+          👥 Human lobby <b>{lobby.code}</b> · {lobby.mode}
+          {lobby.map ? ` · ${lobby.map}` : ""} ·{" "}
+          {lobby.dropped
+            ? lobby.arenaStarted
+              ? "landed from your server-charged drop — finish the match and your placement is reported back."
+              : "drop paid on the server — tap “Land with your lobby” below; no second charge."
+            : "queued, not dropped yet — drop from the lobby panel above (1 credit, owner free) or leave free to play solo."}
+        </p>
+      )}
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Match mode">
         {(["solo", "duo", "squad", "rumble"] as const).map((m) => (
           <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
@@ -276,7 +406,11 @@ export default function MagicRoyaleClient() {
           {MAPS.map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
         <button type="button" onClick={start} className="btn-primary min-h-[48px] px-5 text-sm font-black">
-          🪂 Drop in — 1 credit (owner free)
+          {lobby?.dropped && !lobby.arenaStarted
+            ? "🪂 Land with your lobby — drop already paid, no second charge"
+            : lobby && !lobby.dropped
+              ? "🪂 Drop from the lobby panel above (1 credit, owner free)"
+              : "🪂 Drop in solo vs AI bots — 1 credit (owner free)"}
         </button>
         <span className="self-center text-xs font-bold text-violet-200">
           Matches {stats.matches} · Wins {stats.wins} · Best {stats.best ? `#${stats.best}` : "—"} · ⭐ {stats.stars}

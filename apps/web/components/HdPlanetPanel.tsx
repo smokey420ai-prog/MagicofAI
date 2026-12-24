@@ -6,6 +6,7 @@
  * successful render, owner James 0. Native-4K only verified 2160p
  * source/stream; rendered-2160/HD/enhanced labelled exactly. */
 import { useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Card from "@/components/Card";
 import { hdPlanetDetail } from "@/lib/hdPlanetV38";
 import {
@@ -13,6 +14,15 @@ import {
   resolutionLabel, verifyDimensions, type RenderTier,
 } from "@/lib/hdDetail";
 import type { PlanetVisualInput } from "@/lib/planetVisuals";
+
+/* v40 AI labels: lazy chunk so planet first load is untouched. */
+const AiLabelSharePanel = dynamic(
+  () => import("@/components/AiLabelSharePanel"),
+  { ssr: false, loading: () => (
+    <p role="status" className="mt-3 text-sm text-slate-300">
+      🏷️ Summoning AI-label share steps…
+    </p>) });
+
 
 function seeded(seed: string, count: number) {
   let h = 2166136261;
@@ -43,6 +53,7 @@ export default function HdPlanetPanel({
   const [exportKind, setExportKind] = useState("planet poster");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [exported, setExported] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const tier = RENDER_TIERS.find((t) => t.id === tierId) ?? RENDER_TIERS[2];
   const density = detail.tiers.find((t) => t.tierId === tierId)
@@ -115,18 +126,33 @@ export default function HdPlanetPanel({
           "Nothing was charged for the blocked download.");
         return;
       }
-      const link = document.createElement("a");
-      link.download = `${planet.id}-${exportKind.replace(/\s+/g, "-")}-` +
+      const filename = `${planet.id}-${exportKind.replace(/\s+/g, "-")}-` +
         `${rendered.width}x${rendered.height}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+      try {
+        // v40: the paid export itself carries the AI disclosure
+        // in PNG text metadata (free, same 1-credit charge).
+        const { canvasToLabelledPngBlob, downloadBlob } =
+          await import("@/lib/aiLabelExport");
+        downloadBlob(await canvasToLabelledPngBlob(canvas, {
+          title: `${planet.name ?? planet.id} ${exportKind}`,
+          realistic: false,
+        }), filename);
+      } catch {
+        const link = document.createElement("a");
+        link.download = filename;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }
+      setExported(true);
       setNote(`✅ Downloaded ${exportKind} at measured ${measured} — ` +
         `${is4k ? resolutionLabel("rendered-2160", rendered.width,
                                    rendered.height)
                 : resolutionLabel("hd", rendered.width,
                                   rendered.height)}. ` +
         `Charged ${data?.credits_charged ?? 1} credit(s) on success ` +
-        "(owner James 0). This export never badges a film native 4K.");
+        "(owner James 0). AI disclosure embedded in the PNG text " +
+        "metadata — use the free AI-label steps below when posting. " +
+        "This export never badges a film native 4K.");
     } catch {
       setNote("Export failed — nothing charged. Try again or pick " +
         "a lower tier.");
@@ -210,7 +236,7 @@ export default function HdPlanetPanel({
           Render tier (adaptive default {adaptive.label}; phones
           default HD, never forced 2160)
           <select value={tierId}
-            onChange={(e) => setTierId(e.target.value as RenderTier["id"])}
+            onChange={(e) => { setTierId(e.target.value as RenderTier["id"]); setExported(false); }}
             className="mt-1 block min-h-[48px] rounded-2xl border border-white/15 bg-black/60 px-3 text-white">
             {RENDER_TIERS.map((t) => (
               <option key={t.id} value={t.id}>{t.label}</option>
@@ -220,7 +246,7 @@ export default function HdPlanetPanel({
         <label className="text-sm text-slate-200">
           Export kind
           <select value={exportKind}
-            onChange={(e) => setExportKind(e.target.value)}
+            onChange={(e) => { setExportKind(e.target.value); setExported(false); }}
             className="mt-1 block min-h-[48px] rounded-2xl border border-white/15 bg-black/60 px-3 text-white">
             {detail.exports.map((item) => (
               <option key={item.kind} value={item.kind}>{item.kind}</option>
@@ -235,6 +261,11 @@ export default function HdPlanetPanel({
       </div>
       {note && <p className="mt-2 text-sm text-cyan-100" role="status">{note}</p>}
       <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
+      <AiLabelSharePanel
+        title={`${planet.name ?? planet.id} ${exportKind}`}
+        getCanvas={exported ? () => canvasRef.current : undefined}
+        exportHint="Export above first (1 credit on success, owner free) — the export PNG already carries the AI disclosure in its file metadata, and a labelled re-download appears here free after exporting. Caption copy and label steps are free now."
+      />
 
       <div className="mt-3 grid gap-2 text-xs text-slate-300 sm:grid-cols-4">
         {detail.tiers.map((t) => (

@@ -36,7 +36,7 @@ def list_plans():
 
 @router.get("/subscription", response_model=SubscriptionOut | None)
 def get_subscription(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    sub = plans.latest_subscription(db, user)
+    sub = plans.effective_subscription(db, user)  # v40: granting row, not abandoned checkout
     return SubscriptionOut.model_validate(sub) if sub else None
 
 

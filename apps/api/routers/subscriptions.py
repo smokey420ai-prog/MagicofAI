@@ -678,7 +678,7 @@ def _as_uuid_or_none(value: str | None):
 @router.get("/me", response_model=SubscriptionMeOut)
 def get_me(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     ent = plans.entitlements_for(db, user)
-    sub = plans.latest_subscription(db, user)
+    sub = plans.effective_subscription(db, user)  # v40: granting row, not abandoned checkout
     return SubscriptionMeOut(
         plan=ent["plan"],
         tier=ent["tier"],
@@ -702,7 +702,7 @@ def cancel(user: m.User = Depends(get_current_user), db: Session = Depends(get_d
     a stub/local row cancels locally. Never fakes a Stripe cancel."""
     if plans.is_owner(user):
         raise HTTPException(status_code=400, detail="Owner account has no paid subscription to cancel.")
-    sub = plans.latest_subscription(db, user)
+    sub = plans.effective_subscription(db, user)  # v40: granting row, not abandoned checkout
     if sub and sub.status in ("trialing", "active", "past_due", "incomplete"):
         sid = _real_stripe_sub_id(sub)
         if sid and stripe_configured():
@@ -735,7 +735,7 @@ def reactivate(user: m.User = Depends(get_current_user), db: Session = Depends(g
     reactivated — checkout again (honest 400)."""
     if plans.is_owner(user):
         raise HTTPException(status_code=400, detail="Owner account is free forever — nothing to reactivate.")
-    sub = plans.latest_subscription(db, user)
+    sub = plans.effective_subscription(db, user)  # v40: granting row, not abandoned checkout
     if sub is None:
         raise HTTPException(status_code=400, detail="No subscription to reactivate — pick a plan first.")
     sid = _real_stripe_sub_id(sub)
@@ -782,7 +782,7 @@ def change_plan(payload: ChangePlanIn, user: m.User = Depends(get_current_user),
     if plans.is_owner(user):
         raise HTTPException(status_code=400, detail="Owner account is free forever — no plan to change.")
     plan = plans.plan_or_404(payload.plan)
-    sub = plans.latest_subscription(db, user)
+    sub = plans.effective_subscription(db, user)  # v40: granting row, not abandoned checkout
     if sub is None or sub.status not in ("active", "trialing", "past_due"):
         raise HTTPException(status_code=400, detail="No active subscription — start checkout to subscribe.")
     if sub.plan == plan["id"]:
@@ -812,7 +812,7 @@ def change_plan(payload: ChangePlanIn, user: m.User = Depends(get_current_user),
 @router.get("/portal", response_model=PortalOut)
 def portal(user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     if stripe_configured():
-        sub = plans.latest_subscription(db, user)
+        sub = plans.effective_subscription(db, user)  # v40: granting row, not abandoned checkout
         stripe_sub_id = _real_stripe_sub_id(sub)
         if stripe_sub_id:
             try:

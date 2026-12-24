@@ -11,10 +11,24 @@
  * Looks persist on device and travel the open universe (avatar/
  * companion identity across galaxies/planets/ship/studios). */
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Card from "@/components/Card";
 import { useIsOwner } from "@/lib/useIsOwner";
 import { CREATOR_SPECIES_OPTIONS } from "@/lib/speciesV36";
 import EmblemCostumeForge from "@/components/EmblemCostumeForge";
+
+/* v40 AI labels: lazy chunk at the look export/share point.
+ * No new free image export is added here — the panel gives the
+ * platform label steps + caption for screenshots/renders of the
+ * look; the emblem forge below embeds disclosure in its paid
+ * PNG export. */
+const AiLabelSharePanel = dynamic(
+  () => import("@/components/AiLabelSharePanel"),
+  { ssr: false, loading: () => (
+    <p role="status" className="mt-3 text-sm text-slate-300">
+      🏷️ Summoning AI-label share steps…
+    </p>) });
+
 
 const AVATAR_FORMS = ["Human", "Star Elf (original)", "Android", "Crystal Being", "Shadow Spirit", "Animal-Person", "Nebula Alien", "Elemental", "Mech Suit", "Hologram", "Dragon-Kin (original)", "Plant Spirit", ...CREATOR_SPECIES_OPTIONS];
 const COMPANION_FORMS = ["Moon Pup", "Pocket Dragon (original)", "Robot Buddy", "Fairy Sprite", "Elemental Orb", "Mini Mech", "Alien Critter", "Talking Lantern", "Crystal Fox", "Cloud Whale Calf", "Mushroom Sage", "Star Turtle", ...CREATOR_SPECIES_OPTIONS];
@@ -278,6 +292,10 @@ export default function AvatarCompanionCreatorClient() {
           {msg && <p className="mt-2 text-sm font-semibold text-amber-100" aria-live="polite">{msg}</p>}
         </div>
       </div>
+      <AiLabelSharePanel
+        title={`${look.name} (${look.kind})`}
+        exportHint="Posting a screenshot or render of this look? Use the exact AI-label step for that app above and paste the caption line — both free. PNG exports from the Emblem Forge below and HD planet exports embed the disclosure in the file itself."
+      />
     </Card>
     <EmblemCostumeForge context={`${look.kind} ${look.form}`} />
     </div>

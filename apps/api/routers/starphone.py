@@ -30,6 +30,16 @@ share one entry gate (canonical planet ids only, landed/explored
 ledger only — favorite/preview/history never unlock); party state
 is versioned for polling with atomic claim-once rewards and
 server-clamped vitals.
+v40 party boards: append-only party_events feed (poll
+/party/{code}/board?since_seq=N) and per-member-per-objective
+completion tokens (hash stored, issued on party start) with a
+5s per-member cooldown + minimum elapsed time on the board
+completion endpoint; progress stays monotonic/clamped and the
+reward claim-once. Honest limit: objective completion is still
+client-attested — token+cooldown+clamp+claim-once are anti-farm
+friction, not cryptographic proof of play. The legacy
+/party/{code}/action objective path stays backward compatible
+and now also writes board events.
 friend request/accept/decline, basic friend text/voice-note
 transcript, invite accept/decline, block/report, map viewing and
 unlocked previews are free safety/social exceptions. Owner James
@@ -42,12 +52,14 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import hmac
 import json
 import re
 import secrets
 import threading
 import time
 import uuid
+from contextlib import contextmanager
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func
@@ -55,10 +67,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 import db_models as m
-from db_models.starphone import (PartyRewardClaim, StarphoneFriendCode,
+from db_models.starphone import (PartyEvent, PartyObjectiveToken,
+                                 PartyRewardClaim, StarphoneFriendCode,
                                  StarphoneSignal,
                                  StarphoneTeleportReceipt)
 from core import credits, planet_access, plans
+from core.config import settings
 from core.deps import get_db
 from core.registry_additions import resolve_summary
 from core.security import get_current_user
@@ -117,6 +131,9 @@ CALL_GRACE_SECONDS = 30
 GROUP_CALL_MAX = 4
 PARTY_MAX_HEALTH = 100
 PARTY_MAX_MANA = 100
+# v40 party board anti-farm friction (see module docstring).
+PARTY_OBJECTIVE_COOLDOWN_SECONDS = 5
+PARTY_OBJECTIVE_MIN_ELAPSED_SECONDS = 2
 CALL_TRANSITIONS = {
     "ringing": {"accepted", "declined", "missed", "ended", "failed"},
     "accepted": {"connected", "ended", "failed"},
@@ -591,6 +608,12 @@ def _party_out(db: Session, viewer: m.User, party: m.PartySession) -> dict:
         "activity_ref": party.activity_ref, "title": party.title,
         "status": party.status, "state": party.state or {},
         "members": rows, "is_host": party.host_id == viewer.id,
+        "board": {
+            "progress": int((party.state or {}).get("progress", 0)),
+            "goal": int((party.state or {}).get("goal", 3)),
+            "objective_keys": _party_objective_keys(party.state or {}),
+            "feed": f"/v1/starphone/party/{party.code}/board",
+        },
         "route": f"/planets/{party.planet_id}" if party.planet_id
         else "/starphone?tab=party",
         "note": ("Same-planet co-op: meet in the planet scene/"
@@ -1981,8 +2004,169 @@ def _lock_party(db: Session, party: m.PartySession) -> None:
         db.refresh(party)
 
 
+# --- v40 party boards -------------------------------------------------
+# In-process per-party locks serialize board mutations + event seq
+# assignment on sqlite; the party row FOR UPDATE lock does the
+# same across instances on Postgres. Unique (party_code, seq) is
+# the backstop either way.
+_PARTY_LOCKS_GUARD = threading.Lock()
+_PARTY_LOCKS: dict[str, list] = {}
+
+
+@contextmanager
+def _party_board_lock(code: str):
+    key = f"party-board:{(code or '').upper()}"
+    with _PARTY_LOCKS_GUARD:
+        entry = _PARTY_LOCKS.setdefault(key, [threading.RLock(), 0])
+        entry[1] += 1
+        lock = entry[0]
+    lock.acquire()
+    try:
+        yield
+    finally:
+        lock.release()
+        with _PARTY_LOCKS_GUARD:
+            entry = _PARTY_LOCKS.get(key)
+            if entry is not None and entry[0] is lock:
+                entry[1] -= 1
+                if entry[1] <= 0:
+                    del _PARTY_LOCKS[key]
+
+
+def _append_party_event(db: Session, party: m.PartySession, kind: str,
+                        member_id, payload: dict) -> PartyEvent:
+    """Append-only board feed row. Caller holds the party board
+    lock (and row lock on Postgres) and commits."""
+    if len(json.dumps(payload, default=str).encode()) > 2000:
+        payload = {"truncated": True}
+    last = (db.query(func.coalesce(func.max(PartyEvent.seq), 0))
+            .filter(PartyEvent.party_code == party.code).scalar())
+    row = PartyEvent(party_code=party.code, seq=int(last or 0) + 1,
+                     kind=kind, member_id=member_id, payload=payload)
+    db.add(row)
+    db.flush()
+    return row
+
+
+def _party_objective_keys(state: dict) -> list[str]:
+    try:
+        goal = int(state.get("goal", 3))
+    except (TypeError, ValueError):
+        goal = 3
+    goal = max(1, min(20, goal))
+    return [f"objective-{i}" for i in range(1, goal + 1)] + ["main"]
+
+
+def _objective_token_value(party: m.PartySession, user_id,
+                           objective_key: str) -> str:
+    """Deterministic per-member-per-objective token (HMAC over
+    the server secret) so the owning member can be re-shown their
+    own token on start/board fetch while only its SHA-256 hash
+    is stored. Friction, not proof of play (see docstring)."""
+    msg = (f"party-objective:{party.id}:{user_id}:"
+           f"{objective_key}").encode()
+    return hmac.new(str(settings.SECRET_KEY).encode(), msg,
+                    hashlib.sha256).hexdigest()[:48]
+
+
+def _issue_objective_tokens(db: Session, party: m.PartySession,
+                            user_ids: list,
+                            reset_issued: bool = False) -> dict:
+    """Issue (or re-show) objective tokens for members. Caller
+    commits. Returns {str(user_id): [{objective_key, token}]}."""
+    keys = _party_objective_keys(party.state or {})
+    out: dict[str, list] = {}
+    for user_id in user_ids:
+        rows = []
+        for objective_key in keys:
+            token = _objective_token_value(party, user_id,
+                                           objective_key)
+            token_hash = hashlib.sha256(token.encode()).hexdigest()
+            row = (db.query(PartyObjectiveToken).filter(
+                PartyObjectiveToken.party_id == party.id,
+                PartyObjectiveToken.user_id == user_id,
+                PartyObjectiveToken.objective_key == objective_key)
+                .first())
+            if row is None:
+                row = PartyObjectiveToken(
+                    party_id=party.id, party_code=party.code,
+                    user_id=user_id, objective_key=objective_key,
+                    token_hash=token_hash, issued_at=_now())
+                db.add(row)
+            else:
+                row.token_hash = token_hash
+                row.party_code = party.code
+                if reset_issued and not row.completions:
+                    # Party (re)start: minimum-elapsed runs from
+                    # the start, not from an earlier issue.
+                    row.issued_at = _now()
+            rows.append({"objective_key": objective_key,
+                         "token": token})
+        out[str(user_id)] = rows
+    db.flush()
+    return out
+
+
+def _claim_party_reward(db: Session, party: m.PartySession,
+                        member: m.PartyMember, user: m.User,
+                        objective_key: str,
+                        state: dict) -> tuple[dict | None, bool]:
+    """Claim-once individual reward (v39, shared by the legacy
+    action complete and the v40 board main completion). Mutates
+    state/member and adds claim rows; caller appends the board
+    event, bumps version and commits (IntegrityError = lost the
+    concurrent-claim race, exactly one reward granted)."""
+    existing_claim = (db.query(PartyRewardClaim).filter(
+        PartyRewardClaim.party_id == party.id,
+        PartyRewardClaim.user_id == user.id,
+        PartyRewardClaim.objective_key == objective_key).first())
+    legacy = None
+    if existing_claim is None and objective_key == "main":
+        legacy = (db.query(m.AppEvent).filter(
+            m.AppEvent.user_id == user.id,
+            m.AppEvent.event_type == "party_reward",
+            m.AppEvent.feature
+            == f"party-reward:{party.code}"[:100]).first())
+    if existing_claim is not None or legacy is not None:
+        return None, True
+    seed = int(hashlib.sha256(
+        f"{party.code}|{user.id}|{objective_key}".encode()
+    ).hexdigest()[:8], 16)
+    reward = {
+        "xp": 40 + seed % 60,
+        "loot": ["Starlight Keepsake", "Moonberry Tonic",
+                 "Companion Ribbon", "Emblem Spark",
+                 "Checkpoint Lantern"][seed % 5],
+        "objective_key": objective_key,
+        "note": "Individual reward (not shared/duplicated); "
+                "earned rewards included, no extra charge.",
+    }
+    db.add(PartyRewardClaim(party_id=party.id, user_id=user.id,
+                            objective_key=objective_key,
+                            reward=reward))
+    db.add(m.AppEvent(user_id=user.id, event_type="party_reward",
+                      feature=f"party-reward:{party.code}"[:100],
+                      meta={"party_code": party.code,
+                            "planet_id": party.planet_id,
+                            "objective_key": objective_key,
+                            "reward": reward}))
+    claimed = list(state.get("rewards_claimed", []))
+    if str(user.id) not in claimed:
+        claimed.append(str(user.id))
+    state["rewards_claimed"] = claimed
+    party.state = state
+    member.status = "ready"
+    return reward, False
+
+
 def _join_party_row(db: Session, user: m.User,
                     party: m.PartySession) -> dict:
+    with _party_board_lock(party.code):
+        return _join_party_row_locked(db, user, party)
+
+
+def _join_party_row_locked(db: Session, user: m.User,
+                           party: m.PartySession) -> dict:
     if is_blocked_either(db, user.id, party.host_id):
         raise HTTPException(status_code=404, detail="Party not found")
     member = (db.query(m.PartyMember).filter(
@@ -1997,6 +2181,8 @@ def _join_party_row(db: Session, user: m.User,
     else:
         member.status = "ready"
     if changed:
+        _append_party_event(db, party, "joined", user.id,
+                            {"user_id": str(user.id)})
         _bump_party(party)
     db.commit()
     return _party_out(db, user, party)
@@ -2032,6 +2218,9 @@ def party_create(payload: dict, db: Session = Depends(get_db),
     db.add(m.PartyMember(party_id=party.id, user_id=user.id,
                          role="host", health=100, mana=50,
                          status="ready"))
+    _append_party_event(db, party, "created", user.id, {
+        "user_id": str(user.id), "planet_id": planet_id,
+        "activity_kind": kind, "title": party.title})
     db.commit()
     return {"party": _party_out(db, user, party), **receipt,
             "note": "Hosting a party 2 credits shown first, "
@@ -2088,7 +2277,19 @@ def party_get(code: str,
 def party_start(code: str, payload: dict,
                 db: Session = Depends(get_db),
                 user: m.User = Depends(get_current_user)):
+    with _party_board_lock(code):
+        return _party_start_locked(code, payload, db, user)
+
+
+def _party_start_locked(code: str, payload: dict, db: Session,
+                        user: m.User):
     party, member = _party_member_or_404(db, user, code)
+    _lock_party(db, party)
+    member = (db.query(m.PartyMember).filter(
+        m.PartyMember.party_id == party.id,
+        m.PartyMember.user_id == user.id,
+        m.PartyMember.status != "left").first()) or member
+    was_active = party.status == "active"
     action = {"minigame": "minigame_play", "boss": "boss_fight"}.get(
         party.activity_kind, "quest_play")
     receipt = _charge(
@@ -2106,19 +2307,46 @@ def party_start(code: str, payload: dict,
     state.setdefault("progress", 0)
     state.setdefault("goal", 3)
     party.state = state
+    # v40 party boards: issue per-member-per-objective tokens on
+    # start (hash stored; each member is re-shown only their own
+    # on start/board fetch) and append the started feed event on
+    # the first transition to active.
+    member_ids = [row.user_id for row in db.query(m.PartyMember).filter(
+        m.PartyMember.party_id == party.id,
+        m.PartyMember.status != "left").all()]
+    tokens = _issue_objective_tokens(
+        db, party, member_ids, reset_issued=not was_active)
+    if not was_active:
+        _append_party_event(db, party, "started", user.id, {
+            "user_id": str(user.id),
+            "objective_keys": _party_objective_keys(state),
+            "goal": int(state.get("goal", 3))})
     _bump_party(party)
     db.commit()
     return {"party": _party_out(db, user, party), **receipt,
+            "objective_tokens": tokens.get(str(user.id), []),
+            "board": f"/v1/starphone/party/{party.code}/board",
             "note": "Each player pays their own entry shown first, "
                     "success-only, idempotent per party activity; "
                     "owner James 0. Guests are never silently "
-                    "charged by the host."}
+                    "charged by the host. Objective completion on "
+                    "the party board needs your objective token "
+                    "(5s cooldown between completions)."}
 
 
 @router.post("/party/{code}/action")
 def party_action(code: str, payload: dict,
                  db: Session = Depends(get_db),
                  user: m.User = Depends(get_current_user)):
+    # Legacy action path stays backward compatible (v40); it now
+    # also writes party board events. Token+cooldown completion
+    # lives on POST /party/{code}/board/complete.
+    with _party_board_lock(code):
+        return _party_action_locked(code, payload, db, user)
+
+
+def _party_action_locked(code: str, payload: dict, db: Session,
+                         user: m.User):
     party, member = _party_member_or_404(db, user, code)
     _lock_party(db, party)
     # Re-read membership under the lock (status may have changed).
@@ -2146,6 +2374,11 @@ def party_action(code: str, payload: dict,
         state["last_objective_by"] = str(user.id)
         state["checkpoint"] = f"objective-{progress}"
         party.state = state
+        _append_party_event(db, party, "objective_progress",
+                            user.id, {
+                                "user_id": str(user.id),
+                                "progress": progress, "goal": goal,
+                                "via": "legacy_action"})
         _bump_party(party)
         db.commit()
         return {"party": _party_out(db, user, party)}
@@ -2162,6 +2395,9 @@ def party_action(code: str, payload: dict,
         target.health = max(min(target.health, PARTY_MAX_HEALTH), 50)
         target.mana = max(min(target.mana, PARTY_MAX_MANA), 25)
         target.status = "playing"
+        _append_party_event(db, party, "revive", user.id, {
+            "user_id": str(user.id),
+            "target_user_id": str(target.user_id)})
         _bump_party(party)
         db.commit()
         return {"party": _party_out(db, user, party),
@@ -2178,49 +2414,18 @@ def party_action(code: str, payload: dict,
         # Claim-once per member+objective (v39): unique claim row
         # under the party lock; legacy AppEvent claims from before
         # v39 still count so nobody double-claims across upgrade.
-        existing_claim = (db.query(PartyRewardClaim).filter(
-            PartyRewardClaim.party_id == party.id,
-            PartyRewardClaim.user_id == user.id,
-            PartyRewardClaim.objective_key == objective_key).first())
-        legacy = None
-        if existing_claim is None and objective_key == "main":
-            legacy = (db.query(m.AppEvent).filter(
-                m.AppEvent.user_id == user.id,
-                m.AppEvent.event_type == "party_reward",
-                m.AppEvent.feature
-                == f"party-reward:{party.code}"[:100]).first())
-        if existing_claim is not None or legacy is not None:
+        reward, already = _claim_party_reward(
+            db, party, member, user, objective_key, state)
+        if already:
             return {"party": _party_out(db, user, party),
                     "reward": None, "already_claimed": True,
                     "note": "Individual reward already claimed — "
                             "anti-farm claim-once, no duplicates."}
-        seed = int(hashlib.sha256(
-            f"{party.code}|{user.id}|{objective_key}".encode()
-        ).hexdigest()[:8], 16)
-        reward = {
-            "xp": 40 + seed % 60,
-            "loot": ["Starlight Keepsake", "Moonberry Tonic",
-                     "Companion Ribbon", "Emblem Spark",
-                     "Checkpoint Lantern"][seed % 5],
+        _append_party_event(db, party, "reward_claimed", user.id, {
+            "user_id": str(user.id),
             "objective_key": objective_key,
-            "note": "Individual reward (not shared/duplicated); "
-                    "earned rewards included, no extra charge.",
-        }
-        db.add(PartyRewardClaim(party_id=party.id, user_id=user.id,
-                                objective_key=objective_key,
-                                reward=reward))
-        db.add(m.AppEvent(user_id=user.id, event_type="party_reward",
-                          feature=f"party-reward:{party.code}"[:100],
-                          meta={"party_code": party.code,
-                                "planet_id": party.planet_id,
-                                "objective_key": objective_key,
-                                "reward": reward}))
-        claimed = list(state.get("rewards_claimed", []))
-        if str(user.id) not in claimed:
-            claimed.append(str(user.id))
-        state["rewards_claimed"] = claimed
-        party.state = state
-        member.status = "ready"
+            "xp": reward["xp"], "loot": reward["loot"],
+            "via": "legacy_action"})
         _bump_party(party)
         try:
             db.commit()
@@ -2237,6 +2442,8 @@ def party_action(code: str, payload: dict,
                 "reward": reward, "already_claimed": False}
     if action == "leave":
         member.status = "left"
+        _append_party_event(db, party, "left", user.id,
+                            {"user_id": str(user.id)})
         _bump_party(party)
         db.commit()
         return {"status": "left", "credits_charged": 0,
@@ -2276,3 +2483,232 @@ def party_vitals(code: str, payload: dict,
     return {"party": _party_out(db, user, party),
             "vitals_caps": {"health": PARTY_MAX_HEALTH,
                             "mana": PARTY_MAX_MANA}}
+
+
+@router.get("/party/{code}/board")
+def party_board(code: str,
+                since_seq: int = Query(default=0, ge=0),
+                db: Session = Depends(get_db),
+                user: m.User = Depends(get_current_user)):
+    """Party board feed (v40): append-only events after
+    ``since_seq``, shared monotonic progress, and the caller's
+    own objective tokens (issued on start; late joiners are
+    issued theirs here once the party is active). Members only;
+    blocked members' events stay invisible."""
+    with _party_board_lock(code):
+        party, _member = _party_member_or_404(db, user, code)
+        tokens: list = []
+        if party.status == "active":
+            _lock_party(db, party)
+            tokens = _issue_objective_tokens(
+                db, party, [user.id]).get(str(user.id), [])
+            db.commit()
+        rows = (db.query(PartyEvent).filter(
+            PartyEvent.party_code == party.code,
+            PartyEvent.seq > since_seq)
+            .order_by(PartyEvent.seq.asc()).limit(200).all())
+        events = []
+        for row in rows:
+            if row.member_id is not None \
+                    and row.member_id != user.id \
+                    and is_blocked_either(db, user.id, row.member_id):
+                continue
+            events.append({
+                "seq": row.seq, "kind": row.kind,
+                "member_id": str(row.member_id) if row.member_id
+                else None,
+                "payload": row.payload or {},
+                "created_at": _iso(row.created_at)})
+        last_seq = (db.query(func.coalesce(func.max(PartyEvent.seq), 0))
+                    .filter(PartyEvent.party_code == party.code)
+                    .scalar())
+        state = party.state or {}
+        return {
+            "party": _party_out(db, user, party),
+            "code": party.code, "status": party.status,
+            "version": int(party.version or 1),
+            "progress": int(state.get("progress", 0)),
+            "goal": int(state.get("goal", 3)),
+            "objective_keys": _party_objective_keys(state),
+            "objective_tokens": tokens,
+            "events": events,
+            "last_seq": int(last_seq or 0),
+            "next_since_seq": events[-1]["seq"] if events
+            else since_seq,
+            "cooldown_seconds": PARTY_OBJECTIVE_COOLDOWN_SECONDS,
+            "min_elapsed_seconds":
+                PARTY_OBJECTIVE_MIN_ELAPSED_SECONDS,
+            "note": ("Complete objectives with POST "
+                     f"/v1/starphone/party/{party.code}/board/"
+                     "complete and your objective token; progress "
+                     "is monotonic and clamped, rewards claim "
+                     "once. Tokens are anti-farm friction — "
+                     "completion is client-attested, not proof "
+                     "of play."),
+        }
+
+
+@router.post("/party/{code}/board/complete")
+def party_board_complete(code: str, payload: dict,
+                         db: Session = Depends(get_db),
+                         user: m.User = Depends(get_current_user)):
+    """Token-gated objective completion (v40).
+
+    Requires the caller's per-member-per-objective token (issued
+    on party start / board fetch, hash stored server-side), a
+    minimum elapsed time since issue, and a per-member cooldown
+    between completions. Progress is monotonic and clamped to
+    the goal; ``main`` completion additionally requires full
+    progress and grants the claim-once individual reward.
+    Honest limit: completion is client-attested — token +
+    cooldown + clamp + claim-once are anti-farm friction, not
+    cryptographic proof of play. No credits are charged here
+    (party entry was charged at start, shown first)."""
+    with _party_board_lock(code):
+        party, member = _party_member_or_404(db, user, code)
+        _lock_party(db, party)
+        member = (db.query(m.PartyMember).filter(
+            m.PartyMember.party_id == party.id,
+            m.PartyMember.user_id == user.id,
+            m.PartyMember.status != "left").first()) or member
+        if party.status != "active":
+            raise HTTPException(
+                status_code=409,
+                detail="Start the party first — objective tokens "
+                       "issue on start. Nothing was charged.")
+        state = dict(party.state or {})
+        objective_key = str(payload.get("objective_key")
+                            or payload.get("objective_id")
+                            or "")[:100]
+        if objective_key not in _party_objective_keys(state):
+            raise HTTPException(
+                status_code=422,
+                detail=("objective_key must be one of "
+                        f"{_party_objective_keys(state)}"))
+        token_row = (db.query(PartyObjectiveToken).filter(
+            PartyObjectiveToken.party_id == party.id,
+            PartyObjectiveToken.user_id == user.id,
+            PartyObjectiveToken.objective_key == objective_key)
+            .first())
+        if token_row is None:
+            raise HTTPException(
+                status_code=403,
+                detail=("No objective token issued for you yet — "
+                        "fetch the party board first."))
+        presented = str(payload.get("token") or "")
+        presented_hash = hashlib.sha256(
+            presented.encode()).hexdigest()
+        if not presented or not hmac.compare_digest(
+                presented_hash, token_row.token_hash):
+            raise HTTPException(
+                status_code=403,
+                detail=("Objective token missing or wrong — use "
+                        "your own token from party start / the "
+                        "board. Nothing was charged."))
+        goal = int(state.get("goal", 3))
+        current = int(state.get("progress", 0))
+        # Already-completed objective / already-claimed main:
+        # idempotent replay, no cooldown consumed, no duplicates.
+        if objective_key == "main":
+            claimed = (db.query(PartyRewardClaim).filter(
+                PartyRewardClaim.party_id == party.id,
+                PartyRewardClaim.user_id == user.id,
+                PartyRewardClaim.objective_key == "main").first())
+            if claimed is not None:
+                return {"party": _party_out(db, user, party),
+                        "objective_key": objective_key,
+                        "progress": current, "goal": goal,
+                        "already_completed": True, "reward": None,
+                        "already_claimed": True,
+                        "credits_charged": 0}
+        if objective_key != "main" and token_row.completions > 0:
+            return {"party": _party_out(db, user, party),
+                    "objective_key": objective_key,
+                    "progress": current, "goal": goal,
+                    "already_completed": True, "reward": None,
+                    "already_claimed": False, "credits_charged": 0}
+        now = _now()
+        issued = _aware(token_row.issued_at)
+        if issued and (now - issued).total_seconds() \
+                < PARTY_OBJECTIVE_MIN_ELAPSED_SECONDS:
+            raise HTTPException(
+                status_code=429,
+                detail=("Objective completed too fast — play it "
+                        "through, then complete it. Minimum "
+                        f"{PARTY_OBJECTIVE_MIN_ELAPSED_SECONDS}s "
+                        "since the token issued."))
+        last_rows = (db.query(PartyObjectiveToken).filter(
+            PartyObjectiveToken.party_id == party.id,
+            PartyObjectiveToken.user_id == user.id,
+            PartyObjectiveToken.last_completed_at.isnot(None))
+            .all())
+        last_done = max((_aware(r.last_completed_at)
+                         for r in last_rows), default=None)
+        if last_done and (now - last_done).total_seconds() \
+                < PARTY_OBJECTIVE_COOLDOWN_SECONDS:
+            wait = PARTY_OBJECTIVE_COOLDOWN_SECONDS - int(
+                (now - last_done).total_seconds())
+            raise HTTPException(
+                status_code=429,
+                detail=("Objective cooldown — wait "
+                        f"{max(1, wait)}s between completions. "
+                        "Nothing was charged."))
+        reward = None
+        already_claimed = False
+        if objective_key == "main":
+            if current < goal:
+                raise HTTPException(status_code=422, detail=(
+                    "Shared objectives are not finished yet "
+                    f"({current}/{goal})."))
+            reward, already_claimed = _claim_party_reward(
+                db, party, member, user, objective_key, state)
+            if already_claimed:
+                return {"party": _party_out(db, user, party),
+                        "objective_key": objective_key,
+                        "progress": current, "goal": goal,
+                        "already_completed": True, "reward": None,
+                        "already_claimed": True,
+                        "credits_charged": 0}
+            progress = current
+            _append_party_event(db, party, "reward_claimed",
+                                user.id, {
+                                    "user_id": str(user.id),
+                                    "objective_key": objective_key,
+                                    "xp": reward["xp"],
+                                    "loot": reward["loot"],
+                                    "via": "board"})
+        else:
+            step = int(objective_key.rsplit("-", 1)[1])
+            # Monotonic clamped progress, retained from v39.
+            progress = max(current, min(goal, step))
+            state["progress"] = progress
+            state["last_objective_by"] = str(user.id)
+            state["checkpoint"] = f"objective-{progress}"
+            party.state = state
+            _append_party_event(db, party, "objective_completed",
+                                user.id, {
+                                    "user_id": str(user.id),
+                                    "objective_key": objective_key,
+                                    "progress": progress,
+                                    "goal": goal, "via": "board"})
+        token_row.completions = int(token_row.completions or 0) + 1
+        token_row.last_completed_at = now
+        _bump_party(party)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            party, _m = _party_member_or_404(db, user, code)
+            return {"party": _party_out(db, user, party),
+                    "objective_key": objective_key,
+                    "progress": int((party.state or {}).get(
+                        "progress", 0)),
+                    "goal": goal, "already_completed": True,
+                    "reward": None, "already_claimed": True,
+                    "credits_charged": 0}
+        return {"party": _party_out(db, user, party),
+                "objective_key": objective_key,
+                "progress": progress, "goal": goal,
+                "already_completed": False, "reward": reward,
+                "already_claimed": already_claimed,
+                "credits_charged": 0}

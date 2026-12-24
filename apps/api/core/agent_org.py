@@ -229,9 +229,55 @@ def ops_board() -> dict:
                          if gated else
                          "Pre-approved low-risk: auto-run logged + rollback"),
             "concurrency": "standby pool — wakes on dispatch within free quotas/CPU",
+            # Dec 24, 2026 brain upgrade: proof discipline. A queue row
+            # is a plan, never completed work; done needs evidence.
+            "proof_state": "queued",
+            "proof_required": ("recorded dispatch task id + outcome "
+                               "evidence (tests/scan/deploy proof) "
+                               "before anything may read done"),
         })
     return {"queue": queue, "areas": len(queue),
             "approval_gated": sum(1 for q in queue if q["status"] == "approval_gated"),
             "note": ("Planning queue only — no completed work is claimed here. "
                      "Execution dispatches through Sovereign with audit; "
                      "hard bounds always need James explicitly.")}
+
+
+# --- dispatch proof states (Dec 24, 2026 brain upgrade) -------------
+# Queued/running/done/failed honesty for Sovereign dispatch records:
+# a status string alone never proves completion. "done" requires
+# recorded evidence; without it the state is reported as
+# "done_unproven" so Sovereign/James never see fake completed work.
+
+_PROOF_KEYS = ("proof", "evidence_url", "test_report", "scan_report",
+               "deploy_proof", "artifact_id", "verification")
+
+
+def dispatch_proof_state(status: str, evidence: dict | None = None) -> dict:
+    """Normalize a dispatch/task status into an honest proof state."""
+    raw = (status or "").strip().lower()
+    ev = evidence or {}
+    has_proof = any(ev.get(k) for k in _PROOF_KEYS)
+    if raw in ("queued", "pending", "standby", "approval_gated",
+               "queued_low_risk", "paused"):
+        state = "queued"
+        note = "queued/standby — not started, no work claimed"
+    elif raw in ("running", "in_progress", "active"):
+        state = "running"
+        note = "running in pooled quota/CPU; outcome not yet proven"
+    elif raw in ("done", "completed", "complete", "succeeded", "success"):
+        if has_proof:
+            state = "done"
+            note = "done with recorded evidence"
+        else:
+            state = "done_unproven"
+            note = ("reported done WITHOUT recorded evidence — treat as "
+                    "unproven until tests/scan/deploy proof is attached")
+    elif raw in ("failed", "error", "cancelled", "canceled"):
+        state = "failed"
+        note = "failed/cancelled — reported as-is, never dressed as done"
+    else:
+        state = "unknown"
+        note = f"unrecognized status {raw!r} — no completion inferred"
+    return {"proof_state": state, "raw_status": raw or None,
+            "has_evidence": has_proof, "note": note}

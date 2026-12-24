@@ -35,6 +35,7 @@ export const CREDIT_ACTION_REGISTRY: CreditAction[] = [
   { action: "minigame_play", label: "Play a mini-game", baseCost: 1, surface: "Every planet" },
   { action: "boss_fight", label: "Boss fight / duel", baseCost: 2, surface: "Flagships + planets" },
   { action: "party_host", label: "Host a party/event (incl. Theater watch party — one party price everywhere)", baseCost: 2, surface: "Planets, flagships, Theater" },
+  { action: "royale_drop", label: "Magic Royale human lobby drop (queue/lobby/leave-before-drop free; charged once at synchronized drop)", baseCost: 1, surface: "Magic Royale human lobby (charged at drop)" },
   { action: "voice", label: "Voice generation / speech", baseCost: 2, surface: "Voice studio / talk" },
   { action: "companion_chat", label: "Companion chat", baseCost: 2, surface: "Companions / Haven" },
   { action: "assistant_chat", label: "Personal assistant chat", baseCost: 2, surface: "Hologram assistant" },

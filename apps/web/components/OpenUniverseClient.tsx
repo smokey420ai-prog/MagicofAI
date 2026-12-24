@@ -241,10 +241,10 @@ export default function OpenUniverseClient() {
         }} />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <div className="flex gap-1" aria-label="Joystick">
-          <button className={GHOST} onClick={() => persist({ ...save, y: Math.max(4, save.y - 6) })}>⬆️</button>
-          <button className={GHOST} onClick={() => persist({ ...save, x: Math.max(2, save.x - 6) })}>⬅️</button>
-          <button className={GHOST} onClick={() => persist({ ...save, x: Math.min(98, save.x + 6) })}>➡️</button>
-          <button className={GHOST} onClick={() => persist({ ...save, y: Math.min(96, save.y + 6) })}>⬇️</button>
+          <button className={GHOST} aria-label="Move up" onClick={() => persist({ ...save, y: Math.max(4, save.y - 6) })}>⬆️</button>
+          <button className={GHOST} aria-label="Move left" onClick={() => persist({ ...save, x: Math.max(2, save.x - 6) })}>⬅️</button>
+          <button className={GHOST} aria-label="Move right" onClick={() => persist({ ...save, x: Math.min(98, save.x + 6) })}>➡️</button>
+          <button className={GHOST} aria-label="Move down" onClick={() => persist({ ...save, y: Math.min(96, save.y + 6) })}>⬇️</button>
         </div>
         <button className={GHOST} onClick={() => setTeleport(!teleport)} aria-pressed={teleport}>
           {teleport ? "🌀 Teleport mode ON" : "🚀 Flight mode (tap for teleport)"}
@@ -284,7 +284,7 @@ export default function OpenUniverseClient() {
             <input className={IN} value={input} onChange={(e) => setInput(e.target.value)}
               placeholder="Talk or command… (credit spends always confirm first)"
               onKeyDown={(e) => { if (e.key === "Enter") talk(input); }} />
-            <button className={GHOST} onClick={listen}>🎙️</button>
+            <button className={GHOST} aria-label="Voice input — speak your command" onClick={listen}>🎙️</button>
             <button className={BTN} onClick={() => talk(input)}>Send</button>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">

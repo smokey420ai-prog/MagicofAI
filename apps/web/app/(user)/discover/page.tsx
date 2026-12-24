@@ -108,7 +108,8 @@ export default function DiscoverPage() {
                   <div className="mt-3 flex items-center justify-between gap-3">
                     <button onClick={() => toggleLike(p)} disabled={busy === p.id}
                       className="text-xs text-slate-400 hover:text-white disabled:opacity-50"
-                      aria-pressed={!!p.liked_by_me}>
+                      aria-pressed={!!p.liked_by_me}
+                      aria-label={`${p.liked_by_me ? "Unlike" : "Like"} this post (${p.likes_count} likes, ${p.comments_count} comments)`}>
                       {p.liked_by_me ? "❤️" : "🤍"} {p.likes_count} · 💬 {p.comments_count}
                     </button>
                     <ShareButton label="Share" className="btn-ghost btn-sm" url={`${APP_URL}/discover`}

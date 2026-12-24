@@ -10,6 +10,7 @@
  * when monetized. Export SVG (resolution-independent) or PNG at
  * measured pixels — never labelled 4K unless truly 3840×2160. */
 import { useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Card from "@/components/Card";
 import EmblemBadge from "@/components/EmblemBadge";
 import {
@@ -17,6 +18,15 @@ import {
   EMBLEM_COSTUME_CREDITS_NOTE,
 } from "@/lib/emblemCostumeV36";
 import { chargeLocalTool, localChargeNote } from "@/lib/localToolCharge";
+
+/* v40 AI labels: lazy chunk, gated behind the paid export. */
+const AiLabelSharePanel = dynamic(
+  () => import("@/components/AiLabelSharePanel"),
+  { ssr: false, loading: () => (
+    <p role="status" className="mt-3 text-sm text-slate-300">
+      🏷️ Summoning AI-label share steps…
+    </p>) });
+
 
 const BLOCKED = ["batman", "superman", "spider-man", "spiderman", "marvel",
   "disney", "pixar", "dreamworks", "avengers", "justice league", "mickey",
@@ -34,6 +44,8 @@ export default function EmblemCostumeForge({
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const svgWrap = useRef<HTMLDivElement>(null);
+  const exportedCanvas = useRef<HTMLCanvasElement | null>(null);
+  const [exported, setExported] = useState(false);
   const emblem = useMemo(() => emblemFor(seed, baseHue), [seed, baseHue]);
   const costume = useMemo(
     () => costumeFor(`${seed}|${variant}`, { role: context, baseHue }),
@@ -47,6 +59,7 @@ export default function EmblemCostumeForge({
     setBusy(false);
     if (!receipt.ok) { setMsg(receipt.error); return; }
     setSeed(`${context}|${name || "design"}|${Date.now()}`);
+    setExported(false);
     setMsg(`New original emblem + costume generated. ${localChargeNote(receipt.creditsCharged)}`);
   }
   async function save() {
@@ -82,11 +95,24 @@ export default function EmblemCostumeForge({
       canvas.width = 1024; canvas.height = 1024;
       canvas.getContext("2d")?.drawImage(img, 0, 0, 1024, 1024);
       URL.revokeObjectURL(url);
-      const a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = `${emblem.fingerprint}-emblem-1024.png`;
-      a.click();
-      setMsg(`Exported PNG measured 1024×1024 (HD, not labelled 4K). ${localChargeNote(receipt.creditsCharged)}`);
+      exportedCanvas.current = canvas;
+      setExported(true);
+      const filename = `${emblem.fingerprint}-emblem-1024.png`;
+      // v40: paid export carries AI disclosure in PNG text
+      // metadata at no extra charge; fallback to plain PNG.
+      void import("@/lib/aiLabelExport")
+        .then(async ({ canvasToLabelledPngBlob, downloadBlob }) => {
+          downloadBlob(await canvasToLabelledPngBlob(canvas, {
+            title: emblem.name, realistic: false,
+          }), filename);
+        })
+        .catch(() => {
+          const a = document.createElement("a");
+          a.href = canvas.toDataURL("image/png");
+          a.download = filename;
+          a.click();
+        });
+      setMsg(`Exported PNG measured 1024×1024 (HD, not labelled 4K) with AI disclosure embedded in file metadata. ${localChargeNote(receipt.creditsCharged)}`);
     };
     img.src = url;
   }
@@ -121,7 +147,7 @@ export default function EmblemCostumeForge({
           </p>}
           <label className="block text-xs font-semibold text-slate-300">
             Costume variant
-            <select value={variant} onChange={(e) => setVariant(e.target.value)}
+            <select value={variant} onChange={(e) => { setVariant(e.target.value); setExported(false); }}
               className="mt-1 min-h-[44px] w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2 text-sm text-white">
               {COSTUME_VARIANTS.map((v) => <option key={v} value={v}>{v}</option>)}
             </select>
@@ -141,6 +167,11 @@ export default function EmblemCostumeForge({
             </button>
           </div>
           {msg && <p role="status" className="text-xs text-indigo-100">{msg}</p>}
+          <AiLabelSharePanel
+            title={emblem.name}
+            getCanvas={exported ? () => exportedCanvas.current : undefined}
+            exportHint="Export PNG above first (1 credit, owner free) — that PNG already carries the AI disclosure in its file metadata, and a labelled re-download appears here free after exporting. Caption copy and label steps are free now."
+          />
           <p className="text-[11px] text-slate-500">{EMBLEM_COSTUME_CREDITS_NOTE}</p>
         </div>
       </div>

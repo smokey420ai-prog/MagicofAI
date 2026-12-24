@@ -28,9 +28,11 @@ Mechanics (real, ledger-backed — no fake counter):
 from __future__ import annotations
 
 import datetime as dt
+import threading
 
 from fastapi import HTTPException, status
-from sqlalchemy import func
+from sqlalchemy import event, func, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 import db_models as m
@@ -111,6 +113,10 @@ CREDIT_COSTS = {
     "planet_teleport": 1, "planet_scan": 1,
     "starphone_call": 1, "starphone_group_call": 2,
     "invite_boost": 1, "hd_4k_export": 1,
+    # v40 Magic Royale human lobby: 1 credit at drop (shown first,
+    # success-only, idempotent per user+match; queue/ready/leave
+    # before drop are free; owner James 0).
+    "royale_drop": 1,
 }
 #: Higher tiers pay fewer credits per action (more money, more you get):
 #: fraction of base cost charged. Trial = Universe rate. Owner = 0.
@@ -185,6 +191,7 @@ CREDIT_ACTION_SURFACES: dict[str, str] = {
     "starphone_group_call": "Starphone group/party call (accepted, up to 10 min)",
     "invite_boost": "Starphone boosted invite (optional)",
     "hd_4k_export": "HD/4K poster, scene, portrait, ship or Theater frame export",
+    "royale_drop": "Magic Royale human lobby (charged at drop)",
 }
 
 #: The ONLY free exceptions — safety, legal, account essentials and
@@ -230,6 +237,153 @@ def balance(db: Session, user: m.User) -> int:
     return int(total or 0)
 
 
+# --- v40 credit atomicity -------------------------------------------
+# spend/spend_idempotent used to precheck-then-insert with no lock:
+# balance 5 + two overlapping 5-credit spends could land at -5.
+# Every charge now runs under a per-user lock with the balance and
+# idempotency key RECHECKED inside it:
+#   * Postgres (production): SELECT ... FOR UPDATE on the user row,
+#     held until the charge transaction commits/rolls back — this
+#     serializes charges across serverless instances.
+#   * sqlite (local/tests): no row locks, so an in-process per-user
+#     RLock serializes charges in this process (sqlite itself is
+#     single-writer; the unique grant_key remains the backstop).
+# The in-process lock is released by the session's after_commit /
+# after_rollback, so multi-row transfers (marketplace unique buy,
+# theater ticket) can hold it across their own single commit via
+# lock_user_for_charge(). Pricing/packs/costs/no-refund semantics
+# are unchanged; a failed/insufficient charge writes nothing.
+_CHARGE_LOCKS_GUARD = threading.Lock()
+_CHARGE_LOCKS: dict[str, list] = {}  # user_id -> [RLock, refcount]
+
+
+def _acquire_charge_lock(user_id) -> threading.RLock:
+    key = str(user_id)
+    with _CHARGE_LOCKS_GUARD:
+        entry = _CHARGE_LOCKS.get(key)
+        if entry is None:
+            entry = [threading.RLock(), 0]
+            _CHARGE_LOCKS[key] = entry
+        entry[1] += 1
+        lock = entry[0]
+    lock.acquire()
+    return lock
+
+
+def _release_charge_lock(user_id, lock: threading.RLock) -> None:
+    key = str(user_id)
+    try:
+        lock.release()
+    except RuntimeError:
+        return
+    with _CHARGE_LOCKS_GUARD:
+        entry = _CHARGE_LOCKS.get(key)
+        if entry is not None and entry[0] is lock:
+            entry[1] -= 1
+            if entry[1] <= 0:
+                del _CHARGE_LOCKS[key]
+
+
+def lock_user_for_charge(db: Session, user: m.User) -> None:
+    """Serialize this user's credit charges until ``db`` commits or
+    rolls back. Call BEFORE the final balance/idempotency recheck;
+    the caller owns the commit that releases the lock. Re-entrant
+    for the same session/user (nested charges release together)."""
+    lock = _acquire_charge_lock(user.id)
+    pending = db.info.setdefault("credit_charge_locks", [])
+    pending.append((user.id, lock))
+    if not db.info.get("credit_charge_lock_events"):
+        db.info["credit_charge_lock_events"] = True
+
+        def _release_all(session, *_args):
+            for uid, held in session.info.pop("credit_charge_locks", []):
+                _release_charge_lock(uid, held)
+
+        event.listen(db, "after_commit", _release_all)
+        event.listen(db, "after_rollback", _release_all)
+    try:
+        if db.bind is not None and db.bind.dialect.name != "sqlite":
+            # Connection-level SELECT ... FOR UPDATE: no autoflush,
+            # so this is also safe from the deferred-charge
+            # before_flush hook. Held until commit/rollback.
+            db.connection().execute(
+                text("SELECT id FROM users WHERE id = :id FOR UPDATE"),
+                {"id": user.id})
+    except Exception:
+        # Never leak the in-process lock on a failed row lock; the
+        # caller's transaction is broken anyway and will roll back.
+        pending.remove((user.id, lock))
+        _release_charge_lock(user.id, lock)
+        raise
+
+
+def _insufficient(cost: int, bal: int) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_402_PAYMENT_REQUIRED,
+        detail=(f"Out of credits for this action: it needs {cost} "
+                f"credit(s) and your balance is {bal}. Buy a credit pack "
+                f"(active subscribers) or wait for your next monthly "
+                f"grant at subscription renewal. Previews, pricing, "
+                f"account, checkout and support stay free. "
+                f"All sales are final (no-refunds policy); unused "
+                f"credits have no cash value."))
+
+
+def _existing_charge(db: Session, user: m.User,
+                     grant_key: str | None):
+    if not grant_key:
+        return None
+    return (db.query(m.CreditLedgerEntry)
+            .filter(m.CreditLedgerEntry.user_id == user.id,
+                    m.CreditLedgerEntry.grant_key == grant_key).first())
+
+
+def _atomic_charge(db: Session, user: m.User, cost: int, action: str,
+                   grant_key: str | None, note: str) -> dict:
+    """Check+charge as one per-user atomic step (v40).
+
+    Caller has already run precheck (owner/locked/grants). Under
+    the per-user lock this rechecks the idempotency key and the
+    balance, inserts the spend row and commits — so overlapping
+    spends can never drive the balance negative: the loser gets
+    the same honest 402 and writes nothing. A replay under the
+    lock returns charged_now=False. Rollback on failure also
+    releases the Postgres user-row lock."""
+    lock_user_for_charge(db, user)
+    try:
+        existing = _existing_charge(db, user, grant_key)
+        if existing is not None:
+            charged = abs(int(existing.amount or 0))
+            db.rollback()  # release row lock; nothing written
+            return {"credits_charged": charged, "charged_now": False,
+                    "balance": balance(db, user), "action": action}
+        bal = balance(db, user)
+        if bal < cost:
+            db.rollback()  # release row lock; failed = uncharged
+            raise _insufficient(cost, bal)
+        db.add(m.CreditLedgerEntry(user_id=user.id, amount=-cost,
+                                   kind="spend", grant_key=grant_key,
+                                   note=(note or action)[:200]))
+        db.commit()
+    except HTTPException:
+        raise
+    except IntegrityError:
+        # Unique grant_key backstop (e.g. same key raced in another
+        # process on sqlite): the winner's row is the charge.
+        db.rollback()
+        existing = _existing_charge(db, user, grant_key)
+        if existing is not None:
+            return {"credits_charged": abs(int(existing.amount or 0)),
+                    "charged_now": False, "balance": balance(db, user),
+                    "action": action}
+        raise
+    except Exception:
+        db.rollback()
+        raise
+    return {"credits_charged": cost, "charged_now": True,
+            "balance": balance(db, user), "action": action}
+
+
 def _grant_once(db: Session, user: m.User, amount: int, kind: str,
                 grant_key: str, note: str) -> bool:
     if amount <= 0:
@@ -241,7 +395,13 @@ def _grant_once(db: Session, user: m.User, amount: int, kind: str,
         return False
     db.add(m.CreditLedgerEntry(user_id=user.id, amount=amount, kind=kind,
                                grant_key=grant_key, note=note))
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Overlapping grant of the same period/key (v40): the
+        # unique constraint kept it to one grant; not an error.
+        db.rollback()
+        return False
     return True
 
 
@@ -308,15 +468,7 @@ def precheck(db: Session, user: m.User, action: str) -> int:
     ensure_grants(db, user)
     bal = balance(db, user)
     if bal < cost:
-        raise HTTPException(
-            status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail=(f"Out of credits for this action: it needs {cost} "
-                    f"credit(s) and your balance is {bal}. Buy a credit pack "
-                    f"(active subscribers) or wait for your next monthly "
-                    f"grant at subscription renewal. Previews, pricing, "
-                    f"account, checkout and support stay free. "
-                    f"All sales are final (no-refunds policy); unused "
-                    f"credits have no cash value."))
+        raise _insufficient(cost, bal)
     return cost
 
 
@@ -330,10 +482,10 @@ def spend(db: Session, user: m.User, action: str) -> int:
     cost = precheck(db, user, action)
     if cost == 0:
         return 0
-    db.add(m.CreditLedgerEntry(user_id=user.id, amount=-cost, kind="spend",
-                               grant_key=None, note=action))
-    db.commit()
-    return cost
+    # v40: atomic check+charge — balance rechecked under the
+    # per-user lock, so overlapping spends cannot go negative.
+    return _atomic_charge(db, user, cost, action, None,
+                          action)["credits_charged"]
 
 
 def spend_idempotent(db: Session, user: m.User, action: str,
@@ -359,22 +511,8 @@ def spend_idempotent(db: Session, user: m.User, action: str,
     if cost == 0:
         return {"credits_charged": 0, "charged_now": False,
                 "balance": None, "action": action, "owner_free": True}
-    db.add(m.CreditLedgerEntry(user_id=user.id, amount=-cost, kind="spend",
-                               grant_key=key, note=(note or action)[:200]))
-    try:
-        db.commit()
-    except Exception:
-        db.rollback()
-        existing = (db.query(m.CreditLedgerEntry)
-                    .filter(m.CreditLedgerEntry.user_id == user.id,
-                            m.CreditLedgerEntry.grant_key == key).first())
-        if existing is not None:
-            return {"credits_charged": abs(int(existing.amount or 0)),
-                    "charged_now": False, "balance": balance(db, user),
-                    "action": action}
-        raise
-    return {"credits_charged": cost, "charged_now": True,
-            "balance": balance(db, user), "action": action}
+    # v40: idempotency + balance rechecked under the per-user lock.
+    return _atomic_charge(db, user, cost, action, key, note or action)
 
 
 def reverse_spend_idempotent(db: Session, user: m.User, amount: int,
@@ -395,11 +533,14 @@ def reverse_spend_idempotent(db: Session, user: m.User, amount: int,
         return {"credits_reversed": 0, "reversed_now": False,
                 "balance": None if plans.is_owner(user)
                 else balance(db, user)}
+    lock_user_for_charge(db, user)
     existing = (db.query(m.CreditLedgerEntry)
                 .filter(m.CreditLedgerEntry.user_id == user.id,
                         m.CreditLedgerEntry.grant_key == key).first())
     if existing is not None:
-        return {"credits_reversed": abs(int(existing.amount or 0)),
+        reversed_amount = abs(int(existing.amount or 0))
+        db.rollback()  # release the per-user lock; nothing written
+        return {"credits_reversed": reversed_amount,
                 "reversed_now": False, "balance": balance(db, user)}
     db.add(m.CreditLedgerEntry(user_id=user.id, amount=amount,
                                kind="reversal", grant_key=key,
@@ -436,14 +577,43 @@ from sqlalchemy import event as _sa_event
 @_sa_event.listens_for(Session, "before_flush")
 def _flush_deferred_charges(session, flush_context, instances):
     """On maker success (an AiCreation row entering the session),
-    write the deferred final charge in the same transaction."""
+    write the deferred final charge in the same transaction.
+
+    v40 atomicity: the balance is rechecked under the per-user
+    charge lock at flush time (connection-level sum, so no
+    recursive autoflush), counting charges already queued in this
+    flush. If overlapping spends drained the balance since the
+    precheck, the flush raises the same honest 402 and neither
+    the creation nor a charge is written — never negative."""
     queue = session.info.get("credit_deferred_charges")
     if not queue:
         return
     creations = [o for o in session.new if isinstance(o, m.AiCreation)]
+    if not creations:
+        return
+    from types import SimpleNamespace
+    queued_this_flush: dict = {}
     for creation in creations:
         for i, item in enumerate(queue):
             if item["user_id"] == creation.user_id:
+                lock_user_for_charge(
+                    session, SimpleNamespace(id=item["user_id"]))
+                uid = item["user_id"]
+                if (session.bind is not None
+                        and session.bind.dialect.name == "sqlite"
+                        and hasattr(uid, "hex")):
+                    uid = uid.hex  # sqlite stores UUIDs as CHAR(32)
+                total = session.connection().execute(
+                    text("SELECT COALESCE(SUM(amount), 0) "
+                         "FROM credit_ledger WHERE user_id = :id"),
+                    {"id": uid}).scalar()
+                available = int(total or 0) - queued_this_flush.get(
+                    item["user_id"], 0)
+                if available < item["cost"]:
+                    raise _insufficient(item["cost"], available)
+                queued_this_flush[item["user_id"]] = (
+                    queued_this_flush.get(item["user_id"], 0)
+                    + item["cost"])
                 del queue[i]
                 session.add(m.CreditLedgerEntry(
                     user_id=item["user_id"], amount=-item["cost"],

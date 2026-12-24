@@ -494,19 +494,38 @@ def unique_buy(product_id: str, payload: UniqueBuyIn,
     seller_amount = price - commission
     buyer_is_owner = _plans.is_owner(user)
     _credits.ensure_grants(db, user)
+    # v40 credit atomicity: hold the buyer's per-user charge lock
+    # (Postgres user-row FOR UPDATE) across the balance/idempotency
+    # recheck and this transfer's single commit, and row-lock the
+    # product so two buyers cannot both take the one original.
+    _credits.lock_user_for_charge(db, user)
+    if db.bind is not None and db.bind.dialect.name != "sqlite":
+        (db.query(m.Product).filter(m.Product.id == product.id)
+         .with_for_update().first())
+        db.refresh(product)
+        meta = dict(product.meta or {})
+        if product.status != "active":
+            db.rollback()
+            raise HTTPException(
+                status_code=409,
+                detail="Already sold — this is a one-of-one original; no copies exist.")
     if not buyer_is_owner and _credits.balance(db, user) < price:
+        bal = _credits.balance(db, user)
+        db.rollback()  # release charge lock; nothing written
         raise HTTPException(
             status_code=402,
             detail=(f"Not enough credits: this unique item costs {price} "
-                    f"credits and your balance is {_credits.balance(db, user)}. "
+                    f"credits and your balance is {bal}. "
                     "Buy a credit pack or wait for renewal. No charge made."))
     key = f"unique-buy:{product.id}:{payload.idempotency_key.strip()}"[:200]
     existing = (db.query(m.CreditLedgerEntry)
                 .filter(m.CreditLedgerEntry.user_id == user.id,
                         m.CreditLedgerEntry.grant_key == key).first())
     if existing is not None:
-        return {**_unique_out(product), "charged_now": False,
-                "note": "Already purchased with this key — no double charge."}
+        out = {**_unique_out(product), "charged_now": False,
+               "note": "Already purchased with this key — no double charge."}
+        db.rollback()  # release charge lock; nothing written
+        return out
     # Atomic ledger transfer in one transaction.
     if not buyer_is_owner:
         db.add(m.CreditLedgerEntry(

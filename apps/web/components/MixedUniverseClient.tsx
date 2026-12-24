@@ -10,9 +10,23 @@
  * vehicle/costume designs, scenes or dialogue in UI. Readability,
  * reduced-motion and mobile guardrails; pricing/legal stay clear. */
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import Card from "@/components/Card";
-import GalaxyCanvas from "@/components/GalaxyCanvas";
+
+/* v40 payload: galaxy zoom/canvas is its own lazy chunk — the
+ * starquest/tv-worlds first load keeps the HUD, filters and
+ * planet islands; the canvas streams in behind a labelled
+ * placeholder with reserved height (no layout jump). */
+const GalaxyCanvas = dynamic(() => import("@/components/GalaxyCanvas"), {
+  ssr: false,
+  loading: () => (
+    <div role="status" aria-label="Loading galaxy canvas"
+      className="grid place-items-center rounded-3xl border border-white/10 bg-black/40 text-sm text-slate-300"
+      style={{ minHeight: 320 }}>
+      🌌 Summoning the galaxy canvas…
+    </div>),
+});
 
 function hash(s: string): number {
   let h = 2166136261;
