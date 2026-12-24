@@ -94,6 +94,16 @@ CREDIT_COSTS = {
     # v23 credits-everywhere (Dec 23, 2026): memory/knowledge ingest
     # was ungated; every user action costs credits (owner 0).
     "memory_ingest": 1,
+    # v24 full test/fix (Dec 23, 2026): remaining ungated creation/
+    # tool surfaces. Own-data edits/deletes, settings, sync,
+    # favorites, safety (kill switch/risk policy), lesson progress
+    # and plan/task updates stay free exceptions; creating new
+    # sub-entities and running tools/jobs costs credits. Owner 0.
+    "story_create": 2, "episode_create": 1, "scene_create": 1,
+    "story_link": 1, "canon_check": 1,
+    "watchlist_create": 1, "paper_order": 1,
+    "nexus_job_create": 2, "nexus_job_run": 5,
+    "service_revision": 1,
 }
 #: Higher tiers pay fewer credits per action (more money, more you get):
 #: fraction of base cost charged. Trial = Universe rate. Owner = 0.
@@ -155,6 +165,13 @@ CREDIT_ACTION_SURFACES: dict[str, str] = {
     "ship_royal": "Fifty Ships fleet", "ship_legend": "Fifty Ships fleet",
     "ship_mythic": "Fifty Ships fleet", "tv_movie": "TV/movie studios",
     "game": "Game Maker", "app_build": "App builder",
+    "story_create": "World Maker stories", "episode_create": "World Maker episodes",
+    "scene_create": "World Maker scenes", "story_link": "World Maker cast/locations",
+    "canon_check": "World Maker canon check",
+    "watchlist_create": "Trading watchlists (paper only)",
+    "paper_order": "Paper trading (simulated)",
+    "nexus_job_create": "Nexus jobs", "nexus_job_run": "Nexus job start/retry",
+    "service_revision": "Service order revision",
 }
 
 #: The ONLY free exceptions — safety, legal, account essentials and

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import alphavantage, trading as tr
+from core import alphavantage, credits, trading as tr
 from core.deps import get_db
 from core.ids import as_uuid
 from core.security import get_current_user, require_owner
@@ -49,7 +49,10 @@ class RiskPolicyIn(BaseModel):
 @router.get("/market")
 def market(symbols: str = Query("BTC,ETH", description="comma-separated symbols"),
            user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return tr.fetch_market(db, user, [s.strip() for s in symbols.split(",") if s.strip()])
+    credits.precheck(db, user, "search")
+    result = tr.fetch_market(db, user, [s.strip() for s in symbols.split(",") if s.strip()])
+    credits.spend(db, user, "search")  # success only; owner 0
+    return result
 
 
 @router.get("/stocks/search")
@@ -60,10 +63,12 @@ def stock_search(q: str = Query(..., min_length=1, description="company or symbo
     if not alphavantage.alphavantage_configured():
         raise HTTPException(status_code=503,
                             detail="Alpha Vantage is not configured (no API key)")
+    credits.precheck(db, user, "search")
     try:
         results = alphavantage.symbol_search(q)
     except alphavantage.AlphaVantageError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
+    credits.spend(db, user, "search")  # success only; 503/502 uncharged
     return {"results": results, "source": "alphavantage",
             "note": "Symbol lookup only; quotes via /v1/trading/market are delayed, research only."}
 
@@ -81,9 +86,11 @@ def market_history(symbol: str = Query("BTC"), user: m.User = Depends(get_curren
 @router.post("/watchlists", status_code=201)
 def create_watchlist(payload: WatchlistIn, user: m.User = Depends(get_current_user),
                      db: Session = Depends(get_db)):
+    credits.precheck(db, user, "watchlist_create")
     row = m.Watchlist(user_id=user.id, name=payload.name, symbols=payload.symbols)
     db.add(row)
-    db.commit()
+    db.flush()
+    credits.spend(db, user, "watchlist_create")
     db.refresh(row)
     return {"id": str(row.id), "name": row.name, "symbols": row.symbols}
 
@@ -105,11 +112,14 @@ def paper_account(user: m.User = Depends(get_current_user), db: Session = Depend
 @router.post("/paper/orders", status_code=201)
 def place_paper_order(payload: PaperOrderIn, user: m.User = Depends(get_current_user),
                       db: Session = Depends(get_db)):
+    credits.precheck(db, user, "paper_order")
     try:
-        return tr.place_paper_order(db, user, symbol=payload.symbol, side=payload.side,
-                                    quantity=payload.quantity)
+        result = tr.place_paper_order(db, user, symbol=payload.symbol, side=payload.side,
+                                      quantity=payload.quantity)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    credits.spend(db, user, "paper_order")  # filled paper order only; refusals uncharged
+    return result
 
 
 @router.get("/paper/orders")

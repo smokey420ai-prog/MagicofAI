@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import nexus
+from core import credits, nexus
 from core.deps import get_db
 from core.ids import as_uuid
 from core.security import get_current_user, require_owner
@@ -88,19 +88,29 @@ def create_job(payload: JobIn, request: Request, user: m.User = Depends(get_curr
         raise HTTPException(status_code=422, detail=(
             f"risk class {payload.risk_class} needs explicit approval at autonomy mode {mode} — "
             "create a plan and approve it first"))
+    _idem = idempotency_key_from(request, payload.idempotency_key)
+    _existing = None
+    if _idem:
+        _existing = db.query(m.NexusTask).filter(
+            m.NexusTask.user_id == user.id,
+            m.NexusTask.idempotency_key == _idem).first()
+    if _existing is None:
+        credits.precheck(db, user, "nexus_job_create")
     try:
         job = nexus.create_task(
             db, user, payload.title,
             workflow_id=as_uuid(payload.workflow_id) if payload.workflow_id else None,
             plan_id=as_uuid(payload.plan_id) if payload.plan_id else None,
             description=payload.description, kind=payload.kind,
-            idempotency_key=idempotency_key_from(request, payload.idempotency_key),
+            idempotency_key=_idem,
             depends_on=payload.depends_on,
             verification_criteria=payload.verification_criteria,
             risk_class=payload.risk_class, max_attempts=payload.max_attempts,
             timeout_seconds=payload.timeout_seconds)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    if _existing is None:
+        credits.spend(db, user, "nexus_job_create")  # replay never double-charges
     return nexus.task_out(job)
 
 
@@ -133,10 +143,12 @@ def job_events(job_id: str, user: m.User = Depends(get_current_user), db: Sessio
 @router.post("/jobs/{job_id}/start")
 def start_job(job_id: str, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     job = _job_or_404(db, user, job_id)
+    credits.precheck(db, user, "nexus_job_run")
     try:
         job = nexus.start_task(db, job, actor=str(user.id))
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    credits.spend(db, user, "nexus_job_run")
     return nexus.task_out(job)
 
 
@@ -168,10 +180,12 @@ def cancel_job(job_id: str, user: m.User = Depends(get_current_user), db: Sessio
 @router.post("/jobs/{job_id}/retry")
 def retry_job(job_id: str, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     job = _job_or_404(db, user, job_id)
+    credits.precheck(db, user, "nexus_job_run")
     try:
         job = nexus.retry_task(db, job, actor=str(user.id))
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    credits.spend(db, user, "nexus_job_run")
     return nexus.task_out(job)
 
 
@@ -179,7 +193,9 @@ def retry_job(job_id: str, user: m.User = Depends(get_current_user), db: Session
 @router.post("/plans", status_code=201)
 def create_plan(payload: PlanIn, user: m.User = Depends(get_current_user),
                 db: Session = Depends(get_db)):
+    credits.precheck(db, user, "workflow_plan")
     plan = nexus.create_plan(db, user, payload.goal, autonomy_mode=payload.autonomy_mode)
+    credits.spend(db, user, "workflow_plan")
     return nexus.plan_out(plan)
 
 

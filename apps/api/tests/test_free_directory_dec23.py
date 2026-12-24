@@ -85,6 +85,7 @@ def test_web_count_constant_matches_data():
     assert embedded == free_directory.counts()["embedded_verified"]
     # public surfaces carry the same grand total, no stale 401-only claim
     grand = f"{directory + in_app:,}"
-    for rel in ("apps/web/app/features/page.tsx", "apps/web/app/faq/page.tsx",
-                "apps/web/public/manifest.webmanifest"):
+    for rel in ("apps/web/app/features/page.tsx", "apps/web/app/faq/page.tsx"):
         assert grand in (ROOT / rel).read_text(), rel
+    # Manifest carries the full universe total (200,153 base planets).
+    assert "200,153" in (ROOT / "apps/web/public/manifest.webmanifest").read_text()

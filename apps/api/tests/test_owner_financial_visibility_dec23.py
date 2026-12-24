@@ -74,12 +74,22 @@ def test_financial_matrix_anon_and_user_blocked_owner_allowed():
         assert r.status_code in (401, 403), ("anon", path, r.status_code)
         r = client.get(path, headers=user)
         assert r.status_code in (401, 403), ("user", path, r.status_code, r.text[:200])
-    # Owner succeeds on the core financial surfaces.
+    # Sovereign-only (James Dec 23): even the owner direct route is
+    # denied without the assistant scope step-up.
+    for path in ("/owner/revenue", "/owner/withdrawals"):
+        r = client.get(path, headers=owner)
+        assert r.status_code == 403, (path, r.status_code, r.text[:200])
+    r = client.post("/owner-assistant/scope", headers=owner, json={
+        "confirm": True,
+        "scopes": ["finance", "revenue", "users", "withdrawals"]})
+    assert r.status_code == 200, r.text
+    scoped = {**owner, "X-Owner-Assistant-Scope": r.json()["scope_token"]}
+    # Owner through Sovereign scope succeeds on core financial surfaces.
     for path in ("/owner/revenue", "/owner/withdrawals",
                  "/creator-commission/owner", "/tools/owner/control",
                  "/analytics/earnings", "/finance/summary",
                  "/finance/ledger"):
-        r = client.get(path, headers=owner)
+        r = client.get(path, headers=scoped)
         assert r.status_code == 200, (path, r.status_code, r.text[:200])
     # analytics_platform is owner-only, in no paid tier.
     assert "analytics_platform" in plans.OWNER_ONLY_FEATURES

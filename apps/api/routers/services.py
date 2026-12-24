@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import nexus
+from core import credits, nexus
 from core.deps import get_db
 from core.ids import as_uuid
 from core.security import get_current_user, require_owner
@@ -230,10 +230,12 @@ def list_deliverables(order_id: str, user: m.User = Depends(get_current_user),
 def request_revision(order_id: str, payload: RevisionIn,
                      user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     order = _order_or_404(db, user, order_id)
+    credits.precheck(db, user, "service_revision")
     row = m.OrderRevision(service_order_id=order.id, note=payload.note, status="requested")
     db.add(row)
     order.status = "revision_requested"
-    db.commit()
+    db.flush()
+    credits.spend(db, user, "service_revision")
     db.refresh(row)
     return {"id": str(row.id), "note": row.note, "status": row.status}
 

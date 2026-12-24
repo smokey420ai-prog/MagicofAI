@@ -181,6 +181,37 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
     ],
   },
   {
+    // v24: core Multiverse destinations were sidebar-only; mobile
+    // sheet now carries them (owner items stay ownerOnly).
+    heading: "Multiverse",
+    items: [
+      { href: "/multiverse", label: "Multiverse Map", icon: "🗺️" },
+      { href: "/planets", label: "Planet Registry (200,153+)", icon: "🪐" },
+      { href: "/network", label: "Multiverse Network", icon: "🕸️" },
+      { href: "/search-planet", label: "Oracle Lantern Search Planet", icon: "🏮" },
+      { href: "/starwire", label: "Starwire Prime News Planet", icon: "📡" },
+      { href: "/my-galaxy", label: "My Home Galaxy (15 Planets)", icon: "🏡" },
+      { href: "/my-realm", label: "My Realm", icon: "🌌" },
+      { href: "/haven", label: "Heartlight Haven", icon: "💖" },
+      { href: "/orbit-life", label: "Orbit Life", icon: "🛰️" },
+      { href: "/starquest", label: "Starquest Nexus", icon: "🌌" },
+      { href: "/movie-planets", label: "Movie-Scene Planets", icon: "🎬" },
+      { href: "/scene-worlds", label: "100K Scene Worlds", icon: "🌌" },
+      { href: "/tv-worlds", label: "TV Worlds + Mixed Universe", icon: "📺" },
+      { href: "/magic-pot-world", label: "Magic Pot World", icon: "🪄" },
+      { href: "/team-magic-avenge", label: "Team Magic Avenge", icon: "🦸" },
+      { href: "/magic-royale", label: "Magic Royale AI", icon: "👑" },
+      { href: "/ship-ai", label: "Ship AI Crew + Hologram", icon: "🛸" },
+      { href: "/avatar-creator", label: "Avatar Creator", icon: "🧑‍🚀" },
+      { href: "/real-tools", label: "Wonder Tools", icon: "🧰" },
+      { href: "/workbench", label: "Galaxy Workbench", icon: "🌌" },
+      { href: "/mirrorforge", label: "Mirrorforge Apps", icon: "🪞" },
+      { href: "/creator-commission", label: "Creator 90/10", icon: "💸" },
+      { href: "/owner/assistant", label: "Sovereign — Owner Assistant", icon: "🗣️", ownerOnly: true },
+      { href: "/owner/control-panel", label: "Owner Control Panel", icon: "🎛️", ownerOnly: true },
+    ],
+  },
+  {
     heading: "Connect",
     items: [
       { href: "/social", label: "Social Network", icon: "🌐" },

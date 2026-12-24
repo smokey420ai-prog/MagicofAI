@@ -86,6 +86,16 @@ export const CREDIT_ACTION_REGISTRY: CreditAction[] = [
   { action: "tv_movie", label: "TV/movie build", baseCost: 50, surface: "TV/movie studios" },
   { action: "game", label: "Game build", baseCost: 50, surface: "Game Maker" },
   { action: "app_build", label: "App/website build", baseCost: 50, surface: "App builder" },
+  { action: "story_create", label: "Create a story in a world", baseCost: 2, surface: "World Maker stories" },
+  { action: "episode_create", label: "Create an episode", baseCost: 1, surface: "World Maker episodes" },
+  { action: "scene_create", label: "Create a scene", baseCost: 1, surface: "World Maker scenes" },
+  { action: "story_link", label: "Cast a character / add a location", baseCost: 1, surface: "World Maker cast/locations" },
+  { action: "canon_check", label: "Canon contradiction check", baseCost: 1, surface: "World Maker canon check" },
+  { action: "watchlist_create", label: "Create a trading watchlist (paper only)", baseCost: 1, surface: "Trading watchlists (paper only)" },
+  { action: "paper_order", label: "Place a paper trade (simulated)", baseCost: 1, surface: "Paper trading (simulated)" },
+  { action: "nexus_job_create", label: "Create a Nexus job", baseCost: 2, surface: "Nexus jobs" },
+  { action: "nexus_job_run", label: "Start / retry a Nexus job", baseCost: 5, surface: "Nexus job start/retry" },
+  { action: "service_revision", label: "Request a service revision", baseCost: 1, surface: "Service order revision" },
 ];
 
 /** The ONLY free exceptions — safety, legal, account essentials and

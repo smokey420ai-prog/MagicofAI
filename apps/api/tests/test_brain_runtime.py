@@ -52,6 +52,11 @@ def test_public_status_hides_internals(monkeypatch):
 def test_nonai_tool_through_brain(monkeypatch):
     monkeypatch.setattr(br.plans, "require_feature",
                         lambda db, u, f: None)
+    # Credits gate (everything costs credits) needs a real DB session;
+    # this unit test fakes the ledger boundary, charge logic itself is
+    # covered by the credit-economy suites.
+    monkeypatch.setattr(br.credits, "precheck", lambda db, u, a: 1)
+    monkeypatch.setattr(br.credits, "spend", lambda db, u, a: 1)
     out = br.execute(FakeDB(), FakeUser(), "nonai",
                      params={"tool": "convert",
                              "params": {"value": 1,

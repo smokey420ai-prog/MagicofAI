@@ -75,13 +75,14 @@ def fresh_locked() -> tuple[str, dict]:
 
 def test_pricing_trial_and_seven_packs():
     assert [plans.PLANS[p]["price_cents"] for p in plans.PURCHASABLE_PLAN_IDS] == \
-        [500, 1000, 2000, 5000, 7000]
+        [500, 1000, 2000, 5000, 7000, 10000]  # + Multiverse $100 (Dec 23)
     assert plans.TRIAL_DAYS == 7
     assert credits.MONTHLY_CREDITS["trial"] == credits.MONTHLY_CREDITS["universe"] == 15000
     assert plans.features_for_tier("trial") == plans.UNIVERSE_FEATURES
     assert plans.LIMITS["trial"] == plans.LIMITS["universe"]
     assert credits.CREDIT_PACKS == {500: 300, 1000: 500, 3000: 1000, 5000: 1500,
-                                     10000: 2500, 25000: 5000, 50000: 9000}
+                                     10000: 2500, 25000: 5000, 50000: 9000,
+                                     75000: 12500, 100000: 16000, 200000: 30000}
     assert len(credits.CREDIT_PACKS) == 10
     for amount in credits.CREDIT_PACKS:  # every pack has a Stripe price slot
         assert hasattr(settings, f"STRIPE_PRICE_CREDITS_{amount}"), amount
@@ -166,7 +167,11 @@ def test_nav_parity_sidebar_bottomnav():
             set(re.findall(r'href="(/[^"]*)"', text))
     sidebar = hrefs(WEB / "components" / "Sidebar.tsx")
     bottom = hrefs(WEB / "components" / "BottomNav.tsx")
+    # v24: mobile sheet carries the full Multiverse section, so
+    # sidebar/bottom parity is exact again.
     assert sidebar == bottom, (sorted(sidebar - bottom), sorted(bottom - sidebar))
+    assert {"/planets", "/network", "/starwire", "/my-galaxy",
+            "/credits", "/makers", "/marketplace"} <= bottom
     # Owner items in the mobile sheet are ownerOnly-gated.
     bottom_text = (WEB / "components" / "BottomNav.tsx").read_text()
     assert bottom_text.count("ownerOnly: true") >= 34

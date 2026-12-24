@@ -108,12 +108,19 @@ def reverify_document(doc_id: str, user: m.User = Depends(get_current_user),
         did = as_uuid(doc_id)
     except ValueError:
         raise HTTPException(status_code=404, detail="Document not found")
-    row = db.get(m.KnowledgeDocument, did)
+    # v24 authz fix: scope to owner-or-own like get_document; another
+    # user's document is a 404, never mutable by id alone.
+    q = db.query(m.KnowledgeDocument).filter(m.KnowledgeDocument.id == did)
+    if user.role != "owner":
+        q = q.filter(m.KnowledgeDocument.user_id == user.id)
+    row = q.first()
     if row is None:
         raise HTTPException(status_code=404, detail="Document not found")
+    credits.precheck(db, user, "learning")
     row.stale = False
     row.last_verified_at = dt.datetime.now(dt.timezone.utc)
-    db.commit()
+    db.flush()
+    credits.spend(db, user, "learning")  # success only; owner 0
     return kn.citation_out(row)
 
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import PlanetDetailClient from "@/components/PlanetDetailClient";
 import { serverBackendBase } from "@/lib/backend";
 
@@ -20,20 +21,40 @@ interface PlanetMeta {
  * James-published additions gets its own canonical title/description
  * instead of a generic shell. Falls back honestly if the API is
  * unreachable; the client page still loads the full detail. */
-export async function generateMetadata(
-  { params }: { params: { id: string } },
-): Promise<Metadata> {
-  const id = params.id.toLowerCase();
-  const canonical = `${SITE_URL}/planets/${id}`;
-  let planet: PlanetMeta | null = null;
+/** v24 fix: invalid planet ids were soft-404s (HTTP 200 + canonical
+ * metadata for a planet that does not exist). The API 404s unknown
+ * ids honestly; mirror that here. Only an explicit API 404 means
+ * "no such planet" — network/API outages still render the client
+ * page so real planets never 404 during a backend blip. */
+async function fetchPlanetMeta(
+  id: string,
+): Promise<{ planet: PlanetMeta | null; missing: boolean }> {
   try {
     const res = await fetch(
       `${serverBackendBase()}/v1/planets/detail/${encodeURIComponent(id)}`,
       { headers: { Accept: "application/json" }, next: { revalidate: 300 } },
     );
-    if (res.ok) planet = (await res.json()) as PlanetMeta;
+    if (res.status === 404) return { planet: null, missing: true };
+    if (res.ok) return { planet: (await res.json()) as PlanetMeta, missing: false };
   } catch {
-    planet = null;
+    /* API unreachable: honest fallback, not a 404 */
+  }
+  return { planet: null, missing: false };
+}
+
+export async function generateMetadata(
+  { params }: { params: { id: string } },
+): Promise<Metadata> {
+  const id = params.id.toLowerCase();
+  const canonical = `${SITE_URL}/planets/${id}`;
+  const { planet, missing } = await fetchPlanetMeta(id);
+  if (missing) {
+    return {
+      title: "Planet not found",
+      description:
+        "That planet does not exist in Magic of AI Multiverse. Browse the 200,153 base planets plus James-published additions instead.",
+      robots: { index: false, follow: false },
+    };
   }
   const title = planet?.name
     ? `${planet.name} — ${planet.class_label || "Planet"}`
@@ -62,6 +83,8 @@ export async function generateMetadata(
   };
 }
 
-export default function PlanetDetailPage({ params }: { params: { id: string } }) {
+export default async function PlanetDetailPage({ params }: { params: { id: string } }) {
+  const { missing } = await fetchPlanetMeta(params.id.toLowerCase());
+  if (missing) notFound();
   return <PlanetDetailClient id={params.id} />;
 }

@@ -163,7 +163,14 @@ def test_withdrawal_prepare_pending_and_approve_needs_passkey(monkeypatch):
     monkeypatch.setattr(
         settings, "WITHDRAWAL_PASSKEY_HASH",
         hash_passkey("1234", "00112233445566778899aabbccddeeff"))
-    owner = owner_headers()
+    owner_direct = owner_headers()
+    # Withdrawals are Sovereign-only: direct owner route denied,
+    # scoped owner (step-up confirmed) may prepare.
+    r = client.post("/owner-assistant/scope", headers=owner_direct, json={
+        "confirm": True, "scopes": ["finance", "withdrawals"]})
+    assert r.status_code == 200, r.text
+    owner = {**owner_direct,
+             "X-Owner-Assistant-Scope": r.json()["scope_token"]}
     user = fresh_user_headers()
 
     # Non-owner cannot even prepare one.
@@ -172,7 +179,12 @@ def test_withdrawal_prepare_pending_and_approve_needs_passkey(monkeypatch):
         "destination_type": "stripe_business"})
     assert r.status_code == 403, (r.status_code, r.text[:200])
 
-    # Owner prepares: pending only, no money moves.
+    # Direct owner without Sovereign scope: denied step-up.
+    r = client.post("/owner/withdrawals", headers=owner_direct, json={
+        "amount_cents": 12345, "destination": "Stripe business account",
+        "destination_type": "stripe_business"})
+    assert r.status_code == 403, (r.status_code, r.text[:200])
+    # Owner through Sovereign prepares: pending only, no money moves.
     r = client.post("/owner/withdrawals", headers=owner, json={
         "amount_cents": 12345, "destination": "Stripe business account",
         "destination_type": "stripe_business"})

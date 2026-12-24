@@ -420,7 +420,9 @@ def check_world_contradictions(world_id: str, payload: ContradictionCheckIn,
             detail="draft_text is required (or a story_id whose story has text to check)")
     if len(draft) > 20000:
         raise HTTPException(status_code=422, detail="draft_text must be at most 20000 characters")
+    credits.precheck(db, user, "canon_check")
     contradictions = _check_contradictions(world.bible or {}, draft)[:25]
+    credits.spend(db, user, "canon_check")  # success only; owner 0
     note = ("Rule-based check only — it matches wording against the bible, it is not a model "
             "reading the story and it cannot catch subtle or implied contradictions.")
     if not contradictions:
@@ -443,6 +445,7 @@ def create_story(world_id: str, payload: StoryIn, user: m.User = Depends(get_cur
         raise HTTPException(status_code=422, detail=f"stage must be one of {STORY_STAGES}")
     if payload.status not in STORY_STATUSES:
         raise HTTPException(status_code=422, detail=f"status must be one of {STORY_STATUSES}")
+    credits.precheck(db, user, "story_create")
     story = m.Story(user_id=user.id, world_id=world.id, title=payload.title,
                     logline=payload.logline, theme=payload.theme, synopsis=payload.synopsis,
                     stage=payload.stage, current_version=1,
@@ -452,7 +455,8 @@ def create_story(world_id: str, payload: StoryIn, user: m.User = Depends(get_cur
     # Version 1 is the creation snapshot — history starts complete.
     db.add(m.StoryVersion(story_id=story.id, version=1, stage=story.stage,
                           content=story.content, note="created"))
-    db.commit()
+    db.flush()
+    credits.spend(db, user, "story_create")  # commits story + ledger
     db.refresh(story)
     return _story_out(story)
 
@@ -556,10 +560,12 @@ def link_story_character(story_id: str, payload: StoryCharacterIn,
         m.StoryCharacter.character_id == char.id).first()
     if existing is not None:
         raise HTTPException(status_code=409, detail="Character is already cast in this story")
+    credits.precheck(db, user, "story_link")
     link = m.StoryCharacter(story_id=story.id, character_id=char.id,
                             role_in_story=payload.role_in_story)
     db.add(link)
-    db.commit()
+    db.flush()
+    credits.spend(db, user, "story_link")
     db.refresh(link)
     return {"id": str(link.id), "story_id": str(link.story_id),
             "character_id": str(link.character_id),
@@ -616,10 +622,12 @@ def add_story_location(story_id: str, payload: StoryLocationIn,
         m.StoryLocation.name == payload.name).first()
     if existing is not None:
         raise HTTPException(status_code=409, detail=f"Location '{payload.name}' already exists in this story")
+    credits.precheck(db, user, "story_link")
     loc = m.StoryLocation(story_id=story.id, world_id=world_id, name=payload.name,
                           description=payload.description)
     db.add(loc)
-    db.commit()
+    db.flush()
+    credits.spend(db, user, "story_link")
     db.refresh(loc)
     return {"id": str(loc.id), "story_id": str(loc.story_id),
             "world_id": str(loc.world_id) if loc.world_id else None,
@@ -667,12 +675,14 @@ def create_episode(story_id: str, payload: EpisodeIn, user: m.User = Depends(get
     if db.query(m.Episode).filter(m.Episode.story_id == story.id,
                                   m.Episode.number == number).first() is not None:
         raise HTTPException(status_code=409, detail=f"Episode number {number} already exists")
+    credits.precheck(db, user, "episode_create")
     ep = m.Episode(story_id=story.id, user_id=user.id, number=number, title=payload.title,
                    synopsis=payload.synopsis, status=payload.status,
                    duration_minutes=payload.duration_minutes or 15,
                    pacing=payload.pacing or dict(DEFAULT_PACING))
     db.add(ep)
-    db.commit()
+    db.flush()
+    credits.spend(db, user, "episode_create")
     db.refresh(ep)
     return _episode_out(ep)
 
@@ -737,11 +747,13 @@ def create_scene(episode_id: str, payload: SceneIn, user: m.User = Depends(get_c
     if db.query(m.Scene).filter(m.Scene.episode_id == ep.id,
                                 m.Scene.number == number).first() is not None:
         raise HTTPException(status_code=409, detail=f"Scene number {number} already exists")
+    credits.precheck(db, user, "scene_create")
     scene = m.Scene(episode_id=ep.id, user_id=user.id, number=number, title=payload.title,
                     description=payload.description, script_text=payload.script_text,
                     status=payload.status)
     db.add(scene)
-    db.commit()
+    db.flush()
+    credits.spend(db, user, "scene_create")
     db.refresh(scene)
     return _scene_out(scene)
 
