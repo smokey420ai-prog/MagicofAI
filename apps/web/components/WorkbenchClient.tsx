@@ -70,7 +70,7 @@ export default function WorkbenchClient() {
         ))}
       </div>
       {msg && <p className="rounded-lg bg-violet-500/15 px-4 py-2 text-sm text-violet-200" role="status">{msg}</p>}
-      {tab === "write" && <WriteTab ai={ai} busy={busy} setMsg={setMsg} />}
+      {tab === "write" && <WriteTab ai={ai} busy={busy} charge={charge} setMsg={setMsg} />}
       {tab === "slides" && <SlidesTab ai={ai} busy={busy} charge={charge} setMsg={setMsg} />}
       {tab === "data" && <DataTab charge={charge} setMsg={setMsg} />}
       {tab === "study" && <StudyTab charge={charge} setMsg={setMsg} />}
@@ -90,7 +90,7 @@ export default function WorkbenchClient() {
 type AiFn = (p: string) => Promise<string>;
 
 /* ---------------- Inkstar Canvas ---------------- */
-function WriteTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s: string) => void }) {
+function WriteTab({ ai, busy, charge, setMsg }: { ai: AiFn; busy: boolean; charge: (t: string) => Promise<boolean>; setMsg: (s: string) => void }) {
   const [title, setTitle] = useState("Untitled draft");
   const [doc, setDoc] = useState("");
   const [versions, setVersions] = useState<{ at: string; text: string }[]>([]);
@@ -131,12 +131,22 @@ function WriteTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s: s
     setDoc(start >= 0 ? doc.slice(0, start) + out + doc.slice(start + sel.length) : out);
     setMsg("AI edit applied. Previous version saved below — restore any time.");
   }
-  function localFix() {
+  async function localFix() {
     if (!doc.trim()) { setMsg("Write or paste some text first."); return; }
-    snapshot();
     const r = grammarCheck(doc);
+    if (!(await charge("workbench-grammar"))) return;
+    snapshot();
     setDoc(r.fixed);
     setMsg("Local clarity fixes: " + r.issues.join("; "));
+  }
+  async function localSummarize() {
+    if (!doc.trim()) { setMsg("Write or paste some text first."); return; }
+    const out = summarizeText(doc, 5);
+    if (!out.trim()) { setMsg("Nothing to summarize yet — add a few sentences first. Nothing charged."); return; }
+    if (!(await charge("workbench-summarize"))) return;
+    snapshot();
+    setDoc(out);
+    setMsg("Extractive summary applied — original saved in versions.");
   }
   function speak() {
     if (!doc.trim()) return;
@@ -152,9 +162,9 @@ function WriteTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s: s
           <button key={a} disabled={busy} onClick={() => void editSelection(a)}
             className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Working…" : `${l} selection`}</button>
         ))}
-        <button onClick={localFix} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm text-white">Fix clarity (local)</button>
-        <button onClick={() => { if (doc.trim()) { snapshot(); setDoc(summarizeText(doc, 5)); setMsg("Extractive summary applied — original saved in versions."); } }}
-          className="rounded-lg bg-white/10 px-3 py-1.5 text-sm text-white">Summarize (local)</button>
+        <button onClick={() => void localFix()} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm text-white">Fix clarity (local) · 1 credit</button>
+        <button onClick={() => void localSummarize()}
+          className="rounded-lg bg-white/10 px-3 py-1.5 text-sm text-white">Summarize (local) · 1 credit</button>
       </div>
       <textarea ref={ref} value={doc} onChange={(e) => setDoc(e.target.value)} rows={14}
         placeholder="Start writing, or paste a draft. Select any part and use the buttons above — with nothing selected, the whole draft is edited."

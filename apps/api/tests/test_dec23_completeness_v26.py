@@ -74,11 +74,14 @@ def test_exact_200153_count_copy_and_no_inflation():
     # Superseded Dec 23, 2026 11:29 PM EST by James's explicit
     # +800,000 expansion: exact base is now 1,000,153 (v27).
     version = (WEB / "lib" / "version.ts").read_text()
-    assert "v27-2026-12-23-million-planets" in version
     assert "exactly 1,000,153 base planets" in version
     assert "250,153 app/tool + 250,000 movie + 250,000 game + 250,000 TV" in version
+    # SW version in version.ts must match sw.js exactly (any release).
+    import re as _re
+    m = _re.search(r'SW_VERSION = "([^"]+)"', version)
+    assert m, "SW_VERSION missing"
     sw = (WEB / "public" / "sw.js").read_text()
-    assert "v27-2026-12-23-million-planets" in sw
+    assert m.group(1) in sw
 
 
 def test_fifteen_playable_engines_declared_and_rendered():

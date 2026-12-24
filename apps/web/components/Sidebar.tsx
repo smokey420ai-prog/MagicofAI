@@ -90,6 +90,8 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/ship-ai", label: "Ship AI Crew + Hologram", icon: "🛸" },
       { href: "/my-galaxy", label: "My Home Galaxy (15 Planets)", icon: "🏡" },
       { href: "/starwire", label: "Starwire Prime News Planet", icon: "📡" },
+      { href: "/magic-theater-planet", label: "Magic Theater Planet", icon: "🎬" },
+      { href: "/manual", label: "Summon Manual — say “Magic of AI summon”", icon: "📖" },
       { href: "/avatar-creator", label: "Avatar Creator", icon: "🧑‍🚀" },
       { href: "/magic-royale", label: "Magic Royale AI", icon: "👑" },
       { href: "/magic-pot-world", label: "Magic Pot World", icon: "🪄" },

@@ -45,6 +45,12 @@ TIER_LABELS = {
     "E": "External free tool — launch from Magic of AI (1 credit launcher; free at official site)",
 }
 IN_APP_TOOLS = 428  # 401 catalog + 8 Real Tools + 18 Mirrorforge + 1 Starquest Nexus
+# v27 Million Planets (Dec 23, 2026): original generated AI app worlds
+# appended to the app/tool class. Mirrors
+# core.planet_registry.GENERATED_APP_COUNT (registry imports this
+# module, so the constant lives here to avoid a cycle; a Phase F
+# regression test asserts the two never drift).
+GENERATED_AI_APP_WORLDS = 200000
 
 
 CATEGORY_LABELS = {
@@ -311,10 +317,17 @@ def counts() -> dict:
     return {
         "directory_total": len(entries),
         "in_app_tools": IN_APP_TOOLS,
+        # Harvest/catalog grand total (directory + in-app catalog).
+        # App/tool class total adds the v27 generated AI app worlds.
         "grand_total": len(entries) + IN_APP_TOOLS,
+        "generated_ai_app_worlds": GENERATED_AI_APP_WORLDS,
+        "app_tool_total": len(entries) + IN_APP_TOOLS
+        + GENERATED_AI_APP_WORLDS,
         "embedded_verified": embedded,
         "external_only": len(entries) - embedded,
         "runs_inside_total": IN_APP_TOOLS + embedded,
+        "runs_inside_with_generated": IN_APP_TOOLS + embedded
+        + GENERATED_AI_APP_WORLDS,
         "by_tier": dict(Counter(e["tier"] for e in entries)),
         "by_candidate": dict(Counter(e["candidate"] for e in entries if e["candidate"])),
         "launch_options": {

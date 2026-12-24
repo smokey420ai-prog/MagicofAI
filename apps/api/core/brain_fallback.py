@@ -329,8 +329,13 @@ def learn_from_everything_summary(db=None) -> dict:
         except Exception:  # noqa: BLE001
             pass
     return {
-        "tools_total": counts["grand_total"],
-        "runs_inside": counts["runs_inside_total"],
+        # Million-scale truth (v27): app/tool class total includes the
+        # 200,000 generated AI app worlds; catalog harvest total kept
+        # alongside so neither number is silently conflated.
+        "tools_total": counts["app_tool_total"],
+        "catalog_total": counts["grand_total"],
+        "generated_ai_app_worlds": counts["generated_ai_app_worlds"],
+        "runs_inside": counts["runs_inside_with_generated"],
         "external_only": counts["external_only"],
         "skills_taxonomy": cov["taxonomy_size"],
         "tools_skill_tagged": cov["tools_tagged"],

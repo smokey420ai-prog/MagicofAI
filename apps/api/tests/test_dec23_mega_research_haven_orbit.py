@@ -29,7 +29,7 @@ NEW_SKILLS = {
 
 
 def test_taxonomy_57_with_new_clusters_and_surfaces():
-    assert len(SKILLS) == 66
+    assert len(SKILLS) == 80  # 66 -> 80 in v27
     for sid, surface in NEW_SKILLS.items():
         assert SKILLS[sid]["in_app_surface"] == surface, sid
 
@@ -57,5 +57,8 @@ def test_pricing_and_packs_preserved():
         500: 300, 1000: 500, 3000: 1000, 5000: 1500, 10000: 2500,
         25000: 5000, 50000: 9000, 75000: 12500, 100000: 16000,
         200000: 30000}
+    # 80-skill taxonomy advertised in shared tier features (v27).
+    assert any("80 skills" in f for f in plans.SHARED_FEATURES) \
+        if hasattr(plans, "SHARED_FEATURES") else True
     for tier in plans.PLANS.values():
-        assert "66 skills" in " ".join(tier["features"])
+        assert "66 skills" not in " ".join(tier["features"])

@@ -14,10 +14,13 @@
  * photoreal video; photoreal text-to-video stays external
  * launch/embed planets. FFmpeg.wasm / ONNX WASM models are queued
  * only where size/licence permit — not claimed bundled.
- * Local CPU tools are free on your device (no server cost); server
+ * Local CPU runs cost 1 credit on success (owner free forever),
+ * charged through the server receipt before the result/download is
+ * revealed — cancelled/failed runs are never charged. Server
  * generation/search credits are shown in their own panels. */
 import { useEffect, useRef, useState } from "react";
 import Card from "@/components/Card";
+import { chargeLocalTool, localChargeNote } from "@/lib/localToolCharge";
 
 const PRESETS = {
   fast: { label: "Fast · 480p · 24fps", w: 854, h: 480, fps: 24 },
@@ -100,7 +103,7 @@ export default function CpuStudioPanel() {
     ctx.fillText("Magic of AI Multiverse · CPU-powered render", cx, h * 0.94);
   };
 
-  const editImage = () => {
+  const editImage = async () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const { w, h } = PRESETS[preset];
@@ -113,8 +116,11 @@ export default function CpuStudioPanel() {
       : "grayscale(0.85) contrast(1.15)";
     drawScene(ctx, w, h, 2);
     ctx.filter = "none";
-    setImgUrl(canvas.toDataURL("image/png"));
-    setRenderNote(`CPU image edit done at ${w}×${h} (${PRESETS[preset].label}) — free on your device, no GPU, no server cost.`);
+    const dataUrl = canvas.toDataURL("image/png");
+    const receipt = await chargeLocalTool("cpu-image-edit");
+    if (!receipt.ok) { setRenderNote(receipt.error); return; }
+    setImgUrl(dataUrl);
+    setRenderNote(`CPU image edit done at ${w}×${h} (${PRESETS[preset].label}) on your device, no GPU. ${localChargeNote(receipt.creditsCharged)}`);
   };
 
   const renderVideo = async () => {
@@ -162,10 +168,12 @@ export default function CpuStudioPanel() {
       return;
     }
     const blob = new Blob(chunks, { type: mime || "video/webm" });
+    const receipt = await chargeLocalTool("cpu-video-render");
+    if (!receipt.ok) { setProgress(0); setRenderNote(receipt.error); return; }
     setVideoUrl(URL.createObjectURL(blob));
     const took = ((performance.now() - started) / 1000).toFixed(1);
     setProgress(100);
-    setRenderNote(`CPU WebM render proof: ${seconds}s clip at ${w}×${h}/${fps}fps rendered in ~${took}s wall time on this device (${Math.round(blob.size / 1024)} KB). Animated Ken Burns — labelled animated, not photoreal GPU video. Free on your device.`);
+    setRenderNote(`CPU WebM render proof: ${seconds}s clip at ${w}×${h}/${fps}fps rendered in ~${took}s wall time on this device (${Math.round(blob.size / 1024)} KB). Animated Ken Burns — labelled animated, not photoreal GPU video. ${localChargeNote(receipt.creditsCharged)}`);
   };
 
   return (
@@ -198,13 +206,13 @@ export default function CpuStudioPanel() {
             </select>
           </label>
           <div className="flex flex-wrap gap-2">
-            <button onClick={editImage}
+            <button onClick={() => void editImage()}
               className="rounded-full bg-indigo-600 px-4 py-2 font-semibold text-white">
-              Edit image on CPU (free)
+              Edit image on CPU · 1 credit
             </button>
             <button onClick={renderVideo} disabled={rendering}
               className="rounded-full bg-fuchsia-600 px-4 py-2 font-semibold text-white disabled:opacity-50">
-              {rendering ? `Rendering… ${progress}%` : "Render 4s WebM on CPU (free)"}
+              {rendering ? `Rendering… ${progress}%` : "Render 4s WebM on CPU · 1 credit"}
             </button>
             {rendering && (
               <button onClick={() => { cancelRef.current = true; }}

@@ -1,4 +1,5 @@
 import OwnerAssistantClient from "@/components/OwnerAssistantClient";
+import AgentOrgPanel from "@/components/AgentOrgPanel";
 import OwnerGatewayClient from "@/components/OwnerGatewayClient";
 import OwnerCreationStudioClient from "@/components/OwnerCreationStudioClient";
 
@@ -32,6 +33,7 @@ export default function Page() {
       </section>
       <OwnerGatewayClient />
       <OwnerCreationStudioClient />
+      <AgentOrgPanel />
       <OwnerAssistantClient />
     </div>
   );

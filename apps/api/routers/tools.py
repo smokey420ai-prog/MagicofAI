@@ -510,6 +510,20 @@ REAL_TOOL_IDS = {
     "json", "regex", "csvjson",
     "workbench-slides", "workbench-data", "workbench-study",
     "workbench-access",
+    # Phase F fix sweep (Dec 23, 2026): local-generation surfaces that
+    # previously ran free now charge 1 credit on success, owner 0 —
+    # Inkstar Canvas local fix/summarize, CPU Studio edit/render,
+    # Starcut Editor photo/snapshot/clip export.
+    "workbench-grammar", "workbench-summarize",
+    "cpu-image-edit", "cpu-video-render",
+    "starcut-photo", "starcut-snapshot", "starcut-clip",
+    "orbit-explain", "orbit-family",
+    # Avatar movement stage (Dec 23, 2026): walking/navigation free;
+    # collecting a quest item and story-character talk charge 1.
+    "avatar-collect", "avatar-talk",
+    # Magic Theater Planet: watch session / licensed download /
+    # watch-party hosting, 1 credit success-only, owner 0.
+    "theater-watch", "theater-download", "theater-party",
     "haven-companion", "haven-scene",
     "orbit-life", "orbit-tutor", "orbit-meeting", "orbit-journey",
     "orbit-sim",

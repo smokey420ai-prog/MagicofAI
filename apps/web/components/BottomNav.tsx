@@ -190,6 +190,8 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
       { href: "/network", label: "Multiverse Network", icon: "🕸️" },
       { href: "/search-planet", label: "Oracle Lantern Search Planet", icon: "🏮" },
       { href: "/starwire", label: "Starwire Prime News Planet", icon: "📡" },
+      { href: "/magic-theater-planet", label: "Magic Theater Planet", icon: "🎬" },
+      { href: "/manual", label: "Summon Manual — say “Magic of AI summon”", icon: "📖" },
       { href: "/my-galaxy", label: "My Home Galaxy (15 Planets)", icon: "🏡" },
       { href: "/my-realm", label: "My Realm", icon: "🌌" },
       { href: "/haven", label: "Heartlight Haven", icon: "💖" },

@@ -163,9 +163,11 @@ def test_embed_blocked_and_dead_tool_fallback_plan():
 
 def test_learn_from_everything_and_owner_only_endpoint():
     summary = bf.learn_from_everything_summary()
-    assert summary["tools_total"] == 50153
-    assert summary["runs_inside"] == 614
-    assert summary["skills_taxonomy"] == 66
+    assert summary["tools_total"] == 250153  # v27 app/tool class total
+    assert summary["catalog_total"] == 50153
+    assert summary["generated_ai_app_worlds"] == 200000
+    assert summary["runs_inside"] == 200614  # 614 catalog/embed + 200,000 generated
+    assert summary["skills_taxonomy"] == 80  # v27 taxonomy 66 -> 80
     assert summary["tools_skill_tagged"] == 49725
     assert summary["keyless_fallbacks"]
     assert "never private content" in summary["privacy"]
@@ -181,8 +183,8 @@ def test_learn_from_everything_and_owner_only_endpoint():
     owner = fresh(OWNER_EMAIL)
     r = client.get("/tools/brain-learning", headers=owner)
     assert r.status_code == 200, r.text
-    assert r.json()["tools_total"] == 50153
-    assert r.json()["skills_taxonomy"] == 66
+    assert r.json()["tools_total"] == 250153
+    assert r.json()["skills_taxonomy"] == 80
 
     ui = (ROOT / "apps/web/components/FreeDirectoryClient.tsx").read_text()
     assert "Brain fallback: Launch official site" in ui

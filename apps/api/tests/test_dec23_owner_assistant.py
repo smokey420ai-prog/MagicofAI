@@ -164,7 +164,7 @@ def test_briefing_sections_labelled_never_faked():
     # Systems/harvest read the real directory; money may be unavailable in
     # this minimal schema but must be labelled, never invented.
     if body["systems"].get("status") != "unavailable":
-        assert body["systems"]["skills_taxonomy_count"] == 66
+        assert body["systems"]["skills_taxonomy_count"] == 80
         assert body["systems"]["roster_agents"] == 5000
     if body["harvest"].get("status") != "unavailable":
         assert body["harvest"]["goal"] == 50000

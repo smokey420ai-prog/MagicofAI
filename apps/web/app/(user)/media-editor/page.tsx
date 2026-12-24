@@ -5,8 +5,13 @@
  * photo filters/brightness/contrast/saturation/rotate/flip/download;
  * video filters, speed, trim-range loop, frame snapshot, and trimmed
  * clip export where the browser supports MediaRecorder. Own/licensed
- * media only — no removing other people's watermarks. */
+ * media only — no removing other people's watermarks.
+ * Phase F (Dec 23, 2026): previewing/adjusting your own media is
+ * free; each finished download/export costs 1 credit on success
+ * (owner free), charged via server receipt before the file saves —
+ * failed/cancelled exports are never charged. */
 import { useRef, useState } from "react";
+import { chargeLocalTool, localChargeNote } from "@/lib/localToolCharge";
 
 export default function MediaEditorPage() {
   const [url, setUrl] = useState<string>("");
@@ -35,7 +40,7 @@ export default function MediaEditorPage() {
     setKind(f.type.startsWith("video") ? "video" : "image");
     setMsg("");
   }
-  function downloadPhoto() {
+  async function downloadPhoto() {
     const img = imgRef.current; if (!img) return;
     const c = document.createElement("canvas");
     const swap = rotate % 180 !== 0;
@@ -47,19 +52,27 @@ export default function MediaEditorPage() {
     ctx.rotate((rotate * Math.PI) / 180);
     ctx.scale(flip ? -1 : 1, 1);
     ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+    const href = c.toDataURL("image/png");
+    const receipt = await chargeLocalTool("starcut-photo");
+    if (!receipt.ok) { setMsg(receipt.error); return; }
     const a = document.createElement("a");
-    a.href = c.toDataURL("image/png");
+    a.href = href;
     a.download = `magic-of-ai-${name.replace(/\.[^.]+$/, "") || "photo"}.png`;
     a.click();
+    setMsg(`Edited photo downloaded. ${localChargeNote(receipt.creditsCharged)}`);
   }
-  function snapshot() {
+  async function snapshot() {
     const v = vidRef.current; if (!v) return;
     const c = document.createElement("canvas");
     c.width = v.videoWidth; c.height = v.videoHeight;
     const ctx = c.getContext("2d"); if (!ctx) return;
     ctx.filter = filter; ctx.drawImage(v, 0, 0);
+    const href = c.toDataURL("image/png");
+    const receipt = await chargeLocalTool("starcut-snapshot");
+    if (!receipt.ok) { setMsg(receipt.error); return; }
     const a = document.createElement("a");
-    a.href = c.toDataURL("image/png"); a.download = "magic-of-ai-frame.png"; a.click();
+    a.href = href; a.download = "magic-of-ai-frame.png"; a.click();
+    setMsg(`Frame snapshot downloaded. ${localChargeNote(receipt.creditsCharged)}`);
   }
   function exportClip() {
     const v = vidRef.current as (HTMLVideoElement & { captureStream?: () => MediaStream }) | null;
@@ -71,10 +84,16 @@ export default function MediaEditorPage() {
     const chunks: Blob[] = [];
     rec.ondataavailable = (e) => chunks.push(e.data);
     rec.onstop = () => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
-      a.download = "magic-of-ai-clip.webm"; a.click();
-      setMsg("Clip exported (WebM).");
+      void (async () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        if (!blob.size) { setMsg("Clip export produced no video — nothing charged. Try again."); return; }
+        const receipt = await chargeLocalTool("starcut-clip");
+        if (!receipt.ok) { setMsg(receipt.error); return; }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "magic-of-ai-clip.webm"; a.click();
+        setMsg(`Clip exported (WebM). ${localChargeNote(receipt.creditsCharged)}`);
+      })();
     };
     v.currentTime = start; v.playbackRate = speed; v.play();
     rec.start();
@@ -94,7 +113,7 @@ export default function MediaEditorPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="page-title">🎞️ Starcut Editor</h1>
-        <p className="page-sub">Put your own pictures and videos in and customize them with Magic of AI Multiverse tools — filters, color, rotate, flip, trim, speed, snapshots and downloads. Editing happens in your browser; your files stay on your device. Own or licensed media only.</p>
+        <p className="page-sub">Put your own pictures and videos in and customize them with Magic of AI Multiverse tools — filters, color, rotate, flip, trim, speed, snapshots and downloads. Editing happens in your browser; your files stay on your device. Previewing and adjusting are free; each finished download/export costs 1 credit on success (owner free forever). Own or licensed media only.</p>
       </div>
       <div className="galaxy-panel space-y-4 p-5">
         <input type="file" accept="image/*,video/*" onChange={onFile} aria-label="Upload your picture or video"
@@ -122,7 +141,7 @@ export default function MediaEditorPage() {
           <div className="flex flex-wrap gap-2">
             <button className="btn-primary" onClick={() => setRotate((rotate + 90) % 360)}>Rotate</button>
             <button className="btn-primary" onClick={() => setFlip(!flip)}>Flip</button>
-            <button className="btn-primary" onClick={downloadPhoto}>Download edited photo</button>
+            <button className="btn-primary" onClick={() => void downloadPhoto()}>Download edited photo · 1 credit</button>
           </div>
         )}
         {kind === "video" && (
@@ -138,8 +157,8 @@ export default function MediaEditorPage() {
               </label>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button className="btn-primary" onClick={snapshot}>Download frame snapshot</button>
-              <button className="btn-primary" onClick={exportClip}>Export trimmed clip</button>
+              <button className="btn-primary" onClick={() => void snapshot()}>Download frame snapshot · 1 credit</button>
+              <button className="btn-primary" onClick={exportClip}>Export trimmed clip · 1 credit</button>
             </div>
           </div>
         )}

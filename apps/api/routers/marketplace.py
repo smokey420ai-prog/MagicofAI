@@ -472,6 +472,9 @@ def unique_buy(product_id: str, payload: UniqueBuyIn,
     if meta.get("starwire_report"):
         raise HTTPException(status_code=409,
                             detail="This is a published Starwire report, not a for-sale listing. No charge made.")
+    if meta.get("theater") and not meta.get("theater_for_sale"):
+        raise HTTPException(status_code=409,
+                            detail="This Magic Theater Planet title is for watching, not one-of-one sale. No charge made.")
     if product.status != "active":
         raise HTTPException(status_code=409,
                             detail="Already sold — this is a one-of-one original; no copies exist.")
@@ -486,7 +489,7 @@ def unique_buy(product_id: str, payload: UniqueBuyIn,
     price = int(meta.get("credit_price") or 0)
     if price <= 0:
         raise HTTPException(status_code=422, detail="Item has no credit price")
-    is_app = meta.get("kind") in ("app", "website")
+    is_app = meta.get("kind") in ("app", "website") or bool(meta.get("theater"))
     commission = (price * 10) // 100 if is_app else 0
     seller_amount = price - commission
     buyer_is_owner = _plans.is_owner(user)

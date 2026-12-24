@@ -1,0 +1,92 @@
+/* Summon Manual + Rules/Regulations + Details Manual (Dec 24, 2026).
+ * Public-safe: no owner workforce/brain/finances/users/keys/internals.
+ * Accurate to live rules: 1,000,153 base planets, tiers/packs,
+ * allowances, no refunds, Theater, home galaxy 15/3/2, 90/10. */
+export interface ManualChapter {
+  id: string; title: string; icon: string; body: string[];
+}
+
+export const MANUAL_VERSION = "Summon Manual v1 · Dec 24, 2026";
+
+export const MANUAL_CHAPTERS: ManualChapter[] = [
+  {
+    id: "summoning", icon: "✨", title: "Summoning Magic of AI — the three phrases",
+    body: [
+      "Say ANY ONE of these three phrases — all three work equally: 1) “I summon Magic of AI”  2) “Magic of AI, I summon you”  3) “Magic of AI summon”.",
+      "How: open the app, tap the ✨ Summon · 🎙️ Voice button, allow the microphone, then say a phrase. Gody appears with a summoning glow and listens. You can add your command in the same breath: “Magic of AI summon, open planets.”",
+      "Then command anything: “open planets”, “search wizard”, “open magic theater”, “walk forward”, “run left”, “stop”, “go to the market”, “pick up the crystal”, “drop it”, “talk to her”, “companion follow me / fetch / stay / scout / guard / dance”, “buy credits” (opens the Credit Pack Store only), “help”, “mute”.",
+      "Practice: tap 🎙️ Practice summoning in the voice panel, or use the Summon Test in this manual (voice or typed). Replay the tutorial anytime from the voice panel or this chapter.",
+      "Privacy & safety: listening runs ONLY while the app is open and you enabled the mic, with a visible 🔴 indicator and captions. Nothing is recorded or kept. Say “mute” or tap stop anytime; revoke mic permission in your browser/phone settings anytime. Typed commands, touch, keyboard and controller always work instead — voice is never required.",
+      "False triggers: both “summon” AND “Magic of AI” must be said as a phrase — saying “summon” or “magic” alone does nothing.",
+      "Honest phone limit: a web/PWA cannot wake-word pop up from a locked phone or listen in the background. Install the app (home-screen icon + long-press shortcuts: Planets, Move Avatar, Magic Theater, Credits), and if your phone assistant/shortcuts app supports it, make a shortcut phrase that opens Magic of AI — then summon inside. Your sign-in is saved securely on your device (session cookie up to 7 days, password never stored in the app), so opening it logs you back in instantly while valid.",
+      "Voice NEVER buys, pays, withdraws, deletes, or moves money. Purchases always need your on-screen confirm; consequential actions always confirm on screen.",
+    ],
+  },
+  {
+    id: "planets", icon: "🪐", title: "Planets & the Multiverse",
+    body: [
+      "Exactly 1,000,153 base planets + James-published additions: 250,153 app/tool + 250,000 movie + 250,000 game + 250,000 TV (including 80,000 original TV Cartoon Planets). 48 genre tags (comedy, horror, fantasy, sci-fi, romance…), 26,000 Horror Planets with intensity labels and reduced-scares/exit, 80 skills.",
+      "Browse/search/preview free at Planet Browser. Entering a new planet counts toward your monthly planet allowance; revisits and favorites never recount. Every planet has citizens with brains and living faces, characters, a main quest + side quest + citizen mini-quests, a mini-game, and its own Credit Pack Store.",
+      "Every quest tells a little story feeding the Three Hidden Moons mystery — clues and echoes everywhere, locations never sold or pay-to-win.",
+    ],
+  },
+  {
+    id: "theater", icon: "🎬", title: "Magic Theater Planet",
+    body: [
+      "Watch legally-free movies/TV (public domain + Creative Commons open movies, source/license/attribution and true resolution on every title — 4K only where the source truly offers 2160p), Magic Originals, Agent Premieres (theater agents auto-make and auto-publish originals after automated rights/moderation/quality gates), and User Premieres.",
+      "Publish a movie/TV show you made and it automatically appears on Magic Theater Planet + Starwire for everyone. You keep ownership; free watch or credit ticket — monetized watch pays 90% creator / 10% James. Downloads only where the license or creator permits.",
+      "Your Private Screening Room saves your own movies/TV on your phone to watch anytime: resume, speed, captions, picture-in-picture, download back, delete. Private by default.",
+      "Watch session 1 credit or the creator ticket shown first, success-only; browsing/previews free. Report/block apply; horror classics are labelled opt-in scary.",
+    ],
+  },
+  {
+    id: "avatar", icon: "🧑‍🚀", title: "Avatar, companion, living faces & movement",
+    body: [
+      "Move like a human: walk/run/turn/stop, pick up/carry/drop/use objects, talk to characters — by voice (“walk forward”, “pick up the crystal”), touch (tap-to-move + joystick), keyboard (WASD/arrows, Shift run, E/Q/T), or controller/gamepad. Reduced-motion teleport option included. Basic movement/navigation is free; meaningful actions (collect quest items, talk, generate) show their credit cost first and charge only on success.",
+      "Command your companion by voice/touch/buttons: follow, stay, come here, fetch, scout, guard, dance, talk, help with the quest.",
+      "Living faces everywhere: avatar, companion, characters and citizens show distinct features and expressions matching personality, feelings and actions; mouths move when talking (lip-sync + captions); even silent, they blink, breathe and glance like humans. Near characters animate fully, far crowds simplify — performance scales to your phone. No camera or biometric emotion reading.",
+    ],
+  },
+  {
+    id: "quests", icon: "⚔️", title: "Quests, stories & difficulty",
+    body: [
+      "Main quest + side quest + every citizen's personal mini-quest tell connected stories on every planet. Story characters talk speech-to-speech with captions and text fallback (1 credit/message shown first, success-only).",
+      "Difficulty from Gentle to Mythic—Extremely Difficult (optional), with checkpoints, free hints and accessibility alternatives. No pay-to-win, ever. Game planets are epic multi-zone adventures; opponents are labelled AI bots unless real players are truly present.",
+    ],
+  },
+  {
+    id: "credits", icon: "💎", title: "Credits, tiers, trial & allowances",
+    body: [
+      "Tiers: Starter $5/mo (1,000 planets/mo, 500 credits) · Creator $10 (5,000, 1,500) · Pro $20 (15,000, 4,000) · Studio $50 (30,000, 10,000) · Universe $70 (45,000, 15,000) · Multiverse $100 (all current + future planets, 30,000). Higher tiers pay fewer credits per action.",
+      "7-day trial = Universe (45,000 allowance + 15,000 credits), then the account locks until a subscription is paid. Locked accounts keep their data frozen and can renew, export, or delete.",
+      "Credit packs: 500/$3 · 1,000/$5 · 3,000/$10 · 5,000/$15 · 10,000/$25 · 25,000/$50 · 50,000/$90 · 75,000/$125 · 100,000/$160 · 200,000/$300 — in the Credit Pack Store on every planet/world. Packs refill credits only; they never raise planet allowance. Prices exclude tax (Stripe calculates/collects/remits it). Credits have no cash value.",
+      "Everything costs credits except labelled free things: browsing/search/previews, pricing/FAQ/manual, your own balance/library, safety report/block, export/delete your data, basic movement/navigation/accessibility, ambient citizen life, presence/chat/emotes. Costs show before you act; failed/cancelled actions are never charged.",
+    ],
+  },
+  {
+    id: "rules", icon: "📜", title: "Rules & Regulations (plain language)",
+    body: [
+      "NO REFUNDS: all sales are final across the app/website — subscriptions, credit packs, tickets, marketplace sales — disclosed before purchase. Failed generations/actions are simply not charged. Banks and law can still force chargebacks; fraud/unauthorized/duplicate erroneous charges are handled per law and Stripe rules.",
+      "Be original: publish only what you made or have rights to. No copyrighted films/music/art, no franchise copies, no other people's uploads, no piracy links. Theater/marketplace items pass moderation/rights gates; reports can hold items for review; takedown/appeal applies.",
+      "Marketplace one-of-one: published items are unique originals — no copies. Buying transfers ownership to the buyer (seller loses use/control, attribution remains); buyer may resell the same original. App/website + monetized media sales: 90% creator / 10% James. Non-app unique credit sales: 100% to seller.",
+      "Home galaxy: invite-only, 15 planets max, host builds max 3, each invited friend max 2, host approves placement. Personal planets never inflate the main 1,000,153 count. Only James can add main Multiverse planets/features/skills; everyone else can submit proposals.",
+      "Safety: block makes you invisible to each other everywhere (it never bans or restricts the other account). Report is always free. Content ratings/age labels on media; horror is opt-in with reduced-scares and instant exit. No harassment, impersonation, face-swap, or real-person likeness abuse.",
+      "Accounts: Magic of AI's own email+password sign-in. Saved sign-in on your device only while the session is valid; sign out anytime. Never share your password — we never ask for it in chat or voice.",
+      "Full legal text: Terms, Privacy, Refunds (no-refund policy), and Creator Commission pages linked in the footer govern; this manual is the plain-language guide. Manual version/date shown at top; Gody answers from these chapters and cites the section.",
+    ],
+  },
+  {
+    id: "accessibility", icon: "♿", title: "Accessibility & performance",
+    body: [
+      "Captions/transcripts for speech and Theater titles, expression labels for screen readers, keyboard + touch + controller + typed alternatives to voice, reduced-motion and data-saver scaling, device-power graphics scaling, 44px touch targets, no autoplay audio, no flashing hazards.",
+      "CPU-powered and cloud-based — no GPU or special hardware needed. Graphics/detail scale to your phone; far citizens simplify so performance stays smooth.",
+    ],
+  },
+  {
+    id: "support", icon: "🛟", title: "Help & support",
+    body: [
+      "Ask Gody (say “Magic of AI summon, help”), search this manual, or use Support in the app. Report/block are free and instant. If a feature is key-pending, on-device, or in production, the app labels it honestly — nothing is faked.",
+      "Troubleshooting summoning: check mic permission, speak one full phrase (“I summon Magic of AI”), keep the app open/foreground, or type the phrase in the voice box to test. Browser without speech recognition? Typed commands + touch/keys/controller still do everything.",
+    ],
+  },
+];

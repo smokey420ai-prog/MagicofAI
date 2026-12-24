@@ -31,7 +31,7 @@ const USER_PREFIXES = [
   "v1/consent", "v1/episodes/", "v1/scenes/", "v1/support/",
   "v1/wallpapers/", "v1/backgrounds/", "v1/makers/", "products",
   "marketplace/", "subscriptions/", "v1/credits", "v1/companions/", "creator-commission/",
-  "v1/tv-movie/", "voice/", "assistant/", "users/", "users", "posts/",
+  "v1/tv-movie/", "v1/theater/", // Magic Theater Planet catalog/publish/watch "voice/", "assistant/", "users/", "users", "posts/",
   "posts", "v1/account/", "v1/notifications", "v1/social/",
   // Round 2 additions (were 403 through the proxy / direct no-auth):
   "v1/crypto-agents/", // paper trading only, tier-gated server-side

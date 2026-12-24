@@ -34,7 +34,7 @@ import db_models as m  # noqa: E402
 from core.config import settings  # noqa: E402
 from core.deps import SessionLocal, effective_env, init_db, is_explicit_local_dev, is_prod_or_serverless, maybe_seed, should_init_db  # noqa: E402
 from core.tracing import CorrelationIdMiddleware  # noqa: E402
-from routers import agent_factory, planets, media_providers, brain_runtime, blueprint, companions, creator_commission, crypto_agents, credits, agents, analytics, assistant, auth, billing, brain, brain_learning, characters, cloudmine, code, consent, cost, cron, evals, feed, finance, free_ai, gateway, graph, keyforge, learning, makers, marketplace, mcp, music, mfa, n8n, news, nexus, owner, owner_assistant, pipeline, planning, promo, qwen, cerebras, kimi, rag, rd, rules, sap, search, self_repair, services, share, storage, studios, subscriptions, support, tools, trading, tv_movie, users, v11, v11_gaps, vision, voice, wallpapers, weather, worlds  # noqa: E402
+from routers import agent_factory, agent_org, planets, media_providers, brain_runtime, blueprint, companions, creator_commission, crypto_agents, credits, agents, analytics, assistant, auth, billing, brain, brain_learning, characters, cloudmine, code, consent, cost, cron, evals, feed, finance, free_ai, gateway, graph, keyforge, learning, makers, marketplace, mcp, music, mfa, n8n, news, nexus, owner, owner_assistant, pipeline, planning, promo, qwen, cerebras, kimi, rag, rd, rules, sap, search, self_repair, services, share, storage, studios, subscriptions, support, tools, theater, trading, tv_movie, users, v11, v11_gaps, vision, voice, wallpapers, weather, worlds  # noqa: E402
 import ws  # noqa: E402
 
 
@@ -179,6 +179,7 @@ def create_app() -> FastAPI:
     app.include_router(cost.router)
     app.include_router(owner.router)
     app.include_router(owner_assistant.router)
+    app.include_router(agent_org.router)
     app.include_router(rag.router)
     app.include_router(search.router)
     app.include_router(search.rec_router)
@@ -191,6 +192,7 @@ def create_app() -> FastAPI:
     app.include_router(voice.router)
     app.include_router(companions.router)
     app.include_router(tv_movie.router)
+    app.include_router(theater.router)
     app.include_router(vision.router)
     app.include_router(pipeline.router)
     app.include_router(rd.router)

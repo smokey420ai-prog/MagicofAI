@@ -35,7 +35,7 @@ def test_duration_clamped_and_drums_toggle():
 
 
 def test_skill_taxonomy_49_and_new_studio_surfaces():
-    assert len(SKILLS) == 66
+    assert len(SKILLS) == 80  # expanded 66 -> 80 in v27
     assert SKILLS["music_generation"]["in_app_surface"] == "/music"
     assert SKILLS["text_to_video"]["in_app_surface"] == "/videos"
     assert SKILLS["text_to_speech"]["in_app_surface"] == "/audiobooks"

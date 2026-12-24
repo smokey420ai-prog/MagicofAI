@@ -167,13 +167,13 @@ export default function LifeWorldClient() {
         {tab === "brain" && <BrainTab setMsg={setMsg} />}
         {tab === "recipes" && <RecipesTab setMsg={setMsg} />}
         {tab === "journey" && <JourneyTab charge={charge} setMsg={setMsg} />}
-        {tab === "family" && <FamilyTab setMsg={setMsg} />}
+        {tab === "family" && <FamilyTab charge={charge} setMsg={setMsg} />}
         {tab === "sim" && <SimTab charge={charge} setMsg={setMsg} />}
       </div>
       <p className="text-xs text-slate-500">
         Orbit Life runs inside Magic of AI Multiverse. Manual tracking — goals, habits, journal, day planner, notes,
         recipes and family settings — is free and saved on this device only. Local generations (life plan,
-        tutor pack, meeting pack, journey plan, simulation) cost 1 credit on success; owner always free.
+        tutor pack, explain prompt, meeting pack, journey plan, family pack, simulation) cost 1 credit on success; owner always free.
         Optional Gody AI help uses the normal chat cost. Export anything you want to keep beyond this device.
       </p>
     </div>
@@ -576,15 +576,17 @@ function TutorTab({ charge, ai, busy, setMsg }: { charge: ChargeFn; ai: AiFn; bu
     setPlan(planLines); setSocratic(soc); setQuiz(qz); setPicked({}); setChecked(false);
     if (!qz.length) setMsg("Study plan + questions ready. Quiz needs more notes — paste sentences or “Term: definition” lines and run again.");
   }
-  function buildExplain() {
+  async function buildExplain() {
     const t = topic.trim() || "this topic";
     const style: Record<string, string> = {
       "I'm 5": "Explain it like I'm 5: one everyday analogy, short sentences, no jargon. End with one question to check I got it.",
       "a teen": "Explain it like I'm a smart teen: real mechanism, one concrete example, name the common misconception, keep it under 250 words.",
       "an expert": "Explain it at expert level: precise terms, boundary conditions, trade-offs, and where experts disagree. No dumbing down.",
     };
-    setExplainPrompt(`${style[audience]}\n\nTopic: ${t}${notes.trim() ? `\n\nUse only these notes as your source:\n${notes.trim().slice(0, 3000)}` : ""}`);
-    setMsg("Explain-it prompt built locally (free) — copy it anywhere, or ask Gody below.");
+    const built = `${style[audience]}\n\nTopic: ${t}${notes.trim() ? `\n\nUse only these notes as your source:\n${notes.trim().slice(0, 3000)}` : ""}`;
+    if (!(await charge("orbit-explain"))) return;
+    setExplainPrompt(built);
+    setMsg("Explain-it prompt built locally — copy it anywhere, or ask Gody below.");
   }
   const score = quiz.filter((q, i) => picked[i] === q.answer).length;
 
@@ -650,14 +652,14 @@ function TutorTab({ charge, ai, busy, setMsg }: { charge: ChargeFn; ai: AiFn; bu
         </Card>
       )}
 
-      <Card title="💡 Explain it like…" sub="Builds a ready-to-use prompt locally (free). Optionally send it to Gody's AI lane (normal chat cost; honest fallback if unavailable).">
+      <Card title="💡 Explain it like…" sub="Builds a ready-to-use prompt locally (1 credit on success, owner free). Optionally send it to Gody's AI lane (normal chat cost; honest fallback if unavailable).">
         <div className="flex flex-wrap items-end gap-3">
           <Field label="Explain like I'm…">
             <select className={IN} value={audience} onChange={(e) => setAudience(e.target.value)}>
               <option>I'm 5</option><option>a teen</option><option>an expert</option>
             </select>
           </Field>
-          <button className={BTN} onClick={buildExplain}>Build prompt (free)</button>
+          <button className={BTN} onClick={() => void buildExplain()}>Build prompt · 1 credit</button>
           <button className={GHOST} disabled={busy || !explainPrompt}
             onClick={async () => { const out = await ai(explainPrompt); if (out) setAiOut(out); }}>
             {busy ? "Asking Gody…" : "✨ Ask Gody with this prompt"}
@@ -1088,7 +1090,7 @@ const SAFETY_CHECKLIST = [
   "We talk about AI: it can make things up, so we check facts together",
 ];
 
-function FamilyTab({ setMsg }: { setMsg: MsgFn }) {
+function FamilyTab({ charge, setMsg }: { charge: ChargeFn; setMsg: MsgFn }) {
   const [age, setAge] = useState("6-8"); const [theme, setTheme] = useState("a brave little comet");
   const [hero, setHero] = useState(""); const [value, setValue] = useState("kindness");
   const [out, setOut] = useState("");
@@ -1099,7 +1101,7 @@ function FamilyTab({ setMsg }: { setMsg: MsgFn }) {
   const [reminderOn, setReminderOn] = useLocal<boolean>("moa-orbit-family-reminder", true);
   const doneCount = SAFETY_CHECKLIST.filter((c) => checks[c]).length;
 
-  function generate() {
+  async function generate() {
     const t = theme.trim() || "a brave little comet";
     const h = hero.trim() || "Nova";
     const seedNum = t.split("").reduce((s, c) => s + c.charCodeAt(0), 0);
@@ -1124,7 +1126,7 @@ function FamilyTab({ setMsg }: { setMsg: MsgFn }) {
         `Research together: one real fact about space/nature that connects to “${t}”. How do you know it's true?`,
       ],
     };
-    setOut([
+    const built = [
       `🚀 FAMILY STARSHIP — ages ${age}`,
       "",
       "📖 STORY PROMPT (paste into Lunachapter Tales or Stories):",
@@ -1138,14 +1140,16 @@ function FamilyTab({ setMsg }: { setMsg: MsgFn }) {
       "❓ FAMILY QUIZ (answers in brackets — grown-ups peek, kids guess):",
       ...(quiz[age] || quiz["6-8"]).map((q, i) => `${i + 1}. ${q}`),
       "",
-      "Made locally from your theme — free. Preview everything together before sharing.",
-    ].join("\n"));
-    setMsg("Family pack ready (free). Story time lives in Lunachapter Tales — link below.");
+      "Made locally from your theme. Preview everything together before sharing.",
+    ].join("\n");
+    if (!(await charge("orbit-family"))) return;
+    setOut(built);
+    setMsg("Family pack ready. Story time lives in Lunachapter Tales — link below.");
   }
 
   return (
     <div className="space-y-6">
-      <Card title="🚀 Family Starship" sub="Family-safe creation prompts and a kids' quiz, generated locally and free. Full narrated chapter stories live in Lunachapter Tales.">
+      <Card title="🚀 Family Starship" sub="Family-safe creation prompts and a kids' quiz, generated locally (1 credit on success, owner free). Full narrated chapter stories live in Lunachapter Tales.">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Age band">
             <select className={IN} value={age} onChange={(e) => setAge(e.target.value)}>
@@ -1161,7 +1165,7 @@ function FamilyTab({ setMsg }: { setMsg: MsgFn }) {
           </Field>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button className={BTN} onClick={generate}>Make family pack (free)</button>
+          <button className={BTN} onClick={() => void generate()}>Make family pack · 1 credit</button>
           <span className="text-sm text-slate-400">Next stop: <Portal href="/audiobooks">📚 Lunachapter Tales</Portal> · <Portal href="/stories">📖 Stories</Portal></span>
         </div>
         <Output text={out} name="family-starship-pack.txt" setMsg={setMsg} />

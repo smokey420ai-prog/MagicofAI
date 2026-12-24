@@ -1,0 +1,481 @@
+"use client";
+/* Avatar + companion human movement stage (Dec 23, 2026, James:
+ * "move their avatars like real human beings move by walking and
+ * picking up stuff ... by voice command. Or using their touch
+ * screens. Or a controller ... tell their companion what to do").
+ *
+ * One movement engine (lib/avatarMovement) driven by every input:
+ * voice/text commands, tap-to-move, virtual joystick, WASD/arrows,
+ * gamepad sticks/buttons. Avatar walks/runs with stride bob + arm
+ * swing, turns, stops, collides, picks up / carries / drops objects.
+ * Companion follows, stays, comes, fetches, scouts, guards, emotes,
+ * talks — commanded by voice, buttons, or controller.
+ *
+ * Credits: walking/navigation/accessibility movement is FREE.
+ * Collecting a quest item and story-character talk cost 1 credit on
+ * success (owner free forever) via the server receipt; insufficient
+ * balance opens the Credit Pack Store through the shortfall watcher.
+ * Voice listening only runs after you tap the mic in the open app —
+ * no background/locked-phone wake word is claimed. */
+import { useEffect, useRef, useState } from "react";
+import Card from "@/components/Card";
+import {
+  Actor, Obstacle, WorldObject, companionTarget, makeActor,
+  nearestObject, stepActor,
+} from "@/lib/avatarMovement";
+import { parseVoiceCommand, CompanionAction } from "@/lib/voiceCommands";
+import { chargeLocalTool } from "@/lib/localToolCharge";
+import LivingFace from "@/components/LivingFace";
+import { Expression, expressionForText } from "@/lib/livingFace";
+
+const OBSTACLES: Obstacle[] = [
+  { x: 30, y: 22, r: 5, label: "Moon fountain" },
+  { x: 68, y: 40, r: 6, label: "Story tree" },
+  { x: 52, y: 14, r: 4, label: "Crystal rock" },
+];
+const PLACES: Record<string, { x: number; y: number; icon: string }> = {
+  market: { x: 14, y: 14, icon: "🛒" },
+  library: { x: 86, y: 12, icon: "📚" },
+  portal: { x: 88, y: 50, icon: "🌀" },
+  garden: { x: 14, y: 50, icon: "🌿" },
+  keeper: { x: 58, y: 30, icon: "🧙" },
+};
+const OBJECTS: WorldObject[] = [
+  { id: "crystal", name: "Star Crystal", icon: "💎", x: 42, y: 46, questItem: true },
+  { id: "key", name: "Moon Key", icon: "🗝️", x: 80, y: 28, questItem: true },
+  { id: "scroll", name: "Story Scroll", icon: "📜", x: 22, y: 34 },
+  { id: "apple", name: "Glow Apple", icon: "🍎", x: 62, y: 52 },
+];
+const KEEPER_LINES = [
+  "Keeper Luma: “Every planet's little story echoes the Three Hidden Moons. Bring me a Star Crystal and I'll show you the next clue.”",
+  "Keeper Luma: “Your companion can fetch what your hands can't reach. Tell them: companion, fetch.”",
+  "Keeper Luma: “Walk, run, tap, steer, or just tell your avatar where to go. The Multiverse listens.”",
+];
+
+function Figure({ actor, hue, label, carryingIcon, reduced, seed, expression, talkingText }: {
+  actor: Actor; hue: number; label: string;
+  carryingIcon?: string; reduced: boolean;
+  seed: string; expression: Expression; talkingText?: string;
+}) {
+  const moving = actor.state === "walk" || actor.state === "run";
+  const bob = reduced || !moving ? 0 : Math.abs(Math.sin(actor.walkPhase)) * 3;
+  const swing = reduced || !moving ? 0 : Math.sin(actor.walkPhase) * 24;
+  const flip = Math.cos(actor.facing) < 0 ? -1 : 1;
+  return (
+    <div aria-label={`${label}, ${actor.state}`}
+      className="absolute -translate-x-1/2 -translate-y-full text-center"
+      style={{ left: `${actor.pos.x}%`, top: `${(actor.pos.y / 62) * 100}%`,
+               width: 44, zIndex: Math.round(actor.pos.y) }}>
+      {carryingIcon && <div className="text-base leading-none">{carryingIcon}</div>}
+      <div style={{ transform: `translateY(${-bob}px)`, marginBottom: -18 }}>
+        <LivingFace seed={seed} name={label} expression={expression}
+          talkingText={talkingText} size={46} reducedMotion={reduced} />
+      </div>
+      <svg viewBox="0 0 44 56" width="44" height="56" role="img"
+        aria-label={label}
+        style={{ transform: `translateY(${-bob}px) scaleX(${flip})` }}>
+        <line x1="22" y1="16" x2="22" y2="34" stroke={`hsl(${hue} 75% 55%)`}
+          strokeWidth="7" strokeLinecap="round" />
+        <line x1="22" y1="20" x2={22 - 9} y2={30 + swing / 4}
+          stroke={`hsl(${hue} 70% 62%)`} strokeWidth="4" strokeLinecap="round"
+          transform={`rotate(${swing} 22 20)`} />
+        <line x1="22" y1="20" x2={22 + 9} y2={30 - swing / 4}
+          stroke={`hsl(${hue} 70% 62%)`} strokeWidth="4" strokeLinecap="round"
+          transform={`rotate(${-swing} 22 20)`} />
+        <line x1="22" y1="34" x2={22 - 7} y2={50 - swing / 3}
+          stroke="#1e293b" strokeWidth="5" strokeLinecap="round"
+          transform={`rotate(${-swing} 22 34)`} />
+        <line x1="22" y1="34" x2={22 + 7} y2={50 + swing / 3}
+          stroke="#1e293b" strokeWidth="5" strokeLinecap="round"
+          transform={`rotate(${swing} 22 34)`} />
+      </svg>
+      <div className="text-[10px] font-semibold text-white drop-shadow">{label}</div>
+    </div>
+  );
+}
+
+export default function AvatarMovementStage() {
+  const avatar = useRef<Actor>(makeActor(50, 44));
+  const companion = useRef<Actor>(makeActor(44, 48));
+  const input = useRef<{ x: number; y: number } | null>(null);
+  const voiceMove = useRef<{ x: number; y: number; run: boolean } | null>(null);
+  const keys = useRef<Set<string>>(new Set());
+  const padButtons = useRef<boolean[]>([]);
+  const taken = useRef<Set<string>>(new Set());
+  const [mode, setMode] = useState<"follow" | "stay" | "come" | "fetch" | "scout" | "guard">("follow");
+  const modeRef = useRef(mode); modeRef.current = mode;
+  const [inventory, setInventory] = useState<WorldObject[]>([]);
+  const [log, setLog] = useState<string[]>([
+    "You arrive in the plaza. Walk with voice, touch, keys, or controller — movement is free.",
+  ]);
+  const [caption, setCaption] = useState("");
+  const [command, setCommand] = useState("");
+  const [listening, setListening] = useState(false);
+  const [speak, setSpeak] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const reducedRef = useRef(reduced); reducedRef.current = reduced;
+  const [, setFrame] = useState(0);
+  const talkIdx = useRef(0);
+  const busy = useRef(false);
+
+  const say = (line: string) => {
+    setCaption(line);
+    setLog((l) => [line, ...l].slice(0, 6));
+    if (speak && typeof speechSynthesis !== "undefined") {
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(
+        line.replace(/^[A-Za-z ]+:\s*/, "").slice(0, 240)));
+    }
+  };
+
+  async function collect(obj: WorldObject, byCompanion = false) {
+    if (taken.current.has(obj.id) || busy.current) return;
+    if (obj.questItem) {
+      busy.current = true;
+      const receipt = await chargeLocalTool("avatar-collect");
+      busy.current = false;
+      if (!receipt.ok) { say(receipt.error); return; }
+      say(`${byCompanion ? "Companion fetched" : "You collected"} the ${obj.name}! Quest item secured. ${receipt.creditsCharged ? "1 credit charged." : "Owner/free: 0 credits."}`);
+    } else {
+      say(`${byCompanion ? "Companion brought" : "You picked up"} the ${obj.name}.`);
+    }
+    taken.current.add(obj.id);
+    setInventory((inv) => [...inv, obj]);
+    avatar.current = { ...avatar.current, carrying: null };
+    companion.current = { ...companion.current, carrying: null };
+    if (byCompanion) setMode("follow");
+  }
+
+  function pickup() {
+    const obj = nearestObject(avatar.current.pos, OBJECTS, taken.current, 8);
+    if (!obj) { say("Nothing within reach — walk closer to a glowing object, then say pick up."); return; }
+    if (obj.questItem) { void collect(obj); return; }
+    taken.current.add(obj.id);
+    avatar.current = { ...avatar.current, carrying: obj.id };
+    say(`You picked up the ${obj.name} and carry it overhead. Say drop to put it down.`);
+  }
+  function drop() {
+    const id = avatar.current.carrying;
+    if (!id) { say("You're not carrying anything."); return; }
+    const obj = OBJECTS.find((o) => o.id === id);
+    if (obj) { obj.x = avatar.current.pos.x + 3; obj.y = avatar.current.pos.y + 2; }
+    taken.current.delete(id);
+    avatar.current = { ...avatar.current, carrying: null };
+    say(`You put down the ${obj?.name ?? "item"}.`);
+  }
+  async function talk() {
+    const k = PLACES.keeper;
+    const d = Math.hypot(avatar.current.pos.x - k.x, avatar.current.pos.y - k.y);
+    if (d > 14) {
+      avatar.current = { ...avatar.current, target: { x: k.x - 4, y: k.y + 3 } };
+      say("Walking to Keeper Luma — say talk again when you arrive.");
+      return;
+    }
+    if (busy.current) return;
+    busy.current = true;
+    const receipt = await chargeLocalTool("avatar-talk");
+    busy.current = false;
+    if (!receipt.ok) { say(receipt.error); return; }
+    say(KEEPER_LINES[talkIdx.current++ % KEEPER_LINES.length] +
+      (receipt.creditsCharged ? " (1 credit)" : " (owner free)"));
+  }
+
+  function companionCommand(action: CompanionAction) {
+    if (action === "emote") {
+      companion.current = { ...companion.current, state: "emote" };
+      say("Companion does a happy spin-dance! ✨");
+      setTimeout(() => { companion.current = { ...companion.current, state: "idle" }; }, 1200);
+      return;
+    }
+    if (action === "talk") {
+      say("Companion: “Right beside you! Say companion fetch and I'll grab the nearest treasure.”");
+      return;
+    }
+    if (action === "help-quest") { setMode("fetch"); say("Companion helping with the quest — fetching the nearest collectible."); return; }
+    setMode(action);
+    say({ follow: "Companion following you.", stay: "Companion staying put.",
+          come: "Companion coming to you.", fetch: "Companion fetching the nearest collectible.",
+          scout: "Companion scouting ahead.", guard: "Companion guarding you." }[action]);
+  }
+
+  function runCommand(raw: string) {
+    const cmd = parseVoiceCommand(raw);
+    switch (cmd.kind) {
+      case "move":
+        voiceMove.current = { x: cmd.dx, y: cmd.dy, run: cmd.run };
+        avatar.current = { ...avatar.current, target: null };
+        say(cmd.label); break;
+      case "stop":
+        voiceMove.current = null; input.current = null;
+        avatar.current = { ...avatar.current, target: null };
+        say(cmd.label); break;
+      case "goto": {
+        const place = PLACES[cmd.place] ||
+          Object.entries(PLACES).find(([k]) => cmd.place.includes(k))?.[1];
+        if (place) {
+          voiceMove.current = null;
+          if (reducedRef.current) {
+            avatar.current = { ...avatar.current, pos: { x: place.x, y: place.y - 3 }, target: null };
+          } else {
+            avatar.current = { ...avatar.current, target: { x: place.x, y: place.y - 3 } };
+          }
+          say(cmd.label);
+        } else say(`I don't know “${cmd.place}” here. Try market, library, portal, garden, or keeper.`);
+        break;
+      }
+      case "pickup": pickup(); break;
+      case "drop": drop(); break;
+      case "talk": void talk(); break;
+      case "companion": companionCommand(cmd.action); break;
+      case "navigate": case "open-store": case "search":
+        say(cmd.label); window.location.href = cmd.route; break;
+      default: say(cmd.label);
+    }
+  }
+  const runRef = useRef(runCommand); runRef.current = runCommand;
+
+  // Main loop: keyboard + joystick + voice-move + gamepad -> engine.
+  useEffect(() => {
+    let raf = 0; let last = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      let vec = input.current;
+      let run = false;
+      const k = keys.current;
+      const kx = (k.has("d") || k.has("arrowright") ? 1 : 0) - (k.has("a") || k.has("arrowleft") ? 1 : 0);
+      const ky = (k.has("s") || k.has("arrowdown") ? 1 : 0) - (k.has("w") || k.has("arrowup") ? 1 : 0);
+      if (kx || ky) { vec = { x: kx, y: ky }; run = k.has("shift"); }
+      else if (voiceMove.current) { vec = voiceMove.current; run = voiceMove.current.run; }
+      // Gamepad: left stick moves, A pick up, B drop, X talk, Y companion.
+      try {
+        const pad = navigator.getGamepads?.().find(Boolean);
+        if (pad) {
+          const ax = pad.axes[0] ?? 0, ay = pad.axes[1] ?? 0;
+          if (Math.hypot(ax, ay) > 0.25) { vec = { x: ax, y: ay }; run = Math.hypot(ax, ay) > 0.85; }
+          const pressed = pad.buttons.map((b) => b.pressed);
+          const edge = (i: number) => pressed[i] && !padButtons.current[i];
+          if (edge(0)) pickup();
+          if (edge(1)) drop();
+          if (edge(2)) void talk();
+          if (edge(3)) companionCommand(modeRef.current === "fetch" ? "follow" : "fetch");
+          padButtons.current = pressed;
+        }
+      } catch { /* no gamepad — touch/voice/keys still work */ }
+      avatar.current = stepActor(avatar.current, vec, dt, OBSTACLES, run);
+      const ct = companionTarget(modeRef.current, companion.current,
+        avatar.current, OBJECTS, taken.current);
+      companion.current = stepActor(
+        { ...companion.current, target: ct }, null, dt, OBSTACLES,
+        modeRef.current === "fetch" || modeRef.current === "scout");
+      // Companion fetch arrival -> collect (quest charge inside).
+      if (modeRef.current === "fetch" && !companion.current.carrying) {
+        const obj = nearestObject(companion.current.pos, OBJECTS, taken.current, 4);
+        if (obj) {
+          if (obj.questItem) void collect(obj, true);
+          else {
+            taken.current.add(obj.id);
+            companion.current = { ...companion.current, carrying: obj.id };
+            say(`Companion picked up the ${obj.name} — bringing it to you.`);
+          }
+        }
+      }
+      if (companion.current.carrying &&
+          Math.hypot(companion.current.pos.x - avatar.current.pos.x,
+                     companion.current.pos.y - avatar.current.pos.y) < 6) {
+        const obj = OBJECTS.find((o) => o.id === companion.current.carrying);
+        companion.current = { ...companion.current, carrying: null };
+        if (obj) { setInventory((inv) => [...inv, obj]); say(`Companion delivered the ${obj.name} to your inventory.`); }
+        setMode("follow");
+      }
+      setFrame((f) => f + 1);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    const pending = sessionStorage.getItem("moa-pending-voice");
+    if (pending) { sessionStorage.removeItem("moa-pending-voice"); runRef.current(pending); }
+    const onVoice = (e: Event) =>
+      runRef.current((e as CustomEvent<string>).detail || "");
+    window.addEventListener("moa:voice-command", onVoice);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) setReduced(true);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("moa:voice-command", onVoice); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function listen() {
+    const w = window as unknown as {
+      SpeechRecognition?: new () => any; // eslint-disable-line @typescript-eslint/no-explicit-any
+      webkitSpeechRecognition?: new () => any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    };
+    const Rec = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Rec) { say("This browser has no speech recognition — type a command below, or use touch/keys/controller. Nothing faked."); return; }
+    const rec = new Rec();
+    rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
+    setListening(true);
+    rec.onresult = (e: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+      const text = e.results?.[0]?.[0]?.transcript ?? "";
+      setCommand(text); runRef.current(text);
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => { setListening(false); say("Mic didn't catch that — try again or type the command."); };
+    rec.start();
+  }
+
+  const joyRef = useRef<HTMLDivElement>(null);
+  function joystick(e: React.PointerEvent) {
+    const el = joyRef.current; if (!el) return;
+    const r = el.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+    const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+    input.current = Math.hypot(dx, dy) > 0.18 ? { x: dx, y: dy } : null;
+    if (input.current) voiceMove.current = null;
+  }
+
+  const a = avatar.current, c = companion.current;
+  const carryIcon = (id: string | null) =>
+    OBJECTS.find((o) => o.id === id)?.icon;
+
+  return (
+    <Card title="🚶 Avatar & Companion Movement — voice, touch, keys, controller"
+      sub="Walk and run like a real person, pick up and carry things, command your companion. Movement is free; collecting a quest item or talking to Keeper Luma costs 1 credit on success (owner free forever).">
+      <div id="movement" className="space-y-3">
+        <div role="application" tabIndex={0}
+          aria-label="Movement stage. Use W A S D or arrow keys to walk, Shift to run, E to pick up, Q to drop, T to talk. Or tap a destination, use the joystick, a controller, or voice commands below."
+          className="relative w-full overflow-hidden rounded-2xl outline-none ring-1 ring-white/15 focus:ring-violet-400"
+          style={{ aspectRatio: "100/62",
+                   background: "linear-gradient(180deg,#1e1b4b 0%,#312e81 45%,#14532d 100%)" }}
+          onClick={(e) => {
+            const r = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
+            const x = ((e.clientX - r.left) / r.width) * 100;
+            const y = ((e.clientY - r.top) / r.height) * 62;
+            voiceMove.current = null;
+            avatar.current = reduced
+              ? { ...avatar.current, pos: { x, y }, target: null }
+              : { ...avatar.current, target: { x, y } };
+          }}
+          onKeyDown={(e) => {
+            const key = e.key.toLowerCase();
+            if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) e.preventDefault();
+            if (key === "e") pickup();
+            else if (key === "q") drop();
+            else if (key === "t") void talk();
+            else keys.current.add(key);
+          }}
+          onKeyUp={(e) => keys.current.delete(e.key.toLowerCase())}
+          onBlur={() => keys.current.clear()}>
+          {Object.entries(PLACES).map(([name, p]) => (
+            <div key={name} className="absolute -translate-x-1/2 -translate-y-1/2 text-center"
+              style={{ left: `${p.x}%`, top: `${(p.y / 62) * 100}%` }}>
+              <div className="text-2xl" aria-hidden>{p.icon}</div>
+              <div className="text-[10px] font-semibold capitalize text-white/90">{name}</div>
+            </div>
+          ))}
+          {OBSTACLES.map((o) => (
+            <div key={o.label} aria-hidden
+              className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/10 ring-1 ring-white/20"
+              style={{ left: `${o.x}%`, top: `${(o.y / 62) * 100}%`,
+                       width: `${o.r * 2}%`, aspectRatio: "1" }} />
+          ))}
+          {OBJECTS.filter((o) => !taken.current.has(o.id)).map((o) => (
+            <div key={o.id} className="absolute -translate-x-1/2 -translate-y-1/2 text-xl"
+              style={{ left: `${o.x}%`, top: `${(o.y / 62) * 100}%` }}
+              aria-label={`${o.name}${o.questItem ? ", quest item, 1 credit to collect" : ""}`}>
+              {o.icon}
+            </div>
+          ))}
+          <Figure actor={c} hue={150} label="Companion" reduced={reduced}
+            seed="companion:stage" carryingIcon={carryIcon(c.carrying)}
+            expression={mode === "fetch" ? "excited" : mode === "guard" ? "determined" : "happy"}
+            talkingText={caption.startsWith("Companion") ? caption : ""} />
+          <Figure actor={a} hue={265} label="You" reduced={reduced}
+            seed="avatar:stage" carryingIcon={carryIcon(a.carrying)}
+            expression={a.carrying ? "proud"
+              : a.state === "run" ? "determined"
+              : a.state === "walk" ? "curious"
+              : expressionForText(caption)} />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div ref={joyRef} role="slider" aria-label="Virtual joystick — drag to walk"
+            aria-valuetext={a.state}
+            className="relative h-24 w-24 shrink-0 touch-none rounded-full bg-white/10 ring-1 ring-white/25"
+            onPointerDown={(e) => { (e.target as HTMLElement).setPointerCapture(e.pointerId); joystick(e); }}
+            onPointerMove={(e) => { if (e.buttons) joystick(e); }}
+            onPointerUp={() => { input.current = null; }}
+            onPointerCancel={() => { input.current = null; }}>
+            <div className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-500/80" />
+          </div>
+          <div className="min-w-[220px] flex-1 space-y-2">
+            <div className="flex flex-wrap gap-2">
+              <button className="btn-primary min-h-[44px]" onClick={pickup}>✋ Pick up</button>
+              <button className="btn-primary min-h-[44px]" onClick={drop}>Drop</button>
+              <button className="btn-primary min-h-[44px]" onClick={() => void talk()}>💬 Talk to Keeper · 1 credit</button>
+              <button className="btn-primary min-h-[44px]"
+                onClick={() => { voiceMove.current = null; avatar.current = { ...avatar.current, target: null }; say("Stopping."); }}>
+                ⏹ Stop
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2" aria-label="Companion commands">
+              {(["follow", "stay", "come", "fetch", "scout", "guard", "emote", "talk"] as CompanionAction[])
+                .map((act) => (
+                  <button key={act} onClick={() => companionCommand(act)}
+                    className={`min-h-[44px] rounded-lg px-3 py-1.5 text-sm capitalize text-white ${mode === act ? "bg-emerald-600" : "bg-white/10"}`}>
+                    Companion: {act}
+                  </button>
+                ))}
+            </div>
+            <div className="flex flex-wrap gap-2" aria-label="Walk to a place">
+              {Object.keys(PLACES).map((name) => (
+                <button key={name} onClick={() => runCommand(`go to the ${name}`)}
+                  className="min-h-[44px] rounded-lg bg-white/10 px-3 py-1.5 text-sm capitalize text-white">
+                  Go to {name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <form className="flex flex-wrap gap-2"
+          onSubmit={(e) => { e.preventDefault(); if (command.trim()) runCommand(command); }}>
+          <button type="button" onClick={listen} aria-pressed={listening}
+            className={`min-h-[44px] rounded-lg px-4 py-2 font-semibold text-white ${listening ? "bg-red-600" : "bg-fuchsia-600"}`}>
+            {listening ? "🔴 Listening… speak now" : "🎙️ Voice command"}
+          </button>
+          <input value={command} onChange={(e) => setCommand(e.target.value)}
+            aria-label="Type a movement or companion command"
+            placeholder='Try: "walk forward" · "go to the market" · "pick up the crystal" · "companion fetch"'
+            className="min-h-[44px] min-w-[240px] flex-1 rounded-lg bg-black/40 px-3 py-2 text-white outline-none ring-1 ring-white/15 focus:ring-violet-400" />
+          <button type="submit" className="btn-primary min-h-[44px]">Do it</button>
+          <label className="flex min-h-[44px] items-center gap-2 text-sm text-slate-200">
+            <input type="checkbox" checked={speak} onChange={(e) => setSpeak(e.target.checked)} />
+            Speak replies aloud
+          </label>
+          <label className="flex min-h-[44px] items-center gap-2 text-sm text-slate-200">
+            <input type="checkbox" checked={reduced} onChange={(e) => setReduced(e.target.checked)} />
+            Reduced motion (teleport)
+          </label>
+        </form>
+
+        {caption && <p role="status" aria-live="polite"
+          className="rounded-lg bg-violet-500/15 px-4 py-2 text-sm text-violet-100">{caption}</p>}
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
+          <span className="font-semibold text-white">Inventory:</span>
+          {inventory.length === 0
+            ? <span>empty — collect the 💎 Star Crystal or 🗝️ Moon Key (quest items, 1 credit each, owner free)</span>
+            : inventory.map((o) => (
+              <span key={o.id} className="rounded-full bg-white/10 px-3 py-1">{o.icon} {o.name}</span>))}
+        </div>
+        <ul className="space-y-1 text-xs text-slate-400" aria-label="Movement journal">
+          {log.map((line, i) => <li key={i}>• {line}</li>)}
+        </ul>
+        <p className="text-xs text-slate-500">
+          Inputs: voice or typed commands, tap-to-move, joystick, WASD/arrows + Shift run
+          (E pick up, Q drop, T talk), gamepad left stick + A/B/X/Y where the browser
+          exposes a controller. Voice listening only runs after you tap the mic in the
+          open app — no background or locked-phone wake word is claimed, and nothing is
+          recorded or kept. This plaza is the movement slice wired into your avatar and
+          companion; planet scenes reuse the same engine as they roll out.
+        </p>
+      </div>
+    </Card>
+  );
+}
