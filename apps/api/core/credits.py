@@ -377,6 +377,48 @@ def spend_idempotent(db: Session, user: m.User, action: str,
             "balance": balance(db, user), "action": action}
 
 
+def reverse_spend_idempotent(db: Session, user: m.User, amount: int,
+                             reversal_key: str, note: str = "") -> dict:
+    """Reverse a charge ONCE when the paid action never actually
+    delivered (v39: Starphone call charged on connect, then the
+    connection failed inside the grace window).
+
+    This is NOT a refund path for completed work — the no-refunds
+    policy stands for anything that succeeded. It exists so a
+    failed action is ultimately not charged, matching the
+    success-only rule when failure is only known after the charge
+    finalized. Idempotent per (user, reversal_key) via the ledger
+    unique constraint; owner/zero amounts write nothing."""
+    amount = int(amount or 0)
+    key = ("reversal:" + (reversal_key or "").strip())[:200]
+    if amount <= 0 or plans.is_owner(user):
+        return {"credits_reversed": 0, "reversed_now": False,
+                "balance": None if plans.is_owner(user)
+                else balance(db, user)}
+    existing = (db.query(m.CreditLedgerEntry)
+                .filter(m.CreditLedgerEntry.user_id == user.id,
+                        m.CreditLedgerEntry.grant_key == key).first())
+    if existing is not None:
+        return {"credits_reversed": abs(int(existing.amount or 0)),
+                "reversed_now": False, "balance": balance(db, user)}
+    db.add(m.CreditLedgerEntry(user_id=user.id, amount=amount,
+                               kind="reversal", grant_key=key,
+                               note=(note or "failed action reversal")[:200]))
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        existing = (db.query(m.CreditLedgerEntry)
+                    .filter(m.CreditLedgerEntry.user_id == user.id,
+                            m.CreditLedgerEntry.grant_key == key).first())
+        if existing is not None:
+            return {"credits_reversed": abs(int(existing.amount or 0)),
+                    "reversed_now": False, "balance": balance(db, user)}
+        raise
+    return {"credits_reversed": amount, "reversed_now": True,
+            "balance": balance(db, user)}
+
+
 def defer_charge(db: Session, user: m.User, action: str) -> int:
     """Pre-check now; write the charge only when the creation row is
     saved (maker success). If generation fails, no creation row is

@@ -86,7 +86,7 @@ def test_source_locks_starphone_stories_games_hd():
     for token in ("Answer / decline", "My map", "Spaceship Flight",
                   "Party Co-op", "friend-only"):
         assert token.lower() in (client_tsx + hud).lower(), token
-    assert "no fake QR" in client_tsx
+    assert "qrCode" in client_tsx  # v39: local QR, lazy-loaded, no third-party service
     assert "RTCPeerConnection" in client_tsx
     assert "getUserMedia" in client_tsx
     assert "Same-planet co-op" in coop
@@ -220,7 +220,10 @@ def test_friends_invites_messages_calls_safety():
     r = client.post(f"/v1/starphone/calls/{call_id}/respond",
                     headers=b, json={"action": "accept"})
     assert r.status_code == 200, r.text
-    assert r.json()["call"]["credits_charged"] == 1
+    # v39: accept is free; charge finalizes only on connect.
+    assert r.json()["call"]["credits_charged"] == 0
+    r = client.post(f"/v1/starphone/calls/{call_id}/connected", headers=a)
+    assert r.status_code == 200 and r.json()["call"]["credits_charged"] == 1
     r = client.get(f"/v1/starphone/calls/{call_id}", headers=b)
     assert r.json()["call"]["signals"], r.text
     r = client.post(f"/v1/starphone/calls/{call_id}/respond",
@@ -378,10 +381,10 @@ def test_v38_integration_manual_version_mounts_party_price():
     manual = read(WEB / "lib" / "manual.ts")
     version = read(WEB / "lib" / "version.ts")
     sw = read(WEB / "public" / "sw.js")
-    assert "Summon Manual v6" in manual
+    assert "Summon Manual v7" in manual  # v39 supersedes v6
     assert 'id: "starphone"' in manual
-    for token in ("Starphone", "STAR- friend code", "QR codes are not faked",
-                  "no TURN guarantee", "voice notes are",
+    for token in ("Starphone", "STAR- friend code", "QR codes are generated locally",
+                  "no TURN server", "Voice notes are",
                   "Teleport back to any unlocked planet",
                   "fly your spaceship there first",
                   "party host base 2 credits everywhere",
@@ -393,9 +396,9 @@ def test_v38_integration_manual_version_mounts_party_price():
                   "friend add/accept/decline/unfriend",
                   "owner James"):
         assert token in manual, token
-    assert "starphone-friends-map-flight-coop-v38" in version
-    assert "v38-2026-12-24-starphone-friends-map-flight-coop" in version
-    assert "v38-2026-12-24-starphone-friends-map-flight-coop" in sw
+    assert "reliability-core-v39" in version
+    assert "v39-2026-12-24-reliability-core" in version
+    assert "v39-2026-12-24-reliability-core" in sw
     assert "1,000,153" in version and "1,000,153" in manual
     # Flagship mounts: all four panels in the shared client (8 routes).
     flagship = read(WEB / "components" / "GenreFlagshipClient.tsx")
@@ -430,4 +433,4 @@ def test_v38_integration_manual_version_mounts_party_price():
     # Invite/party slug allowance for flagship/world surfaces.
     starphone = read(ROOT / "apps" / "api" / "routers" / "starphone.py")
     assert "KNOWN_WORLD_IDS" in starphone
-    assert starphone.count("KNOWN_WORLD_IDS") >= 4
+    assert starphone.count("KNOWN_WORLD_IDS") >= 3  # v39 canonical helper centralizes

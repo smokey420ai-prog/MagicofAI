@@ -101,7 +101,7 @@ export default function MoviePlanetsClient() {
         </div>
       </article>
       <p className="mt-3 text-[11px] text-slate-400">
-        Every planet in Magic of AI Multiverse — all 50,153 tool/app planets plus studios and these movie-scene
+        Every planet in Magic of AI Multiverse — all 250,153 app/tool planets (200,614 run/open inside, 49,539 launch-only) plus studios and these movie-scene
         worlds — carries its own quest + mini-game moons on top of its core app/tool, with a 3–10
         character cast. Coverage is generated per planet, so missing = 0.
       </p>

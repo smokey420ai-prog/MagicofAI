@@ -1,6 +1,12 @@
 import Link from "next/link";
 import CreditPackStore from "@/components/CreditPackStore";
+import { flagshipScene } from "@/lib/fineDetailV31";
+import WalkableSceneMount from "@/components/WalkableSceneMount";
 
+/* v39: walkable Creator Studios scene (defined in lib/fineDetailV31
+ * flagshipScene("studios") since v31, mounted here now) — lazy chunk
+ * with placeholder so the studio directory stays first-load light.
+ * Tap a citizen in the scene to talk / take their mini-quest. */
 export const metadata = { title: "🎨 Creator Studios — Magic of AI Multiverse" };
 
 /** Every studio/maker surface (Cycle 3 audit): all real, saved to
@@ -54,6 +60,7 @@ export default function Page() {
           Universe ($70/mo) includes all features and Multiverse ($100/mo) adds the most credits, lowest costs and highest caps; the 7-day trial is the same as Universe. Actions cost credits on success; owner free.
         </p>
       </div>
+      <WalkableSceneMount scene={flagshipScene("studios")} label="the walkable Creator Studios scene" />
       {GROUPS.map((group) => (
         <section key={group.title} aria-label={group.title}>
           <h2 className="mb-3 text-lg font-bold text-white">{group.title}</h2>

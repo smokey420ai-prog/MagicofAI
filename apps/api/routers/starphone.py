@@ -16,7 +16,20 @@ state is server rows + polling; presence remains the opt-in
 heartbeat slice. Nothing here fakes real-time transport.
 
 Credits: teleport/flight/scan/call/group-call/invite-boost/party
-host+entry cost credits shown first, success-only, idempotent;
+host+entry cost credits shown first, success-only, idempotent.
+v39 Reliability Core: signaling is append-only sequenced rows
+(starphone_signals, poll ?since=N, zero-loss); accept is FREE and
+the caller/group host is charged only on the connected transition
+for a 10-minute block (expires_at enforced, time_cap end); a
+connection failure reported within 30s of connecting reverses the
+charge once, fail-before-connect is never charged; group mesh is
+capped at 4 with recipient-addressed signals; friend codes resolve
+through the indexed starphone_friend_codes table (exact/prefix
+range, rate-limited, no user scan); teleport/surprise/fast-travel
+share one entry gate (canonical planet ids only, landed/explored
+ledger only — favorite/preview/history never unlock); party state
+is versioned for polling with atomic claim-once rewards and
+server-clamped vitals.
 friend request/accept/decline, basic friend text/voice-note
 transcript, invite accept/decline, block/report, map viewing and
 unlocked previews are free safety/social exceptions. Owner James
@@ -32,12 +45,19 @@ import hashlib
 import json
 import re
 import secrets
+import threading
+import time
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 import db_models as m
+from db_models.starphone import (PartyRewardClaim, StarphoneFriendCode,
+                                 StarphoneSignal,
+                                 StarphoneTeleportReceipt)
 from core import credits, planet_access, plans
 from core.deps import get_db
 from core.registry_additions import resolve_summary
@@ -82,6 +102,118 @@ _COSTS = {
     "invite_boost": 1, "party_host": 2, "quest_play": 1,
     "minigame_play": 1, "boss_fight": 2,
 }
+# v39 Reliability Core constants.
+# Frontend mesh flow: host does NOT offer to the first callee;
+# invitees POST /join, the server appends a "join" signal, and
+# existing members offer to the newcomer on seeing it. "leave"
+# mirrors that; "ice-restart-request" asks a peer to re-offer.
+SIGNAL_KINDS = {"offer", "answer", "ice", "ice-restart",
+                "ice-restart-request", "join", "leave", "bye",
+                "connected", "failed"}
+SIGNAL_MAX_BYTES = 20000
+SIGNAL_MAX_PER_CALL = 2000  # anti-flood cap
+CALL_BLOCK_MINUTES = 10
+CALL_GRACE_SECONDS = 30
+GROUP_CALL_MAX = 4
+PARTY_MAX_HEALTH = 100
+PARTY_MAX_MANA = 100
+CALL_TRANSITIONS = {
+    "ringing": {"accepted", "declined", "missed", "ended", "failed"},
+    "accepted": {"connected", "ended", "failed"},
+    "connected": {"ended", "failed"},
+    "declined": set(), "missed": set(), "ended": set(), "failed": set(),
+}
+CALL_TERMINAL = {"declined", "missed", "ended", "failed"}
+# Exact base ranges: app-tool 1..250153, movie/game/tv 1..250000
+# (sum is the exact 1,000,153 base; James-published james- planets
+# are the only additions).
+PLANET_CLASS_RANGES = {"app-tool": 250153, "movie": 250000,
+                       "game": 250000, "tv": 250000}
+_CANONICAL_RE = re.compile(r"^(app-tool|movie|game|tv)-([0-9]+)$")
+_JAMES_RE = re.compile(r"^james-[a-z0-9]+(?:-[a-z0-9]+)*$")
+_FRIEND_CODE_RE = re.compile(
+    r"^STAR-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$")
+
+# In-process token bucket for friend-code lookup/search (per user).
+# Honest limit: per-process only (serverless instances each have
+# their own bucket) — it blunts code-guessing bursts, it is not a
+# distributed rate limiter.
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS: dict[str, list[float]] = {}
+_RATE_CAPACITY = 20.0
+_RATE_REFILL_PER_SEC = 20.0 / 60.0
+
+
+def _rate_limit_friend_lookup(user: m.User) -> None:
+    now = time.monotonic()
+    key = str(user.id)
+    with _RATE_LOCK:
+        tokens, last = _RATE_BUCKETS.get(key, [_RATE_CAPACITY, now])
+        tokens = min(_RATE_CAPACITY,
+                     tokens + (now - last) * _RATE_REFILL_PER_SEC)
+        if tokens < 1.0:
+            _RATE_BUCKETS[key] = [tokens, now]
+            raise HTTPException(
+                status_code=429,
+                detail="Too many friend lookups — wait a moment "
+                       "and try again. Nothing was charged.")
+        _RATE_BUCKETS[key] = [tokens - 1.0, now]
+
+
+def canonical_planet_id(db: Session, raw: object, *,
+                        allow_worlds: bool = False) -> str:
+    """Validate a planet id in its ONE canonical form (v39 gate).
+
+    Rejects aliases (app_tool-1, planet-1), casing (Movie-1),
+    leading zeros (movie-01) with 422; canonical-but-out-of-range
+    ids (movie-0, movie-250001, app-tool-250154 — one past each
+    class end) with 404. James-published james-<slug> ids must
+    resolve to a published planet. Flagship/world slugs are only
+    canonical where allow_worlds (teleport pins, party/invite
+    surfaces), never as base-registry aliases.
+    """
+    if not isinstance(raw, str):
+        raise HTTPException(status_code=422,
+                            detail="planet_id must be a string")
+    pid = raw.strip()
+    if not pid or pid != pid.lower() or any(c.isspace() for c in pid):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Non-canonical planet id {raw!r}: use the exact "
+                   "lowercase id (e.g. movie-1, app-tool-250153). "
+                   "Nothing was charged.")
+    if allow_worlds and pid in KNOWN_WORLD_IDS:
+        return pid
+    if pid.startswith("james-"):
+        if not _JAMES_RE.match(pid) or len(pid) > 160:
+            raise HTTPException(status_code=422,
+                                detail="Non-canonical James-published "
+                                       "planet id. Nothing charged.")
+        if not resolve_summary(db, pid):
+            raise HTTPException(status_code=404,
+                                detail="Planet not found")
+        return pid
+    match = _CANONICAL_RE.match(pid)
+    if not match:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Non-canonical planet id {pid!r}: base planets "
+                   "are app-tool-N, movie-N, game-N or tv-N with no "
+                   "aliases. Nothing was charged.")
+    cls, digits = match.group(1), match.group(2)
+    if len(digits) > 1 and digits.startswith("0"):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Non-canonical planet id {pid!r}: no leading "
+                   "zeros. Nothing was charged.")
+    n = int(digits)
+    if n < 1 or n > PLANET_CLASS_RANGES[cls]:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Planet not found: {cls} planets run "
+                   f"1..{PLANET_CLASS_RANGES[cls]} of the exact "
+                   "1,000,153 base.")
+    return pid
 
 
 def _now() -> dt.datetime:
@@ -94,9 +226,60 @@ def _aware(value):
     return value if value.tzinfo else value.replace(tzinfo=dt.timezone.utc)
 
 
+def _iso(value):
+    """Aware ISO timestamp (sqlite drops tzinfo; normalize so the
+    same instant always serializes identically)."""
+    aware = _aware(value)
+    return aware.isoformat() if aware else None
+
+
 def friend_code(user: m.User) -> str:
     raw = user.id.hex.upper()[:12]
     return f"STAR-{raw[:4]}-{raw[4:8]}-{raw[8:12]}"
+
+
+def ensure_friend_code_row(db: Session, user: m.User) -> str:
+    """Store this member's code in the indexed table (v39).
+
+    Called wherever a member sees/shares their own code (status,
+    HUD, search), so any code in circulation resolves by indexed
+    exact/prefix-range lookup instead of scanning all users.
+    Existing members were backfilled in migration 0022."""
+    code = friend_code(user)
+    row = db.get(StarphoneFriendCode, user.id)
+    if row is not None:
+        return row.code
+    db.add(StarphoneFriendCode(user_id=user.id, code=code))
+    try:
+        db.commit()
+    except IntegrityError:
+        # Concurrent ensure, or the (astronomically unlikely) first-12
+        # -hex collision with another member: the stored row wins.
+        db.rollback()
+        row = db.get(StarphoneFriendCode, user.id)
+        return row.code if row else code
+    return code
+
+
+def _friend_code_prefix_range(prefix: str):
+    """(low, high) bounds for an indexed prefix-range query:
+    code >= prefix AND code < prefix + chr(0x10FFFF)."""
+    return prefix, prefix + chr(0x10FFFF)
+
+
+def _users_by_friend_code_prefix(db: Session, prefix: str,
+                                 limit: int = 30) -> list[m.User]:
+    low, high = _friend_code_prefix_range(prefix)
+    rows = (db.query(StarphoneFriendCode)
+            .filter(StarphoneFriendCode.code >= low,
+                    StarphoneFriendCode.code < high)
+            .order_by(StarphoneFriendCode.code).limit(limit).all())
+    users = []
+    for row in rows:
+        person = db.get(m.User, row.user_id)
+        if person is not None and person.is_active:
+            users.append(person)
+    return users
 
 
 def _public(db: Session, viewer: m.User, user: m.User) -> dict:
@@ -185,12 +368,15 @@ def _target_or_404(db: Session, viewer: m.User, raw: str) -> m.User:
             (m.User.username == raw)
             | (m.User.display_name == raw)).first())
     if target is None and raw.upper().startswith("STAR-"):
+        # v39: indexed exact lookup on starphone_friend_codes —
+        # never a scan over all users. Malformed codes 404 the
+        # same as unknown codes (no existence oracle).
         code = raw.upper()
-        for candidate in db.query(m.User).filter(
-                m.User.is_active.is_(True)).all():
-            if friend_code(candidate) == code:
-                target = candidate
-                break
+        if _FRIEND_CODE_RE.match(code):
+            row = (db.query(StarphoneFriendCode)
+                   .filter(StarphoneFriendCode.code == code).first())
+            if row is not None:
+                target = db.get(m.User, row.user_id)
     if (target is None or not target.is_active
             or is_blocked_either(db, viewer.id, target.id)):
         # Block = mutual invisibility: same 404 as not-found, no
@@ -250,33 +436,135 @@ def _invite_route(invite: m.StarphoneInvite) -> str:
     return "/starphone?tab=invites"
 
 
+def _call_participants(call: m.StarphoneCall) -> list[str]:
+    """Mesh roster: members column, mirrored legacy participants,
+    always including caller+callee. Order preserved, de-duped."""
+    signal = call.signal if isinstance(call.signal, dict) else {}
+    raw = [str(call.caller_id), str(call.callee_id)]
+    raw += [str(x) for x in (call.members or [])]
+    raw += [str(x) for x in signal.get("participants", [])]
+    seen: list[str] = []
+    for pid in raw:
+        if pid and pid not in seen:
+            seen.append(pid)
+    return seen
+
+
+def _sync_call_members(call: m.StarphoneCall) -> list[str]:
+    participants = _call_participants(call)
+    call.members = participants
+    signal = dict(call.signal or {})
+    signal["participants"] = participants
+    call.signal = signal
+    return participants
+
+
+def _call_remaining_seconds(call: m.StarphoneCall) -> int | None:
+    if not call.expires_at:
+        return None
+    return max(0, int((_aware(call.expires_at) - _now()).total_seconds()))
+
+
+def _expire_call_if_needed(db: Session, call: m.StarphoneCall) -> bool:
+    """10-minute block enforcement: past expires_at an accepted/
+    connected call ends with reason time_cap. Returns True if it
+    just expired. Caller commits via this helper."""
+    if (call.status in ("accepted", "connected") and call.expires_at
+            and _aware(call.expires_at) <= _now()):
+        call.status = "ended"
+        call.end_reason = "time_cap"
+        call.ended_at = _aware(call.expires_at)
+        db.commit()
+        return True
+    return False
+
+
+def _transition_call(call: m.StarphoneCall, target: str) -> None:
+    """Validated status transition; terminal states are immutable
+    except an idempotent repeat of the same terminal status."""
+    if call.status == target:
+        return  # idempotent repeat (incl. terminal)
+    if target not in CALL_TRANSITIONS.get(call.status, set()):
+        raise HTTPException(
+            status_code=409,
+            detail=f"Call cannot go from {call.status} to {target}. "
+                   "Nothing was charged.")
+    call.status = target
+
+
+def _signal_out(row: StarphoneSignal) -> dict:
+    return {
+        "seq": row.seq, "from": str(row.sender_id),
+        "to": str(row.recipient_id) if row.recipient_id else "",
+        "recipient_id": str(row.recipient_id) if row.recipient_id else None,
+        "type": row.kind, "kind": row.kind,
+        "data": row.payload, "payload": row.payload,
+        "at": _iso(row.created_at),
+        "created_at": _iso(row.created_at),
+    }
+
+
+def _visible_signals(db: Session, call: m.StarphoneCall,
+                     viewer: m.User, since: int = 0,
+                     limit: int = 200) -> list[StarphoneSignal]:
+    """Append-only signals after ``since``, addressed to the viewer,
+    broadcast, or sent by the viewer (mesh peers never see signals
+    addressed to someone else)."""
+    return (db.query(StarphoneSignal).filter(
+        StarphoneSignal.call_id == call.id,
+        StarphoneSignal.seq > since,
+        (StarphoneSignal.recipient_id.is_(None))
+        | (StarphoneSignal.recipient_id == viewer.id)
+        | (StarphoneSignal.sender_id == viewer.id))
+        .order_by(StarphoneSignal.seq.asc()).limit(limit).all())
+
+
 def _call_out(db: Session, viewer: m.User, call: m.StarphoneCall,
               with_signal: bool = False) -> dict:
     other_id = call.callee_id if call.caller_id == viewer.id else call.caller_id
     other = db.get(m.User, other_id)
+    participants = _call_participants(call)
     out = {
         "id": str(call.id), "status": call.status,
         "group_call": call.group_call, "party_code": call.party_code,
         "direction": "outgoing" if call.caller_id == viewer.id else "incoming",
         "other": _public(db, viewer, other) if other else None,
+        "participants": participants,
+        "roster": participants,
+        "joined": [str(x) for x in
+                   (call.signal or {}).get("joined", [])
+                   ] if isinstance(call.signal, dict) else [],
+        "members": participants,
+        "member_count": len(participants),
+        "group_max": GROUP_CALL_MAX,
         "credits_charged": call.credits_charged,
-        "cost_note": ("Caller pays 1 credit (group host 2) only when "
-                      "the friend accepts, for up to 10 minutes; "
-                      "declined/missed calls are never charged; "
-                      "owner James 0. No silent per-minute meter."),
-        "started_at": call.started_at.isoformat() if call.started_at else None,
-        "answered_at": call.answered_at.isoformat()
-        if call.answered_at else None,
-        "ended_at": call.ended_at.isoformat() if call.ended_at else None,
-        "transport": ("WebRTC peer-to-peer audio with API-polled "
-                      "signaling; if browsers/NAT cannot connect, "
-                      "voice notes are the honest fallback."),
+        "credits_reversed": call.credits_reversed or 0,
+        "end_reason": call.end_reason or "",
+        "cost_note": ("Accept is free. Caller pays 1 credit (group "
+                      "host 2) only when the call actually connects, "
+                      "for up to 10 minutes; declined/missed/failed-"
+                      "before-connect calls are never charged, and a "
+                      "failure within 30 seconds of connecting "
+                      "reverses the charge once; owner James 0. "
+                      "No silent per-minute meter."),
+        "started_at": _iso(call.started_at),
+        "answered_at": _iso(call.answered_at),
+        "connected_at": _iso(call.connected_at),
+        "expires_at": _iso(call.expires_at),
+        "remaining_seconds": _call_remaining_seconds(call),
+        "ended_at": _iso(call.ended_at),
+        "transport": ("WebRTC peer-to-peer audio with append-only "
+                      "API-polled signaling (seq + since polling); "
+                      "if browsers/NAT cannot connect, voice notes "
+                      "are the honest fallback."),
     }
     if with_signal:
-        signal = call.signal if isinstance(call.signal, dict) else {}
-        out["signals"] = [s for s in signal.get("messages", [])
-                          if str(s.get("from")) != str(viewer.id)]
-        out["participants"] = signal.get("participants", [])
+        rows = _visible_signals(db, call, viewer, since=0, limit=500)
+        # Compat shape: other peers' signals, now with seq/kind.
+        out["signals"] = [_signal_out(r) for r in rows
+                          if str(r.sender_id) != str(viewer.id)][-80:]
+        out["last_seq"] = rows[-1].seq if rows else 0
+        out["next_since"] = out["last_seq"]
     return out
 
 
@@ -297,7 +585,8 @@ def _party_out(db: Session, viewer: m.User, party: m.PartySession) -> dict:
             "mana": member.mana, "status": member.status,
         })
     return {
-        "code": party.code, "planet_id": party.planet_id,
+        "code": party.code, "version": int(party.version or 1),
+        "planet_id": party.planet_id,
         "activity_kind": party.activity_kind,
         "activity_ref": party.activity_ref, "title": party.title,
         "status": party.status, "state": party.state or {},
@@ -320,6 +609,10 @@ def _map_payload(db: Session, user: m.User) -> dict:
     favorites = sorted({s.planet_id for s in states if s.favorite})
     history = sorted({s.planet_id for s in states},
                      key=lambda pid: pid)
+    # v39 entry gate: ONLY the landed/explored ledger unlocks
+    # teleport. Favorite/history/preview rows are a separate
+    # previewed list and never unlock anything.
+    previewed = sorted(set(history) - set(ever))
     unlocked_ids = sorted(ever)
     unlocked = []
     for pid in unlocked_ids[:500]:
@@ -331,6 +624,7 @@ def _map_payload(db: Session, user: m.User) -> dict:
             "genre": (summary or {}).get("genre") or "",
             "route": f"/planets/{pid}",
             "favorite": pid in favorites,
+            "landed": True, "previewed": False, "unlocked": True,
             "teleport_cost": 0 if owner else 1,
         })
     pins = [{
@@ -343,12 +637,17 @@ def _map_payload(db: Session, user: m.User) -> dict:
         "teleport_cost": 0 if owner else 1, "kind": "ship",
     }]
     for slug, name in FLAGSHIP_PINS:
+        landed = bool(owner or slug in ever)
         pins.append({
             "id": slug, "name": name, "route": f"/{slug}",
-            "unlocked": bool(owner or slug in ever or slug in favorites),
+            # Favorite/preview never unlocks (v39): landed only.
+            "unlocked": landed, "landed": landed,
+            "previewed": slug in previewed,
+            "favorite": slug in favorites,
             "teleport_cost": 0 if owner else 1, "kind": "flagship",
-            "lock_note": "" if owner or slug in ever else
-            "Reach/visit it first, then it unlocks for map teleport.",
+            "lock_note": "" if landed else
+            "Reach/land on it first, then it unlocks for map "
+            "teleport. Favoriting or previewing does not unlock.",
         })
     # Friends' planet-level location: only accepted friends who
     # opted in, only fresh visible presence, planet only.
@@ -383,6 +682,14 @@ def _map_payload(db: Session, user: m.User) -> dict:
         "owner_all_unlocked": owner,
         "unlocked_count": (1000153 if owner else len(unlocked_ids)),
         "unlocked": unlocked,
+        "landed": unlocked_ids[:500],
+        "landed_count": (1000153 if owner else len(unlocked_ids)),
+        "previewed": previewed[:500],
+        "previewed_count": len(previewed),
+        "preview_note": ("Previewed/favorited planets are NOT "
+                         "unlocked: teleport needs a landing in "
+                         "your explored ledger; new planets are "
+                         "flown to first."),
         "unlocked_truncated": len(unlocked_ids) > len(unlocked),
         "favorites": favorites, "history": history[:100],
         "pins": pins, "friends_on_planets": friends_here,
@@ -432,6 +739,7 @@ def status(db: Session = Depends(get_db),
         (m.StarphoneCall.caller_id == user.id)
         | (m.StarphoneCall.callee_id == user.id)).order_by(
         m.StarphoneCall.started_at.desc()).limit(30).all())
+    ensure_friend_code_row(db, user)
     parties = []
     memberships = (db.query(m.PartyMember).filter(
         m.PartyMember.user_id == user.id,
@@ -489,6 +797,7 @@ def status(db: Session = Depends(get_db),
 def hud(db: Session = Depends(get_db),
         user: m.User = Depends(get_current_user)):
     """Lightweight avatar-phone HUD badges (no map payload)."""
+    ensure_friend_code_row(db, user)
     incoming = (db.query(m.FriendLink).filter(
         m.FriendLink.addressee_id == user.id,
         m.FriendLink.status == "pending").count())
@@ -518,17 +827,27 @@ def update_settings(payload: dict, db: Session = Depends(get_db),
 def search_friends(q: str = Query(default="", max_length=80),
                    db: Session = Depends(get_db),
                    user: m.User = Depends(get_current_user)):
+    _rate_limit_friend_lookup(user)
+    ensure_friend_code_row(db, user)
     query = q.strip()
     if len(query) < 2:
         return {"results": [], "note": "Search by name, username or "
                 "STAR- friend code. Email/phone search is never offered."}
-    if query.upper().startswith("STAR-"):
-        try:
-            target = _target_or_404(db, user, query)
-            return {"results": [_public(db, user, target)]
-                    if target.id != user.id else []}
-        except HTTPException:
+    if query.upper().startswith("STAR"):
+        # Exact or prefix friend-code lookup via the indexed
+        # starphone_friend_codes table (prefix-range query, v39).
+        hex_part = query.upper().removeprefix("STAR").lstrip("-")
+        hex_part = hex_part.replace("-", "")
+        if not (4 <= len(hex_part) <= 12) or any(
+                c not in "0123456789ABCDEF" for c in hex_part):
             return {"results": []}
+        groups = [hex_part[i:i + 4] for i in range(0, len(hex_part), 4)]
+        prefix = "STAR-" + "-".join(groups)
+        found = _users_by_friend_code_prefix(db, prefix)
+        return {"results": [_public(db, user, t) for t in found
+                            if t.id != user.id
+                            and not is_blocked_either(db, user.id, t.id)],
+                "lookup": "friend_code_prefix_range"}
     like = f"%{query}%"
     rows = (db.query(m.User).filter(
         m.User.is_active.is_(True), m.User.id != user.id,
@@ -541,6 +860,9 @@ def search_friends(q: str = Query(default="", max_length=80),
 @router.post("/friends/request")
 def friend_request(payload: dict, db: Session = Depends(get_db),
                    user: m.User = Depends(get_current_user)):
+    if str(payload.get("code") or payload.get("target") or "") \
+            .strip().upper().startswith("STAR"):
+        _rate_limit_friend_lookup(user)
     target = _target_or_404(db, user, str(
         payload.get("target") or payload.get("user_id")
         or payload.get("username") or payload.get("code") or ""))
@@ -616,10 +938,9 @@ def create_invite(payload: dict, db: Session = Depends(get_db),
     if kind not in INVITE_KINDS:
         raise HTTPException(status_code=422, detail="Unknown invite kind")
     planet_id = str(payload.get("planet_id") or "")[:160]
-    if planet_id and not resolve_summary(db, planet_id) \
-            and planet_id not in KNOWN_WORLD_IDS \
-            and not planet_id.startswith("james-"):
-        raise HTTPException(status_code=404, detail="Planet not found")
+    if planet_id:
+        planet_id = canonical_planet_id(db, planet_id,
+                                        allow_worlds=True)
     boosted = bool(payload.get("boosted"))
     if boosted:
         credits.precheck(db, user, "invite_boost")
@@ -771,21 +1092,48 @@ def start_call(payload: dict, db: Session = Depends(get_db),
         raise HTTPException(status_code=409, detail=(
             "Your friend has do-not-disturb on. Send a Starphone "
             "message or invite instead — nothing was charged."))
-    group = bool(payload.get("group_call"))
+    # v39 group mesh: optional extra invited members, friend-only,
+    # hard cap of 4 total participants (host + callee + extras).
+    extra_raw = payload.get("members") or payload.get("invitees") or []
+    if not isinstance(extra_raw, list):
+        raise HTTPException(status_code=422,
+                            detail="members must be a list")
+    member_ids = [str(user.id), str(target.id)]
+    for raw_member in extra_raw:
+        person = _target_or_404(db, user, str(raw_member))
+        if person.id == user.id or str(person.id) in member_ids:
+            continue
+        if not _are_friends(db, user.id, person.id):
+            raise HTTPException(status_code=403, detail=(
+                "Group call members are friend-only. Add them as "
+                "a friend first; nothing was charged."))
+        if settings_for(db, person)["do_not_disturb"]:
+            raise HTTPException(status_code=409, detail=(
+                "A group member has do-not-disturb on; nothing "
+                "was charged."))
+        member_ids.append(str(person.id))
+    if len(member_ids) > GROUP_CALL_MAX:
+        raise HTTPException(status_code=409, detail=(
+            f"Group calls are capped at {GROUP_CALL_MAX} people "
+            "for a reliable mesh; nothing was charged."))
+    group = bool(payload.get("group_call")) or len(member_ids) > 2
     action = "starphone_group_call" if group else "starphone_call"
-    credits.precheck(db, user, action)  # caller must be able to pay on accept
+    # Caller must be able to pay when the call CONNECTS (accept
+    # itself is free in v39); precheck only, no charge yet.
+    credits.precheck(db, user, action)
     call = m.StarphoneCall(
         caller_id=user.id, callee_id=target.id, status="ringing",
-        group_call=group,
+        group_call=group, members=member_ids,
         party_code=str(payload.get("party_code") or "")[:40],
-        signal={"messages": [], "participants": [str(user.id),
-                                                 str(target.id)]})
+        signal={"messages": [], "participants": member_ids,
+                "joined": [str(user.id)]})
     db.add(call)
     db.commit()
     return {"call": _call_out(db, user, call, with_signal=True),
             "credits_charged": 0,
-            "note": "Ringing is free. Caller is charged only if the "
-                    "friend accepts (1 credit, group 2, up to 10 "
+            "note": "Ringing and accepting are free. The caller/"
+                    "group host is charged only when the call "
+                    "connects (1 credit, group 2, up to 10 "
                     "minutes, shown first; owner James 0)."}
 
 
@@ -796,10 +1144,7 @@ def _call_or_404(db: Session, user: m.User, call_id: str) -> m.StarphoneCall:
         call = None
     if not call:
         raise HTTPException(status_code=404, detail="Call not found")
-    signal = call.signal if isinstance(call.signal, dict) else {}
-    participants = {str(call.caller_id), str(call.callee_id),
-                    *[str(p) for p in signal.get("participants", [])]}
-    if str(user.id) not in participants:
+    if str(user.id) not in _call_participants(call):
         raise HTTPException(status_code=404, detail="Call not found")
     other = call.callee_id if call.caller_id == user.id else call.caller_id
     if is_blocked_either(db, user.id, other):
@@ -807,13 +1152,47 @@ def _call_or_404(db: Session, user: m.User, call_id: str) -> m.StarphoneCall:
     return call
 
 
+def _fail_call(db: Session, call: m.StarphoneCall,
+               reason: str) -> dict:
+    """Fail a call: no charge before connect; a failure reported
+    within the grace window after connecting (with a reason)
+    reverses the connect charge exactly once."""
+    if call.status == "failed":
+        return {"credits_reversed": call.credits_reversed or 0,
+                "reversed_now": False}
+    was_connected = call.status == "connected"
+    _transition_call(call, "failed")
+    call.end_reason = (reason or "failed")[:60]
+    call.ended_at = _now()
+    reversal = {"credits_reversed": call.credits_reversed or 0,
+                "reversed_now": False}
+    db.commit()
+    if (was_connected and call.credits_charged
+            and not call.credits_reversed and reason
+            and call.connected_at
+            and (_now() - _aware(call.connected_at)).total_seconds()
+            <= CALL_GRACE_SECONDS):
+        caller = db.get(m.User, call.caller_id)
+        if caller is not None:
+            reversal = credits.reverse_spend_idempotent(
+                db, caller, call.credits_charged,
+                f"starphone-call:{call.id}",
+                "Starphone connection failed within grace window")
+            call.credits_reversed = int(
+                reversal.get("credits_reversed") or 0)
+            db.commit()
+    return reversal
+
+
 @router.get("/calls/{call_id}")
 def get_call(call_id: str, db: Session = Depends(get_db),
              user: m.User = Depends(get_current_user)):
     call = _call_or_404(db, user, call_id)
+    _expire_call_if_needed(db, call)
     if call.status == "ringing" and call.started_at \
             and _aware(call.started_at) < _now() - dt.timedelta(minutes=2):
-        call.status = "missed"
+        _transition_call(call, "missed")
+        call.end_reason = "missed"
         call.ended_at = _now()
         db.commit()
     return {"call": _call_out(db, user, call, with_signal=True)}
@@ -824,105 +1203,420 @@ def call_respond(call_id: str, payload: dict,
                  db: Session = Depends(get_db),
                  user: m.User = Depends(get_current_user)):
     call = _call_or_404(db, user, call_id)
+    expired = _expire_call_if_needed(db, call)
     action = str(payload.get("action") or "")
+    if expired and action not in ("end",):
+        raise HTTPException(status_code=410, detail=(
+            "Call ended: 10-minute block used up (time_cap). "
+            "Start a new call to talk longer."))
     if action == "accept":
-        if call.callee_id != user.id or call.status != "ringing":
-            raise HTTPException(status_code=409,
-                                detail="Call is not ringing for you")
-        caller = db.get(m.User, call.caller_id)
-        charge_action = ("starphone_group_call" if call.group_call
-                         else "starphone_call")
-        try:
-            receipt = _charge(db, caller, charge_action,
-                              f"starphone-call:{call.id}",
-                              "Starphone accepted voice call")
-        except HTTPException:
-            call.status = "failed"
-            call.ended_at = _now()
-            db.commit()
-            raise
-        call.status = "accepted"
+        if call.status == "accepted" and call.callee_id == user.id:
+            return {"call": _call_out(db, user, call, with_signal=True),
+                    "credits_charged": 0, "idempotent": True}
+        if call.callee_id != user.id:
+            raise HTTPException(status_code=403,
+                                detail="Only the callee can accept")
+        _transition_call(call, "accepted")  # 409 unless ringing
         call.answered_at = _now()
-        call.credits_charged = int(receipt.get("credits_charged") or 0)
         db.commit()
+        # v39 finalize-on-connect: accept charges NOBODY. The
+        # caller/group host pays on POST /connected, so a call
+        # that never connects is never charged.
         return {"call": _call_out(db, user, call, with_signal=True),
-                "receipt": receipt,
-                "note": "Caller charged on accept only; callee pays "
-                        "nothing; owner James 0."}
-    if action in ("decline", "end", "missed"):
-        if action == "decline" and call.callee_id != user.id:
+                "credits_charged": 0,
+                "note": "Accepted free. Caller/group host is "
+                        "charged only when the call connects "
+                        "(POST connected); callee pays nothing; "
+                        "owner James 0."}
+    if action == "decline":
+        if call.callee_id != user.id:
             raise HTTPException(status_code=403,
                                 detail="Only the callee can decline")
-        call.status = "declined" if action == "decline" else (
-            "missed" if action == "missed" else "ended")
-        call.ended_at = _now()
-        db.commit()
+        if call.status != "declined":
+            _transition_call(call, "declined")
+            call.end_reason = "declined"
+            call.ended_at = _now()
+            db.commit()
         return {"call": _call_out(db, user, call),
                 "credits_charged": call.credits_charged}
+    if action == "missed":
+        if call.status != "missed":
+            _transition_call(call, "missed")
+            call.end_reason = "missed"
+            call.ended_at = _now()
+            db.commit()
+        return {"call": _call_out(db, user, call),
+                "credits_charged": call.credits_charged}
+    if action == "end":
+        if call.status not in CALL_TERMINAL:
+            _transition_call(call, "ended")
+            if not call.end_reason:
+                call.end_reason = "ended"
+            call.ended_at = _now()
+            db.commit()
+        return {"call": _call_out(db, user, call),
+                "credits_charged": call.credits_charged}
+    if action == "failed":
+        reversal = _fail_call(db, call,
+                              str(payload.get("reason") or "")[:60])
+        return {"call": _call_out(db, user, call),
+                "credits_charged": call.credits_charged,
+                **reversal}
     raise HTTPException(status_code=422, detail="Unknown call action")
+
+
+@router.post("/calls/{call_id}/connected")
+def call_connected(call_id: str, payload: dict | None = None,
+                   db: Session = Depends(get_db),
+                   user: m.User = Depends(get_current_user)):
+    """Finalize-on-connect (v39): the first participant to report
+    a live connection charges the caller/group host once
+    (1 credit, group 2; owner 0), starts the 10-minute block and
+    returns expires_at/remaining. Replays are idempotent."""
+    call = _call_or_404(db, user, call_id)
+    if _expire_call_if_needed(db, call):
+        raise HTTPException(status_code=410, detail=(
+            "Call ended: 10-minute block used up (time_cap)."))
+    if call.status == "connected":
+        return {"call": _call_out(db, user, call, with_signal=True),
+                "credits_charged": call.credits_charged,
+                "charged_now": False, "idempotent": True,
+                "expires_at": _iso(call.expires_at),
+                "remaining_seconds": _call_remaining_seconds(call)}
+    if call.status != "accepted":
+        raise HTTPException(status_code=409, detail=(
+            f"Call is {call.status}, not accepted — it cannot "
+            "connect or be charged yet."))
+    caller = db.get(m.User, call.caller_id)
+    charge_action = ("starphone_group_call" if call.group_call
+                     else "starphone_call")
+    try:
+        receipt = _charge(db, caller, charge_action,
+                          f"starphone-call:{call.id}",
+                          "Starphone connected voice call")
+    except HTTPException:
+        _transition_call(call, "failed")
+        call.end_reason = "payment_failed"
+        call.ended_at = _now()
+        db.commit()
+        raise
+    _transition_call(call, "connected")
+    call.connected_at = _now()
+    call.expires_at = call.connected_at + dt.timedelta(
+        minutes=CALL_BLOCK_MINUTES)
+    call.credits_charged = int(receipt.get("credits_charged") or 0)
+    db.commit()
+    return {"call": _call_out(db, user, call, with_signal=True),
+            "receipt": receipt,
+            "credits_charged": call.credits_charged,
+            "charged_now": bool(receipt.get("charged_now")),
+            "expires_at": _iso(call.expires_at),
+            "remaining_seconds": _call_remaining_seconds(call),
+            "note": "Charged on connect only, once, for up to 10 "
+                    "minutes; failure within 30 seconds with a "
+                    "reason reverses it once; owner James 0."}
+
+
+@router.post("/calls/{call_id}/failed")
+def call_failed(call_id: str, payload: dict,
+                db: Session = Depends(get_db),
+                user: m.User = Depends(get_current_user)):
+    call = _call_or_404(db, user, call_id)
+    _expire_call_if_needed(db, call)
+    reversal = _fail_call(db, call,
+                          str(payload.get("reason") or "")[:60])
+    return {"call": _call_out(db, user, call),
+            "credits_charged": call.credits_charged, **reversal,
+            "note": "Failed before connecting is never charged; "
+                    "failure within 30 seconds of connecting "
+                    "reverses the charge once."}
+
+
+@router.post("/calls/{call_id}/end")
+def call_end(call_id: str, payload: dict | None = None,
+             db: Session = Depends(get_db),
+             user: m.User = Depends(get_current_user)):
+    call = _call_or_404(db, user, call_id)
+    _expire_call_if_needed(db, call)
+    if call.status not in CALL_TERMINAL:
+        _transition_call(call, "ended")
+        if not call.end_reason:
+            call.end_reason = "ended"
+        call.ended_at = _now()
+        db.commit()
+    return {"call": _call_out(db, user, call),
+            "credits_charged": call.credits_charged}
+
+
+def _join_response(db: Session, user: m.User, call: m.StarphoneCall,
+                   already_member: bool, already_joined: bool) -> dict:
+    out = _call_out(db, user, call, with_signal=True)
+    return {"call": out, "already_member": already_member,
+            "already_joined": already_joined,
+            "participants": out["participants"],
+            "roster": out["roster"], "joined": out["joined"],
+            "status": call.status,
+            "expires_at": out["expires_at"],
+            "remaining_seconds": out["remaining_seconds"]}
 
 
 @router.post("/calls/{call_id}/join")
 def call_join(call_id: str, db: Session = Depends(get_db),
               user: m.User = Depends(get_current_user)):
-    """Group/party call roster join (party members only).
+    """Join a group mesh call (v39, cap 4 total).
 
-    Signaling supports addressed offer/answer/ICE messages for a
-    mesh; the shipped UI proves 1:1 audio first and labels group
-    audio fallback honestly until two/three-browser proof exists.
+    Mesh flow: the host does NOT offer to the first callee.
+    Invited members (already on the roster), party members of
+    the call's party, and friends of the host POST here; the
+    server appends a broadcast "join" signal and existing
+    members offer to the newcomer (recipient-addressed). A full
+    mesh answers 409. Returns participants/roster/joined plus
+    the call (with expires_at once connected). Re-joining while
+    already joined is idempotent and emits no duplicate signal.
     """
     try:
         call = db.get(m.StarphoneCall, uuid.UUID(call_id))
     except (ValueError, TypeError):
         call = None
-    if not call or not call.group_call or not call.party_code:
+    if not call or not call.group_call:
         raise HTTPException(status_code=404, detail="Group call not found")
-    party = (db.query(m.PartySession)
-             .filter(m.PartySession.code == call.party_code).first())
-    member = None
-    if party:
-        member = (db.query(m.PartyMember).filter(
-            m.PartyMember.party_id == party.id,
-            m.PartyMember.user_id == user.id,
-            m.PartyMember.status != "left").first())
-    if not member or is_blocked_either(db, user.id, call.caller_id):
-        raise HTTPException(status_code=403,
-                            detail="Party members only")
-    if settings_for(db, user)["do_not_disturb"]:
+    if is_blocked_either(db, user.id, call.caller_id):
+        raise HTTPException(status_code=404, detail="Group call not found")
+    _expire_call_if_needed(db, call)
+    if call.status in CALL_TERMINAL:
         raise HTTPException(status_code=409,
-                            detail="Do-not-disturb is on for you")
+                            detail=f"Call already {call.status}")
+    participants = _call_participants(call)
     signal = dict(call.signal or {})
-    participants = list(signal.get("participants", []))
-    if str(user.id) not in participants:
+    joined = [str(x) for x in signal.get("joined", [str(call.caller_id)])]
+    already_member = str(user.id) in participants
+    if already_member and str(user.id) in joined:
+        return _join_response(db, user, call, True, True)
+    if not already_member:
+        allowed = _are_friends(db, call.caller_id, user.id)
+        if not allowed and call.party_code:
+            party = (db.query(m.PartySession)
+                     .filter(m.PartySession.code == call.party_code)
+                     .first())
+            if party:
+                allowed = bool(db.query(m.PartyMember).filter(
+                    m.PartyMember.party_id == party.id,
+                    m.PartyMember.user_id == user.id,
+                    m.PartyMember.status != "left").first())
+        if not allowed:
+            raise HTTPException(status_code=403, detail=(
+                "Group calls are for invited friends and party "
+                "members only."))
+        if settings_for(db, user)["do_not_disturb"]:
+            raise HTTPException(status_code=409,
+                                detail="Do-not-disturb is on for you")
+        if len(participants) >= GROUP_CALL_MAX:
+            raise HTTPException(status_code=409, detail=(
+                f"Group call is full ({GROUP_CALL_MAX} people max "
+                "for a reliable mesh); nothing was charged."))
         participants.append(str(user.id))
+        call.members = participants
+    joined.append(str(user.id))
     signal["participants"] = participants
+    signal["joined"] = joined
     call.signal = signal
     db.commit()
-    return {"call": _call_out(db, user, call, with_signal=True)}
+    # Broadcast join signal: existing members offer to newcomer.
+    _append_signal(db, call, user.id, "join",
+                   {"user_id": str(user.id), "roster": participants,
+                    "joined": joined})
+    db.refresh(call)
+    return _join_response(db, user, call, already_member, False)
+
+
+@router.post("/calls/{call_id}/leave")
+def call_leave(call_id: str, payload: dict | None = None,
+               db: Session = Depends(get_db),
+               user: m.User = Depends(get_current_user)):
+    """Leave a call: appends a broadcast "leave" signal and drops
+    the member from the joined mesh (roster history is retained
+    for the GET detail backstop). The host leaving, or leaving a
+    1:1 call, ends the call; other members keep talking."""
+    call = _call_or_404(db, user, call_id)
+    _expire_call_if_needed(db, call)
+    signal = dict(call.signal or {})
+    joined = [str(x) for x in signal.get("joined", [str(call.caller_id)])]
+    was_joined = str(user.id) in joined
+    joined = [x for x in joined if x != str(user.id)]
+    signal["joined"] = joined
+    call.signal = signal
+    ends_call = (not call.group_call or call.caller_id == user.id
+                 or len(joined) < 1)
+    if ends_call and call.status not in CALL_TERMINAL:
+        _transition_call(call, "ended")
+        if not call.end_reason:
+            call.end_reason = "host_left" if call.group_call else "ended"
+        call.ended_at = _now()
+    db.commit()
+    if was_joined and call.status not in CALL_TERMINAL:
+        _append_signal(db, call, user.id, "leave",
+                       {"user_id": str(user.id), "joined": joined})
+        db.refresh(call)
+    out = _call_out(db, user, call, with_signal=True)
+    return {"call": out, "participants": out["participants"],
+            "roster": out["roster"], "joined": out["joined"],
+            "status": call.status, "expires_at": out["expires_at"],
+            "remaining_seconds": out["remaining_seconds"],
+            "credits_charged": call.credits_charged}
+
+
+def _append_signal(db: Session, call: m.StarphoneCall, sender_id,
+                   kind: str, data, recipient_id=None,
+                   recipient_raw: str = "") -> dict:
+    """Append one sequenced signal row: seq assigned under the
+    call row lock on Postgres (SELECT ... FOR UPDATE); on sqlite
+    the unique (call_id, seq) constraint plus retry gives the
+    same zero-loss ordering. Earlier offers/answers/candidates
+    are never overwritten."""
+    last_error: Exception | None = None
+    for _attempt in range(5):
+        try:
+            if db.bind is not None and db.bind.dialect.name != "sqlite":
+                (db.query(m.StarphoneCall)
+                 .filter(m.StarphoneCall.id == call.id)
+                 .with_for_update().first())
+            current_max = (db.query(func.max(StarphoneSignal.seq))
+                           .filter(StarphoneSignal.call_id == call.id)
+                           .scalar()) or 0
+            row = StarphoneSignal(
+                call_id=call.id, seq=int(current_max) + 1,
+                sender_id=sender_id, recipient_id=recipient_id,
+                kind=kind, payload=data if data is not None else {})
+            db.add(row)
+            # Legacy mirror for older clients (capped; the table
+            # above is append-only truth and never truncated).
+            signal = dict(call.signal or {})
+            messages = list(signal.get("messages", []))[-79:]
+            messages.append({
+                "seq": row.seq, "from": str(sender_id),
+                "to": recipient_raw, "type": kind, "data": data,
+                "at": _now().isoformat()})
+            signal["messages"] = messages
+            signal["participants"] = _call_participants(call)
+            signal.setdefault("joined", [str(call.caller_id)])
+            signal["last_seq"] = row.seq
+            call.signal = signal
+            db.commit()
+            return {"ok": True, "seq": row.seq,
+                    "next_since": row.seq,
+                    "signals": len(messages)}
+        except IntegrityError as exc:  # seq race: retry fresh max
+            db.rollback()
+            last_error = exc
+            refreshed = db.get(m.StarphoneCall, call.id)
+            if refreshed is not None:
+                call = refreshed
+    raise HTTPException(status_code=409, detail=(
+        f"Signal could not be sequenced, please retry ({last_error})"))
 
 
 @router.post("/calls/{call_id}/signal")
 def call_signal(call_id: str, payload: dict,
                 db: Session = Depends(get_db),
                 user: m.User = Depends(get_current_user)):
+    """Append one signaling message (v39 append-only).
+
+    Kinds: offer/answer/ice/ice-restart/ice-restart-request/
+    join/leave/bye/connected/failed. Mesh flow: the host does
+    not offer to the first callee — invitees POST /join (server
+    appends a join signal) and existing members offer to the
+    newcomer, addressed with to/recipient_id.
+    """
     call = _call_or_404(db, user, call_id)
-    kind = str(payload.get("type") or "")
-    if kind not in ("offer", "answer", "ice", "bye"):
-        raise HTTPException(status_code=422, detail="Unknown signal type")
-    data = payload.get("data")
-    if len(json.dumps(data or {})) > 20000:
+    if _expire_call_if_needed(db, call):
+        raise HTTPException(status_code=410, detail=(
+            "Call ended: 10-minute block used up (time_cap). "
+            "Start a new call to talk longer."))
+    kind = str(payload.get("type") or payload.get("kind") or "")
+    if kind not in SIGNAL_KINDS:
+        raise HTTPException(
+            status_code=422,
+            detail="Unknown signal type; allowed: "
+                   + ", ".join(sorted(SIGNAL_KINDS)))
+    if call.status in CALL_TERMINAL:
+        raise HTTPException(status_code=409, detail=(
+            f"Call already {call.status}; signaling is closed."))
+    data = payload.get("data", payload.get("payload"))
+    try:
+        encoded = json.dumps(data)
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=422,
+                            detail="Signal payload must be JSON")
+    if len(encoded.encode()) > SIGNAL_MAX_BYTES:
         raise HTTPException(status_code=413, detail="Signal too large")
-    signal = dict(call.signal or {})
-    messages = list(signal.get("messages", []))[-79:]
-    messages.append({
-        "from": str(user.id), "to": str(payload.get("to") or ""),
-        "type": kind, "data": data,
-        "at": _now().isoformat(),
-    })
-    signal["messages"] = messages
-    call.signal = signal
-    db.commit()
-    return {"ok": True, "signals": len(messages)}
+    recipient_raw = str(payload.get("to")
+                        or payload.get("recipient_id") or "")
+    recipient_id = None
+    if recipient_raw:
+        if recipient_raw not in _call_participants(call):
+            raise HTTPException(status_code=422, detail=(
+                "Signal recipient is not a call participant"))
+        if recipient_raw == str(user.id):
+            raise HTTPException(status_code=422, detail=(
+                "Signal recipient cannot be yourself"))
+        recipient_id = uuid.UUID(recipient_raw)
+    count = (db.query(func.count(StarphoneSignal.id))
+             .filter(StarphoneSignal.call_id == call.id).scalar()) or 0
+    if count >= SIGNAL_MAX_PER_CALL:
+        raise HTTPException(status_code=429, detail=(
+            "Signal limit for this call reached; end and redial "
+            "if the connection is stuck."))
+    result = _append_signal(db, call, user.id, kind, data,
+                            recipient_id=recipient_id,
+                            recipient_raw=recipient_raw)
+    # A failed/bye SIGNAL also drives status (clients may signal
+    # instead of POSTing /failed or /end): failed runs the same
+    # grace-reversal path; bye ends 1:1/host calls and drops a
+    # group member from the joined mesh otherwise.
+    if kind == "failed":
+        reason = ""
+        if isinstance(data, dict):
+            reason = str(data.get("reason") or "")[:60]
+        db.refresh(call)
+        reversal = _fail_call(db, call, reason)
+        result.update({"status": call.status, **reversal})
+    elif kind == "bye":
+        db.refresh(call)
+        if not call.group_call or call.caller_id == user.id:
+            if call.status not in CALL_TERMINAL:
+                _transition_call(call, "ended")
+                if not call.end_reason:
+                    call.end_reason = "ended"
+                call.ended_at = _now()
+                db.commit()
+        else:
+            signal = dict(call.signal or {})
+            joined = [str(x) for x in signal.get(
+                "joined", [str(call.caller_id)])
+                if str(x) != str(user.id)]
+            signal["joined"] = joined
+            call.signal = signal
+            db.commit()
+        result["status"] = call.status
+    return result
+
+
+@router.get("/calls/{call_id}/signals")
+def call_signals(call_id: str, since: int = Query(default=0, ge=0),
+                 limit: int = Query(default=200, ge=1, le=500),
+                 db: Session = Depends(get_db),
+                 user: m.User = Depends(get_current_user)):
+    """Poll append-only signals with seq > since (participants
+    only; addressed signals only reach their recipient)."""
+    call = _call_or_404(db, user, call_id)
+    _expire_call_if_needed(db, call)
+    rows = _visible_signals(db, call, user, since=since, limit=limit)
+    next_since = rows[-1].seq if rows else since
+    return {"signals": [_signal_out(r) for r in rows],
+            "since": since, "next_since": next_since,
+            "status": call.status,
+            "expires_at": _iso(call.expires_at),
+            "remaining_seconds": _call_remaining_seconds(call)}
 
 
 @router.get("/map")
@@ -931,51 +1625,169 @@ def personal_map(db: Session = Depends(get_db),
     return _map_payload(db, user)
 
 
+def _entry_gate(db: Session, user: m.User, destination: str):
+    """ONE gate for teleport / surprise / fast-travel (v39).
+
+    Returns (route, label, landed). Landed means the planet is in
+    the user's explored/landed ledger (planet_access AppEvents) —
+    favorite, preview and history rows NEVER unlock. Owner James
+    is landed everywhere. Home/ship are the member's own places.
+    Raises 422/404 for non-canonical/unknown ids via
+    canonical_planet_id; a valid but unlanded planet returns
+    landed=False so each caller answers honestly (teleport 403,
+    surprise/fast-travel flight-required)."""
+    owner = plans.is_owner(user)
+    if destination in ("home", "my-galaxy"):
+        return "/my-galaxy", "My Home Galaxy", True
+    if destination in ("ship", "ship-ai"):
+        return "/ship-ai", "My Spaceship", True
+    pid = canonical_planet_id(db, destination, allow_worlds=True)
+    ever, _ = planet_access._explored(db, user)
+    landed = bool(owner or pid in ever)
+    if pid in dict(FLAGSHIP_PINS):
+        return f"/{pid}", dict(FLAGSHIP_PINS)[pid], landed
+    if pid in WORLD_PARTY_IDS:
+        return "/my-galaxy", "My Home Galaxy", True
+    summary = resolve_summary(db, pid) or {}
+    return f"/planets/{pid}", summary.get("name") or pid, landed
+
+
+def _teleport_receipt(db: Session, user: m.User, destination: str,
+                      route: str, label: str, key: str,
+                      action: str) -> dict:
+    """Charge once per idempotency key and store the receipt so a
+    replay returns the ORIGINAL receipt (route/label/charge) with
+    no double charge; a different key is a new teleport."""
+    existing = (db.query(StarphoneTeleportReceipt).filter(
+        StarphoneTeleportReceipt.user_id == user.id,
+        StarphoneTeleportReceipt.idempotency_key == key).first())
+    if existing is not None:
+        return {"route": existing.route,
+                "destination": existing.destination,
+                "label": existing.label,
+                "credits_charged": existing.credits_charged,
+                "charged_now": False, "idempotent_replay": True,
+                "idempotency_key": key}
+    receipt = _charge(db, user, action, f"teleport:{key}",
+                      f"Map teleport to {label}")
+    row = StarphoneTeleportReceipt(
+        user_id=user.id, idempotency_key=key,
+        destination=destination, route=route, label=label,
+        credits_charged=int(receipt.get("credits_charged") or 0))
+    db.add(row)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        existing = (db.query(StarphoneTeleportReceipt).filter(
+            StarphoneTeleportReceipt.user_id == user.id,
+            StarphoneTeleportReceipt.idempotency_key == key).first())
+        if existing is not None:
+            return {"route": existing.route,
+                    "destination": existing.destination,
+                    "label": existing.label,
+                    "credits_charged": existing.credits_charged,
+                    "charged_now": False, "idempotent_replay": True,
+                    "idempotency_key": key}
+        raise
+    return {"route": route, "destination": destination,
+            "label": label, **receipt, "idempotent_replay": False,
+            "idempotency_key": key}
+
+
+def _teleport_key(payload: dict) -> str:
+    key = str(payload.get("idempotency_key") or "").strip()
+    if not key:
+        key = f"auto:{secrets.token_hex(12)}"
+    if len(key) > 200:
+        raise HTTPException(status_code=422,
+                            detail="idempotency_key too long")
+    return key
+
+
 @router.post("/map/teleport")
 def teleport(payload: dict, db: Session = Depends(get_db),
              user: m.User = Depends(get_current_user)):
-    destination = str(payload.get("destination") or "").strip().lower()
-    owner = plans.is_owner(user)
-    ever, _ = planet_access._explored(db, user)
-    states = (db.query(m.UserPlanetState)
-              .filter(m.UserPlanetState.user_id == user.id).all())
-    favorites = {s.planet_id for s in states if s.favorite}
-    route = None
-    label = destination
-    if destination in ("home", "my-galaxy"):
-        route, label = "/my-galaxy", "My Home Galaxy"
-    elif destination in ("ship", "ship-ai"):
-        route, label = "/ship-ai", "My Spaceship"
-    elif destination in dict(FLAGSHIP_PINS):
-        if not (owner or destination in ever or destination in favorites):
-            raise HTTPException(status_code=403, detail=(
-                "That flagship is not unlocked on your map yet. "
-                "Reach/visit it first (new planets are flown to by "
-                "spaceship), then teleport back through your map. "
-                "Nothing was charged."))
-        route, label = f"/{destination}", dict(FLAGSHIP_PINS)[destination]
-    else:
-        summary = resolve_summary(db, destination)
-        if not summary:
-            raise HTTPException(status_code=404, detail="Planet not found")
-        if not (owner or destination in ever):
-            raise HTTPException(status_code=403, detail=(
-                "Teleport denied: this planet is not unlocked on "
-                "your map yet. Fly your spaceship there and explore "
-                "first; landing unlocks it, then you can teleport "
-                "back through your map instead of flying. Nothing "
-                "was charged."))
-        route, label = f"/planets/{destination}", summary.get("name") or destination
-    key = str(payload.get("idempotency_key") or
-              f"teleport:{destination}:{dt.date.today().isoformat()}:"
-              f"{secrets.token_hex(4)}")
-    receipt = _charge(db, user, "planet_teleport", key,
-                      f"Map teleport to {label}")
-    return {"route": route, "destination": destination, "label": label,
-            **receipt,
+    destination = payload.get("destination") or payload.get("planet_id")
+    if not isinstance(destination, str) or not destination.strip():
+        raise HTTPException(status_code=422,
+                            detail="destination is required")
+    destination = destination.strip()
+    # Replay first: the same key returns the original receipt even
+    # before re-checking the gate (no double charge, stable route).
+    key = _teleport_key(payload)
+    if payload.get("idempotency_key"):
+        existing = (db.query(StarphoneTeleportReceipt).filter(
+            StarphoneTeleportReceipt.user_id == user.id,
+            StarphoneTeleportReceipt.idempotency_key == key).first())
+        if existing is not None:
+            return {**_teleport_receipt(
+                        db, user, existing.destination, existing.route,
+                        existing.label, key, "planet_teleport"),
+                    "note": "Idempotent replay: original teleport "
+                            "receipt, no second charge."}
+    route, label, landed = _entry_gate(db, user, destination)
+    if not landed:
+        raise HTTPException(status_code=403, detail=(
+            "Teleport denied: this planet is not unlocked on "
+            "your map yet — favorite/preview/history do not "
+            "unlock it. Fly your spaceship there and land first; "
+            "landing unlocks it, then you can teleport back "
+            "through your map instead of flying. "
+            "flight_required: start a spaceship flight to this "
+            "new planet. Nothing was charged."))
+    result = _teleport_receipt(db, user, destination, route, label,
+                               key, "planet_teleport")
+    return {**result,
             "note": "Teleport 1 credit shown first, success-only, "
-                    "idempotent; revisits never recount planet "
-                    "allowance; owner James 0/all unlocked."}
+                    "idempotent per key (same key replays the "
+                    "original receipt, a new key charges again); "
+                    "revisits never recount planet allowance; "
+                    "owner James 0/all unlocked."}
+
+
+@router.post("/map/surprise")
+@router.post("/map/fast-travel")
+@router.post("/map/fasttravel")
+def surprise_fast_travel(payload: dict | None = None,
+                         db: Session = Depends(get_db),
+                         user: m.User = Depends(get_current_user)):
+    """Surprise jump / fast-travel through the SAME entry gate.
+
+    A landed destination teleports (1 credit, idempotent key);
+    a NEW planet is never teleported to — the answer is an honest
+    flight-required response with a free preview route, so voice
+    'surprise me' / fast-travel cannot bypass spaceship flight
+    or the planet allowance."""
+    payload = payload or {}
+    destination = payload.get("destination") or payload.get("planet_id")
+    if destination is None:
+        cls = secrets.choice(list(PLANET_CLASS_RANGES))
+        n = secrets.randbelow(PLANET_CLASS_RANGES[cls]) + 1
+        destination = f"{cls}-{n}"
+    if not isinstance(destination, str) or not destination.strip():
+        raise HTTPException(status_code=422,
+                            detail="destination must be a planet id")
+    destination = destination.strip()
+    route, label, landed = _entry_gate(db, user, destination)
+    if not landed:
+        return {
+            "flight_required": True, "teleport_denied": True,
+            "destination": destination, "label": label,
+            "route": f"/starphone?tab=flight&planet={destination}",
+            "preview_route": route, "credits_charged": 0,
+            "note": "Surprise/fast-travel found a NEW planet: "
+                    "teleport is only for landed planets, so fly "
+                    "your spaceship there first (flight shown "
+                    "first, landing unlocks map teleport). "
+                    "Preview is free; nothing was charged.",
+        }
+    key = _teleport_key(payload)
+    result = _teleport_receipt(db, user, destination, route, label,
+                               key, "surprise_jump")
+    return {**result, "flight_required": False,
+            "note": "Surprise/fast-travel to a landed planet: "
+                    "1 credit, idempotent per key; owner James 0."}
 
 
 def _flight_events(planet_id: str) -> list[dict]:
@@ -1006,7 +1818,11 @@ def _flight_events(planet_id: str) -> list[dict]:
 @router.post("/flight/start")
 def flight_start(payload: dict, db: Session = Depends(get_db),
                  user: m.User = Depends(get_current_user)):
-    planet_id = str(payload.get("planet_id") or "").strip().lower()
+    raw_planet = payload.get("planet_id")
+    if not isinstance(raw_planet, str) or not raw_planet.strip():
+        raise HTTPException(status_code=422,
+                            detail="planet_id is required")
+    planet_id = canonical_planet_id(db, raw_planet.strip())
     summary = resolve_summary(db, planet_id)
     if not summary:
         raise HTTPException(status_code=404, detail="Planet not found")
@@ -1147,6 +1963,24 @@ def flight_abandon(flight_id: str, db: Session = Depends(get_db),
                     "until a landing unlocks it."}
 
 
+def _bump_party(party: m.PartySession) -> int:
+    """Versioned polling (v39): every party mutation increments
+    version exactly once, inside the same commit."""
+    party.version = int(party.version or 1) + 1
+    return party.version
+
+
+def _lock_party(db: Session, party: m.PartySession) -> None:
+    """Row-lock the party on Postgres so objective/reward/vitals
+    mutations serialize; sqlite relies on the unique claim
+    constraint + sequential writes (tests, local dev)."""
+    if db.bind is not None and db.bind.dialect.name != "sqlite":
+        (db.query(m.PartySession)
+         .filter(m.PartySession.id == party.id)
+         .with_for_update().first())
+        db.refresh(party)
+
+
 def _join_party_row(db: Session, user: m.User,
                     party: m.PartySession) -> dict:
     if is_blocked_either(db, user.id, party.host_id):
@@ -1154,6 +1988,7 @@ def _join_party_row(db: Session, user: m.User,
     member = (db.query(m.PartyMember).filter(
         m.PartyMember.party_id == party.id,
         m.PartyMember.user_id == user.id).first())
+    changed = member is None or member.status == "left"
     if member is None:
         member = m.PartyMember(party_id=party.id, user_id=user.id,
                                role="member", health=100, mana=50,
@@ -1161,6 +1996,8 @@ def _join_party_row(db: Session, user: m.User,
         db.add(member)
     else:
         member.status = "ready"
+    if changed:
+        _bump_party(party)
     db.commit()
     return _party_out(db, user, party)
 
@@ -1169,9 +2006,9 @@ def _join_party_row(db: Session, user: m.User,
 def party_create(payload: dict, db: Session = Depends(get_db),
                  user: m.User = Depends(get_current_user)):
     planet_id = str(payload.get("planet_id") or "")[:160]
-    if planet_id and not resolve_summary(db, planet_id) \
-            and planet_id not in KNOWN_WORLD_IDS:
-        raise HTTPException(status_code=404, detail="Planet not found")
+    if planet_id:
+        planet_id = canonical_planet_id(db, planet_id,
+                                        allow_worlds=True)
     kind = str(payload.get("activity_kind") or "quest")
     if kind not in ACTIVITY_KINDS:
         raise HTTPException(status_code=422, detail="Unknown activity")
@@ -1185,7 +2022,7 @@ def party_create(payload: dict, db: Session = Depends(get_db),
         title=_safe_text(str(payload.get("title")
                              or "Co-op adventure"), 200, "Party title")
         or "Co-op adventure",
-        status="open",
+        status="open", version=1,
         state={"objective": "Meet up on this planet, then start "
                             "the shared adventure together.",
                "progress": 0, "goal": 3, "checkpoint": "party-start",
@@ -1232,10 +2069,19 @@ def _party_member_or_404(db: Session, user: m.User,
 
 
 @router.get("/party/{code}")
-def party_get(code: str, db: Session = Depends(get_db),
+def party_get(code: str,
+              since_version: int | None = Query(default=None, ge=0),
+              db: Session = Depends(get_db),
               user: m.User = Depends(get_current_user)):
+    """Versioned polling (v39): ?since_version=N returns
+    {unchanged: true, version} when nothing mutated, otherwise
+    the full party state with its new version."""
     party, _member = _party_member_or_404(db, user, code)
-    return {"party": _party_out(db, user, party)}
+    version = int(party.version or 1)
+    if since_version is not None and since_version >= version:
+        return {"unchanged": True, "version": version, "party": None}
+    return {"unchanged": False, "version": version,
+            "party": _party_out(db, user, party)}
 
 
 @router.post("/party/{code}/start")
@@ -1260,6 +2106,7 @@ def party_start(code: str, payload: dict,
     state.setdefault("progress", 0)
     state.setdefault("goal", 3)
     party.state = state
+    _bump_party(party)
     db.commit()
     return {"party": _party_out(db, user, party), **receipt,
             "note": "Each player pays their own entry shown first, "
@@ -1273,14 +2120,33 @@ def party_action(code: str, payload: dict,
                  db: Session = Depends(get_db),
                  user: m.User = Depends(get_current_user)):
     party, member = _party_member_or_404(db, user, code)
+    _lock_party(db, party)
+    # Re-read membership under the lock (status may have changed).
+    member = (db.query(m.PartyMember).filter(
+        m.PartyMember.party_id == party.id,
+        m.PartyMember.user_id == user.id,
+        m.PartyMember.status != "left").first()) or member
     action = str(payload.get("action") or "")
     state = dict(party.state or {})
     if action == "objective":
-        state["progress"] = min(int(state.get("goal", 3)),
-                                int(state.get("progress", 0)) + 1)
+        goal = int(state.get("goal", 3))
+        current = int(state.get("progress", 0))
+        if payload.get("progress") is not None:
+            try:
+                wanted = int(payload["progress"])
+            except (TypeError, ValueError):
+                raise HTTPException(status_code=422,
+                                    detail="progress must be a number")
+            # Monotonic: progress can never move backwards, and
+            # never past the goal (anti-cheat, server-side).
+            progress = max(current, min(goal, wanted))
+        else:
+            progress = min(goal, current + 1)
+        state["progress"] = progress
         state["last_objective_by"] = str(user.id)
-        state["checkpoint"] = f"objective-{state['progress']}"
+        state["checkpoint"] = f"objective-{progress}"
         party.state = state
+        _bump_party(party)
         db.commit()
         return {"party": _party_out(db, user, party)}
     if action == "revive":
@@ -1293,9 +2159,10 @@ def party_action(code: str, payload: dict,
         if not target or is_blocked_either(db, user.id, target.user_id):
             raise HTTPException(status_code=404,
                                 detail="Party member not found")
-        target.health = max(target.health, 50)
-        target.mana = max(target.mana, 25)
+        target.health = max(min(target.health, PARTY_MAX_HEALTH), 50)
+        target.mana = max(min(target.mana, PARTY_MAX_MANA), 25)
         target.status = "playing"
+        _bump_party(party)
         db.commit()
         return {"party": _party_out(db, user, party),
                 "note": "Revive/help is included co-op kindness — "
@@ -1305,30 +2172,48 @@ def party_action(code: str, payload: dict,
             raise HTTPException(status_code=422, detail=(
                 "Shared objectives are not finished yet "
                 f"({state.get('progress', 0)}/{state.get('goal', 3)})."))
-        reward_key = f"party-reward:{party.code}"
-        existing = (db.query(m.AppEvent).filter(
-            m.AppEvent.user_id == user.id,
-            m.AppEvent.event_type == "party_reward",
-            m.AppEvent.feature == reward_key[:100]).first())
-        if existing:
+        objective_key = str(payload.get("objective_id")
+                            or payload.get("objective_key")
+                            or "main")[:100]
+        # Claim-once per member+objective (v39): unique claim row
+        # under the party lock; legacy AppEvent claims from before
+        # v39 still count so nobody double-claims across upgrade.
+        existing_claim = (db.query(PartyRewardClaim).filter(
+            PartyRewardClaim.party_id == party.id,
+            PartyRewardClaim.user_id == user.id,
+            PartyRewardClaim.objective_key == objective_key).first())
+        legacy = None
+        if existing_claim is None and objective_key == "main":
+            legacy = (db.query(m.AppEvent).filter(
+                m.AppEvent.user_id == user.id,
+                m.AppEvent.event_type == "party_reward",
+                m.AppEvent.feature
+                == f"party-reward:{party.code}"[:100]).first())
+        if existing_claim is not None or legacy is not None:
             return {"party": _party_out(db, user, party),
                     "reward": None, "already_claimed": True,
                     "note": "Individual reward already claimed — "
                             "anti-farm claim-once, no duplicates."}
         seed = int(hashlib.sha256(
-            f"{party.code}|{user.id}".encode()).hexdigest()[:8], 16)
+            f"{party.code}|{user.id}|{objective_key}".encode()
+        ).hexdigest()[:8], 16)
         reward = {
             "xp": 40 + seed % 60,
             "loot": ["Starlight Keepsake", "Moonberry Tonic",
                      "Companion Ribbon", "Emblem Spark",
                      "Checkpoint Lantern"][seed % 5],
+            "objective_key": objective_key,
             "note": "Individual reward (not shared/duplicated); "
                     "earned rewards included, no extra charge.",
         }
+        db.add(PartyRewardClaim(party_id=party.id, user_id=user.id,
+                                objective_key=objective_key,
+                                reward=reward))
         db.add(m.AppEvent(user_id=user.id, event_type="party_reward",
-                          feature=reward_key[:100],
+                          feature=f"party-reward:{party.code}"[:100],
                           meta={"party_code": party.code,
                                 "planet_id": party.planet_id,
+                                "objective_key": objective_key,
                                 "reward": reward}))
         claimed = list(state.get("rewards_claimed", []))
         if str(user.id) not in claimed:
@@ -1336,13 +2221,26 @@ def party_action(code: str, payload: dict,
         state["rewards_claimed"] = claimed
         party.state = state
         member.status = "ready"
-        db.commit()
+        _bump_party(party)
+        try:
+            db.commit()
+        except IntegrityError:
+            # Concurrent duplicate claim lost the unique race:
+            # exactly one reward was granted (the winner's).
+            db.rollback()
+            party, _m = _party_member_or_404(db, user, code)
+            return {"party": _party_out(db, user, party),
+                    "reward": None, "already_claimed": True,
+                    "note": "Individual reward already claimed — "
+                            "anti-farm claim-once, no duplicates."}
         return {"party": _party_out(db, user, party),
                 "reward": reward, "already_claimed": False}
     if action == "leave":
         member.status = "left"
+        _bump_party(party)
         db.commit()
-        return {"status": "left", "credits_charged": 0}
+        return {"status": "left", "credits_charged": 0,
+                "version": int(party.version or 1)}
     raise HTTPException(status_code=422, detail="Unknown party action")
 
 
@@ -1351,11 +2249,30 @@ def party_vitals(code: str, payload: dict,
                  db: Session = Depends(get_db),
                  user: m.User = Depends(get_current_user)):
     party, member = _party_member_or_404(db, user, code)
-    if "health" in payload:
-        member.health = max(0, min(999, int(payload["health"])))
-    if "mana" in payload:
-        member.mana = max(0, min(999, int(payload["mana"])))
+    _lock_party(db, party)
+    member = (db.query(m.PartyMember).filter(
+        m.PartyMember.party_id == party.id,
+        m.PartyMember.user_id == user.id,
+        m.PartyMember.status != "left").first()) or member
+    # Server-side clamp 0..max (v39 anti-cheat): clients can
+    # report damage/healing, never invent vitals past the caps.
+    for field, cap in (("health", PARTY_MAX_HEALTH),
+                       ("mana", PARTY_MAX_MANA)):
+        if field in payload:
+            value = payload[field]
+            if isinstance(value, bool):
+                raise HTTPException(status_code=422,
+                                    detail=f"{field} must be a number")
+            try:
+                value = int(value)
+            except (TypeError, ValueError):
+                raise HTTPException(status_code=422,
+                                    detail=f"{field} must be a number")
+            setattr(member, field, max(0, min(cap, value)))
     member.status = "down" if member.health <= 0 else (
         "playing" if party.status == "active" else "ready")
+    _bump_party(party)
     db.commit()
-    return {"party": _party_out(db, user, party)}
+    return {"party": _party_out(db, user, party),
+            "vitals_caps": {"health": PARTY_MAX_HEALTH,
+                            "mana": PARTY_MAX_MANA}}

@@ -163,8 +163,8 @@ def test_manual_and_version_markers():
     assert "EVERYTHING costs credits other than for James" in manual
     version = read(WEB / "lib" / "version.ts")
     sw = read(WEB / "public" / "sw.js")
-    assert "v38-2026-12-24-starphone-friends-map-flight-coop" in version
-    assert "v38-2026-12-24-starphone-friends-map-flight-coop" in sw
+    assert "v39-2026-12-24-reliability-core" in version
+    assert "v39-2026-12-24-reliability-core" in sw
     assert "1,000,153" in version  # base count unchanged
     assert "zero new keys" in version.lower()
 

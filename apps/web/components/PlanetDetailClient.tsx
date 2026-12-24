@@ -11,17 +11,50 @@
  * no launch URL is exposed here. */
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import Card from "@/components/Card";
-import PlanetCast from "@/components/PlanetCast";
-import PlanetPackagePanel from "@/components/PlanetPackagePanel";
-import PlanetPresencePanel from "@/components/PlanetPresencePanel";
-import InsideStoriesPanel from "@/components/InsideStoriesPanel";
-import PlayableMiniGamesPanel from "@/components/PlayableMiniGamesPanel";
-import HdPlanetPanel from "@/components/HdPlanetPanel";
-import PlanetCoopPanel from "@/components/PlanetCoopPanel";
 import CreditPackStore from "@/components/CreditPackStore";
 import PlanetDetailPlusPanel from "@/components/PlanetDetailPlusPanel";
-import AvatarMovementStage from "@/components/AvatarMovementStage";
+
+/* v39 Reliability Core — lazy-split (payload): the header, core-first
+ * action, Credit Pack Store and detail hero stay in the first load;
+ * every heavy below-fold panel (walkable scene, cast, planet package,
+ * inside stories, playable games, HD, co-op, presence) is a separate
+ * chunk fetched after first paint, with a labelled placeholder so the
+ * page never jumps blank. ssr:false — these are interactive client
+ * panels; the public preview header above still renders immediately. */
+function panelPlaceholder(label: string, minHeight = 220) {
+  return function PanelPlaceholder() {
+    return (
+      <div role="status" aria-label={`Loading ${label}`}
+        className="glass grid place-items-center rounded-3xl p-6 text-sm text-slate-300"
+        style={{ minHeight }}>
+        ✨ Summoning {label}…
+      </div>
+    );
+  };
+}
+const AvatarMovementStage = dynamic(
+  () => import("@/components/AvatarMovementStage"),
+  { ssr: false, loading: panelPlaceholder("the walkable planet scene", 420) });
+const PlanetCast = dynamic(() => import("@/components/PlanetCast"),
+  { ssr: false, loading: panelPlaceholder("the planet cast") });
+const PlanetPackagePanel = dynamic(
+  () => import("@/components/PlanetPackagePanel"),
+  { ssr: false, loading: panelPlaceholder("the full planet package", 320) });
+const InsideStoriesPanel = dynamic(
+  () => import("@/components/InsideStoriesPanel"),
+  { ssr: false, loading: panelPlaceholder("inside stories") });
+const PlayableMiniGamesPanel = dynamic(
+  () => import("@/components/PlayableMiniGamesPanel"),
+  { ssr: false, loading: panelPlaceholder("playable mini-games") });
+const HdPlanetPanel = dynamic(() => import("@/components/HdPlanetPanel"),
+  { ssr: false, loading: panelPlaceholder("HD planet detail") });
+const PlanetCoopPanel = dynamic(() => import("@/components/PlanetCoopPanel"),
+  { ssr: false, loading: panelPlaceholder("same-planet co-op") });
+const PlanetPresencePanel = dynamic(
+  () => import("@/components/PlanetPresencePanel"),
+  { ssr: false, loading: panelPlaceholder("planet presence") });
 import { planetScene } from "@/lib/planetScene";
 import type { PlanetClass } from "@/lib/planetPackage";
 import { godPost } from "@/lib/god";
@@ -98,6 +131,15 @@ export default function PlanetDetailClient({ id }: { id: string }) {
     : planet.cls === "featured" ? "featured"
     : (planet.cls as PlanetClass);
   const coreHref = planet.subtype === "directory" ? "/tools" : planet.core.href;
+  const panelPlanet = {
+    id: planet.id, name: planet.name, cls: planet.cls,
+    genre: planet.genre, setting: planet.setting,
+    subcollection: planet.subcollection ?? undefined,
+    cartoon_family: planet.cartoon_family ?? undefined,
+    horror_family: planet.horror_family ?? undefined,
+    art_style: planet.art_style ?? undefined, hue: planet.hue,
+    genre_tags: planet.genre_tags, districts: planet.districts,
+  };
 
   const toggleFav = async () => {
     const next = toggleLocalFavorite(id).includes(id);
@@ -180,15 +222,7 @@ export default function PlanetDetailClient({ id }: { id: string }) {
 
       <CreditPackStore worldName={planet.name} returnTo={`/planets/${planet.id}`} />
 
-      <PlanetDetailPlusPanel planet={{
-        id: planet.id, name: planet.name, cls: planet.cls,
-        genre: planet.genre, setting: planet.setting,
-        subcollection: planet.subcollection,
-        cartoon_family: planet.cartoon_family,
-        horror_family: planet.horror_family,
-        art_style: planet.art_style, hue: planet.hue,
-        genre_tags: planet.genre_tags, districts: planet.districts,
-      }} />
+      <PlanetDetailPlusPanel planet={panelPlanet} />
 
       <AvatarMovementStage scene={planetScene({
         id: planet.id, name: planet.name, cls: planet.cls,
@@ -251,35 +285,11 @@ export default function PlanetDetailClient({ id }: { id: string }) {
         skillLabels={planet.skill_labels} />
 
 
-      <InsideStoriesPanel planet={{
-        id: planet.id, name: planet.name, cls: planet.cls,
-        genre: planet.genre, setting: planet.setting,
-        subcollection: planet.subcollection,
-        cartoon_family: planet.cartoon_family,
-        horror_family: planet.horror_family,
-        art_style: planet.art_style, hue: planet.hue,
-        genre_tags: planet.genre_tags, districts: planet.districts,
-      }} />
+      <InsideStoriesPanel planet={panelPlanet} />
 
-      <PlayableMiniGamesPanel planet={{
-        id: planet.id, name: planet.name, cls: planet.cls,
-        genre: planet.genre, setting: planet.setting,
-        subcollection: planet.subcollection,
-        cartoon_family: planet.cartoon_family,
-        horror_family: planet.horror_family,
-        art_style: planet.art_style, hue: planet.hue,
-        genre_tags: planet.genre_tags, districts: planet.districts,
-      }} />
+      <PlayableMiniGamesPanel planet={panelPlanet} />
 
-      <HdPlanetPanel planet={{
-        id: planet.id, name: planet.name, cls: planet.cls,
-        genre: planet.genre, setting: planet.setting,
-        subcollection: planet.subcollection,
-        cartoon_family: planet.cartoon_family,
-        horror_family: planet.horror_family,
-        art_style: planet.art_style, hue: planet.hue,
-        genre_tags: planet.genre_tags, districts: planet.districts,
-      }} />
+      <HdPlanetPanel planet={panelPlanet} />
 
       <PlanetCoopPanel planetId={planet.id} planetName={planet.name} />
 

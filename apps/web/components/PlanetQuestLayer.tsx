@@ -9,7 +9,7 @@
  * moons below. Quest/mini-game are optional: they teach, reward stars
  * and unlock cosmetics — core function never requires game completion.
  * Deterministic per planet (seeded by name+galaxy) so EVERY planet in
- * the 50,153 catalog has exactly one themed quest + one mini-game with
+ * the 250,153 app/tool planet catalog has exactly one themed quest + one mini-game with
  * zero missing coverage, no per-planet assets. Solo or party (avatar +
  * companion + planet cast). Progress/stars saved on device. */
 import { useEffect, useMemo, useRef, useState } from "react";

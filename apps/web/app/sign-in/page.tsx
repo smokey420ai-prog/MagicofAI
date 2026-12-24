@@ -40,7 +40,7 @@ export default function SignInPage({
               Sign in to your creator universe — Gody and the galaxy are waiting.
             </p>
             <p className="mt-3 rounded-xl border border-fuchsia-400/30 bg-fuchsia-500/10 px-3 py-2 text-xs leading-relaxed text-fuchsia-100">
-              ✨ New: Heartlight Haven companions & avatars + Orbit Life (life, tutor, meetings, journeys) · 80 skills · Nebula Songforge · Starframe Cinema · Lunachapter Tales · Echo Orbit · 50,153 tools ·{" "}
+              ✨ New: Heartlight Haven companions & avatars + Orbit Life (life, tutor, meetings, journeys) · 80 skills · Nebula Songforge · Starframe Cinema · Lunachapter Tales · Echo Orbit · 250,153 app/tool planets (200,614 run/open inside · 49,539 launch-only) ·{" "}
               My Realm assistant, Avatar &amp; agent team ·{" "}
               <Link href="/pricing" className="font-semibold underline underline-offset-2">
                 Multiverse $100

@@ -102,7 +102,10 @@ class StarphoneCall(Base):
     polling — no third-party service, no keys. Audio itself flows
     peer-to-peer when both browsers connect; if WebRTC cannot connect
     the UI falls back to voice notes and says so. Credits charge the
-    caller only when the callee accepts (success-only).
+    caller/group host only on the connected transition (v39
+    finalize-on-connect); accept/decline/missed/fail-before-connect
+    are never charged, and a failure inside the grace window after
+    connecting reverses the charge once.
     """
     __tablename__ = "starphone_calls"
     __table_args__ = (
@@ -120,21 +123,167 @@ class StarphoneCall(Base):
         nullable=False)
     status: Mapped[str] = mapped_column(String(20), nullable=False,
                                         default="ringing")
-    # ringing | accepted | declined | ended | missed | failed
+    # ringing | accepted | connected | declined | ended | missed | failed
+    # v39: accept is free; the caller/group host is charged only on
+    # the connected transition (finalize-on-connect), for a 10-minute
+    # block ending at expires_at. A failure reported within the
+    # grace window after connected reverses that charge once.
     group_call: Mapped[bool] = mapped_column(Boolean, nullable=False,
                                              default=False)
     party_code: Mapped[str] = mapped_column(String(40), nullable=False,
                                             default="")
+    # Mesh roster (v39): JSON list of participant user-id strings,
+    # caller first, capped at 4 total. caller_id/callee_id remain
+    # the 1:1 compat pair; signal.participants mirrors this list.
+    members: Mapped[list[Any]] = mapped_column(
+        JSON, nullable=False, default=list)
     signal: Mapped[dict[str, Any]] = mapped_column(
         JSON, nullable=False, default=dict)
     credits_charged: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0)
+    credits_reversed: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0)
+    end_reason: Mapped[str] = mapped_column(String(60), nullable=False,
+                                            default="")
+    # "" | time_cap | failed | declined | missed | ended | payment_failed
     started_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow)
     answered_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True))
+    connected_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True))
+    expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True))
     ended_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True))
+
+
+class StarphoneSignal(Base):
+    """Append-only WebRTC signaling row (v39 Reliability Core).
+
+    One row per offer/answer/ICE/restart/bye/connected/failed
+    message, sequenced per call (unique call_id+seq) so polling
+    clients fetch ``seq > since`` with zero loss and no overwrite
+    of earlier candidates. recipient_id addresses one mesh peer;
+    NULL means broadcast to the other participants. The legacy
+    ``starphone_calls.signal`` JSON keeps a capped mirror for
+    older clients, but this table is the source of truth.
+    """
+    __tablename__ = "starphone_signals"
+    __table_args__ = (
+        UniqueConstraint("call_id", "seq",
+                         name="uq_starphone_signals_call_seq"),
+        Index("ix_starphone_signals_call_seq", "call_id", "seq"),
+        Index("ix_starphone_signals_recipient", "recipient_id", "call_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    call_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("starphone_calls.id", ondelete="CASCADE"),
+        nullable=False)
+    seq: Mapped[int] = mapped_column(Integer, nullable=False)
+    sender_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False)
+    recipient_id: Mapped[uuid.UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    # offer | answer | ice | ice-restart | ice-restart-request |
+    # join | leave | bye | connected | failed
+    payload: Mapped[Any] = mapped_column(JSON, nullable=False,
+                                         default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class StarphoneFriendCode(Base):
+    """Stored STAR- friend code (v39): indexed exact/prefix lookup.
+
+    The code is derived from the user id (first 12 hex chars), but
+    resolving it used to scan every active user. This row stores
+    the same code under a unique index so lookup is an exact or
+    prefix-range query. Backfilled for existing users in migration
+    0022; ensured lazily when a member opens their Starphone (the
+    only place their code is shown/shared from).
+    """
+    __tablename__ = "starphone_friend_codes"
+    __table_args__ = (
+        UniqueConstraint("code", name="uq_starphone_friend_codes_code"),
+        Index("ix_starphone_friend_codes_code", "code"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True)
+    code: Mapped[str] = mapped_column(String(20), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class PartyRewardClaim(Base):
+    """Claim-once party reward (v39): one row per member+objective.
+
+    The unique constraint is the anti-cheat backstop under the
+    party row lock — duplicate/concurrent complete calls can only
+    ever insert one claim, so only one reward is granted.
+    """
+    __tablename__ = "party_reward_claims"
+    __table_args__ = (
+        UniqueConstraint("party_id", "user_id", "objective_key",
+                         name="uq_party_reward_claims_member_objective"),
+        Index("ix_party_reward_claims_user", "user_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    party_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("party_sessions.id", ondelete="CASCADE"),
+        nullable=False)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False)
+    objective_key: Mapped[str] = mapped_column(String(100),
+                                               nullable=False,
+                                               default="main")
+    reward: Mapped[dict[str, Any]] = mapped_column(
+        JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class StarphoneTeleportReceipt(Base):
+    """Stable teleport idempotency receipt (v39).
+
+    Same (user, idempotency_key) replays return this original
+    receipt with no second charge — including owner 0-credit
+    teleports, which write no credit-ledger row. A different key
+    is a new teleport and charges again.
+    """
+    __tablename__ = "starphone_teleport_receipts"
+    __table_args__ = (
+        UniqueConstraint("user_id", "idempotency_key",
+                         name="uq_starphone_teleport_receipts_key"),
+        Index("ix_starphone_teleport_receipts_user", "user_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(200),
+                                                 nullable=False)
+    destination: Mapped[str] = mapped_column(String(160), nullable=False)
+    route: Mapped[str] = mapped_column(String(200), nullable=False)
+    label: Mapped[str] = mapped_column(String(200), nullable=False,
+                                       default="")
+    credits_charged: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow)
 
 
 class PartySession(Base):
@@ -163,6 +312,11 @@ class PartySession(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False,
                                         default="open")
     # open | active | completed | closed
+    # v39 versioned polling: increments on EVERY party mutation
+    # (join/start/objective/revive/vitals/complete/leave) so
+    # clients poll ?since_version=N and skip unchanged state.
+    version: Mapped[int] = mapped_column(Integer, nullable=False,
+                                         default=1)
     state: Mapped[dict[str, Any]] = mapped_column(
         JSON, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(

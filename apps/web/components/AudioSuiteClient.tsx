@@ -341,7 +341,7 @@ export default function AudioSuiteClient({ initialTab = "voice" }: { initialTab?
         ))}
         <Link className="btn-ghost min-h-[44px]" href="/music">🎵 Music</Link>
         <Link className="btn-ghost min-h-[44px]" href="/audiobooks">📚 Audiobooks</Link>
-        <Link className="btn-ghost min-h-[44px]" href="/tools?q=audio">50,153-tool directory: audio →</Link>
+        <Link className="btn-ghost min-h-[44px]" href="/tools?q=audio">250,153 app/tool planets: audio →</Link>
       </nav>
       <p className="text-xs text-slate-400">{HONEST_LANES.audio}</p>
       {error && <p className="text-sm text-red-300" role="alert">{error}</p>}

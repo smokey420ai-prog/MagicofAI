@@ -608,7 +608,7 @@ export default function FreeDirectoryClient() {
   return (
     <section className="galaxy-panel p-5">
       <h2 className="font-bold text-white">
-        🌐 Free AI tools — {TOTAL_FREE_TOOLS_LABEL} in one Magic of AI Multiverse
+        🌐 Free AI tools — {TOTAL_FREE_TOOLS_LABEL} cataloged directory + in-app tools, inside 250,153 app/tool planets
       </h2>
       <p className="mt-0.5 text-xs text-slate-400">
         One app, honest badges:{" "}
@@ -1113,7 +1113,7 @@ export default function FreeDirectoryClient() {
       )}
 
       <div className="mt-4 rounded-xl border border-violet-400/20 bg-violet-500/5 p-3">
-        <p className="text-sm font-semibold text-white">✨ Plan it with all {TOTAL_FREE_TOOLS_LABEL} tools</p>
+        <p className="text-sm font-semibold text-white">✨ Plan it with all {TOTAL_FREE_TOOLS_LABEL} cataloged tools</p>
         <p className="mt-0.5 text-xs text-slate-400">
           Tell the tool graph your goal. Planning costs <b className="text-slate-200">2 credits</b>
           {" "}(owner free, charged only when the plan is generated). It mixes in-app steps

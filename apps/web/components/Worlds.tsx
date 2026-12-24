@@ -107,7 +107,7 @@ export const STUDIO_WORLDS: StudioWorld[] = [
     portals: [{ label: "🌌 Dreamweave Router", href: "/create" }, { label: "🤖 Familiar Forge", href: "/my-agents" }, { label: "💭 Personal Memory", href: "/my-memory" }] },
   { name: "Maker Constellation", descriptor: "154 quick AI makers world", href: "/makers", icon: "✨",
     guide: "Logos, memes, thumbnails, recipes, resumes — a maker star for almost anything.",
-    portals: [{ label: "🌌 Galaxy Workbench", href: "/workbench" }, { label: "🧰 All 50,153 tools", href: "/tools" }] },
+    portals: [{ label: "🌌 Galaxy Workbench", href: "/workbench" }, { label: "🧰 All 250,153 app/tool planets", href: "/tools" }] },
   { name: "Wonder Tools", descriptor: "Real in-browser tools world", href: "/real-tools", icon: "🧰",
     guide: "Summarize, subtitles, palettes, JSON, regex — deterministic tools that run right here.",
     portals: [{ label: "🌌 Galaxy Workbench", href: "/workbench" }, { label: "🧰 Tool directory", href: "/tools" }] },
@@ -129,8 +129,8 @@ export const STUDIO_WORLDS: StudioWorld[] = [
   { name: "Starquest Nexus", descriptor: "Center galaxy game world — 64 planets, 184,320 quests, 10,240 characters", href: "/starquest", icon: "🌌",
     guide: "Avatar creator, 8 zones, the three Star Keys quest, hover race, star shooter, memory constellation, rhythm arena, room decorating and Star Circles — one original virtual world inside Magic of AI Multiverse.",
     portals: [{ label: "💖 Heartlight Haven", href: "/haven" }, { label: "🎮 Game Maker", href: "/games" }, { label: "💸 Creator 90/10", href: "/creator-commission" }] },
-  { name: "Tool Multiverse", descriptor: "All 50,153 tools, each its own world", href: "/tools", icon: "🪐",
-    guide: "200,614 app/tool planets run inside Magic of AI Multiverse (614 catalog tools + 200,000 original generated AI app worlds); 49,539 directory tools open launch portals to their free official homes.",
+  { name: "Tool Multiverse", descriptor: "All 250,153 app/tool planets, each its own world", href: "/tools", icon: "🪐",
+    guide: "250,153 app/tool planets: 200,614 run/open inside Magic of AI Multiverse (428 in-app + 186 embedded-verified + 200,000 original generated AI app worlds); 49,539 directory tools are launch-only, opening launch portals to their free official homes.",
     portals: [{ label: "🗺️ Multiverse Map", href: "/multiverse" }, { label: "🔍 Search", href: "/search" }, { label: "👑 My Realm", href: "/my-realm" }] },
 ];
 

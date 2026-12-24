@@ -134,6 +134,37 @@ export default function AvatarMovementStage({ scene: sceneProp }: { scene?: Plan
   const talkIdx = useRef(0);
   const busy = useRef(false);
 
+  /* v39 in-scene citizen talk/quest: clicking a citizen in the scene
+   * opens their dialogue (speech-to-speech opener + voice/typed
+   * reply). Preview/opener free; accepting their mini-quest charges
+   * 1 credit on success via the existing allowlisted "avatar-talk"
+   * server receipt (owner James 0, failure uncharged). Quest state
+   * (accepted/done, claim-once) is saved on this device per scene
+   * and labelled as such — no server quest row is claimed. */
+  type CitizenQuestState = "accepted" | "done";
+  const [dialogue, setDialogue] = useState<
+    (typeof scene.citizens)[number] | null>(null);
+  const [questStates, setQuestStates] =
+    useState<Record<string, CitizenQuestState>>({});
+  const [reply, setReply] = useState("");
+  const [citizenLine, setCitizenLine] = useState("");
+  const questStoreKey = `moa-citizen-quests:${scene.seedPrefix}`;
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(questStoreKey);
+      if (raw) setQuestStates(JSON.parse(raw) as Record<string, CitizenQuestState>);
+    } catch { /* on-device quest state is best-effort */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [questStoreKey]);
+  const saveQuestState = (seed: string, state: CitizenQuestState) => {
+    setQuestStates((prev) => {
+      const next = { ...prev, [seed]: state };
+      try { localStorage.setItem(questStoreKey, JSON.stringify(next)); }
+      catch { /* private mode — state still reflects this session */ }
+      return next;
+    });
+  };
+
   const say = (line: string) => {
     setCaption(line);
     setLog((l) => [line, ...l].slice(0, 6));
@@ -194,6 +225,102 @@ export default function AvatarMovementStage({ scene: sceneProp }: { scene?: Plan
     if (!receipt.ok) { say(receipt.error); return; }
     say(KEEPER_LINES[talkIdx.current++ % KEEPER_LINES.length] +
       (receipt.creditsCharged ? " (1 credit)" : " (owner free)"));
+  }
+
+  const questItem = scene.objects.find((o) => o.questItem);
+  const citizenQuestText = (cit: (typeof scene.citizens)[number]) =>
+    questItem
+      ? `Bring me the ${questItem.icon} ${questItem.name} glowing in this scene, and I'll share what I know about the Three Hidden Moons echo here.`
+      : `Help a neighbor here, then report back to me for the next clue.`;
+  const citizenOpener = (cit: (typeof scene.citizens)[number]) =>
+    `${cit.name}: "Well met, traveler. I'm the ${cit.role} here` +
+    `${cit.speciesLabel ? ` — ${cit.speciesLabel}` : ""}. ` +
+    `${questStates[cit.seed] === "done"
+      ? "You already helped me — the plaza remembers. Thank you."
+      : questStates[cit.seed] === "accepted"
+        ? "Still on my mini-quest? " + citizenQuestText(cit)
+        : "I have a mini-quest, if you're willing: " + citizenQuestText(cit)}"`;
+  function speakLine(line: string) {
+    try {
+      if (typeof speechSynthesis === "undefined") return;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(
+        line.replace(/^[^:"]+:\s*"?/, "").replace(/"$/, "").slice(0, 280)));
+    } catch { /* captions/text always remain */ }
+  }
+  function openCitizenDialogue(cit: (typeof scene.citizens)[number]) {
+    setDialogue(cit);
+    setReply("");
+    const opener = citizenOpener(cit);
+    setCitizenLine(opener);
+    // Walk over to them (teleport under reduced motion), like keeper talk.
+    avatar.current = reducedRef.current
+      ? { ...avatar.current, pos: { x: cit.x - 4, y: cit.y + 4 }, target: null }
+      : { ...avatar.current, target: { x: cit.x - 4, y: cit.y + 4 } };
+    say(`Talking with ${cit.name}, ${cit.role}. Dialogue preview is free; accepting their mini-quest is 1 credit shown first (owner 0).`);
+    // Mobile/a11y: the dialogue panel sits below the stage — bring it
+    // into view and move focus to its heading (reduced-motion: jump).
+    setTimeout(() => {
+      const el = document.getElementById("citizen-dialogue-heading");
+      el?.scrollIntoView({ block: "nearest",
+        behavior: reducedRef.current ? "auto" : "smooth" });
+      el?.focus({ preventScroll: true });
+    }, 60);
+  }
+  function citizenRespond(text: string, aloud: boolean) {
+    if (!dialogue) return;
+    const t = text.toLowerCase();
+    const line = /quest|help|task/.test(t)
+      ? `${dialogue.name}: "${citizenQuestText(dialogue)} Accept below when ready — 1 credit, charged only on success, owner free."`
+      : /moon/.test(t)
+        ? `${dialogue.name}: "Three Hidden Moons, hidden in a dark place inside a dark room inside a dark place. My mini-quest earns the local echo of that clue — never the location itself."`
+        : /hello|hi|hey|well met/.test(t)
+          ? `${dialogue.name}: "And a bright day to you. Ask me about my quest, or the moons, or just accept and explore."`
+          : `${dialogue.name}: "Heard you: \u201c${text.slice(0, 90)}\u201d. Around here we answer with kindness and a small quest. Ask about the quest or the moons."`;
+    setCitizenLine(line);
+    if (aloud || speak) speakLine(line);
+  }
+  function listenDialogue() {
+    const w = window as unknown as {
+      SpeechRecognition?: new () => any; // eslint-disable-line @typescript-eslint/no-explicit-any
+      webkitSpeechRecognition?: new () => any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    };
+    const Rec = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Rec) {
+      say("This browser has no speech recognition — type your reply instead. Nothing faked, nothing recorded.");
+      return;
+    }
+    const rec = new Rec();
+    rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
+    setListening(true);
+    rec.onresult = (e: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+      const text = e.results?.[0]?.[0]?.transcript ?? "";
+      setReply(text);
+      if (text.trim()) citizenRespond(text, true); // speech in, speech out
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => { setListening(false); say("Mic didn't catch that — try again or type your reply."); };
+    rec.start();
+  }
+  async function acceptCitizenQuest() {
+    if (!dialogue || busy.current || questStates[dialogue.seed]) return;
+    busy.current = true;
+    const receipt = await chargeLocalTool("avatar-talk");
+    busy.current = false;
+    if (!receipt.ok) { say(receipt.error); return; }
+    saveQuestState(dialogue.seed, "accepted");
+    const line = `${dialogue.name}: "Quest accepted! ${citizenQuestText(dialogue)} ` +
+      `${receipt.creditsCharged ? "(1 credit charged)" : "(owner free: 0 credits)"} ` +
+      `Collecting the quest item itself is its own 1-credit success charge (owner 0); reporting back and claiming here is included, claim-once."`;
+    setCitizenLine(line);
+    say(line);
+  }
+  function claimCitizenQuest() {
+    if (!dialogue || questStates[dialogue.seed] !== "accepted") return;
+    saveQuestState(dialogue.seed, "done");
+    const line = `${dialogue.name}: "You did it — thank you! Local clue echo: where lantern light pools twice, a Hidden Moon shadow passes once. (Clue echo only, never a location; reward claimed once on this device, no duplicate farming.)"`;
+    setCitizenLine(line);
+    say(line);
   }
 
   function companionCommand(action: CompanionAction) {
@@ -353,7 +480,7 @@ export default function AvatarMovementStage({ scene: sceneProp }: { scene?: Plan
 
   return (
     <Card title={scene.title}
-      sub={`Walk and run like a real person on this planet, pick up and carry things, command your companion, meet living-face citizens. Movement is free; collecting a quest item or talking to ${scene.keeperName} costs 1 credit on success (owner free forever).`}>
+      sub={`Walk and run like a real person on this planet, pick up and carry things, command your companion, meet living-face citizens — tap a citizen (❗) to talk speech-to-speech and accept their mini-quest. Movement and dialogue preview are free; collecting a quest item, talking to ${scene.keeperName}, or accepting a citizen mini-quest costs 1 credit on success (owner free forever).`}>
       <div id="movement" className="space-y-3">
         <div role="application" tabIndex={0}
           aria-label="Movement stage. Use W A S D or arrow keys to walk, Shift to run, E to pick up, Q to drop, T to talk. Or tap a destination, use the joystick, a controller, or voice commands below."
@@ -453,15 +580,22 @@ export default function AvatarMovementStage({ scene: sceneProp }: { scene?: Plan
             </div>
           ))}
           {scene.citizens.map((cit) => (
-            <div key={cit.seed} className="absolute -translate-x-1/2 -translate-y-full text-center"
-              style={{ left: `${cit.x}%`, top: `${(cit.y / 62) * 100}%`, width: 52, zIndex: Math.round(cit.y) }}
-              aria-label={`${cit.name}, ${cit.speciesLabel ?? "citizen"}, ${cit.role}, feeling ${cit.expression}`}>
+            <button key={cit.seed} type="button"
+              onClick={(e) => { e.stopPropagation(); openCitizenDialogue(cit); }}
+              className="absolute -translate-x-1/2 -translate-y-full bg-transparent text-center outline-none focus:ring-2 focus:ring-amber-300 rounded-xl"
+              style={{ left: `${cit.x}%`, top: `${(cit.y / 62) * 100}%`, width: 56, minHeight: 44, zIndex: Math.round(cit.y) }}
+              aria-label={`Talk to ${cit.name}, ${cit.speciesLabel ?? "citizen"}, ${cit.role}, feeling ${cit.expression}. Mini-quest ${questStates[cit.seed] ?? "available, accept 1 credit, owner free"}`}>
+              <span aria-hidden className="block text-[11px] leading-none">
+                {questStates[cit.seed] === "done" ? "✅"
+                  : questStates[cit.seed] === "accepted" ? "⏳" : "❗"}
+              </span>
               <LivingFace seed={cit.seed} name={cit.name} size={40}
-                expression={cit.expression} reducedMotion={reduced} />
+                expression={cit.expression} reducedMotion={reduced}
+                talkingText={dialogue?.seed === cit.seed ? citizenLine : ""} />
               <div className="text-[9px] font-semibold leading-tight text-white drop-shadow">
-                {cit.speciesIcon ?? ""} {cit.name.split(" ")[0]}<br /><span className="font-normal opacity-80">{cit.role}</span>
+                {cit.speciesIcon ?? ""} {cit.name.split(" ")[0]}<br /><span className="font-normal opacity-80">{cit.role} · tap to talk</span>
               </div>
-            </div>
+            </button>
           ))}
           <Figure actor={c} hue={150} label="Companion" reduced={reduced}
             seed={`companion:${scene.seedPrefix}`} carryingIcon={carryIcon(c.carrying)}
@@ -484,6 +618,74 @@ export default function AvatarMovementStage({ scene: sceneProp }: { scene?: Plan
             </div>
           ))}
         </div>
+        {dialogue && (
+          <section aria-label={`Dialogue with ${dialogue.name}`}
+            className="rounded-2xl border border-amber-300/30 bg-amber-500/10 p-4 space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <h3 id="citizen-dialogue-heading" tabIndex={-1}
+                className="font-bold text-white outline-none">
+                💬 {dialogue.speciesIcon ?? ""} {dialogue.name} · {dialogue.role}
+                {dialogue.speciesLabel ? ` · ${dialogue.speciesLabel}` : ""}
+              </h3>
+              <button type="button" onClick={() => setDialogue(null)}
+                className="min-h-[44px] rounded-lg bg-white/10 px-3 py-1.5 text-sm text-white">
+                Close dialogue
+              </button>
+            </div>
+            <p role="status" aria-live="polite" className="text-sm text-amber-50">
+              {citizenLine || citizenOpener(dialogue)}
+            </p>
+            <p className="text-xs text-slate-300">
+              Mini-quest: {citizenQuestText(dialogue)}{" "}
+              State: <b className="text-white">
+                {questStates[dialogue.seed] === "done" ? "✅ completed (claimed once)"
+                  : questStates[dialogue.seed] === "accepted" ? "⏳ accepted — collect the quest item, then report back here"
+                  : "❗ available"}
+              </b>. Dialogue preview/opener free; accepting charges{" "}
+              <b className="text-white">1 credit on success (owner James 0)</b> via
+              server receipt, failure uncharged. Quest state saves on this
+              device for this scene (labelled on-device, not a server quest row).
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn-primary min-h-[44px]"
+                onClick={() => speakLine(citizenLine || citizenOpener(dialogue))}>
+                🔊 Hear opener
+              </button>
+              <button type="button" onClick={listenDialogue} aria-pressed={listening}
+                className={`min-h-[44px] rounded-lg px-4 py-2 font-semibold text-white ${listening ? "bg-red-600" : "bg-fuchsia-600"}`}>
+                {listening ? "🔴 Listening… speak now" : "🎙️ Reply by voice (speech-to-speech)"}
+              </button>
+              {!questStates[dialogue.seed] && (
+                <button type="button" className="btn-primary min-h-[44px]"
+                  onClick={() => void acceptCitizenQuest()}>
+                  ⚔️ Accept mini-quest · 1 credit (owner 0)
+                </button>
+              )}
+              {questStates[dialogue.seed] === "accepted" && (
+                <button type="button" className="btn-primary min-h-[44px]"
+                  disabled={!!questItem && !inventory.some((o) => o.id === questItem.id)}
+                  onClick={claimCitizenQuest}>
+                  {questItem && !inventory.some((o) => o.id === questItem.id)
+                    ? `Collect the ${questItem.name} in the scene first`
+                    : "🏆 Report back & claim (included, claim-once)"}
+                </button>
+              )}
+              {questStates[dialogue.seed] === "done" && (
+                <span className="inline-flex min-h-[44px] items-center rounded-lg bg-emerald-600/30 px-3 text-sm text-emerald-50">
+                  ✅ Reward claimed once — no duplicate farming
+                </span>
+              )}
+            </div>
+            <form className="flex flex-wrap gap-2"
+              onSubmit={(e) => { e.preventDefault(); if (reply.trim()) citizenRespond(reply, false); }}>
+              <input value={reply} onChange={(e) => setReply(e.target.value)}
+                aria-label={`Reply to ${dialogue.name}`}
+                placeholder='Reply… try "tell me about your quest" or "the moons"'
+                className="min-h-[44px] min-w-[220px] flex-1 rounded-lg bg-black/40 px-3 py-2 text-white outline-none ring-1 ring-white/15 focus:ring-amber-300" />
+              <button type="submit" className="btn-primary min-h-[44px]">Send reply</button>
+            </form>
+          </section>
+        )}
         <details className="rounded-xl bg-white/5 px-3 py-2 text-xs text-slate-300">
           <summary className="min-h-[44px] cursor-pointer font-semibold text-white">
             ✨ Finer detail here — ground, light, weather, sound, signage

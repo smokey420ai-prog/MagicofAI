@@ -266,7 +266,7 @@ export const TIERS: Record<Exclude<TierId, "trial" | "free" | "locked">, TierDef
       "🪐 ALL planets — unlimited new planets to explore every month, no allowance cap (revisits and favorites never count)",
       "30,000 free credits every month — the most of any plan; everything inside Magic of AI Multiverse costs credits (launcher handoff 1, chat/text 1, image 5, music 10, video 25, TV/movie 50 base); you pay only 15% of base credit costs (minimum 1 credit)",
       "ALL features included — same everything-access as Universe, every maker, studio, companion & feature in the app and on the website",
-      "Skills across all 50,153 tools — skill browse/search, compare, alternatives, collections and workflow planning at the highest limits",
+      "Skills across all 250,153 app/tool planets (200,614 run/open inside, 49,539 launch-only) — skill browse/search, compare, alternatives, collections and workflow planning at the highest limits",
       "Familiar Forge — up to 1,000 personal AI agents",
       "Companion Forge — up to 1,000 personal AI assistants",
       "Highest priority queue / fastest lanes where routing supports it — ahead of Universe",

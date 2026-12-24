@@ -216,7 +216,7 @@ function SkillPicker({ value, onChange }: { value: string[]; onChange: (v: strin
   if (!skills.length) return null;
   return (
     <div>
-      <label className="label">Skills (from all 50,153 tools — pick up to 12)</label>
+      <label className="label">Skills (from all 250,153 app/tool planets — pick up to 12)</label>
       <div className="flex flex-wrap gap-1.5">
         {skills.map((sk) => {
           const on = value.includes(sk.id);

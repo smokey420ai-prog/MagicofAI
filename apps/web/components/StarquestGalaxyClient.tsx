@@ -244,7 +244,7 @@ export default function StarquestGalaxyClient() {
           Honest scale: quests/mini-games/characters are deterministic generated entries from validated
           templates — every quest completable, every variant maps to a playable engine, every character
           a persona brain on shared AI lanes activated on demand (not 10,000 separate models). Internal
-          game planets/quests are counted separately from the 50,153 AI-app/tool planets — no double-counting.
+          game planets/quests are counted separately from the 250,153 app/tool planets (200,614 run/open inside, 49,539 launch-only) — no double-counting.
         </p>
         {msg && <p className="mt-3 rounded-lg bg-violet-600/20 px-3 py-2 text-sm text-violet-100" role="status">{msg}</p>}
       </Card>

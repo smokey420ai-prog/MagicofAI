@@ -8,19 +8,43 @@
  * cost credits shown first on success; owner James always 0.
  * Generated detail combinations + handcrafted flagships. */
 import { useMemo } from "react";
+import dynamic from "next/dynamic";
 import Card from "@/components/Card";
 import PlanetVisualHero from "@/components/PlanetVisualHero";
 import CharacterPortraitPlus from "@/components/CharacterPortraitPlus";
 import LivingFace from "@/components/LivingFace";
 import type { Expression } from "@/lib/livingFace";
 import { planetDetailPlus } from "@/lib/planetDetailPlus";
-import StoryEverywherePanel from "@/components/StoryEverywherePanel";
-import CelestialPanel from "@/components/CelestialPanel";
-import KeylessAiPanel from "@/components/KeylessAiPanel";
-import SpeciesPanel from "@/components/SpeciesPanel";
-import StoryLootPanel from "@/components/StoryLootPanel";
-import StoryProgressPanel from "@/components/StoryProgressPanel";
 import type { PlanetVisualInput } from "@/lib/planetVisuals";
+
+/* v39 Reliability Core — lazy-split: hero, arrival portrait, mini
+ * storyline and story cast stay in the first load; the heavy
+ * below-fold panels load as separate chunks after first paint with
+ * labelled placeholders (interactive client panels, ssr:false). */
+function panelPlaceholder(label: string) {
+  return function PanelPlaceholder() {
+    return (
+      <div role="status" aria-label={`Loading ${label}`}
+        className="glass grid min-h-[220px] place-items-center rounded-3xl p-6 text-sm text-slate-300">
+        ✨ Summoning {label}…
+      </div>
+    );
+  };
+}
+const StoryEverywherePanel = dynamic(
+  () => import("@/components/StoryEverywherePanel"),
+  { ssr: false, loading: panelPlaceholder("the full storyline") });
+const CelestialPanel = dynamic(() => import("@/components/CelestialPanel"),
+  { ssr: false, loading: panelPlaceholder("moons, suns & stars") });
+const KeylessAiPanel = dynamic(() => import("@/components/KeylessAiPanel"),
+  { ssr: false, loading: panelPlaceholder("keyless planet AI") });
+const SpeciesPanel = dynamic(() => import("@/components/SpeciesPanel"),
+  { ssr: false, loading: panelPlaceholder("who lives here") });
+const StoryLootPanel = dynamic(() => import("@/components/StoryLootPanel"),
+  { ssr: false, loading: panelPlaceholder("story loot") });
+const StoryProgressPanel = dynamic(
+  () => import("@/components/StoryProgressPanel"),
+  { ssr: false, loading: panelPlaceholder("checkpoints, health & mana") });
 
 const FIRST = ["Astra", "Briar", "Cosmo", "Della", "Ember", "Fable", "Glimmer",
   "Halo", "Ivo", "Juniper", "Koda", "Luma", "Mica", "Nova", "Ondine", "Pippa",

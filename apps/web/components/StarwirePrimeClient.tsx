@@ -76,7 +76,7 @@ const FEATURED = [
   { name: "Fameforge Heroes", cls: "📺 TV world", href: "/tv-worlds", note: "Family-safe corporate-hero satire flagship" },
   { name: "Starquest Nexus", cls: "🌌 Center galaxy", href: "/starquest", note: "Avatar hub, ships, Three Hidden Moons rumors, mixed-universe portals" },
   { name: "500K Scene Worlds", cls: "🎬🎮 Movie + Game", href: "/scene-worlds", note: "250,000 movie worlds + 250,000 game planets catalog" },
-  { name: "App/Tool Planets", cls: "🤖 App planets", href: "/tools", note: "50,153 free app/tool planets, core first on every planet" },
+  { name: "App/Tool Planets", cls: "🤖 App planets", href: "/tools", note: "250,153 app/tool planets — 200,614 run/open inside, 49,539 launch-only — core first on every planet" },
   { name: "Ship AI Crew + Hologram", cls: "🛸 Creator core", href: "/ship-ai", note: "Robot agents with faces + your hologram assistant" },
 ];
 
@@ -237,7 +237,7 @@ export default function StarwirePrimeClient() {
           <section className="rounded-3xl border border-fuchsia-300/25 bg-fuchsia-500/5 p-4" aria-label="Universe counts">
             <p className="text-sm font-black text-white">🌌 Universe counts — exact</p>
             <ul className="mt-1 space-y-0.5 text-xs text-slate-200">
-              <li>🤖 Apps/tools: <b>{(counts?.by_class?.app_tool ?? 250153).toLocaleString()}</b> (50,153 base)</li>
+              <li>🤖 Apps/tools: <b>{(counts?.by_class?.app_tool ?? 250153).toLocaleString()}</b> (250,153 base: 200,614 run/open inside · 49,539 launch-only)</li>
               <li>🎬 Movie worlds: <b>{(counts?.by_class?.movie ?? 250000).toLocaleString()}</b> (250,000 base)</li>
               <li>🎮 Game planets: <b>{(counts?.by_class?.game ?? 250000).toLocaleString()}</b> (250,000 base)</li>
               <li>📺 TV worlds: <b>{(counts?.by_class?.tv ?? 250000).toLocaleString()}</b> (250,000 base)</li>

@@ -1,5 +1,5 @@
 "use client";
-/* Starphone HUD (v38): the phone on each avatar, floating on every
+/* Starphone HUD (v39): the phone on each avatar, floating on every
  * signed-in page. Badges for friend requests/invites/ringing calls,
  * quick links to friends/calls/map/flight/party, incoming-call
  * banner. Polling badges (45s) — presence/transport honesty: voice
@@ -47,12 +47,17 @@ export default function StarphoneHud() {
           </p>
           <p className="mt-1 text-xs">
             Voice-to-voice across the Multiverse through your
-            Starphone. Caller pays only if you accept; you pay
-            nothing to answer. Owner James free.
+            Starphone{ringing.group_call
+              ? " — group mesh, up to 4 people" : ""}. Caller/
+            group host pays only when voice actually connects;
+            you pay nothing to answer or join, and declined/
+            missed/failed-before-connect calls are never
+            charged. Owner James free.
           </p>
           <Link href="/starphone?tab=calls"
             className="mt-2 inline-flex min-h-[48px] items-center rounded-full bg-emerald-500 px-5 py-2 font-bold text-white">
-            Answer / decline
+{ringing.group_call ? "Join group / decline"
+              : "Answer / decline"}
           </Link>
         </div>
       )}
