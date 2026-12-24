@@ -47,7 +47,7 @@ const USER_PREFIXES = [
   "v1/share/", "v1/tools/", "v1/studios/", "v1/messages", "v1/music/", "v1/weather/", "v1/news/", "v1/services/",
   "v1/planets/", "v1/network/", "v1/media/", // registry sync/proposals (studio owner-only below)
   "v1/loot/", "v1/story/", // v41 server-validated loot claim + monotonic story progress (user-scoped server-side)
-  "v1/realtime/", "v1/narration/", // v42 Starstream (Apinator) rooms/auth + Rewind narration (user-scoped server-side; key-pending labelled, never faked)
+  "v1/realtime/", "v1/narration/", "v1/starphone/", "v1/royale/", // v42.1 hotfix: Starphone/party/Royale were missing from allowlist (403 through proxy for every role since v38/v40); routers enforce auth/membership/credits server-side // v42 Starstream (Apinator) rooms/auth + Rewind narration (user-scoped server-side; key-pending labelled, never faked)
   "v1/runtime/", "v1/trading/", "v1/learning/", "billing/", "gateway/jobs",
   "gateway/text", "gateway/acceptance/", "cost/", "evals/runs",
   "evals/prompts", "evals/results",

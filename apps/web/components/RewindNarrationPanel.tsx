@@ -8,15 +8,16 @@
  * attestation required. The server cache may return a repeat
  * synthesis instantly.
  *
- * Credits: browser Listen read-aloud stays free and chapter
- * writing keeps its 20-credit base. Downloadable Rewind AI
- * synthesis is 1 credit shown first, charged only on success
- * via chargeLocalTool before reveal (owner James 0);
- * key-pending/queued/failed runs are never charged.
+ * Credits: browser Listen read-aloud stays free. Downloadable
+ * Rewind AI synthesis uses the existing Lunachapter audiobook
+ * server charge: 20-credit base, tier discounts apply, owner
+ * James 0, prechecked before provider spend and charged only
+ * after full success (stable idempotency key per text, so a
+ * replay/cache repeat of the same chapter is not re-charged).
+ * Key-pending/queued/failed runs are never charged.
  * Estimate/status are free. */
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { chargeLocalTool, localChargeNote } from "@/lib/localToolCharge";
 
 const AiLabelSharePanel = dynamic(
   () => import("@/components/AiLabelSharePanel"),
@@ -26,6 +27,20 @@ const AiLabelSharePanel = dynamic(
     </p>) });
 
 const DRAFT_KEY = "rewind-narration-draft";
+
+/** Stable non-crypto hash so re-synthesizing the same chapter
+ * replays the same server idempotency key (not re-charged). */
+function stableHash(input: string): string {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+}
 
 interface NarrationStatus {
   state?: string; model?: string; voice?: string;
@@ -155,16 +170,12 @@ export default function RewindNarrationPanel({
           headers: { "Content-Type": "application/json",
                      Accept: "audio/*, application/json" },
           body: JSON.stringify(
-            { text, rights_attested: true, title }) }, 90000);
+            { text, rights_attested: true, title,
+              idempotency_key: `rewind:${stableHash(title + "|" + text)}` }) }, 90000);
       const contentType = res.headers.get("content-type") ?? "";
       if (res.ok && (contentType.startsWith("audio/")
           || contentType.startsWith("application/octet-stream"))) {
         const blob = await res.blob();
-        const receipt = await chargeLocalTool("rewind-narration");
-        if (!receipt.ok) {
-          setNote(`Narration generated but not released: ${receipt.error}`);
-          return;
-        }
         if (audioUrlRef.current.startsWith("blob:")) {
           URL.revokeObjectURL(audioUrlRef.current);
         }
@@ -176,7 +187,7 @@ export default function RewindNarrationPanel({
               ? "mp3" : "audio";
         setFilename(`${slug(title)}-ai-narration.${ext}`);
         setAudioUrl(URL.createObjectURL(blob));
-        setNote(`✅ AI narration ready — play or download below. A repeat of the same text may return instantly from the server cache. ${localChargeNote(receipt.creditsCharged)}`);
+        setNote("✅ AI narration ready — play or download below. A repeat of the same text may return instantly from the server cache and is not re-charged (same idempotency key). Audiobook charge: 20-credit base with tier discounts, success-only, owner James 0.");
         return;
       }
       const data = await res.json().catch(() => null) as
@@ -237,8 +248,9 @@ export default function RewindNarrationPanel({
       <p className="mt-1 text-xs text-slate-400">
         Cost: same as narration in this studio today — browser
         listening is free, estimate/status here are free, and this
-        synthesis is 1 credit shown first, success-only (chapter
-        writing keeps its 20-credit base; owner James 0).
+        synthesis uses the Lunachapter audiobook charge:
+        20-credit base, tier discounts apply, success-only,
+        owner James 0; same-text replay not re-charged.
       </p>
 
       <label htmlFor="rewind-narration-text"
@@ -291,7 +303,7 @@ export default function RewindNarrationPanel({
           disabled={busy !== "" || !text.trim() || !rights || keyPending}
           aria-label={keyPending
             ? "Synthesize with Rewind.ai (unavailable while key-pending; use browser voice above)"
-            : "Synthesize AI narration with Rewind.ai — 1 credit on success, owner free"}
+            : "Synthesize AI narration with Rewind.ai — audiobook 20-credit base, tier discounts, success-only, owner free"}
           onClick={() => void synthesize()}
           className="btn-primary min-h-[48px] disabled:opacity-50">
           {busy === "synthesize"

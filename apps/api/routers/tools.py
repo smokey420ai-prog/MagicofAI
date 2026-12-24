@@ -558,10 +558,9 @@ REAL_TOOL_IDS = {
     # use, keeper healing service — 1 credit success-only, owner 0.
     # Checkpoint resume + earned stat-point upgrades included free.
     "story-checkpoint", "power-use", "heal-service",
-    # v42 Lunachapter Rewind.ai narration synthesis (downloadable AI
-    # audio): 1 credit on success only, owner 0; key-pending/queued/
-    # failed uncharged; browser read-aloud Listen stays free.
-    "rewind-narration",
+    # v42 Rewind narration charges server-side via the existing
+    # Lunachapter audiobook action (20 base, tier rate, owner 0) —
+    # no local-tool receipt, never double-charged.
 }
 
 

@@ -256,7 +256,7 @@ export const PROVIDER_LANES: ProviderLane[] = [
   { id: "rewind-narration", name: "Lunachapter narration via Rewind.ai (Kokoro, free daily pool)", kind: "voice", status: "key-pending",
     note: "James directed Dec 24, 2026: claim 5,000 free tokens/day (free account, +10,000 signup bonus, reset 24h, no card). Magic self-budgets 4,500 estimated tokens/day (conservative 1 token/char estimate — provider rate unverified until first live run), chunks chapters, caches audio, queues for next reset at exhaustion and NEVER auto-pays/tops up (paid plans exist and stay off). Key-pending until James signs up free himself and pastes REWIND_API_KEY into Vercel API Production — never in chat. Chapter text is sent to Rewind.ai (labelled, no private/owner content); rights attestation + Starlabel AI disclosure on exports; Kokoro-82M Apache-2.0 model, Rewind commercial terms 'in most cases' — verify before commercial publishing.",
     envName: "REWIND_API_KEY", fallback: "Browser/CPU voice narration (labelled)",
-    creditNote: "Existing audiobook policy, shown first, success-only; queued/key-pending never charged; owner free" },
+    creditNote: "Lunachapter audiobook 20-credit base, tier discounts, shown first, success-only, same-text replay not re-charged; queued/key-pending never charged; owner free" },
   { id: "elevenlabs", name: "ElevenLabs (Gody voice option 1)", kind: "voice",
     status: "license-hold",
     note: "James picked voice option 1 Dec 20, 2026, but the free tier has no commercial licence, so it does not ship into the paid app until James chooses Starter ($6/month) or a free commercial alternative. Nothing purchased.",
