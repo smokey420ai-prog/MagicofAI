@@ -546,6 +546,16 @@ REAL_TOOL_IDS = {
     # v35 4K HD detail: planet poster export rendered on-device CPU
     # at measured 480/720/1080/3840x2160, 1 credit on success, owner 0.
     "hd-poster-export",
+    # v36 Emblem/Costume Forge: generate/save/export original
+    # logos + uniforms, 1 credit success-only, owner 0.
+    "emblem-forge", "costume-forge",
+    # v36 story loot crafting/upgrading (pickup/equip/learn free):
+    # 1 credit success-only, owner 0, no pay-to-win stats.
+    "loot-craft", "loot-upgrade",
+    # v36 checkpoints/health/mana: story chapter checkpoint, power
+    # use, keeper healing service — 1 credit success-only, owner 0.
+    # Checkpoint resume + earned stat-point upgrades included free.
+    "story-checkpoint", "power-use", "heal-service",
 }
 
 

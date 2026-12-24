@@ -16,6 +16,9 @@ import type { Expression } from "@/lib/livingFace";
 import { planetDetailPlus } from "@/lib/planetDetailPlus";
 import StoryDepthPanel from "@/components/StoryDepthPanel";
 import KeylessAiPanel from "@/components/KeylessAiPanel";
+import SpeciesPanel from "@/components/SpeciesPanel";
+import StoryLootPanel from "@/components/StoryLootPanel";
+import StoryProgressPanel from "@/components/StoryProgressPanel";
 import type { PlanetVisualInput } from "@/lib/planetVisuals";
 
 const FIRST = ["Astra", "Briar", "Cosmo", "Della", "Ember", "Fable", "Glimmer",
@@ -114,6 +117,12 @@ export default function PlanetDetailPlusPanel({
         text={[d.arrival, d.sensory.sky, d.sensory.sound, d.ecology.stewardship,
           d.ecology.conservationQuest, d.moonEcho,
           ...d.chapters.map((c) => `${c.title}. ${c.beat}`)].join(" ")} />
+
+      <SpeciesPanel planet={planet} />
+
+      <StoryLootPanel planet={planet} />
+
+      <StoryProgressPanel planet={planet} />
 
       <Card title="🎙️ Story characters — talk speech-to-speech"
         sub="Original cast fitted to this planet's storyline. Mic in, spoken reply out, captions and text fallback always. 1 credit per message shown first, success-only, owner free; browser voice lane labelled, key-pending lanes never faked.">

@@ -10,10 +10,12 @@
  * the movement stage's server receipt. */
 import type { Obstacle, WorldObject } from "@/lib/avatarMovement";
 import type { Expression } from "@/lib/livingFace";
+import { citizenSpecies } from "@/lib/speciesV36";
 
 export interface SceneCitizen {
   name: string; role: string; x: number; y: number;
   expression: Expression; seed: string;
+  speciesLabel: string; speciesIcon: string;
 }
 export interface PlanetScene {
   title: string;
@@ -107,11 +109,16 @@ export function planetScene(input: {
   const exprs = kind === "horror" ? HORROR_EXPRESSIONS : EXPRESSIONS;
   const citizens: SceneCitizen[] = Array.from({ length: 6 }, (_, i) => {
     const name = `${pick(r, FIRST)} ${pick(r, LAST)}`;
+    const sp = citizenSpecies(
+      { id: input.id, name: input.name, cls: input.cls, genre: input.genre,
+        subcollection: input.subcollection ?? undefined },
+      `scene-citizen|${i}|${name}`);
     return {
       name, role: pick(r, ROLES),
       x: 10 + r() * 80, y: 16 + r() * 40,
       expression: exprs[Math.floor(r() * exprs.length)],
       seed: `${input.id}|citizen|${i}|${name}`,
+      speciesLabel: sp.label, speciesIcon: sp.family.icon,
     };
   });
   const keeperName = `Keeper ${pick(r, FIRST)}`;

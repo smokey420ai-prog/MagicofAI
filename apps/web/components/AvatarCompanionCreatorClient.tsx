@@ -13,9 +13,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Card from "@/components/Card";
 import { useIsOwner } from "@/lib/useIsOwner";
+import { CREATOR_SPECIES_OPTIONS } from "@/lib/speciesV36";
+import EmblemCostumeForge from "@/components/EmblemCostumeForge";
 
-const AVATAR_FORMS = ["Human", "Star Elf (original)", "Android", "Crystal Being", "Shadow Spirit", "Animal-Person", "Nebula Alien", "Elemental", "Mech Suit", "Hologram", "Dragon-Kin (original)", "Plant Spirit"];
-const COMPANION_FORMS = ["Moon Pup", "Pocket Dragon (original)", "Robot Buddy", "Fairy Sprite", "Elemental Orb", "Mini Mech", "Alien Critter", "Talking Lantern", "Crystal Fox", "Cloud Whale Calf", "Mushroom Sage", "Star Turtle"];
+const AVATAR_FORMS = ["Human", "Star Elf (original)", "Android", "Crystal Being", "Shadow Spirit", "Animal-Person", "Nebula Alien", "Elemental", "Mech Suit", "Hologram", "Dragon-Kin (original)", "Plant Spirit", ...CREATOR_SPECIES_OPTIONS];
+const COMPANION_FORMS = ["Moon Pup", "Pocket Dragon (original)", "Robot Buddy", "Fairy Sprite", "Elemental Orb", "Mini Mech", "Alien Critter", "Talking Lantern", "Crystal Fox", "Cloud Whale Calf", "Mushroom Sage", "Star Turtle", ...CREATOR_SPECIES_OPTIONS];
 const BODIES = ["Slim", "Athletic", "Curvy", "Chibi", "Tall & Regal", "Stocky Hero", "Floating", "Quadruped"];
 const HAIR = ["Starfall Long", "Nebula Mohawk", "Crystal Spikes", "Moon Buns", "Aurora Waves", "Buzz Comet", "Braided Vines", "Flame Crown", "Ice Shards", "Bald & Glowing", "Twin Tails", "Antennae Lights"];
 const OUTFITS = ["Galaxy Royal Robes", "Neon Cyber Jacket", "Steampunk Brass Coat", "Crystal Armor", "Wizard Starcloak", "Space Suit Deluxe", "Pirate Captain", "Samurai-Inspired Gi (original)", "Candy Pop Streetwear", "Forest Ranger", "Void Knight Plate", "Ocean Pearl Gown", "Mech Pilot Suit", "Cozy Hoodie & Sneakers"];
@@ -186,6 +188,7 @@ export default function AvatarCompanionCreatorClient() {
   const combos = useMemo(() => CREATOR_COMBINATIONS.toLocaleString(), []);
 
   return (
+    <div className="space-y-4">
     <Card title="🧑‍🚀 Avatar & Companion Creator — look like whatever you want">
       <p className="text-sm text-slate-300">
         Virtual-world freedom, Magic of AI Multiverse originals: <b className="text-white">{combos} combinations</b> of
@@ -276,5 +279,7 @@ export default function AvatarCompanionCreatorClient() {
         </div>
       </div>
     </Card>
+    <EmblemCostumeForge context={`${look.kind} ${look.form}`} />
+    </div>
   );
 }

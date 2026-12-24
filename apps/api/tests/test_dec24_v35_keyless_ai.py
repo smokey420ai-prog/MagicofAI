@@ -163,8 +163,8 @@ def test_manual_and_version_markers():
     assert "EVERYTHING costs credits other than for James" in manual
     version = read(WEB / "lib" / "version.ts")
     sw = read(WEB / "public" / "sw.js")
-    assert "v35-2026-12-24-keyless-free-ai-everywhere" in version
-    assert "v35-2026-12-24-keyless-free-ai-everywhere" in sw
+    assert "v36-2026-12-24-species-genre-flagships" in version
+    assert "v36-2026-12-24-species-genre-flagships" in sw
     assert "1,000,153" in version  # base count unchanged
     assert "zero new keys" in version.lower()
 

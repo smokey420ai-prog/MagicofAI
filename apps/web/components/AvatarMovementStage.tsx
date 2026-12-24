@@ -455,11 +455,11 @@ export default function AvatarMovementStage({ scene: sceneProp }: { scene?: Plan
           {scene.citizens.map((cit) => (
             <div key={cit.seed} className="absolute -translate-x-1/2 -translate-y-full text-center"
               style={{ left: `${cit.x}%`, top: `${(cit.y / 62) * 100}%`, width: 52, zIndex: Math.round(cit.y) }}
-              aria-label={`${cit.name}, ${cit.role}, feeling ${cit.expression}`}>
+              aria-label={`${cit.name}, ${cit.speciesLabel ?? "citizen"}, ${cit.role}, feeling ${cit.expression}`}>
               <LivingFace seed={cit.seed} name={cit.name} size={40}
                 expression={cit.expression} reducedMotion={reduced} />
               <div className="text-[9px] font-semibold leading-tight text-white drop-shadow">
-                {cit.name.split(" ")[0]}<br /><span className="font-normal opacity-80">{cit.role}</span>
+                {cit.speciesIcon ?? ""} {cit.name.split(" ")[0]}<br /><span className="font-normal opacity-80">{cit.role}</span>
               </div>
             </div>
           ))}

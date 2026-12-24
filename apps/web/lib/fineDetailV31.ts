@@ -17,6 +17,7 @@
  * handcrafted flagships, honestly labelled. */
 import { seedHash } from "@/lib/livingFace";
 import type { PlanetScene, SceneCitizen } from "@/lib/planetScene";
+import { citizenSpecies } from "@/lib/speciesV36";
 import type { Expression } from "@/lib/livingFace";
 
 const pick = <T,>(seed: string, salt: string, arr: readonly T[]): T =>
@@ -321,12 +322,18 @@ export function flagshipScene(kind: FlagshipSceneKind): PlanetScene {
     { x: 14, y: 50 }, { x: 58, y: 30 }];
   const places: PlanetScene["places"] = {};
   f.places.forEach(([name, icon], i) => { places[name] = { ...spots[i], icon }; });
-  const citizens: SceneCitizen[] = f.citizens.map(([name, role, expression], i) => ({
-    name, role, expression,
-    x: 12 + seedHash(`${seed}:cx${i}`) * 76,
-    y: 16 + seedHash(`${seed}:cy${i}`) * 40,
-    seed: `${seed}|citizen|${i}|${name}`,
-  }));
+  const citizens: SceneCitizen[] = f.citizens.map(([name, role, expression], i) => {
+    const sp = citizenSpecies(
+      { id: seed, name: f.title, genre: f.title },
+      `flagship-citizen|${i}|${name}`);
+    return {
+      name, role, expression,
+      x: 12 + seedHash(`${seed}:cx${i}`) * 76,
+      y: 16 + seedHash(`${seed}:cy${i}`) * 40,
+      seed: `${seed}|citizen|${i}|${name}`,
+      speciesLabel: sp.label, speciesIcon: sp.family.icon,
+    };
+  });
   return {
     title: f.title, sky: f.sky, places,
     obstacles: f.obstacles.map((label, i) => ({
