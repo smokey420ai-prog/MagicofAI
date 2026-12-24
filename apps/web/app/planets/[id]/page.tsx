@@ -25,7 +25,13 @@ interface PlanetMeta {
  * metadata for a planet that does not exist). The API 404s unknown
  * ids honestly; mirror that here. Only an explicit API 404 means
  * "no such planet" — network/API outages still render the client
- * page so real planets never 404 during a backend blip. */
+ * page so real planets never 404 during a backend blip.
+ * v25: root app/loading.tsx deleted — its Suspense boundary streamed
+ * the shell with HTTP 200 before notFound() resolved (soft-404).
+ * Do NOT add loading.tsx at app/ or app/planets/ level; it would
+ * wrap this segment and reintroduce soft-404s. (user)/(owner)
+ * keep their own loading screens; planet client shows its own
+ * "Charting planet…" state. */
 async function fetchPlanetMeta(
   id: string,
 ): Promise<{ planet: PlanetMeta | null; missing: boolean }> {
