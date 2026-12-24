@@ -214,11 +214,23 @@ def _estimate_real_cost_cents(provider: str, model: str, capability: str, prompt
 #: Cloudflare Workers AI joined the free routes Dec 10, 2026 (live: token
 #: verifies 200, 52 models listed, real inference reply).
 from .free_lanes import LANE_NAMES as _LANE_NAMES  # Dec 20 addendum lanes
+from . import keyless_ai as _keyless  # v35 keyless fabric policy
 # P0 Dec 20, 2026: Cohere (trial/non-commercial), ElevenLabs
 # (non-commercial free plan), Custom (unknown cost) and NVIDIA NIM
 # (prototyping only) are NOT free user routes — see providers.py
 # paid_only / user_routable guards enforced in _build_candidates.
-FREE_TEXT_PROVIDERS: frozenset[str] = frozenset({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations", "siliconflow", "kilo", "zai", "agnes", "ovh", "gonka", "llm7", "requesty", *_LANE_NAMES})  # cloud only; agnes/kado/freeinference=caution fallback, trial lanes finite-credit fallback (allowlisted models only), grexlabs/ovh=keyless opt-in
+# v35 (Dec 24, 2026): non-Google + keyless first, Gemini labelled
+# last fallback only. Trial/finite-credit/ad/research/license/
+# unverifiable lanes (keyless_ai.NEVER_AUTO_ROUTE: cerebras,
+# aihubmix, agnes, kado, freeinference, grexlabs, llm7, trial
+# lanes...) are NOT free user routes even if a key exists — a
+# configured key must never spend or serve users off-licence.
+# New AI needs zero keys from James: kilo + pollinations keyless
+# are on by default in providers.py.
+FREE_TEXT_PROVIDERS: frozenset[str] = frozenset(
+    ({"gemini", "openrouter", "cloudflare_workers_ai", "pollinations",
+      "siliconflow", "kilo", "zai", "ovh", "gonka", "requesty",
+      *_LANE_NAMES} - _keyless.NEVER_AUTO_ROUTE))
 
 # Interactive deadline budget (Round 2, Dec 19, 2026): one gateway job
 # gets ~45s total (inside the 60s serverless cap). Per-attempt timeout
@@ -258,6 +270,14 @@ def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
         for name, adapter in configured.items():
             if capability not in adapter.capabilities:
                 continue
+            if not _keyless.auto_routable(name):
+                # v35: trial/card/top-up/ad/research/license/
+                # unverifiable lanes never auto-route to anyone.
+                continue
+            if _keyless.circuit_open(name):
+                # v35 circuit breaker: dead/quota lane rests instead
+                # of eating the interactive deadline every job.
+                continue
             if getattr(adapter, "paid_only", False):
                 # No-spending rule (Dec 19, 2026): paid-only providers
                 # (Hugging Face inference, OpenAI, fal.ai, plus Custom
@@ -289,6 +309,8 @@ def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
             # catalog free text models, quality-ranked, max 2 alternates.
             if capability == "text" and name in FREE_TEXT_PROVIDERS:
                 for alt in free_models.alternates(name, model, job_type, tier):
+                    if not _keyless.upstream_allowed(alt):
+                        continue  # no Google/Gemma/NVIDIA upstream picks
                     real.append({
                         "provider": name, "model": alt,
                         "est_cost_cents": 0,
@@ -302,11 +324,17 @@ def _build_candidates(db: Session, user: m.User, job_type: str, tier: str,
     from . import key_health as _kh
     for c in real:
         c["cooldown"] = bool(_kh.cooldown_until(db, _kh.ADAPTER_TO_KEY.get(c["provider"], c["provider"])))
+    # v35 ordering: lane tier FIRST (existing non-Google -> keyless
+    # kilo/pollinations -> prior-queue keyed -> Gemini last), then
+    # quality (Creator/reasoning) or cost (Starter/efficient)
+    # inside the tier. Gemini can never win by quality alone.
     if quality_first:
-        real.sort(key=lambda c: (c["cooldown"], -c["quality"], c["est_cost_cents"]))
+        real.sort(key=lambda c: (c["cooldown"], _keyless.lane_tier(c["provider"]),
+                                 -c["quality"], c["est_cost_cents"]))
     else:
-        # Free routes first (local, then free hosted), then cheapest paid.
-        real.sort(key=lambda c: (c["cooldown"], 0 if c["free"] else 1, c["est_cost_cents"], -c["quality"]))
+        real.sort(key=lambda c: (c["cooldown"], _keyless.lane_tier(c["provider"]),
+                                 0 if c["free"] else 1, c["est_cost_cents"],
+                                 -c["quality"]))
 
     stubs: list[dict] = []
     for route in routes:
@@ -679,7 +707,7 @@ def route_job(
     no provider configured the result is exactly the old stub behaviour.
     ``style`` (image jobs) selects an image style preset from
     ``core/styles.py`` when that module exists; otherwise it is ignored.
-    ``preferred_provider`` (e.g. ``"gemini"`` for Fast mode) moves that
+    ``preferred_provider`` (e.g. ``"cloudflare_workers_ai"`` for Fast mode) moves that
     provider's real candidates to the front of the try order when it is
     configured; when it is not configured the order is unchanged and the
     caller reports the fast path as unavailable — never a silent downgrade
@@ -772,6 +800,7 @@ def route_job(
                 from . import key_health as _kh2
                 _state, _reason = _kh2.classify(False, str(exc))
                 if candidate["real"]:
+                    _keyless.record_lane_result(candidate["provider"], False)
                     _kh2.record_health(db, _kh2.ADAPTER_TO_KEY.get(candidate["provider"], candidate["provider"]),
                                        _state, str(exc))
                 if _reason in ("auth_rejected", "rate_limit_or_quota", "missing_key"):
@@ -785,6 +814,7 @@ def route_job(
                 time.sleep(0.05 * (2 ** attempt))  # exponential backoff
         if chosen is not None:
             if candidate["real"]:
+                _keyless.record_lane_result(candidate["provider"], True)
                 from . import key_health as _kh3
                 _kh3.record_health(db, _kh3.ADAPTER_TO_KEY.get(candidate["provider"], candidate["provider"]),
                                    "healthy", f"real {job_type} job succeeded via {candidate['model']}")

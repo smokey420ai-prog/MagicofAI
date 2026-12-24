@@ -138,9 +138,15 @@ def test_speechmatics_and_soniox_flows(monkeypatch):
 
 def test_llm_free_only_allowlist():
     catalog = {(m["provider"], m["model"]) for m in free_models.FREE_MODELS}
+    # v35 supersedes: Agnes trial + unstated commercial terms ->
+    # never auto-routed (adapter stays free-models-only, checked below).
+    assert providers.get_adapter("agnes").paid_only is False
+    assert "agnes" not in gateway.FREE_TEXT_PROVIDERS
     for name in ("siliconflow", "zai", "agnes", "gonka", "requesty"):
         adapter = providers.get_adapter(name)
-        assert adapter.paid_only is False and name in gateway.FREE_TEXT_PROVIDERS
+        assert adapter.paid_only is False
+        if name != "agnes":
+            assert name in gateway.FREE_TEXT_PROVIDERS
         assert adapter.default_models["text"] in adapter.FREE_MODELS
         for model in adapter.FREE_MODELS:
             assert (name, model) in catalog, (name, model)

@@ -1,4 +1,12 @@
-/* Provider lane health catalog (v21, Dec 23, 2026).
+/* Provider lane health catalog (v21 Dec 23, 2026; v35 Dec 24, 2026
+ * Keyless Free AI Everywhere: NEW systems need ZERO keys from
+ * James — Kilo anonymous + Pollinations Classic + browser-CPU
+ * deterministic AI + keyless search/stock floors. Existing
+ * installed lanes (Cloudflare/OpenRouter/Tavily/Unsplash) remain
+ * labelled existing-key. Prior paste queue unchanged, NOT
+ * expanded; Cerebras/AIHubMix/Soniox reclassified rejected
+ * (trial/card/top-up/metered) and removed from the checklist.
+ * Gemini = labelled last fallback only, never default.
  *
  * Honest lane labels for Oracle Lantern / search / media / chat / voice.
  * Status meanings — never inflated:
@@ -21,7 +29,8 @@ export type LaneStatus =
   | "keyless-degraded"
   | "keyed-verify"
   | "key-pending"
-  | "license-hold";
+  | "license-hold"
+  | "rejected";
 
 export interface ProviderLane {
   id: string;
@@ -67,6 +76,11 @@ export const STATUS_META: Record<
     label: "License hold",
     classes: "bg-rose-500/15 text-rose-200 border-rose-400/40",
   },
+  rejected: {
+    icon: "✕",
+    label: "Rejected — not free / key-required",
+    classes: "bg-rose-500/15 text-rose-200 border-rose-400/40",
+  },
 };
 
 export const KIND_LABELS: Record<LaneKind, string> = {
@@ -89,40 +103,40 @@ export const PROVIDER_LANES: ProviderLane[] = [
     envName: "TAVILY_API_KEY", fallback: "Next search lane, then keyless sources",
     creditNote: SEARCH_CREDIT },
   { id: "jina", name: "Jina Reader/Search", kind: "search", status: "keyed-verify",
-    note: "Activates only if its key is present in Vercel Production; free tier is non-commercial — review before scale.",
+    note: "Demoted last in v35: free tier is NON-COMMERCIAL — activates only if its key is present, review before scale. Keyless Wikipedia/Hacker News floor needs no key.",
     envName: "JINA_API_KEY", fallback: "Next search lane, then keyless sources",
     creditNote: SEARCH_CREDIT },
-  { id: "serper", name: "Serper", kind: "search", status: "keyed-verify",
-    note: "Activates only if its key is present in Vercel Production.",
+  { id: "serper", name: "Serper (Google results)", kind: "search", status: "keyed-verify",
+    note: "Demoted last in v35: finite signup queries returning Google results — other-AI-besides-Google rule. Activates only if its key is present.",
     envName: "SERPER_API_KEY", fallback: "Next search lane, then keyless sources",
     creditNote: SEARCH_CREDIT },
   { id: "tinyfish", name: "TinyFish", kind: "search", status: "key-pending",
     note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
-    envName: "TINYFISH_API_KEY", fallback: "Keyless Wikipedia / DuckDuckGo / Hacker News",
+    envName: "TINYFISH_API_KEY", fallback: "Keyless Wikipedia / Hacker News floor (zero keys)",
     creditNote: SEARCH_CREDIT },
   { id: "exa", name: "Exa", kind: "search", status: "key-pending",
     note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
-    envName: "EXA_API_KEY", fallback: "Keyless Wikipedia / DuckDuckGo / Hacker News",
+    envName: "EXA_API_KEY", fallback: "Keyless Wikipedia / Hacker News floor (zero keys)",
     creditNote: SEARCH_CREDIT },
   { id: "linkup", name: "Linkup", kind: "search", status: "key-pending",
     note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
-    envName: "LINKUP_API_KEY", fallback: "Keyless Wikipedia / DuckDuckGo / Hacker News",
+    envName: "LINKUP_API_KEY", fallback: "Keyless Wikipedia / Hacker News floor (zero keys)",
     creditNote: SEARCH_CREDIT },
   { id: "brave", name: "Brave Search", kind: "search", status: "key-pending",
     note: "No standalone free plan: $5/month credit, prepay stays $0, auto-reload off — never add a prepaid balance without James's explicit say-so.",
-    envName: "BRAVE_SEARCH_API_KEY", fallback: "Keyless Wikipedia / DuckDuckGo / Hacker News",
+    envName: "BRAVE_SEARCH_API_KEY", fallback: "Keyless Wikipedia / Hacker News floor (zero keys)",
     creditNote: SEARCH_CREDIT },
   { id: "youcom", name: "You.com", kind: "search", status: "key-pending",
     note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
-    envName: "YDC_API_KEY", fallback: "Keyless Wikipedia / DuckDuckGo / Hacker News",
+    envName: "YDC_API_KEY", fallback: "Keyless Wikipedia / Hacker News floor (zero keys)",
     creditNote: SEARCH_CREDIT },
   { id: "diffbot", name: "Diffbot", kind: "search", status: "key-pending",
     note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
-    envName: "DIFFBOT_TOKEN", fallback: "Keyless Wikipedia / DuckDuckGo / Hacker News",
+    envName: "DIFFBOT_TOKEN", fallback: "Keyless Wikipedia / Hacker News floor (zero keys)",
     creditNote: SEARCH_CREDIT },
-  { id: "keyless-search", name: "Wikipedia + DuckDuckGo + Hacker News", kind: "search",
+  { id: "keyless-search", name: "Wikipedia + Hacker News (keyless floor)", kind: "search",
     status: "keyless-degraded",
-    note: "Always-on keyless floor. Real sources with citations, narrower coverage — labelled degraded in results, never dressed up as full web search.",
+    note: "Always-on keyless floor, zero keys. Real sources with citations, narrower coverage — labelled degraded, never dressed up as full web search. DuckDuckGo Instant Answers is catalog-only: commercial use needs DuckDuckGo approval, so it is not auto-routed.",
     fallback: "Honest 'live source unavailable' + distilled knowledge, labelled",
     creditNote: SEARCH_CREDIT },
 
@@ -164,9 +178,9 @@ export const PROVIDER_LANES: ProviderLane[] = [
     creditNote: "Credits shown first, success-only; owner free" },
 
   // ---- Chat brains ----
-  { id: "gemini", name: "Gemini Flash-Lite", kind: "chat", status: "live",
-    note: "Health-checked Dec 23, 2026. Gemini as AI provider only — app sign-in stays Magic of AI Multiverse email/password.",
-    fallback: "Cloudflare Llama, then OpenRouter free router",
+  { id: "gemini", name: "Gemini Flash-Lite (Google — last fallback only)", kind: "chat", status: "live",
+    note: "v35: other AI besides Google first. Gemini tries ONLY after Cloudflare, OpenRouter, and keyless Kilo/Pollinations — never the default or sole brain. No Google sign-in; app auth stays Magic email/password.",
+    fallback: "Deterministic on-device CPU AI, labelled",
     creditNote: CHAT_CREDIT },
   { id: "cloudflare-llama", name: "Cloudflare Workers AI · Llama 3.3 70B", kind: "chat",
     status: "live",
@@ -175,36 +189,51 @@ export const PROVIDER_LANES: ProviderLane[] = [
     creditNote: CHAT_CREDIT },
   { id: "openrouter-free", name: "OpenRouter free router", kind: "chat", status: "live",
     note: "Default switched to the free router Dec 23, 2026 after a 429; probe answered 200 at $0. Free models rotate — the serving model is whatever the router picks, labelled honestly.",
-    fallback: "Gemini / Cloudflare lanes, then distilled knowledge labelled",
+    fallback: "Keyless Kilo/Pollinations, then Gemini labelled last, then deterministic CPU AI",
     creditNote: CHAT_CREDIT },
-  { id: "cerebras", name: "Cerebras", kind: "chat", status: "key-pending",
-    note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
-    envName: "CEREBRAS_API_KEY", fallback: "Live chat lanes above",
+  { id: "kilo-keyless", name: "Kilo Gateway anonymous :free (KEYLESS — no key to put in)", kind: "chat",
+    status: "keyless-degraded",
+    note: "New in v35, on by default: no signup, no key, no env flag. ~100-200 req/hour per IP shared; free models may log/train on prompts upstream, so no private data ever goes here. Google/NVIDIA upstream models filtered from our picks.",
+    fallback: "Pollinations keyless, then Gemini labelled last, then on-device CPU AI",
     creditNote: CHAT_CREDIT },
+  { id: "pollinations-text", name: "Pollinations Classic text (KEYLESS — no key to put in)", kind: "chat",
+    status: "keyless-degraded",
+    note: "New in v35, on by default: 1 request at a time, 45s+ apart per IP, ~100 replies/day, prompt in URL + public-cache caution — planet/story/tool content only. Past-limit returns 402 and falls through; the paid path is never used.",
+    fallback: "Gemini labelled last, then on-device CPU AI; failure uncharged",
+    creditNote: CHAT_CREDIT },
+  { id: "browser-cpu-ai", name: "On-device CPU AI (Magic original, KEYLESS)", kind: "chat",
+    status: "live",
+    note: "Deterministic summarize/keywords/mood/readability/embeddings-search/language/moderation-flags on every planet — no key, no upload, works offline, no GPU. Extractive, honestly labelled, not a frontier LLM.",
+    fallback: "Always available — the reliability floor",
+    creditNote: "1 credit per planet-AI run shown first, success-only; read-aloud accessibility free; owner free" },
+  { id: "cerebras", name: "Cerebras", kind: "chat", status: "rejected",
+    note: "REJECTED v35: one-time $5 trial credit only after adding a verified payment method, 30-day expiry, dev/eval not production. Removed from James's paste checklist — do not add a payment method for this lane. Never auto-routed even if a key exists.",
+    fallback: "Keyless Kilo/Pollinations + existing Cloudflare/OpenRouter lanes",
+    creditNote: "Not charged — lane never routed" },
   { id: "siliconflow", name: "SiliconFlow", kind: "chat", status: "key-pending",
-    note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
+    note: "Prior queue only (verified Dec 20–21, 2026): app works fully without it, v35 adds no new paste asks. Free models only; identity/commercial terms caution, no private data.",
     envName: "SILICONFLOW_API_KEY", fallback: "Live chat lanes above",
     creditNote: CHAT_CREDIT },
   { id: "zai", name: "Z.ai GLM Flash ($0 model)", kind: "chat", status: "key-pending",
-    note: "GLM-4.5-Flash is $0 but key-pending until pasted into Vercel.",
+    note: "Prior queue only: GLM Flash $0 models, app works fully without it, v35 adds no new paste asks.",
     envName: "ZAI_API_KEY", fallback: "Live chat lanes above",
     creditNote: CHAT_CREDIT },
   { id: "agnes", name: "Agnes", kind: "chat", status: "key-pending",
-    note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
+    note: "Prior queue only (verified Dec 20–21, 2026): app works fully without it, v35 adds no new paste asks; commercial/privacy caution per lane, no private data.",
     envName: "AGNES_API_KEY", fallback: "Live chat lanes above",
     creditNote: CHAT_CREDIT },
   { id: "gonka", name: "Gonka Broker", kind: "chat", status: "key-pending",
-    note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
+    note: "Prior queue only (verified Dec 20–21, 2026): app works fully without it, v35 adds no new paste asks; commercial/privacy caution per lane, no private data.",
     envName: "GONKA_BROKER_API_KEY", fallback: "Live chat lanes above",
     creditNote: CHAT_CREDIT },
   { id: "requesty", name: "Requesty free plan", kind: "chat", status: "key-pending",
-    note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
+    note: "Prior queue only (verified Dec 20–21, 2026): app works fully without it, v35 adds no new paste asks; commercial/privacy caution per lane, no private data.",
     envName: "REQUESTY_API_KEY", fallback: "Live chat lanes above",
     creditNote: CHAT_CREDIT },
-  { id: "aihubmix", name: "AIHubMix", kind: "chat", status: "key-pending",
-    note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
-    envName: "AIHUBMIX_API_KEY", fallback: "Live chat lanes above",
-    creditNote: CHAT_CREDIT },
+  { id: "aihubmix", name: "AIHubMix", kind: "chat", status: "rejected",
+    note: "REJECTED v35: 10 trial calls, sustained free quota needs a $1+ top-up. Removed from James's paste checklist — never top up. Never auto-routed even if a key exists.",
+    fallback: "Keyless Kilo/Pollinations + existing Cloudflare/OpenRouter lanes",
+    creditNote: "Not charged — lane never routed" },
 
   // ---- Voice ----
   { id: "browser-voice", name: "Browser speech (on-device CPU)", kind: "voice", status: "live",
@@ -212,13 +241,13 @@ export const PROVIDER_LANES: ProviderLane[] = [
     fallback: "Text chat with captions; keyed voice lanes below when pasted",
     creditNote: "Credits shown first for AI voice actions; owner free" },
   { id: "speechmatics", name: "Speechmatics batch STT", kind: "voice", status: "key-pending",
-    note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
+    note: "Prior queue only (verified Dec 20–21, 2026): app works fully without it, v35 adds no new paste asks; commercial/privacy caution per lane, no private data.",
     envName: "SPEECHMATICS_API_KEY", fallback: "Browser speech + text fallback",
     creditNote: "Credits shown first, success-only; owner free" },
-  { id: "soniox", name: "Soniox async STT", kind: "voice", status: "key-pending",
-    note: "Free key verified Dec 20–21, 2026; not live until pasted into Vercel.",
-    envName: "SONIOX_API_KEY", fallback: "Browser speech + text fallback",
-    creditNote: "Credits shown first, success-only; owner free" },
+  { id: "soniox", name: "Soniox async STT", kind: "voice", status: "rejected",
+    note: "REJECTED v35: no free API credits — metered ~$0.10-0.12/hour. Removed from James's paste checklist; metered guard stays off unless James explicitly approves spending.",
+    fallback: "Browser speech (keyless) + text fallback",
+    creditNote: "Not charged — lane never routed" },
   { id: "elevenlabs", name: "ElevenLabs (Gody voice option 1)", kind: "voice",
     status: "license-hold",
     note: "James picked voice option 1 Dec 20, 2026, but the free tier has no commercial licence, so it does not ship into the paid app until James chooses Starter ($6/month) or a free commercial alternative. Nothing purchased.",
@@ -233,6 +262,7 @@ export interface LaneSummary {
   keyedVerify: number;
   keyPending: number;
   licenseHold: number;
+  rejected: number;
 }
 
 export function summarizeLanes(lanes: ProviderLane[] = PROVIDER_LANES): LaneSummary {
@@ -243,6 +273,7 @@ export function summarizeLanes(lanes: ProviderLane[] = PROVIDER_LANES): LaneSumm
     keyedVerify: lanes.filter((l) => l.status === "keyed-verify").length,
     keyPending: lanes.filter((l) => l.status === "key-pending").length,
     licenseHold: lanes.filter((l) => l.status === "license-hold").length,
+    rejected: lanes.filter((l) => l.status === "rejected").length,
   };
 }
 

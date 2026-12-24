@@ -1293,9 +1293,12 @@ class KiloAdapter(OpenAICompatibleAdapter):
     """Kilo Gateway free models (Dec 19, 2026) — anonymous :free lane,
     ~100-200 req/hr per IP, no signup/card. Verified live Dec 19, 2026
     (kilo-auto/free answered). Fallback only: prompts may train
-    upstream, no SLA. Opt-in via KILO_FREE_ENABLED=true (same rule as
-    Pollinations) so tests stay deterministic; optional KILO_API_KEY
-    raises limits. Only :free models defaulted — can never spend."""
+    upstream, no SLA. v35 (Dec 24, 2026): KEYLESS BY DEFAULT — James
+    puts in no key and no env flag; KILO_FREE_ENABLED=false is the
+    only off switch. Anonymous requests must send NO Authorization
+    header at all (the gateway 401s any carried key, even a made-up
+    one). Only :free models, Google/Gemma/NVIDIA upstreams filtered
+    — can never spend, never private data."""
 
     name = "kilo"
     display_name = "Kilo Gateway (free models)"
@@ -1303,7 +1306,7 @@ class KiloAdapter(OpenAICompatibleAdapter):
     default_models = {"text": "kilo-auto/free"}
     paid_only = False
     free_tier = "Free :free models anonymous ~100-200 req/hr/IP, no card"
-    not_configured_note = "Keyless free lane; set KILO_FREE_ENABLED=true"
+    not_configured_note = "Keyless free lane (on by default; KILO_FREE_ENABLED=false disables)"
 
     def __init__(self):
         super().__init__(base_url="https://ai-gateway.kilo.ai/api/v1",
@@ -1311,7 +1314,22 @@ class KiloAdapter(OpenAICompatibleAdapter):
 
     def is_configured(self) -> bool:
         import os
-        return os.environ.get("KILO_FREE_ENABLED", "").strip().lower() in ("1", "true", "yes") or bool(settings.KILO_API_KEY)
+        # v35: keyless on by default — zero keys/flags for James.
+        return os.environ.get("KILO_FREE_ENABLED", "").strip().lower() not in ("0", "false", "no", "off")
+
+    def _headers(self) -> dict[str, str]:
+        # Anonymous Kilo rejects ANY carried key (401) — send none
+        # unless a real optional key was already installed.
+        return {"Authorization": f"Bearer {self.api_key}"} if getattr(settings, "KILO_API_KEY", "") else {}
+
+    def generate_text(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
+        from . import keyless_ai as _kl
+        chosen = model or self.default_models["text"]
+        if not (chosen == "kilo-auto/free" or chosen.endswith(":free")) or not _kl.upstream_allowed(chosen):
+            raise ProviderError(
+                f"kilo: model {chosen!r} is not an allowed keyless :free "
+                "non-Google/non-NVIDIA model; refusing (no-spending rule).")
+        return super().generate_text(prompt, model=chosen, **kwargs)
 
 
 class ZaiAdapter(FreeModelsOnlyAdapter):
@@ -1511,12 +1529,15 @@ class PollinationsTextAdapter(BaseProvider):
 
     Added Dec 19, 2026 at owner direction ("use another AI provider"):
     Cerebras/Mistral free API tiers had ended by Dec 2026, so this
-    truly keyless route is the new provider. It joins the gateway as a
-    low-quality FREE fallback behind Gemini/OpenRouter/Cloudflare —
-    never ahead of them. Opt-in via POLLINATIONS_TEXT_ENABLED=true so
-    fresh installs/tests keep deterministic stub behaviour (same rule
-    as Ollama); production sets it. Anonymous rate limits apply
-    (one request at a time, spacing) — failures fall through honestly.
+    truly keyless route is the new provider. v35 (Dec 24, 2026):
+    KEYLESS BY DEFAULT — no key and no env flag for James;
+    POLLINATIONS_TEXT_ENABLED=false is the only off switch. It is a
+    labelled FREE fallback behind existing Cloudflare/OpenRouter and
+    Kilo keyless, ahead of Gemini (Google = last fallback only).
+    Anonymous limits: 1 request at a time, >=45s apart per IP,
+    ~100 replies/day, prompt in URL + public cache caution — planet/
+    story/tool content only, never private data. Past-limit 402 is
+    a fallthrough signal; the paid x402 path is NEVER used.
     """
 
     name = "pollinations"
@@ -1524,12 +1545,13 @@ class PollinationsTextAdapter(BaseProvider):
     capabilities = frozenset({"text"})
     default_models = {"text": "openai"}
     free_tier = "Free keyless text generation (text.pollinations.ai), anonymous rate limits"
-    not_configured_note = ("Keyless free text route; set POLLINATIONS_TEXT_ENABLED=true to enable")
+    not_configured_note = ("Keyless free text route (on by default; POLLINATIONS_TEXT_ENABLED=false disables)")
 
     def is_configured(self) -> bool:
         import os
 
-        return os.environ.get("POLLINATIONS_TEXT_ENABLED", "").strip().lower() in ("1", "true", "yes")
+        # v35: keyless on by default — zero keys/flags for James.
+        return os.environ.get("POLLINATIONS_TEXT_ENABLED", "").strip().lower() not in ("0", "false", "no", "off")
 
     def _probe(self) -> tuple[bool, str]:
         try:
@@ -1542,6 +1564,10 @@ class PollinationsTextAdapter(BaseProvider):
     def generate_text(self, prompt: str, model: str | None = None, **kwargs: Any) -> ProviderResult:
         self.require_configured()
         model = model or self.default_models["text"]
+        if model not in ("openai", "openai-fast"):
+            raise ProviderError(
+                f"pollinations: model {model!r} is not a keyless Classic "
+                "model; refusing (key-required models are never routed).")
         started = time.monotonic()
         import urllib.parse
 

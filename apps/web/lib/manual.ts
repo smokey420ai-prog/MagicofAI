@@ -6,7 +6,7 @@ export interface ManualChapter {
   id: string; title: string; icon: string; body: string[];
 }
 
-export const MANUAL_VERSION = "Summon Manual v2 · Dec 24, 2026 (finer detail + full-scan update)";
+export const MANUAL_VERSION = "Summon Manual v3 · Dec 24, 2026 (v35 keyless free AI everywhere + 4K HD detail — zero new keys)";
 
 export const MANUAL_CHAPTERS: ManualChapter[] = [
   {
@@ -58,6 +58,26 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
     body: [
       "Every planet has a different, longer storyline: an 8-chapter main story (prologue, arrival, rising trouble, what the citizens knew, midpoint twist, your choice, climax, resolution and epilogue), a 5-beat side-quest little story, richer 4-beat citizen mini-quest stories for every citizen, emergent encounters and a rival arc — all feeding the Three Hidden Moons. Reading the story preview is free; playing quests/mini-quests costs credits shown first, success-only. Story characters talk speech-to-speech with captions and text fallback (1 credit/message shown first, success-only, owner free).",
       "Difficulty from Gentle to Mythic—Extremely Difficult (optional), with checkpoints, free hints and accessibility alternatives. No pay-to-win, ever. Game planets are epic multi-zone adventures; opponents are labelled AI bots unless real players are truly present.",
+    ],
+  },
+  {
+    id: "keyless-ai", icon: "🔑🚫", title: "Keyless free AI everywhere — no keys to put in",
+    body: [
+      "Magic of AI Multiverse runs on free AI systems from all over the internet with NO new keys for James to put in: keyless hosted lanes (Kilo anonymous free models, Pollinations Classic text/image), keyless search/stock floors (Wikipedia, Hacker News, Openverse/Wikimedia/NASA/Internet Archive with licence + attribution), browser speech, and Magic's own on-device CPU AI on every planet (summary, keywords, mood, readability — nothing uploaded, works offline).",
+      "Other AI besides Google first: existing Cloudflare/OpenRouter lanes, then keyless lanes, and Google Gemini only as a labelled last fallback — never the default or sole brain. App sign-in is Magic email/password, never Google sign-in.",
+      "Honest keyless limits: shared per-IP quotas (Pollinations about 1 request per 45 seconds, ~100 replies/day; Kilo ~100-200/hour), slower answers, smaller models, small logo on keyless images, and some keyless lanes may log prompts upstream — so private data, passwords, keys and owner/financial information are NEVER sent to them. Planet/story/tool content only.",
+      "Reliability: multi-lane router with health checks, quota/circuit-breaker fallthrough and degraded labels. If a lane is down or rate-limited, the next lane or the deterministic on-device CPU fallback answers, labelled as what it is. Failed AI actions are never charged; credits show first and charge only on success, owner James always free. Nothing is faked — stub/deterministic/keyless/key-pending states are labelled in the Provider Health panel on Oracle Lantern/search.",
+      "Rejected, never routed: trial/card/top-up/metered lanes dressed as free (Cerebras trial-after-card, AIHubMix top-up unlock, Soniox metered, Cohere trial non-commercial, ad-funded and research-logging lanes), plus Groq/SambaNova/NVIDIA-direct/Pexels/Freesound/DeepL which James skipped. Hosted music/photoreal-video free plans ban commercial use, so inside Magic you get Nebula Songforge CPU music (no singing claimed) and Starframe animated video, with launch-only directory planets labelled — never claimed as integrated.",
+      "Earlier verified keys remain an optional prior queue only: the app is fully functional without pasting anything new. Brave prepay stays $0 with auto-reload off; nothing ever tops up or spends without James's explicit approval.",
+    ],
+  },
+  {
+    id: "hd-detail", icon: "🖼️", title: "4K HD detail — what the labels really mean",
+    body: [
+      "Resolution-independent detail everywhere: planet heroes, character/citizen portraits, scenes, ships and Theater art are layered SVG/CPU artwork (nebula, continents, city lights, texture, parallax, atmosphere rim, material sheen) that stays crisp at any zoom. Your phone screen shows it at its own resolution — we never claim your screen itself is 4K.",
+      "Rendered 3840×2160: the 4K HD poster export on every planet (and Theater frame proofs / studio exports) renders real measured pixels on your device CPU and shows the measured dimensions before download. A poster or frame proof is not a native-4K film badge.",
+      "Native 4K badge: only a verified full 2160p source, render or stream earns it (today exactly the titles labelled TRUE 4K in Magic Theater Planet). AI-enhanced/upscaled and HD are labelled separately with true resolution/bitrate where known — never dressed up as native 4K. Magic Originals target a 2160p master with adaptive renditions; until a title's full 2160p stream is verified, true HD plays and the badge waits.",
+      "Adaptive LOD for phones: render tiers 480/720/1080 are picked from your device power, data-saver and battery so detail never janks; 2160 is your explicit export choice. Reduced-motion, contrast, captions/text descriptions and 44px targets apply at every tier. Poster export is 1 credit shown first, success-only, owner free; previews are free.",
     ],
   },
   {

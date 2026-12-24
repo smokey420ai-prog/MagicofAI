@@ -539,6 +539,13 @@ REAL_TOOL_IDS = {
     # Magic Royale match entry (v33 credit-leak fix): 1 credit on
     # drop-in success, owner 0, failed/blocked uncharged.
     "royale-match",
+    # v35 Keyless AI panel on every planet (browser-CPU deterministic
+    # summarize/keywords/mood): 1 credit on success, owner 0.
+    # Read-aloud accessibility stays free.
+    "keyless-planet-ai",
+    # v35 4K HD detail: planet poster export rendered on-device CPU
+    # at measured 480/720/1080/3840x2160, 1 credit on success, owner 0.
+    "hd-poster-export",
 }
 
 

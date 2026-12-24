@@ -15,6 +15,7 @@ import LivingFace from "@/components/LivingFace";
 import type { Expression } from "@/lib/livingFace";
 import { planetDetailPlus } from "@/lib/planetDetailPlus";
 import StoryDepthPanel from "@/components/StoryDepthPanel";
+import KeylessAiPanel from "@/components/KeylessAiPanel";
 import type { PlanetVisualInput } from "@/lib/planetVisuals";
 
 const FIRST = ["Astra", "Briar", "Cosmo", "Della", "Ember", "Fable", "Glimmer",
@@ -108,6 +109,11 @@ export default function PlanetDetailPlusPanel({
       </Card>
 
       <StoryDepthPanel planet={planet} />
+
+      <KeylessAiPanel planetName={planet.name ?? "this planet"}
+        text={[d.arrival, d.sensory.sky, d.sensory.sound, d.ecology.stewardship,
+          d.ecology.conservationQuest, d.moonEcho,
+          ...d.chapters.map((c) => `${c.title}. ${c.beat}`)].join(" ")} />
 
       <Card title="🎙️ Story characters — talk speech-to-speech"
         sub="Original cast fitted to this planet's storyline. Mic in, spoken reply out, captions and text fallback always. 1 credit per message shown first, success-only, owner free; browser voice lane labelled, key-pending lanes never faked.">

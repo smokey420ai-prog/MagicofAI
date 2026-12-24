@@ -6,8 +6,8 @@ Research pipeline (upgraded Dec 21, 2026 — multi-source + distillation):
 1. **Collect from every configured source, cheapest first** (capped at
    ``max_providers`` keyed providers so free quotas are not burned):
    Tavily, Jina, Serper, then the verified search chain (TinyFish,
-   Exa, Linkup, Brave, You.com); keyless Wikipedia/DuckDuckGo when no
-   keyed search is configured; plus codebase RAG over the app's own
+   Exa, Linkup, Brave, You.com); keyless Wikipedia/Hacker News when no
+   keyed search returns; plus codebase RAG over the app's own
    docs/code. One provider failing never sinks the brief — failures
    are recorded honestly in ``notes``.
 2. **Normalise, dedupe, rank** (``core.research_distill``): canonical
@@ -35,11 +35,20 @@ from sqlalchemy.orm import Session
 
 
 def _search_providers() -> list[tuple[str, object]]:
-    """Configured search providers, cheapest first. Keyless lane is
-    returned only when nothing keyed is configured."""
+    """Configured search providers, v35 order (Dec 24, 2026):
+    existing non-Google keyed lanes first (Tavily, then verified
+    Exa/Linkup/TinyFish/Brave/You.com chain), Jina (free tier
+    non-commercial) and Serper (Google results, finite signup
+    queries) LAST and labelled. Keyless Wikipedia/Hacker News
+    floor serves when nothing keyed returns — zero new keys."""
     providers: list[tuple[str, object]] = []
     if rd_agents.tavily_configured():
         providers.append(("tavily", rd_agents.tavily_search))
+    try:
+        from core import free_providers
+        providers.extend(free_providers.verified_search_chain())
+    except Exception:  # noqa: BLE001
+        pass
     try:
         from core import jina_search, serper_search
         if jina_search.jina_configured():
@@ -47,11 +56,6 @@ def _search_providers() -> list[tuple[str, object]]:
         if serper_search.serper_configured():
             providers.append(("serper", serper_search.serper_search))
     except Exception:  # noqa: BLE001 - optional lanes
-        pass
-    try:
-        from core import free_providers
-        providers.extend(free_providers.verified_search_chain())
-    except Exception:  # noqa: BLE001
         pass
     return providers
 
@@ -77,11 +81,14 @@ def collect_sources(db: Session, user: m.User, topic: str,
         else:
             notes.append(f"{name} returned no results.")
     if not raw:
-        # Keyless free knowledge (Wikipedia CC BY-SA + DuckDuckGo).
+        # Keyless free knowledge floor (Wikipedia CC BY-SA +
+        # Hacker News Algolia). DuckDuckGo Instant Answers removed
+        # from automatic routing v35: archived API rules require
+        # DuckDuckGo approval for commercial use.
         try:
             from core import free_tools
             for name, fn in (("wikipedia", free_tools.wikipedia_search),
-                             ("duckduckgo", free_tools.duckduckgo_search)):
+                             ("hackernews", free_tools.hackernews_search)):
                 try:
                     rows = fn(topic, max_results=max_results) or []
                 except Exception as exc:  # noqa: BLE001
@@ -107,8 +114,8 @@ def collect_sources(db: Session, user: m.User, topic: str,
     if mode == "queue_doc":
         notes.append("No live search provider returned results — honest "
                      "queue_doc mode: local docs and knowledge base only. "
-                     "Paste verified search keys into Vercel for live web "
-                     "research.")
+                     "Keyless Wikipedia/Hacker News floor already wired; "
+                     "no new keys needed.")
     return raw, notes, mode
 
 
@@ -132,7 +139,7 @@ def run(db: Session, user: m.User, task: m.BrainTask | None, prompt: str) -> dic
             f"{brief['confidence']}/100."]
     missing: list[str] = []
     if mode == "queue_doc":
-        missing.append("Live web research needs a configured search provider (verified keys pasted into Vercel); keyless Wikipedia/DuckDuckGo already wired.")
+        missing.append("Live web research needs a configured search provider (verified keys pasted into Vercel); keyless Wikipedia/Hacker News already wired, zero new keys.")
     # Distill what was learned into the memory banks: cited claims +
     # original synthesis, secret-scrubbed, originality-gated, with
     # provenance + licenses. Never raw source text.

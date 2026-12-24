@@ -23,7 +23,13 @@ def test_lanes_cataloged_registered_spend_safe():
         assert cat["by_provider"].get(name, 0) == len(models), name
         adapter = providers.get_adapter(name)
         assert adapter.paid_only is False
-        assert name in gateway.FREE_TEXT_PROVIDERS
+        # v35 supersedes: trial/ad/research/unverifiable lanes are
+        # cataloged spend-safe but NEVER auto-routed.
+        from core import keyless_ai as _kl
+        if _kl.auto_routable(name):
+            assert name in gateway.FREE_TEXT_PROVIDERS, name
+        else:
+            assert name not in gateway.FREE_TEXT_PROVIDERS, name
         assert name in REGISTRY and name in BRAIN_KEYS
         assert name in catalog_providers
         assert env in covered

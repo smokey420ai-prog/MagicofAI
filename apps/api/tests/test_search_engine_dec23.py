@@ -9,8 +9,10 @@ def test_provider_status_honest_split(monkeypatch):
     # verified free keys awaiting James's Vercel paste: never claimed live
     for p in ("tinyfish","exa","linkup","brave","you","diffbot"):
         assert status[p] == "key_pending_free", p
-    for p in ("wikipedia","duckduckgo","hackernews"):
+    for p in ("wikipedia","hackernews"):
         assert status[p] == "keyless_free", p
+    # v35: DuckDuckGo commercial use needs approval -> license hold.
+    assert status["duckduckgo"] == "license_hold"
     assert se.available_modes() == ["web","news","images","videos"]
     assert se.degraded() is False
 

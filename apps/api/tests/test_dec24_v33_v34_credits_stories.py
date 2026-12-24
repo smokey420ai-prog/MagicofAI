@@ -109,6 +109,7 @@ def test_longer_story_generator_shape_and_pools():
 def test_version_markers_together_v34():
     version = read(WEB / "lib" / "version.ts")
     sw = read(WEB / "public" / "sw.js")
-    marker = "v34-2026-12-24-credits-longer-stories-full-scan"
+    # Marker superseded by v35 keyless wave; markers move together.
+    marker = "v35-2026-12-24-keyless-free-ai-everywhere"
     assert marker in version and marker in sw
     assert "1,000,153" in version

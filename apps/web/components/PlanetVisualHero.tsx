@@ -14,6 +14,11 @@ import {
   planetVisualGenome, seededStars,
   type PlanetVisualInput,
 } from "@/lib/planetVisuals";
+import {
+  RENDER_TIERS, deviceSignals, hdDetailLines, pickRenderTier,
+  renderHdPoster, resolutionLabel, type RenderTier,
+} from "@/lib/hdDetail";
+import { chargeLocalTool, localChargeNote } from "@/lib/localToolCharge";
 
 function useMotionAllowed() {
   const [allowed, setAllowed] = useState(false);
@@ -53,6 +58,37 @@ export default function PlanetVisualHero({
   const motionAllowed = useMotionAllowed();
   const [paused, setPaused] = useState(false);
   const [labels, setLabels] = useState(false);
+  const [tier, setTier] = useState<RenderTier>(RENDER_TIERS[2]);
+  const [hdNote, setHdNote] = useState("");
+  const [hdBusy, setHdBusy] = useState(false);
+  useEffect(() => { setTier(pickRenderTier(deviceSignals())); }, []);
+  const hdLines = useMemo(() => hdDetailLines({
+    name: planet.name ?? planet.id, biome: g.biome,
+    paletteName: g.paletteName, weather: g.weather,
+    architecture: g.architecture, flora: g.flora, fauna: g.fauna,
+    fingerprint: g.fingerprint,
+  }), [g, planet.id, planet.name]);
+
+  async function exportHdPoster() {
+    if (hdBusy) return;
+    setHdBusy(true); setHdNote("");
+    try {
+      const canvas = document.createElement("canvas");
+      const proof = renderHdPoster(canvas, {
+        seed: planet.id, title: planet.name ?? planet.id,
+        subtitle: `${g.biome} · ${g.paletteName} · Magic of AI Multiverse · ${canvas.width}×${canvas.height} render`,
+        kind: "planet", palette: g.palette, tier,
+      });
+      if (!proof.width) { setHdNote(proof.label); return; }
+      const charge = await chargeLocalTool("hd-poster-export");
+      if (!charge.ok) { setHdNote(charge.error); return; }
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `${planet.id}-${proof.width}x${proof.height}-hd-poster.png`;
+      a.click();
+      setHdNote(`✅ Measured ${proof.width}×${proof.height} PNG downloaded. ${proof.label} ${localChargeNote(charge.creditsCharged)}`);
+    } finally { setHdBusy(false); }
+  }
   const animate = motionAllowed && !paused;
   const uid = `pv-${g.fingerprint}`;
   const name = planet.name ?? planet.id;
@@ -272,10 +308,37 @@ export default function PlanetVisualHero({
               {labels ? "Hide labels" : "Show labels"}
             </button>
             <span>
-              Original generated artwork · CPU SVG · no GPU · reduced-motion
-              and data-saver respected · preview free, actions cost credits
-              shown first (owner free).
+              Original generated artwork · {resolutionLabel("resolution-independent")} ·
+              CPU SVG · no GPU · reduced-motion and data-saver respected ·
+              preview free, actions cost credits shown first (owner free).
             </span>
+            <label className="flex min-h-[44px] items-center gap-2 font-semibold text-white">
+              4K HD detail render
+              <select value={tier.id} aria-label="Poster render resolution"
+                onChange={(e) => setTier(RENDER_TIERS.find((r) => r.id === e.target.value) ?? RENDER_TIERS[2])}
+                className="min-h-[44px] rounded-full border border-white/20 bg-slate-800 px-3 text-sm text-white">
+                {RENDER_TIERS.map((r) => (
+                  <option key={r.id} value={r.id}>{r.label}</option>
+                ))}
+              </select>
+            </label>
+            <button type="button" onClick={exportHdPoster} disabled={hdBusy}
+              className="min-h-[44px] rounded-full bg-fuchsia-600 px-3 font-semibold text-white disabled:opacity-60">
+              {hdBusy ? "Rendering…" : `🖼️ Export ${tier.id === "2160" ? "4K " : ""}HD poster · 1 credit (owner free)`}
+            </button>
+            {hdNote ? <span role="status" aria-live="polite" className="text-amber-100">{hdNote}</span> : null}
+            <details className="w-full">
+              <summary className="min-h-[44px] cursor-pointer font-semibold text-white">
+                ✨ 4K HD fine detail here
+              </summary>
+              <ul className="mt-1 list-disc space-y-1 pl-5">
+                {hdLines.map((line) => <li key={line}>{line}</li>)}
+                <li>Adaptive LOD: your device tier was picked from cores/memory/data-saver
+                  (480/720/1080 on phones); 3840×2160 is an explicit export render, measured
+                  before download. Native-4K badges belong only to verified 2160p Theater
+                  sources/streams — posters and frame proofs never badge a film.</li>
+              </ul>
+            </details>
           </span>
         )}
       </figcaption>

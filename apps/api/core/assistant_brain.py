@@ -43,7 +43,9 @@ WIZARD_NAME = "Gody"
 # P0 Dec 20, 2026: Fast mode serves regular users, so Cohere (trial /
 # non-commercial) and Cerebras (card-required lane) are not fast
 # routes; NVIDIA NIM (prototyping only) stays out too.
-FAST_PROVIDERS: tuple[str, ...] = ("gemini", "openrouter", "cloudflare_workers_ai", "pollinations")  # cloud network only
+# v35 (Dec 24, 2026): non-Google + keyless first, Gemini labelled
+# last fallback only (James: other AI besides Google, no new keys).
+FAST_PROVIDERS: tuple[str, ...] = ("cloudflare_workers_ai", "openrouter", "kilo", "pollinations", "gemini")  # cloud network only
 FAST_MODELS: dict[str, str] = {
     "gemini": "gemini-3.5-flash-lite",
     "openrouter": "openrouter/free",  # Dec 23, 2026: GLM 429ed, router is default; GLM fallback
@@ -906,7 +908,7 @@ def _gateway_answer(db: Session, user: m.User, message: str,
     the workforce is unavailable or capped).
 
     ``fast`` prefers ``fast_provider`` (first configured Fast-mode provider,
-    Gemini first) via the gateway's ``preferred_provider`` — when no fast
+    non-Google/keyless first, Gemini last) via the gateway's ``preferred_provider`` — when no fast
     provider is configured the order is unchanged and the caller reports
     Fast mode as unavailable.
 

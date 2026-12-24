@@ -89,12 +89,12 @@ export default function ProviderHealthPanel() {
   return (
     <Card
       title="🛰️ Provider health — honest lane status"
-      sub="Every AI lane labelled as it really is: live, keyless-limited, keyed (server verifies), key pending paste, or license hold. Nothing key-pending is presented as live. Credits shown first, success-only, owner free."
+      sub="v35 Keyless Free AI Everywhere: new AI systems need ZERO keys from James — keyless Kilo/Pollinations, on-device CPU AI on every planet, keyless search/stock floors. Other AI besides Google first; Gemini is labelled last fallback only. Existing installed lanes remain labelled; rejected trial/card/top-up lanes are never routed. Credits shown first, success-only, owner free."
     >
       <p role="status" aria-live="polite" className="text-sm text-slate-300">
-        {summary.total} lanes: {summary.live} live · {summary.keylessDegraded} keyless-limited ·{" "}
-        {summary.keyedVerify} keyed (server verifies) · {summary.keyPending} key pending paste ·{" "}
-        {summary.licenseHold} license hold. {serverNote}
+        {summary.total} lanes: {summary.live} live · {summary.keylessDegraded} keyless-limited (no key to put in) ·{" "}
+        {summary.keyedVerify} keyed (server verifies) · {summary.keyPending} prior-queue key pending (app works without them) ·{" "}
+        {summary.licenseHold} license hold · {summary.rejected} rejected not-free. Zero new keys in v35. {serverNote}
       </p>
 
       <div role="group" aria-label="Filter provider lanes by kind" className="mt-4 flex flex-wrap gap-2">
@@ -150,12 +150,13 @@ export default function ProviderHealthPanel() {
 
       <details className="mt-5 rounded-xl border border-slate-600/50 bg-slate-800/40 p-4">
         <summary className="min-h-[44px] cursor-pointer font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
-          🔐 Owner key-paste checklist ({checklist.length} lanes waiting)
+          🔐 Prior-queue key-paste checklist ({checklist.length} lanes — optional, zero new keys in v35)
         </summary>
         <p className="mt-2 text-sm text-slate-300">
-          These free keys were verified through secure entry but are <strong>not live</strong> until
-          James pastes each value into Vercel Production himself — secure-entry proof does not
-          install a key. Never send a key value in chat. Brave prepay stays $0 with auto-reload off.
+          v35 adds <strong>zero new keys</strong>: keyless AI already runs with nothing to paste.
+          This list is only the earlier verified-key queue — the app is fully functional without
+          it. Cerebras, AIHubMix and Soniox were removed (trial/card/top-up/metered, not genuinely
+          free). Never send a key value in chat. Brave prepay stays $0 with auto-reload off.
         </p>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-300">
           {checklist.map((c) => (
