@@ -1,6 +1,6 @@
 "use client";
 /* Magic Pot World (Dec 23, 2026 — James's name): featured handcrafted
- * wizard-academy movie-scene planet, one of the 50,000 movie-scene
+ * wizard-academy movie-scene planet, one of the 250,000 movie-scene
  * worlds. Generic wizard-school archetypes only, everything original:
  * no film/book titles, school/house/spell/character names, likenesses,
  * wand/crest designs, plot, scenes or music in UI.
@@ -67,7 +67,7 @@ const SCENE_QUESTS = [
     stages: ["First hover lesson over the creature gardens", "Slalom the spire rings against Rival Rowan", "House sky-sport match — score through the moon hoops"],
     line: "\"Lean with the wind, laugh at the wobbles, and never race a goose.\"" },
   { id: "library-mystery", icon: "📚", title: "Enchanted Library After Hours", place: "Library stacks", cast: "Madame Quillfeather", game: "Hidden-object hunt", reward: "Secret passage map + 25 ⭐",
-    stages: ["Earn a moonlight library pass by solving the riddle shelf", "Find three whispering books before the candles dim", "Decode the margin note — a Three Stars clue fragment"],
+    stages: ["Earn a moonlight library pass by solving the riddle shelf", "Find three whispering books before the candles dim", "Decode the margin note — a Three Hidden Moons clue fragment"],
     line: "\"The books whisper only to readers who whisper back politely.\"" },
   { id: "moonshade-woods", icon: "🌲", title: "Moonshade Woods Creature Rescue", place: "Creature gardens → woods", cast: "Keeper Bramble", game: "Creature feeding rhythm", reward: "Moon-fox companion skin + 30 ⭐",
     stages: ["Follow glowing pawprints beyond the garden gate", "Calm the startled moon-fox with snacks and song", "Lead the herd home by lantern light with your team"],
@@ -90,8 +90,8 @@ const SCENE_QUESTS = [
   { id: "tower-spirit", icon: "👻", title: "Spirit of the Towers", place: "North tower", cast: "Willa the Wisp", game: "Echochime listening", reward: "Spirit friend + aura effect + 30 ⭐",
     stages: ["Follow Willa's giggles up the turning stairs", "Hear her story and find her lost locket star", "Throw her a tower-top birthday with the whole house"],
     line: "\"Being a spirit is lovely, but birthdays need friends.\"" },
-  { id: "celebration", icon: "🎆", title: "Final Academy Celebration", place: "Great hall → observatory", cast: "Whole cast", game: "Firework rhythm finale", reward: "Graduation star + Three Stars clue + 60 ⭐",
-    stages: ["House points ceremony — every virtue honored", "Firework spell finale over the nebula clouds", "Headmistress reveals a hidden-moon clue for the Three Stars"],
+  { id: "celebration", icon: "🎆", title: "Final Academy Celebration", place: "Great hall → observatory", cast: "Whole cast", game: "Firework rhythm finale", reward: "Graduation star + Three Hidden Moons clue + 60 ⭐",
+    stages: ["House points ceremony — every virtue honored", "Firework spell finale over the nebula clouds", "Headmistress reveals a hidden-moon clue for the Three Hidden Moons"],
     line: "\"You arrived by sky-boat. You leave by starlight. Come back soon.\"" },
 ];
 
@@ -164,7 +164,7 @@ export default function MagicPotWorldClient() {
         A floating castle academy above nebula clouds: potion towers, enchanted library, creature
         gardens, sky-race course, sparkle-duel arena, dorm constellations, great-hall feasts,
         secret passages and a village market — spaceship dock at the castle spire. Featured flagship
-        among the 50,000 movie-scene worlds, all original: our houses, spells, cast and quests.
+        among the 250,000 movie-scene worlds, all original: our houses, spells, cast and quests.
       </p>
 
       {/* CORE FIRST */}
@@ -253,8 +253,8 @@ export default function MagicPotWorldClient() {
           </ol>
           <p className="mt-2 text-xs text-slate-300">
             {classesDone.every(Boolean)
-              ? "🏆 Term complete! Headmistress Luma awards house points and whispers a Three Stars hidden-moon clue…"
-              : "Finish the term solo or with your team (avatar + companion + cast). A Three Stars clue hides somewhere in the library stacks."}
+              ? "🏆 Term complete! Headmistress Luma awards house points and whispers a Three Hidden Moons clue…"
+              : "Finish the term solo or with your team (avatar + companion + cast). A Three Hidden Moons clue hides somewhere in the library stacks."}
           </p>
           <div className="mt-3 rounded-2xl border border-white/10 bg-white/5 p-3">
             <p className="text-sm font-bold text-white">🎮 Mini-game: Potion Mixing Memory</p>

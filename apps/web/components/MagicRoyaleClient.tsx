@@ -309,7 +309,7 @@ export default function MagicRoyaleClient() {
       <p className="mt-2 hidden text-[11px] text-slate-400 sm:block">
         Desktop: WASD/arrows move · Space/J shoot (aim assist) · B build starlight wall.
         Loot 💖 heal · 🛡️ shield · 🔮 power · 🪽 wings. Ranked leagues, seasonal events, creative
-        lobbies and training range join via quest moons below; daily challenges tie into Three Stars.
+        lobbies and training range join via quest moons below; daily challenges tie into the Three Hidden Moons.
       </p>
       <p className="mt-2 text-xs text-slate-300">
         🎭 Arena hosts: <b className="text-white">Madame Mirage</b> (announcer) · <b className="text-white">Captain Comet</b> (trainer) ·{" "}

@@ -5,7 +5,7 @@ import MultiverseNetworkClient from "@/components/MultiverseNetworkClient";
 export const metadata: Metadata = {
   title: "Multiverse Network",
   description:
-    "The unifying network for Magic of AI Multiverse: 200,153 base planets plus James-published additions, citizen referrals, friends, creators, agents, tools/skills, events and ship routes — plus creation rights and the multi-database architecture.",
+    "The unifying network for Magic of AI Multiverse: 1,000,153 base planets plus James-published additions, citizen referrals, friends, creators, agents, tools/skills, events and ship routes — plus creation rights and the multi-database architecture.",
 };
 
 export default function NetworkPage() {

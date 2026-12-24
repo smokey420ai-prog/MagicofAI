@@ -6,8 +6,11 @@
  * planet's assigned playable mini-game engine. Sits BELOW the core
  * app/tool (core first, never gated). Browsing/preview free; actions
  * inside linked features cost credits on success, owner free.
- * Mini-game play is free practice; quest star rewards save on device
- * (server sync queued, labelled). Reduced-motion: no auto animation
+ * Mini-game play costs 1 credit per planet per day (minigame_play,
+ * shown before start, idempotent same-day replays included, owner
+ * free — v26 closed the free-practice leak; preview/how-to stays
+ * free). Quest star rewards save on device (server sync queued,
+ * labelled). Reduced-motion: no auto animation
  * is required to play — every engine is tap/keyboard friendly. */
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -101,12 +104,76 @@ function MiniGame({ engine, planet, genre, setting, coreLabel }: {
   const [racePos, setRacePos] = useState(0);
   const [lastSide, setLastSide] = useState<"L" | "R" | null>(null);
   const raceStart = useRef(0);
+  // v26 credit gate: 1 credit per planet mini-game per day.
+  const [started, setStarted] = useState(false);
+  const [gateBusy, setGateBusy] = useState(false);
+  const [gateNote, setGateNote] = useState("");
+  async function startGame() {
+    setGateBusy(true); setGateNote("");
+    const day = Math.floor(Date.now() / 86400000);
+    try {
+      const res = await fetch("/api/backend/tools/action/charge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ kind: "minigame_play", ref: `${planet}|${engine}`,
+          idempotency_key: `minigame_play:${planet}:${engine}:${day}` }),
+        cache: "no-store",
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setGateNote(`Not started — ${data?.detail || `HTTP ${res.status}`}. Mini-game play costs 1 credit per planet per day (owner free); blocked starts are never charged. Sign in, top up in this world's Credit Pack Store, or renew to play.`);
+        return;
+      }
+      setStarted(true);
+      setGateNote(data?.owner_free
+        ? "Owner: 0 credits — play as much as you like."
+        : `Charged ${data?.credits_charged ?? 1} credit for today's play on this planet — same-day replays included. Balance: ${data?.balance ?? "—"}.`);
+    } catch {
+      setGateNote("Not started — backend unreachable, nothing charged. Try again when connected.");
+    } finally { setGateBusy(false); }
+  }
+  // constellation: tap stars 1..6 in order (positions seeded)
+  const constStars = useMemo(() => {
+    const arr = [1, 2, 3, 4, 5, 6];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = (seed >> (i * 3 + round)) % (i + 1);
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }, [seed, round]);
+  const [constNext, setConstNext] = useState(1);
+  // echo chimes: sequence grows 3 -> 4 -> 5 across rounds
+  const [echoRound, setEchoRound] = useState(0);
+  const echoSeq = useMemo(
+    () => Array.from({ length: 3 + echoRound }, (_, i) => (seed >> (i * 5 + echoRound * 7 + round)) % GLYPHS.length),
+    [seed, echoRound, round]);
+  const [showEcho, setShowEcho] = useState(false);
+  const [echoGuess, setEchoGuess] = useState<number[]>([]);
+  // glow garden: 4 glow-flowers among 16, 7 taps
+  const glow = useMemo(() => new Set([seed % 16, (seed >> 4) % 16, (seed >> 8) % 16, (seed >> 12) % 16]), [seed, round]);
+  const [gardenTaps, setGardenTaps] = useState<number[]>([]);
 
   const btn = "btn-ghost min-h-[48px] px-3 text-sm";
   const primary = "btn-primary min-h-[48px] px-4 text-sm font-bold";
 
+  if (!started) {
+    return (
+      <div>
+        <button type="button" disabled={gateBusy} onClick={() => void startGame()}
+          className="btn-primary min-h-[48px] px-4 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50">
+          {gateBusy ? "Starting…" : "▶ Play mini-game · 1 credit (owner free)"}
+        </button>
+        <p className="mt-1 text-[11px] text-slate-400">
+          1 credit covers this planet&apos;s mini-game for today, replays included — shown before
+          start, charged only on successful start, never on a blocked start. How-to preview above is free.
+        </p>
+        {gateNote && <p className="mt-2 text-xs font-semibold text-amber-100" aria-live="polite">{gateNote}</p>}
+      </div>
+    );
+  }
   return (
     <div>
+      {gateNote && <p className="mb-2 text-[11px] font-semibold text-teal-100" aria-live="polite">{gateNote}</p>}
       {engine === "trivia" && !won && (
         <div>
           <p className="text-sm font-semibold text-white">{trivia[tIdx].q}</p>
@@ -292,12 +359,71 @@ function MiniGame({ engine, planet, genre, setting, coreLabel }: {
           </div>
         </div>
       )}
+      {engine === "constellation" && !won && (
+        <div>
+          <p className="text-xs text-slate-300">Tap the stars in order to draw the constellation. Next: <b className="text-white">{constNext}</b> · drawn {constNext - 1}/6</p>
+          <div className="mt-2 grid max-w-[300px] grid-cols-3 gap-2" role="group" aria-label="Constellation stars">
+            {constStars.map((n) => (
+              <button key={n} type="button" disabled={n < constNext} aria-label={`Star ${n}`}
+                className={`min-h-[56px] rounded-2xl text-lg font-black ${n < constNext ? "bg-amber-300 text-black" : "bg-white/10 text-white"}`}
+                onClick={() => {
+                  if (n !== constNext) { setConstNext(1); setMsg(`That was star ${n} — the constellation unravels kindly. Start from 1.`); return; }
+                  if (n === 6) win("🌌 Constellation drawn — this planet's sky-sign shines! +5 stars.");
+                  else { setConstNext(n + 1); setMsg(`Star ${n} lit — find ${n + 1}.`); }
+                }}>{n < constNext ? "⭐" : `✦ ${n}`}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      {engine === "echo" && !won && (
+        <div>
+          <p className="text-xs text-slate-300">Echo round {echoRound + 1}/3 — sequence of {echoSeq.length} chimes. Repeated {echoGuess.length}/{echoSeq.length}</p>
+          {showEcho
+            ? <p className="mt-1 text-3xl" aria-label={`Chime sequence ${echoSeq.map((g) => GLYPHS[g]).join(" ")}`}>{echoSeq.map((g) => GLYPHS[g]).join(" ")}</p>
+            : <button type="button" className={`${primary} mt-2`} onClick={() => { setShowEcho(true); setEchoGuess([]); setTimeout(() => setShowEcho(false), 2000 + echoRound * 600); }}>🔔 Hear the chimes</button>}
+          {!showEcho && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {GLYPHS.map((g, i) => (
+                <button key={g} type="button" aria-label={`Chime ${g}`} className="min-h-[52px] min-w-[52px] rounded-2xl bg-white/10 text-2xl"
+                  onClick={() => {
+                    if (echoSeq[echoGuess.length] !== i) { setEchoGuess([]); setMsg("Wrong chime — the echo fades. Hear it again."); return; }
+                    const next = [...echoGuess, i]; setEchoGuess(next);
+                    if (next.length === echoSeq.length) {
+                      if (echoRound >= 2) win("🔔 Perfect echo — the chime tower harmonizes! +5 stars.");
+                      else { setEchoRound(echoRound + 1); setEchoGuess([]); setMsg(`Round ${echoRound + 1} echoed! One chime longer now.`); }
+                    }
+                  }}>{g}</button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {engine === "garden" && !won && (
+        <div>
+          <p className="text-xs text-slate-300">Find {glow.size} glow-flowers among 16 blooms in 7 taps. Found {gardenTaps.filter((t) => glow.has(t)).length}/{glow.size} · taps {gardenTaps.length}/7</p>
+          <div className="mt-2 grid max-w-[280px] grid-cols-4 gap-1.5" role="group" aria-label="Glow garden blooms">
+            {Array.from({ length: 16 }, (_, i) => (
+              <button key={i} type="button" disabled={gardenTaps.includes(i)} aria-label={`Bloom ${i + 1}`}
+                className="min-h-[48px] rounded-lg bg-white/10 text-lg disabled:opacity-90"
+                onClick={() => {
+                  const next = [...gardenTaps, i]; setGardenTaps(next);
+                  const found = next.filter((t) => glow.has(t)).length;
+                  if (found >= glow.size) win("🌸 Every glow-flower lit — the garden glows for the street! +5 stars.");
+                  else if (next.length >= 7) setMsg("Nightfall — the blooms reshuffle. Play again!");
+                }}>
+                {gardenTaps.includes(i) ? (glow.has(i) ? "🌸" : "🍂") : "🌱"}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {msg && <p className="mt-2 text-xs font-semibold text-amber-100" aria-live="polite">{msg}</p>}
       {(won || msg.includes("reshuffle") || msg.includes("Out of taps")) && (
         <button type="button" className={`${btn} mt-2`} onClick={() => {
           reset(); setTIdx(0); setTaps([]); setSorted([]); setRhythmHits(0);
           setPatternGuess([]); setTargetsHit(0); setStep(0); setBlocks([]);
-          setRacePos(0); setLastSide(null);
+          setRacePos(0); setLastSide(null); setConstNext(1);
+          setEchoRound(0); setEchoGuess([]); setGardenTaps([]);
         }}>↻ Play again</button>
       )}
     </div>
@@ -754,6 +880,7 @@ export default function PlanetPackagePanel({ cls, name, genre, setting, coreLabe
   cls: PlanetClass; name: string; genre?: string; setting?: string;
   coreLabel?: string; skillLabels?: string[]; castNames?: string[]; featured?: boolean;
 }) {
+  const [reducedScares, setReducedScares] = useState(false);
   const pkg = useMemo(
     () => planetPackage({ cls, name, genre, setting, coreLabel, skillLabels, featured }),
     [cls, name, genre, setting, coreLabel, skillLabels, featured],
@@ -796,7 +923,7 @@ export default function PlanetPackagePanel({ cls, name, genre, setting, coreLabe
           {featureCard("🛠️", "Tool feature + skills on this planet", pkg.toolFeature)}
         </div>
         <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-cyan-200">
-          🌙 Skill moons — from the 66-skill taxonomy, tap to open that skill&apos;s home surface
+          🌙 Skill moons — from the 80-skill taxonomy, tap to open that skill&apos;s home surface
         </p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {pkg.skills.map((s) => (
@@ -860,6 +987,49 @@ export default function PlanetPackagePanel({ cls, name, genre, setting, coreLabe
             Villain: {pkg.questChain.main.villainKind} — sparkle duel, trickery or diplomacy all rewarded.
             Checkpoints + hints + accessibility alternatives; core app/tool never gated by quest completion.
           </p>
+          <div className="mt-3 rounded-2xl border border-violet-300/25 bg-violet-500/10 p-3">
+            <p className="text-xs font-black uppercase tracking-wider text-violet-200">
+              📖 This planet&apos;s story — every quest tells a little story, different on every planet
+            </p>
+            {pkg.questChain.horror && (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-red-500/20 px-2 py-1 text-[11px] font-bold text-red-100">
+                  🌑 Horror Planet · intensity labelled · opt-in scary mode
+                </span>
+                <button type="button" aria-pressed={reducedScares}
+                  onClick={() => setReducedScares(!reducedScares)}
+                  className="min-h-[44px] rounded-full bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20">
+                  {reducedScares ? "Scary story shown mildly — tap for full" : "Reduced scares"}
+                </button>
+                <Link href="/planets" className="inline-flex min-h-[44px] items-center rounded-full bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20">
+                  Exit horror planet
+                </Link>
+                <span className="text-[11px] text-slate-300">
+                  Photosensitivity-safe (no flashing) · reduced-motion respected · no gore/torture/explicit content · minors protected
+                </span>
+              </div>
+            )}
+            {reducedScares && pkg.questChain.horror ? (
+              <p className="mt-2 text-xs leading-relaxed text-slate-200">
+                Mild version: a spooky mystery on this planet needs your help; citizens, choices and a
+                kind resolution wait, and one clue echoes the {pkg.questChain.story.moonClue.moon}.
+                Full scary chapters are opt-in above.
+              </p>
+            ) : (
+              <ol className="mt-2 space-y-1 text-xs leading-relaxed text-slate-200">
+                <li><b className="text-white">Setup.</b> {pkg.questChain.story.setup}</li>
+                <li><b className="text-white">Conflict.</b> {pkg.questChain.story.conflict}</li>
+                <li><b className="text-white">Choice.</b> {pkg.questChain.story.choice}</li>
+                <li><b className="text-white">Climax.</b> {pkg.questChain.story.climax}</li>
+                <li><b className="text-white">Resolution.</b> {pkg.questChain.story.resolution}</li>
+                <li><b className="text-white">Epilogue.</b> {pkg.questChain.story.epilogue}</li>
+                <li><b className="text-white">Side story.</b> {pkg.questChain.story.sideStory}</li>
+              </ol>
+            )}
+            <p className="mt-2 rounded-xl bg-black/30 p-2 text-xs leading-relaxed text-amber-100">
+              🌑 <b>Main story — collecting the Three Hidden Moons.</b> {pkg.questChain.story.moonClue.clue}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -873,8 +1043,9 @@ export default function PlanetPackagePanel({ cls, name, genre, setting, coreLabe
       <div className="rounded-3xl border border-emerald-300/25 bg-emerald-500/5 p-4">
         <p className="text-sm font-black text-white">🎮 This planet&apos;s mini-game: {pkg.miniGame.name}</p>
         <p className="mt-0.5 text-xs text-slate-300">
-          {pkg.miniGame.how} Free practice; winning earns 5 quest stars (saved on device, server sync
-          queued). One of 15 playable engines across the universe — every planet is assigned its own.
+          {pkg.miniGame.how} Play costs 1 credit per planet per day (owner free, shown before
+          start, same-day replays included); winning earns 5 quest stars (saved on device, server
+          sync queued). One of 15 playable engines across the universe — every planet is assigned its own.
         </p>
         <div className="mt-3">
           <MiniGame engine={pkg.miniGame.id} planet={name} genre={pkg.theme.genre}

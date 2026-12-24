@@ -2,7 +2,7 @@
 EST, James: "make a Multiverse Network system for the whole app and
 website").
 
-Eight layers over the canonical 200,153-planet registry:
+Eight layers over the canonical 1,000,153-planet registry (250,153 app/tool + 250,000 movie + 250,000 game + 250,000 TV incl. 80,000 original TV Cartoon Planets):
 1 Planet Network (graph/neighbors/routes/Surprise Jump)
 2 Character/Citizen Network (cast/citizen referrals across planets)
 3 User Social Network (friends/guilds/presence/chat — block
@@ -11,7 +11,7 @@ Eight layers over the canonical 200,153-planet registry:
 4 Creator/Marketplace Network (Starwire published index, one-of-one)
 5 Agent Network (user hologram/robot/companion tasks; owner Sovereign
   + workforce strictly separate — no user-agent path to owner systems)
-6 Tool/Skill/App Network (66 skills, features, Dreamweave routing)
+6 Tool/Skill/App Network (80 skills, features, Dreamweave routing)
 7 Event/News Network (Starwire ticker/events, owner-approved
   announcements, opt-in top users, no private/finance data)
 8 Ship/Travel Network (routes/docking/allowance/crew assignments)
@@ -33,7 +33,7 @@ from core import registry_additions as additions
 
 LAYERS = [
     {"id": "planet", "icon": "🪐", "name": "Planet Network",
-     "blurb": "All 200,153 planets, galaxies, clusters, moons, portals "
+     "blurb": "All 1,000,153 planets, galaxies, clusters, moons, portals "
               "and ship lanes as one mixed graph — neighbors, routes, "
               "Surprise Jump, status and seasons.",
      "href": "/planets"},
@@ -66,10 +66,10 @@ LAYERS = [
               "main-planet creation.",
      "href": "/ship-ai"},
     {"id": "skill", "icon": "🌙", "name": "Tool / Skill / App Network",
-     "blurb": "66 skills + sub-skills, app/tool features, studios, "
+     "blurb": "80 skills + sub-skills, app/tool features, studios, "
               "makers and directory tools as one graph — Oracle Lantern "
               "search engine planet searches the internet + all "
-              "200,153 planets; Dreamweave "
+              "1,000,153 planets; Dreamweave "
               "routes workflows across planets, tools and agents; "
               "learning paths with citizen teachers.",
      "href": "/search-planet"},
@@ -116,8 +116,16 @@ def graph_counts(db=None) -> dict:
         "base_planets": reg.TOTAL_PLANETS,
         "james_published_planets": total - reg.TOTAL_PLANETS,
         "by_class": counts["by_class"],
-        "citizens_min": 265_009_500 + max(0, total - reg.TOTAL_PLANETS) * 500,
-        "skills": counts.get("skills_total", 66),
+        # Strict minimum: every base planet 500+ citizens. Expected
+        # model uses the population roll average (~1,325/planet);
+        # James additions counted at the 500 minimum (their stated
+        # population may be higher). Seeded identities instantiate
+        # when met — never billions stored/simulated at once.
+        "citizens_min": reg.TOTAL_PLANETS * 500
+        + max(0, total - reg.TOTAL_PLANETS) * 500,
+        "citizens_expected_model": round(reg.TOTAL_PLANETS * 1325)
+        + max(0, total - reg.TOTAL_PLANETS) * 500,
+        "skills": counts.get("skills_total", 80),
         "layers": len(LAYERS),
         "edge_model": ("deterministic mixed-neighbor + same-genre + "
                        "skill-kin + opposite-portal edges per planet "

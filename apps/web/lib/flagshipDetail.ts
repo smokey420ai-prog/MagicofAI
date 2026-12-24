@@ -1,6 +1,6 @@
 /* v20 flagship handcrafted depth (Dec 23, 2026).
  * Original Magic of AI Multiverse lore only. These records deepen the
- * seven named flagships without changing the exact 200,153 base count.
+ * seven named flagships without changing the exact 1,000,153 base count.
  * Generated planet/citizen systems remain labelled as generated; the
  * scenes, districts and cast beats below are handcrafted flagship text. */
 

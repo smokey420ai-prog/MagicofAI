@@ -1,6 +1,6 @@
 "use client";
 
-/* Stable detail page for every one of the 200,153 planets
+/* Stable detail page for every one of the 1,000,153 planets
  * (/planets/[id], Dec 23, 2026). Public preview free + shareable;
  * core app/tool first (never gated behind quests); full package
  * below: deep guide, cast, citizens with own mini-quests + brains,
@@ -69,7 +69,7 @@ export default function PlanetDetailClient({ id }: { id: string }) {
         <p className="text-slate-300">
           Valid planet ids look like <code>app-tool-100</code>, <code>movie-1</code>,
           {" "}<code>game-42</code>, <code>tv-50000</code>, or a James-published
-          {" "}<code>james-…</code> planet — 200,153 base planets plus
+          {" "}<code>james-…</code> planet — 1,000,153 base planets plus
           James-published additions in total.
         </p>
         <Link href="/planets" className="inline-block rounded-full bg-fuchsia-600 px-4 py-2 text-white font-semibold">
@@ -105,7 +105,7 @@ export default function PlanetDetailClient({ id }: { id: string }) {
   return (
     <main id="main-content" className="mx-auto max-w-5xl px-4 py-8 space-y-5">
       <nav className="flex flex-wrap gap-2 text-sm">
-        <Link href="/planets" className="rounded-full bg-slate-700 px-3 py-1 text-white">← All planets (200,153 base + James additions)</Link>
+        <Link href="/planets" className="rounded-full bg-slate-700 px-3 py-1 text-white">← All planets (1,000,153 base + James additions)</Link>
         <Link href="/network" className="rounded-full bg-indigo-600 px-3 py-1 text-white">🕸️ Multiverse Network</Link>
         <Link href={`/network?from=${id}`} className="rounded-full bg-slate-700 px-3 py-1 text-white">🧭 Plan a journey from here</Link>
       </nav>
@@ -118,6 +118,23 @@ export default function PlanetDetailClient({ id }: { id: string }) {
         </p>
         <h1 className="text-3xl font-bold text-white">{planet.name}</h1>
         <p className="text-slate-200">{planet.genre} · {planet.setting}</p>
+        {planet.subcollection === "TV Cartoon Planets" && (
+          <p className="rounded-2xl border border-fuchsia-300/30 bg-fuchsia-500/10 p-3 text-sm text-fuchsia-50">
+            🎨📺 <b>{planet.subcollection}</b> — {planet.cartoon_family}. Art style: {planet.art_style}.{" "}
+            {planet.content_rating}. {planet.originality_note}. Episode/season quests, side quests,
+            citizen mini-quests, cast/citizens with brains and a mini-game on top of the creator core;
+            Credit Pack Store on this planet below like every world.
+          </p>
+        )}
+        {planet.subcollection === "Horror Planets" && (
+          <p className="rounded-2xl border border-red-300/30 bg-red-500/10 p-3 text-sm text-red-50">
+            🌑 <b>Horror Planet</b> — {planet.horror_family}: {planet.horror_atmosphere}. Intensity:{" "}
+            {planet.content_rating}. Horror main quest + horrifying side quests tell connected story
+            chapters below, with citizen mini-quests, cast/citizens with brains, a keeper/villain and a
+            mini-game on top of the usable core. {planet.safety_controls}. Credit Pack Store on this
+            planet below like every world.
+          </p>
+        )}
         <p className="text-slate-300">{planet.flavor}</p>
         <p className="text-xs text-slate-400">
           {planet.origin}. {planet.credit_note} {planet.allowance_note}
@@ -155,6 +172,51 @@ export default function PlanetDetailClient({ id }: { id: string }) {
       </header>
 
       <CreditPackStore worldName={planet.name} returnTo={`/planets/${planet.id}`} />
+
+      <Card title="🎭 All-genres tags · quest difficulty · story characters"
+        sub="Every planet carries primary + canonical genre tags; quests tell this planet's own mini storyline feeding the Three Hidden Moons main arc.">
+        <div className="flex flex-wrap gap-1">
+          {(planet.genre_tags ?? []).map((g) => (
+            <Link key={g} href={`/planets?genre=${encodeURIComponent(g)}`}
+              className="rounded-full bg-violet-500/20 px-2 py-0.5 text-xs text-violet-100 hover:bg-violet-500/40">
+              {g}
+            </Link>
+          ))}
+        </div>
+        {planet.difficulty && (
+          <p className="mt-3 text-sm text-slate-200">
+            ⚔️ Quest difficulty: <b className="text-white">{planet.difficulty.tier}</b>
+            {planet.difficulty.extreme_optional
+              ? " — optional extreme challenge (" + planet.difficulty.challenge_kinds.join(", ") + "), checkpoints + progressive free hints + accessibility alternatives, anti-farming caps, no pay-to-win."
+              : " — gentle-to-heroic story questing with checkpoints and free hints."}{" "}
+            {planet.difficulty.credit_cost}. {planet.difficulty.anti_frustration}.
+          </p>
+        )}
+        {planet.epic_game && (
+          <p className="mt-2 text-sm text-slate-200">
+            🏰 <b className="text-white">Epic game planet.</b> {planet.epic_game.scale}{" "}
+            {planet.epic_game.modes} {planet.epic_game.performance}
+          </p>
+        )}
+        {planet.story_characters && (
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {planet.story_characters.map((c) => (
+              <li key={c.role} className="rounded-2xl border border-white/10 bg-white/5 p-3 text-sm text-slate-200">
+                <b className="text-white">{c.role}</b> — {c.arc}{" "}
+                <span className="text-slate-400">{c.relationship}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {planet.speech_to_speech && (
+          <p className="mt-3 rounded-2xl border border-cyan-300/25 bg-cyan-500/10 p-3 text-sm text-cyan-50">
+            🎙️ <b>Talk speech-to-speech</b> with this planet&apos;s story characters and citizens
+            (cast/citizen panels below): {planet.speech_to_speech.talk}{" "}
+            {planet.speech_to_speech.controls} {planet.speech_to_speech.cost}{" "}
+            {planet.speech_to_speech.lanes} {planet.speech_to_speech.privacy_safety}
+          </p>
+        )}
+      </Card>
 
       <PlanetCast planet={planet.name} galaxy={planet.class_label}
         skills={planet.skill_labels} description={planet.flavor}

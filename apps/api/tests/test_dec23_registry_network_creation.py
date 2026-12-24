@@ -1,5 +1,5 @@
 """Registry + Multiverse Network + creation governance + multi-DB map
-(Dec 23, 2026 6:59-7:07 PM EST waves): all 200,153 planets inside,
+(Dec 23, 2026 6:59-7:07 PM EST waves): all 1,000,153 planets inside (v27 +800,000),
 searchable/browseable/openable; Oracle Lantern search planet inside
 the count; users build home-galaxy planets (15/3/2) and only propose
 main additions; James alone publishes main planets/features/skills
@@ -42,13 +42,13 @@ def owner_headers():
 def test_counts_exact_and_mixed_browse():
     r = client.get("/v1/planets/counts"); assert r.status_code == 200
     j = r.json()
-    assert j["total"] == 200153
-    assert j["by_class"] == {"app_tool": 50153, "movie": 50000,
-                             "game": 50000, "tv": 50000}
-    assert j["app_tool_breakdown"]["runs_inside_total"] == 614
+    assert j["total"] == 1000153
+    assert j["by_class"] == {"app_tool": 250153, "movie": 250000,
+                             "game": 250000, "tv": 250000}
+    assert j["app_tool_breakdown"]["runs_inside_total"] == 200614  # 614 catalog + 200,000 generated
     r = client.get("/v1/planets/browse", params={"page_size": 8})
     planets = r.json()["planets"]
-    assert r.json()["total"] == 200153
+    assert r.json()["total"] == 1000153
     assert [p["cls"] for p in planets] == \
         ["app_tool", "movie", "game", "tv"] * 2  # mixed, never segregated
     for p in planets:
@@ -58,8 +58,10 @@ def test_counts_exact_and_mixed_browse():
 
 
 def test_detail_every_class_and_bounds_and_no_launch_url():
-    for pid in ("app-tool-1", "app-tool-50153", "movie-1",
-                "movie-50000", "game-42", "tv-50000"):
+    for pid in ("app-tool-1", "app-tool-50153", "app-tool-50154",
+                "app-tool-250153", "movie-1", "movie-50000",
+                "movie-250000", "game-42", "tv-50000", "tv-50001",
+                "tv-250000"):
         r = client.get(f"/v1/planets/detail/{pid}")
         assert r.status_code == 200, pid
         j = r.json()
@@ -68,7 +70,7 @@ def test_detail_every_class_and_bounds_and_no_launch_url():
         assert j["features"]["core_first"] is True
         assert len(j["neighbors_mixed"]) >= 4
         assert "launch_url" not in str(j) and "embed_url" not in str(j)
-    for pid in ("movie-50001", "tv-0", "app-tool-50154", "nope-1"):
+    for pid in ("movie-250001", "tv-0", "tv-250001", "app-tool-250154", "nope-1"):
         assert client.get(f"/v1/planets/detail/{pid}").status_code == 404
 
 
@@ -76,7 +78,7 @@ def test_oracle_lantern_inside_count():
     s = reg._summary("app_tool", 50140)
     assert "Oracle Lantern" in s["name"]
     assert s["core"]["href"] == "/search-planet"
-    assert reg.TOTAL_PLANETS == 200153  # flagship inside, no inflation
+    assert reg.TOTAL_PLANETS == 1000153  # flagship inside count
     r = client.get("/v1/planets/browse",
                    params={"q": "oracle lantern", "cls": "app_tool"})
     assert any(p["id"] == "app-tool-50140" for p in r.json()["planets"])
@@ -101,8 +103,8 @@ def test_search_and_skill_and_audit():
 def test_network_layers_journey_events_databases():
     j = client.get("/v1/network/status").json()
     assert len(j["layers"]) == 8
-    assert j["graph"]["planets"] == 200153
-    assert j["graph"]["citizens_min"] == 265009500
+    assert j["graph"]["planets"] == 1000153
+    assert j["graph"]["citizens_min"] == 1000153 * 500
     assert j["presence"]["mode"] == "live_heartbeat_ghost_fallback"
     j = client.get("/v1/network/journey",
                    params={"from_id": "movie-1", "to_id": "tv-42"}).json()
@@ -112,12 +114,14 @@ def test_network_layers_journey_events_databases():
     assert j["total_credits"] == len(j["legs"])
     assert client.get("/v1/network/events").status_code == 200
     j = client.get("/v1/planets/databases").json()
-    assert len(j["stores"]) == 11
+    assert len(j["stores"]) == 15  # 11 + brain/RAG, search shards, credit economy, moderation
     ids = {s["id"] for s in j["stores"]}
     assert {"identity_billing", "planet_registry", "citizen_brain",
             "quest_game", "home_galaxy", "social_presence",
             "marketplace_creator", "media_objects", "network_events",
-            "ops_audit_provider", "client_cache"} == ids
+            "ops_audit_provider", "client_cache", "brain_memory_rag",
+            "search_index_shards", "credit_store_economy",
+            "moderation_trust"} == ids
     media = [s for s in j["stores"] if s["id"] == "media_objects"][0]
     assert "pending" in media["status"]  # R2/B2 never faked connected
 

@@ -1,6 +1,6 @@
 "use client";
 
-/* Universal planet browser — all 200,153 planets inside the app +
+/* Universal planet browser — all 1,000,153 planets inside the app +
  * website (Dec 23, 2026). Mixed galaxy by default (app planet, then
  * movie, then game, then TV…), search/filter/sort/pagination,
  * Surprise Jump, favorites/history continue-exploring. Browsing and
@@ -22,12 +22,31 @@ interface Counts {
 }
 interface Browse { total: number; page: number; pages: number; planets: PlanetSummary[] }
 
+// All-genres canonical tags (48) + primary genres; filter matches
+// primary genre or any canonical tag on the planet.
+const GENRE_OPTIONS = [
+  "Comedy", "Fantasy", "Sci-Fi", "Horror", "Romance", "Mystery", "Thriller",
+  "Action", "Adventure", "Drama", "Musical", "Western", "War", "Historical",
+  "Superhero", "Noir", "Cyberpunk", "Steampunk", "Dystopian", "Utopian",
+  "Slice of Life", "Sports", "Racing", "Puzzle", "Strategy", "Simulation",
+  "RPG", "Shooter", "Platformer", "Survival", "Crafting & Building",
+  "Educational", "Documentary & News", "Kids & Family",
+  "Adult-Animation Satire", "Cosmic", "Magical", "Detective", "Heist",
+  "Spy", "Martial Arts", "Mecha", "Kaiju Friends", "Underwater",
+  "Space Opera", "Time Travel", "Parallel Worlds", "Animated Cartoon",
+  "Wizard Fantasy", "Robot City", "Mystery Manor", "Platform Quest",
+  "Racing Nebula", "Puzzle Temple", "Builder Sandbox", "Boss Challenge",
+  "Corporate Hero Satire", "Animated Adventure", "Detective Procedural",
+  "Workplace Comedy", "Sitcom Neighborhood", "Space Opera Crew",
+  "Newsroom Live", "Music Band Tour", "Image", "Video", "Voice & Audio",
+  "Chat & Assistants", "Coding", "Writing", "Games",
+];
 const CLASSES = [
-  { id: "", label: "🌌 Mixed galaxy (200,153 base + James additions)" },
-  { id: "app_tool", label: "🧰 App / tool planets (50,153)" },
-  { id: "movie", label: "🎬 Movie worlds (50,000)" },
-  { id: "game", label: "🎮 Game worlds (50,000)" },
-  { id: "tv", label: "📺 TV worlds (50,000)" },
+  { id: "", label: "🌌 Mixed galaxy (1,000,153 base + James additions)" },
+  { id: "app_tool", label: "🧰 App / tool planets (250,153)" },
+  { id: "movie", label: "🎬 Movie worlds (250,000)" },
+  { id: "game", label: "🎮 Game worlds (250,000)" },
+  { id: "tv", label: "📺 TV worlds (250,000 · 80,000 cartoon)" },
 ];
 
 export default function PlanetRegistryClient() {
@@ -36,6 +55,7 @@ export default function PlanetRegistryClient() {
   const [q, setQ] = useState(searchParams.get("q") || "");
   const [cls, setCls] = useState("");
   const [skill, setSkill] = useState("");
+  const [genre, setGenre] = useState(searchParams.get("genre") || "");
   const [sort, setSort] = useState("mixed");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<Browse | null>(null);
@@ -53,12 +73,12 @@ export default function PlanetRegistryClient() {
   const load = useCallback(async () => {
     setBusy(true);
     const params = new URLSearchParams({
-      q, cls, skill, sort, page: String(page), page_size: "24",
+      q, cls, skill, genre, sort, page: String(page), page_size: "24",
     });
     const out = await registryGet<Browse>(`planets/browse?${params}`);
     setData(out);
     setBusy(false);
-  }, [q, cls, skill, sort, page]);
+  }, [q, cls, skill, genre, sort, page]);
 
   useEffect(() => {
     const t = setTimeout(load, q ? 350 : 0);
@@ -77,9 +97,9 @@ export default function PlanetRegistryClient() {
         <p className="text-4xl" aria-hidden>🪐</p>
         <h1 className="text-3xl font-bold text-white">Planet Registry — every planet inside</h1>
         <p className="text-slate-300 max-w-3xl mx-auto">
-          {counts ? `${counts.total.toLocaleString()} planets` : "200,153 planets"} in one
-          mixed Multiverse: 50,153 app/tool planets + 50,000 movie worlds + 50,000 game
-          worlds + 50,000 TV worlds, all mixed together so the next planet is always a
+          {counts ? `${counts.total.toLocaleString()} planets` : "1,000,153 planets"} in one
+          mixed Multiverse: 250,153 app/tool planets + 250,000 movie worlds + 250,000 game
+          worlds + 250,000 TV worlds (incl. 80,000 TV Cartoon Planets), all mixed together so the next planet is always a
           different kind. Every planet opens to its own page with its core app/tool first,
           featured cast, 500+ citizens each with their own mini-quest and personal AI
           brain, quests, a mini-game, features and skill moons.
@@ -125,8 +145,8 @@ export default function PlanetRegistryClient() {
         </Card>
       )}
 
-      <Card title="Search all planets — 200,153 base + James-published additions" sub="Name, genre, setting, skill, app/tool — every result opens its full planet page.">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <Card title="Search all planets — 1,000,153 base + James-published additions" sub="Name, genre, setting, skill, app/tool — every result opens its full planet page.">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <label className="text-sm text-slate-300">Search
             <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }}
               placeholder="wizard, image, racing, cooking…"
@@ -141,8 +161,17 @@ export default function PlanetRegistryClient() {
           <label className="text-sm text-slate-300">Skill moon
             <select value={skill} onChange={(e) => { setSkill(e.target.value); setPage(1); }}
               className="mt-1 w-full rounded-lg bg-slate-800 px-3 py-2 text-white">
-              <option value="">Any of 66 skills</option>
+              <option value="">Any of 80 skills</option>
               {SKILL_TAXONOMY.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+            </select>
+          </label>
+          <label className="text-sm text-slate-300">Genre / collection
+            <select value={genre} onChange={(e) => { setGenre(e.target.value); setPage(1); }}
+              className="mt-1 w-full rounded-lg bg-slate-800 px-3 py-2 text-white">
+              <option value="">All genres</option>
+              <option value="TV Cartoon Planets">🎨📺 TV Cartoon Planets (80,000)</option>
+              <option value="Horror Planets">🌑 Horror Planets (26,000 · scary, opt-in)</option>
+              {GENRE_OPTIONS.map((g) => <option key={g} value={g}>{g}</option>)}
             </select>
           </label>
           <label className="text-sm text-slate-300">Sort
@@ -169,7 +198,7 @@ export default function PlanetRegistryClient() {
             <h2 className="text-lg font-semibold text-white">
               <Link href={p.detail_path} className="hover:underline">{p.name}</Link>
             </h2>
-            <p className="text-sm text-slate-300">{p.genre} · {p.setting}</p>
+            <p className="text-sm text-slate-300">{p.subcollection === "Horror Planets" ? `🌑 ${p.horror_family} · ${p.content_rating} · ` : p.subcollection ? `🎨📺 ${p.cartoon_family} · ` : ""}{p.genre} · {p.setting}</p>
             <p className="text-sm text-slate-400 line-clamp-3">{p.flavor}</p>
             <p className="text-xs text-slate-400">
               Core first: {p.core.label}
@@ -184,6 +213,10 @@ export default function PlanetRegistryClient() {
               className="inline-block rounded-full bg-fuchsia-600 px-3 py-1.5 text-sm font-semibold text-white">
               Open planet page →
             </Link>
+            <p className="text-[11px] text-slate-400">
+              {(p.genre_tags ?? []).slice(0, 4).join(" · ")}
+              {p.difficulty ? ` · ⚔️ ${p.difficulty.tier}` : ""}
+            </p>
             <p className="text-[11px] text-slate-500">Fingerprint {p.fingerprint} · {p.origin}</p>
           </article>
         ))}
@@ -197,10 +230,11 @@ export default function PlanetRegistryClient() {
           className="rounded-full bg-slate-700 px-4 py-2 text-white disabled:opacity-40">Next →</button>
       </nav>
 
-      <Card title="How all planets live inside — 200,153 base + James additions" sub="Bigger database + more systems, free/cloud — no paid servers.">
+      <Card title="How all planets live inside — 1,000,153 base + James additions" sub="Bigger database + more systems, free/cloud — no paid servers.">
         <p className="text-sm text-slate-300">
-          App/tool planets are stored verified directory metadata in sharded catalog
-          datasets plus the in-app catalog; movie/game/TV planets are deterministic
+          App/tool planets are 49,725 stored verified directory entries in sharded catalog
+          datasets + 428 in-app catalog + 200,000 original generated AI app worlds (coined
+          names, real in-app cores, never invented external apps); movie/game/TV planets are deterministic
           seed-addressable worlds with handcrafted flagships inside the same counts.
           Deep detail (cast, citizens, brains, quests, mini-games) regenerates from each
           planet&apos;s seed, so billions of citizen rows are never stored and no planet is

@@ -88,7 +88,7 @@ export default function ShipAiCrewClient() {
     const reply = /planet|travel|fly|jump/i.test(c)
       ? `${holo.name} (hologram): "Plotting a mixed-universe route — app planet, then a movie world, then TV. Preview free, landing counts allowance once. Confirm?"`
       : /quest/i.test(c)
-        ? `${holo.name}: "Quest log open: planet quest + mini-game ready, Three Stars clue rumor from a market citizen. Your crew is standing by."`
+        ? `${holo.name}: "Quest log open: planet quest + mini-game ready, Three Hidden Moons clue rumor from a market citizen. Your crew is standing by."`
         : /credit|allowance|earning/i.test(c)
           ? `${holo.name}: "Briefing: check Pricing for your plan's credits/planet allowance; your own creator earnings (90/10) live in Creator Commission — private to you."`
           : `${holo.name}: "On it — I'll use your tools/studios and ask approval before anything consequential. Credit-paid actions need no owner approval."`;

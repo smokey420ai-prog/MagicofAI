@@ -4,7 +4,7 @@ perfectly").
 
 Honest physical-vs-logical map on free/cloud constraints: one Neon
 Postgres (free tier) holds durable tenant/money state in logical
-schemas by workload; the 200,153-planet catalog lives in sharded
+schemas by workload; the 1,000,153-planet catalog lives in sharded
 datasets + deterministic generators + in-process index + CDN/SW
 cache; media object storage (R2/B2) is code-ready pending James key
 paste. No paid databases/servers purchased; paid scale path only
@@ -27,8 +27,10 @@ STORES = [
      "physical": "sharded JSON datasets (5 directory shards) + "
                  "deterministic generators + in-process search index "
                  "+ CDN/SW cache; registry meta/audit row in Neon",
-     "holds": "200,153 planets by class/ID (50,153 app/tool + 50,000 "
-              "movie + 50,000 game + 50,000 TV), fingerprints, "
+     "holds": "1,000,153 planets by class/ID (250,153 app/tool = "
+              "49,725 directory + 428 in-app + 200,000 generated AI app "
+              "worlds; 250,000 movie + 250,000 game + 250,000 TV incl. "
+              "80,000 TV Cartoon Planets), fingerprints, "
               "features/skills/theme/population, featured records, "
               "search index, detail seeds",
      "consistency": "immutable catalog version; exact counts audited; "
@@ -101,6 +103,41 @@ STORES = [
      "consistency": "append-only audit; finance/users/revenue/"
                     "withdrawals Sovereign-scope only",
      "status": "live"},
+    {"id": "brain_memory_rag", "name": "Brain Memory / RAG / Canon DB",
+     "physical": "Neon logical schema (memory/canon rows) + seeded "
+                 "distilled knowledge; embeddings only via free lanes",
+     "holds": "owner brain memory, canon graph, distilled skills, "
+              "eval sets, recommendation signals (privacy-safe: owner "
+              "in full, users anonymous aggregate/consented only)",
+     "consistency": "owner-only brain/motherboard; user brains "
+                    "tenant-isolated, no owner-data path; learning "
+                    "opt-out/export/delete",
+     "status": "live (logical); vector scale queued on free lanes"},
+    {"id": "search_index_shards", "name": "Search Index Shards",
+     "physical": "formula-addressable generated ranges + residue-class "
+                 "candidate pruning + bounded in-process match cache + "
+                 "CDN 300s; stored rows only for 50,153 directory/in-app",
+     "holds": "planet search/genre/skill/region/cartoon indexes as "
+              "formulas, not 950,000 stored haystacks",
+     "consistency": "deterministic from registry version; cache "
+                    "memory-bounded (<=300k matches/entry, 64 entries)",
+     "status": "live (v27 million-planet search boost)"},
+    {"id": "credit_store_economy", "name": "Credit Store & Economy DB",
+     "physical": "Neon Postgres transactions + Stripe webhook state",
+     "holds": "10 credit packs on every planet/world, balances, "
+              "allowance ledger, insufficient-credit shortfall events, "
+              "return-to-planet checkout state",
+     "consistency": "grant only on verified webhook; packs never "
+                    "raise allowance; no refunds; owner charged 0",
+     "status": "live"},
+    {"id": "moderation_trust", "name": "Moderation & Trust DB",
+     "physical": "Neon logical schema (reports/blocks/audit)",
+     "holds": "reports, personal block invisibility, content "
+              "moderation queue, family-safe defaults, cartoon "
+              "rating labels",
+     "consistency": "block = mutual invisibility only, never a ban; "
+                    "report review separate from block",
+     "status": "live"},
     {"id": "client_cache", "name": "Client DB/Cache",
      "physical": "browser localStorage + service-worker cache "
                  "(IndexedDB-ready keys)",
@@ -108,7 +145,7 @@ STORES = [
               "drafts, quest/friendship on-device fallback",
      "consistency": "server sync wins on version; conflict surfaced; "
                     "never source of truth for money/ownership",
-     "status": "live (SW v17 shell + sync API)"},
+     "status": "live (SW v27 shell + sync API)"},
 ]
 
 
@@ -148,7 +185,7 @@ def database_map() -> dict:
             "free_tier_ceilings": "Neon/Vercel free storage, function "
                                   "duration/concurrency, provider free "
                                   "quotas; storage/row budgets "
-                                  "monitored; catalog avoids 200k-row "
+                                  "monitored; catalog avoids 1M-row "
                                   "and billion-citizen storage by "
                                   "seed generation",
             "paid_scale_path": "only with James approval: Neon paid "
@@ -158,6 +195,24 @@ def database_map() -> dict:
                                "R2/B2 media, realtime websockets, "
                                "Vercel Pro — each quoted first, "
                                "owner-spend gate",
+            "logical_services": "catalog, search, planet detail, "
+                                "character/citizen brain, quest/mini-"
+                                "game, economy/credits, presence, "
+                                "media/studio, moderation/safety, "
+                                "notification/Starwire index, provider "
+                                "router/health/circuit-breakers, "
+                                "background jobs/cron, cache layers, "
+                                "observability — logical services on "
+                                "free Vercel serverless + Neon + CDN, "
+                                "no physical/paid servers, CPU-first, "
+                                "no GPU requirement",
+            "brain_upgrade": "72 cores incl. CPU Compute Core; routing "
+                             "free lanes first with health/circuit-"
+                             "breaker fallback to in-app equivalent; "
+                             "memory/RAG/canon/recommendations/"
+                             "planning/evals owner-only; user brains "
+                             "isolated seeded profiles + persisted "
+                             "deltas, deterministic fallback labelled",
             "perfectly_boundary": "Engineered + tested targets "
                                   "(counts/search/detail/journey/"
                                   "isolation), honest degraded labels; "
@@ -169,6 +224,6 @@ def database_map() -> dict:
             "planet_detail": "seed resolution, <100ms warm",
             "search_first": "index build once per process (seconds cold), "
                             "then in-memory scan",
-            "payload": "24-planet pages, gzip; never render 200,153 nodes",
+            "payload": "24-planet pages, gzip; never render 1,000,153 nodes",
         },
     }

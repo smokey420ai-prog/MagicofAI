@@ -88,7 +88,7 @@ def test_james_additions_merge_everywhere_and_rollback():
 
     counts = client.get("/v1/planets/counts").json()
     assert counts["total"] == base_total + 1
-    assert counts["base_total"] == 200153
+    assert counts["base_total"] == 1000153
     assert counts["skills_total"] == base_skills + 1
     assert counts["james_published_additions"]["features"] >= 1
 
@@ -288,13 +288,13 @@ def test_starwire_report_persists_idempotent_and_not_buyable():
 
 def test_counts_classes_and_surprise_include_additions_pool():
     counts = client.get("/v1/planets/counts").json()
-    assert counts["base_total"] == 200153
+    assert counts["base_total"] == 1000153
     assert sum(counts["by_class"].values()) == counts["total"]
     assert sum(c["count"] for c in counts["classes"]) == counts["total"]
     surprise = client.get("/v1/planets/surprise",
                           params={"seed": "lantern-check"}).json()
     assert surprise["registry_total"] == counts["total"]
-    assert surprise["base_registry_total"] == 200153
+    assert surprise["base_registry_total"] == 1000153
     assert surprise["planet"]["id"]
     databases = client.get("/v1/planets/databases").json()
     assert databases["registry"]["public_total"] == counts["total"]

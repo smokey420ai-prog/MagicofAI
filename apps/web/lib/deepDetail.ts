@@ -5,7 +5,7 @@
  * lots of detail in each character and citizen and planet").
  *
  * Deterministic seeded deep detail for every citizen/character and
- * every one of the 200,153 planets — same seed, same person, same
+ * every one of the 1,000,153 planets — same seed, same person, same
  * planet, every session. Instantiated when viewed; dormant citizens
  * summarized. HONEST: generated detail combinations + handcrafted
  * flagships, never claimed hand-authored per citizen. Original
@@ -295,9 +295,13 @@ const EXTRA_APP: ExtraFeature[] = [
   { name: "Lunachapter Audiobooks", blurb: "Narrated chapter tales with this planet's citizens as the cast.", href: "/audiobooks", kind: "app", creditNote: "Audiobook actions cost credits on success" },
   { name: "Avatar & Companion Forge", blurb: "Design your explorer and companion to match this world's style families.", href: "/avatar-creator", kind: "app", creditNote: "Creation costs credits on success" },
   { name: "Ship AI Crew Bay", blurb: "Robot crew and hologram assistant stations for journeys from this planet.", href: "/ship-ai", kind: "app", creditNote: "Agent creation/tasks cost credits on success" },
-  { name: "Oracle Lantern Search", blurb: "Search the internet and all 200,153 base planets from the search planet.", href: "/search-planet", kind: "app", creditNote: "Search costs credits on real sources" },
+  { name: "Oracle Lantern Search", blurb: "Search the internet and all 1,000,153 base planets from the search planet.", href: "/search-planet", kind: "app", creditNote: "Search costs credits on real sources" },
   { name: "Starwire Prime Broadcast", blurb: "Publish reports and one-of-one creations to the biggest planet's screens.", href: "/starwire", kind: "app", creditNote: "Publishing costs credits on success" },
   { name: "Marketplace Stall", blurb: "Publish one-of-one creations from this planet; findable on Starwire Prime.", href: "/marketplace", kind: "app", creditNote: "Listing costs credits on success" },
+  { name: "Quest Design Studio", blurb: "Design main, side and citizen mini-quests with villains, diplomacy paths and rewards.", href: "/starquest", kind: "app", creditNote: "Quest creation costs credits on success" },
+  { name: "Citizen Brain Atelier", blurb: "Shape citizen personalities, memories, voices and mini-quests for your own worlds.", href: "/haven", kind: "app", creditNote: "Creation costs credits on success" },
+  { name: "Interactive Story Stage", blurb: "Branching choice-stories starring this planet's cast and districts.", href: "/stories", kind: "app", creditNote: "Story actions cost credits on success" },
+  { name: "Live Presence Plaza", blurb: "Meet real explorers on this planet — opt-in presence, party and guild chat, block invisibility.", href: "/network", kind: "app", creditNote: "Presence/chat free safety-social; actions cost credits" },
 ];
 const EXTRA_TOOL: ExtraFeature[] = [
   { name: "Planning & Routes Bench", blurb: "Itineraries across mixed neighboring planets, allowance-aware.", href: "/planning", kind: "tool", creditNote: "Planner generations cost credits on success" },
@@ -313,6 +317,10 @@ const EXTRA_TOOL: ExtraFeature[] = [
   { name: "Dreamweave Create Router", blurb: "Describe a dream; chain studios, tools, citizens and quests to build it.", href: "/create", kind: "tool", creditNote: "Chain actions cost credits on success" },
   { name: "Home Galaxy Builder", blurb: "Your invite-only galaxy: 15 capacity, host 3, each friend 2.", href: "/my-galaxy", kind: "tool", creditNote: "Planet creation costs credits on success" },
   { name: "Rig & Avatar Lab", blurb: "Pose, rig and animate avatars for scenes on this planet.", href: "/rig-builder", kind: "tool", creditNote: "Lab actions cost credits on success" },
+  { name: "Deep Research Desk", blurb: "Cited multi-source research reports about anything this planet claims.", href: "/search", kind: "tool", creditNote: "Research costs credits on real sources" },
+  { name: "Media Restoration Bench", blurb: "Clean, restore and upscale images and clips from this world on CPU.", href: "/media-editor", kind: "tool", creditNote: "Restore renders cost credits on success" },
+  { name: "Localization Pack Maker", blurb: "Translate creations and planet guides into many languages with tone kept.", href: "/makers", kind: "tool", creditNote: "Maker actions cost credits on success" },
+  { name: "Safety & Trust Console", blurb: "Moderation, report and block tools that keep this planet kind — safety actions free.", href: "/real-tools", kind: "tool", creditNote: "Report/block/safety free; tool runs cost credits" },
 ];
 
 export function extraFeatures(name: string, cls: PlanetClass): ExtraFeature[] {
@@ -342,7 +350,7 @@ export interface SkillPath { skill: SkillDef; subSkills: string[]; levels: strin
 
 export function skillPaths(name: string, skills: SkillDef[]): SkillPath[] {
   const r = rng(`${name}|skill-paths`);
-  return skills.slice(0, 6).map((skill) => ({
+  return skills.map((skill) => ({ // v26: every skill moon gets a learning path (was capped at 6 of up to 8)
     skill,
     subSkills: pickDistinct(r, SUBSKILL_TEMPLATES[skill.group] ?? SUBSKILL_TEMPLATES.utility, 3),
     levels: ["Spark (first result)", "Maker (repeatable craft)", "Guide (teach a citizen)", "Master (publish one-of-one)"],
@@ -361,8 +369,16 @@ export function skillPaths(name: string, skills: SkillDef[]): SkillPath[] {
  * diversity (no same job+personality+quest-kind back-to-back in
  * citizen directory order is measured and reported honestly). */
 export function fingerprint(parts: (string | number)[]): string {
-  const h = planetHash(parts.join("|"));
-  return h.toString(36).toUpperCase().padStart(7, "0").slice(0, 7);
+  // v26: two independent 32-bit hashes -> 12 base36 chars. A single
+  // 32-bit hash expects ~5 birthday collisions across 1,000,153
+  // planets; the dual hash makes collisions negligible at universe
+  // scale while staying short enough to show on a planet card.
+  const joined = parts.join("|");
+  const h1 = planetHash(joined);
+  const h2 = planetHash(`v26|${joined.split("").reverse().join("")}`);
+  const a = h1.toString(36).toUpperCase().padStart(6, "0").slice(-6);
+  const b = h2.toString(36).toUpperCase().padStart(6, "0").slice(-6);
+  return `${a}-${b}`;
 }
 export function citizenFingerprint(planet: string, index: number, districts: string[] = []): string {
   const c = citizenIdentity(planet, index, districts);

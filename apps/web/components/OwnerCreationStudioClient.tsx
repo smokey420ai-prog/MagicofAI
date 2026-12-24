@@ -3,7 +3,7 @@
  * EST). Rendered ONLY inside Sovereign's owner assistant page.
  * Server enforcement: every studio route requires verified owner +
  * 15-minute 'planet_main' Sovereign scope minted after explicit
- * confirmation. Drafts never inflate the public 200,153 count;
+ * confirmation. Drafts never inflate the public 1,000,153 count;
  * publish/rollback need explicit confirm; audit-logged. Users,
  * user assistants/agents, companions, characters and Gody have no
  * main-creation capability — proposals only. */
@@ -52,7 +52,7 @@ export default function OwnerCreationStudioClient() {
       const data = await res.json().catch(() => null);
       if (res.ok && data?.scope_token) {
         setToken(data.scope_token);
-        setNote("🔓 Creation Studio unlocked through Sovereign for 15 minutes — only you can add main planets, features and skills. Drafts don't change the public 200,153 count until you publish.");
+        setNote("🔓 Creation Studio unlocked through Sovereign for 15 minutes — only you can add main planets, features and skills. Drafts don't change the public 1,000,153 count until you publish.");
         const list = await scoped("v1/planets/studio/additions", data.scope_token);
         if (list.ok) {
           setAdditions(list.data.additions || []);
@@ -115,7 +115,7 @@ export default function OwnerCreationStudioClient() {
         app+tool features, skills, cast, citizens, quests, mini-game, population, fingerprint,
         network links) → preview/test → you approve → publish into registry/search/map/Network/
         Starwire. Users/agents/characters can only propose (below); adopted proposers are credited.
-        {publicTotal !== null && <> Public total now: <b className="text-white">{publicTotal.toLocaleString()}</b> (base 200,153 + your published planet additions only).</>}
+        {publicTotal !== null && <> Public total now: <b className="text-white">{publicTotal.toLocaleString()}</b> (base 1,000,153 + your published planet additions only).</>}
       </p>
       <button type="button" onClick={stepUp} disabled={busy}
         className="btn-primary mt-3 min-h-[52px] px-4 text-sm font-bold disabled:opacity-50">

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
 
-export const metadata = { title: "Features", description: "24 studios, 154 AI makers, 50,153 free AI tools in one app (614 run inside: 428 ours + 186 embedded-verified; 49,539 external tools launch from the app for a 1-credit launcher handoff, free at their official sites; 66 skills; creator apps/websites split 90% creator / 10% Magic of AI Multiverse), planet allowances by plan (Starter 1,000/mo up to Universe 45,000/mo, Multiverse ALL planets unlimited; trial = Universe 45,000 planets + 15,000 credits), companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
+export const metadata = { title: "Features", description: "24 studios, 154 AI makers, 50,153 free AI tools in one app (614 run inside: 428 ours + 186 embedded-verified; 49,539 external tools launch from the app for a 1-credit launcher handoff, free at their official sites; 80 skills; creator apps/websites split 90% creator / 10% Magic of AI Multiverse), planet allowances by plan (Starter 1,000/mo up to Universe 45,000/mo, Multiverse ALL planets unlimited; trial = Universe 45,000 planets + 15,000 credits), companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
 
 const GROUPS = [
   {
@@ -41,7 +41,7 @@ const GROUPS = [
   },
   {
     icon: "🌐",
-    title: "50,153 tools + 66 skills in one app",
+    title: "50,153 tools + 80 skills in one app",
     points: ["614 run inside (428 ours + 186 embedded-verified free apps); 49,539 external free tools launch from the one app", "Open-inside / Launch / official Download = 1 credit launcher handoff (external tool free at its official site)", "Skill search, compare, alternatives, goal collections, Pathweaver planner, favorites & personal library", "Six plans $5–$100 (Multiverse = all features + ALL planets unlimited + most credits/lowest costs/highest caps), ten credit packs"],
   },
   {

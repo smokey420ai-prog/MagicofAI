@@ -125,7 +125,7 @@ export function PublicFooter() {
       </div>
       <div className="border-t divider py-5 text-center text-xs text-slate-500">
         © 2026 Magic of AI Multiverse · 24 studios · 154 AI makers · companions · TV &amp; movie makers · talk-to-talk
-        <span className="mt-1 block text-slate-400">{APP_VERSION_LABEL} · 614 run inside · 49,539 launch out · 66 skills</span>
+        <span className="mt-1 block text-slate-400">{APP_VERSION_LABEL} · 200,614 app/tool planets run inside · 49,539 directory tools launch out · 80 skills · 80,000 TV Cartoon Planets</span>
       </div>
     </footer>
   );

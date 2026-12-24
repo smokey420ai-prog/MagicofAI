@@ -5,7 +5,7 @@
  * in the Multiverse is findable here (universal published index);
  * published items buyable with credits, ONE-OF-ONE unique transfer,
  * credits straight to publisher, app/website sales 90/10 to James.
- * Counts within the 200,153 (featured flagship of app/tool class).
+ * Counts within the 1,000,153 (featured flagship of app/tool class).
  * Privacy/truth: public/opt-in activity + aggregates only; NO
  * revenue/finances/private data, no private home-galaxy activity,
  * no fake activity or top users (AI citizens labelled), owner
@@ -62,7 +62,7 @@ const DISTRICTS = [
   { name: "Creator Showcase Hall", icon: "🎨", shows: "Published apps, music, movies, books, games, ships, outfits, agent/hologram designs" },
   { name: "Leaderboard Monuments", icon: "🏆", shows: "Top explorers/creators/guilds — public opt-in only, integrity-checked, no fake users" },
   { name: "Press Studios", icon: "🎙️", shows: "News Studio reports, broadcasts, planet reviews, character interviews" },
-  { name: "Watch-Party Arena", icon: "🍿", shows: "Premieres, season finales, Three Stars milestone celebrations (never hidden-moon locations)" },
+  { name: "Watch-Party Arena", icon: "🍿", shows: "Premieres, season finales, Three Hidden Moons milestone celebrations (never hidden-moon locations)" },
   { name: "Archive Vault", icon: "🗄️", shows: "Everything ever published — search it all, sold items keep provenance" },
   { name: "Ship Docks & Portal Ring", icon: "🛸", shows: "Arrivals from every galaxy class — app, movie, game, TV, tool planets mixed" },
 ];
@@ -72,8 +72,8 @@ const FEATURED = [
   { name: "Team Magic Avenge", cls: "🎬 Movie planet", href: "/team-magic-avenge", note: "Hero-team cosmic planet — Hero Forge core, 9-quest arc" },
   { name: "Magic Royale AI", cls: "🎮 Game planet", href: "/magic-royale", note: "Battle royale vs labelled AI bots, free casual" },
   { name: "Fameforge Heroes", cls: "📺 TV world", href: "/tv-worlds", note: "Family-safe corporate-hero satire flagship" },
-  { name: "Starquest Nexus", cls: "🌌 Center galaxy", href: "/starquest", note: "Avatar hub, ships, Three Stars rumors, mixed-universe portals" },
-  { name: "100K Scene Worlds", cls: "🎬🎮 Movie + Game", href: "/scene-worlds", note: "50,000 movie worlds + 50,000 game planets catalog" },
+  { name: "Starquest Nexus", cls: "🌌 Center galaxy", href: "/starquest", note: "Avatar hub, ships, Three Hidden Moons rumors, mixed-universe portals" },
+  { name: "500K Scene Worlds", cls: "🎬🎮 Movie + Game", href: "/scene-worlds", note: "250,000 movie worlds + 250,000 game planets catalog" },
   { name: "App/Tool Planets", cls: "🤖 App planets", href: "/tools", note: "50,153 free app/tool planets, core first on every planet" },
   { name: "Ship AI Crew + Hologram", cls: "🛸 Creator core", href: "/ship-ai", note: "Robot agents with faces + your hologram assistant" },
 ];
@@ -200,7 +200,7 @@ export default function StarwirePrimeClient() {
       <Card title="📡 Starwire Prime — biggest planet in the Multiverse">
         <div className="overflow-hidden rounded-3xl border border-cyan-300/30 bg-black/70" aria-label="Starwire ticker">
           <p className="whitespace-nowrap px-3 py-2 text-xs font-black tracking-wide text-cyan-200">
-            📡 LIVE FROM STARWIRE PRIME · {(counts?.total ?? 200153).toLocaleString()} PLANETS MIXED TOGETHER (200,153 BASE + {(counts?.james_published_additions?.planets ?? 0).toLocaleString()} JAMES-PUBLISHED) · {(counts?.by_class?.app_tool ?? 50153).toLocaleString()} APP/TOOL · {(counts?.by_class?.movie ?? 50000).toLocaleString()} MOVIE · {(counts?.by_class?.game ?? 50000).toLocaleString()} GAME · {(counts?.by_class?.tv ?? 50000).toLocaleString()} TV · 500+ CITIZENS PER PLANET · EVERYTHING PUBLISHED IS FINDABLE HERE · ONE-OF-ONE MARKETPLACE OPEN · THREE STARS STILL HIDDEN · OWNER ANNOUNCEMENTS ONLY WITH JAMES'S APPROVAL
+            📡 LIVE FROM STARWIRE PRIME · {(counts?.total ?? 1000153).toLocaleString()} PLANETS MIXED TOGETHER (1,000,153 BASE + {(counts?.james_published_additions?.planets ?? 0).toLocaleString()} JAMES-PUBLISHED) · {(counts?.by_class?.app_tool ?? 250153).toLocaleString()} APP/TOOL · {(counts?.by_class?.movie ?? 250000).toLocaleString()} MOVIE · {(counts?.by_class?.game ?? 250000).toLocaleString()} GAME · {(counts?.by_class?.tv ?? 250000).toLocaleString()} TV · 500+ CITIZENS PER PLANET · EVERYTHING PUBLISHED IS FINDABLE HERE · ONE-OF-ONE MARKETPLACE OPEN · THREE STARS STILL HIDDEN · OWNER ANNOUNCEMENTS ONLY WITH JAMES'S APPROVAL
           </p>
         </div>
         <p className="mt-3 text-sm text-slate-300">
@@ -235,12 +235,12 @@ export default function StarwirePrimeClient() {
           <section className="rounded-3xl border border-fuchsia-300/25 bg-fuchsia-500/5 p-4" aria-label="Universe counts">
             <p className="text-sm font-black text-white">🌌 Universe counts — exact</p>
             <ul className="mt-1 space-y-0.5 text-xs text-slate-200">
-              <li>🤖 Apps/tools: <b>{(counts?.by_class?.app_tool ?? 50153).toLocaleString()}</b> (50,153 base)</li>
-              <li>🎬 Movie worlds: <b>{(counts?.by_class?.movie ?? 50000).toLocaleString()}</b> (50,000 base)</li>
-              <li>🎮 Game planets: <b>{(counts?.by_class?.game ?? 50000).toLocaleString()}</b> (50,000 base)</li>
-              <li>📺 TV worlds: <b>{(counts?.by_class?.tv ?? 50000).toLocaleString()}</b> (50,000 base)</li>
+              <li>🤖 Apps/tools: <b>{(counts?.by_class?.app_tool ?? 250153).toLocaleString()}</b> (50,153 base)</li>
+              <li>🎬 Movie worlds: <b>{(counts?.by_class?.movie ?? 250000).toLocaleString()}</b> (250,000 base)</li>
+              <li>🎮 Game planets: <b>{(counts?.by_class?.game ?? 250000).toLocaleString()}</b> (250,000 base)</li>
+              <li>📺 TV worlds: <b>{(counts?.by_class?.tv ?? 250000).toLocaleString()}</b> (250,000 base)</li>
               {counts?.by_class?.featured ? <li>👑 James featured: <b>{counts.by_class.featured.toLocaleString()}</b></li> : null}
-              <li>🌌 Total: <b>{(counts?.total ?? 200153).toLocaleString()}</b> planets = 200,153 base + {(counts?.james_published_additions?.planets ?? 0).toLocaleString()} James-published, all mixed together</li>
+              <li>🌌 Total: <b>{(counts?.total ?? 1000153).toLocaleString()}</b> planets = 1,000,153 base + {(counts?.james_published_additions?.planets ?? 0).toLocaleString()} James-published, all mixed together</li>
               <li>🧩 James-published features/skills on screens: <b>{((counts?.james_published_additions?.features ?? 0) + (counts?.james_published_additions?.skills ?? 0)).toLocaleString()}</b></li>
               <li>👥 500+ citizens/planet · 🤖 5,000-agent owner workforce (owner-only)</li>
             </ul>
@@ -374,7 +374,7 @@ export default function StarwirePrimeClient() {
       <p className="text-[11px] text-slate-400">
         Reporter quests vs the Rumor Trickster (family-safe media-literacy boss: verify before you
         amplify), camera-chase and trivia mini-games on top of the News Studio core — core never gated.
-        Starwire Prime counts as a featured flagship within the 200,153 base planets (James-published additions merge into its screens/counts automatically); population largest tier
+        Starwire Prime counts as a featured flagship within the 1,000,153 base planets (James-published additions merge into its screens/counts automatically); population largest tier
         (5,000+ citizens, anchors/reporters/camera bots). Owner curation/announcements via Sovereign only.
       </p>
       <FlagshipDepthPanel id="starwire-prime" />

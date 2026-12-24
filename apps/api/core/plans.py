@@ -309,7 +309,7 @@ PLANS: dict[str, dict] = {
 # commission is the same 10% on every tier). No promised benefit removed.
 _DEC23_SHARED_FEATURES = [
     "50,153-tool universe — 614 run inside (428 ours + 186 embedded-verified), 49,539 launch to official free sites; open-inside/launch/download handoff 1 credit, browsing free, external tool free at its official site",
-    "66 skills across all tools — skill search/filter, compare, alternatives, collections, favorites/recent/personal library (caps scale by tier)",
+    "80 skills across all tools — skill search/filter, compare, alternatives, collections, favorites/recent/personal library (caps scale by tier)",
     "My Realm — your own AI assistant + Avatar/companion + agent team with approvals inbox, trust levels and scheduled goals; direct tools equally powerful",
     "Workflow planner — plan 2 base credits, steps charge on success, brain fallback reroutes failures",
     "Creator publishing/monetization — keep 90%, Magic of AI 10% commission (same on every tier; Stripe fees/tax shown separately)",

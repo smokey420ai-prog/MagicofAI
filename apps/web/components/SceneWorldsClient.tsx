@@ -1,13 +1,14 @@
 "use client";
-/* 100,000 Scene Worlds (Dec 23, 2026 — James: "on top of the 50,000
- * apps and tools add another 50,000 movie scenes worlds similar scenes
- * not copyrights then add another 50,000 similar game game scenes as
- * planets too all with Quests and many games... each planet has its
- * own app tool and Quests").
- * TOTAL: 200,153 base planets = 50,153 apps/tools + 50,000 movie-scene + 50,000 game + 50,000 TV (plus James-published additions); scene catalog below is the movie/game slice
- * worlds + 50,000 game-scene planets.
+/* 500,000 Scene Worlds (v27 expansion Dec 23, 2026 11:29 PM EST —
+ * James: "add another 800,000 Planets").
+ * TOTAL: 1,000,153 base planets = 250,153 apps/tools + 250,000
+ * movie-scene + 250,000 game + 250,000 TV (plus James-published
+ * additions); scene catalog below is the movie/game slice.
+ * Expansion range (index >= 50,000) gains region + epithet dimensions
+ * mirroring the API registry exactly, so names match planet pages;
+ * original 50,000 per class unchanged.
  * HONEST METHOD: deterministic procedural generators. Every world is
- * seed-addressable (index 0–49,999 per class) and distinct by
+ * seed-addressable (index 0–249,999 per class) and distinct by
  * construction (mixed-radix combination of genre × setting × era ×
  * mood × objective × cast × quest × mini-game × core app). Flagship
  * handcrafted worlds live in MoviePlanetsClient / Starquest; these
@@ -25,10 +26,23 @@ import PlanetCast from "@/components/PlanetCast";
 import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetQuestLayer from "@/components/PlanetQuestLayer";
 
-export const MOVIE_WORLD_COUNT = 50000;
-export const GAME_WORLD_COUNT = 50000;
-export const APP_TOOL_PLANETS = 50153;
-export const TOTAL_PLANETS = APP_TOOL_PLANETS + MOVIE_WORLD_COUNT + GAME_WORLD_COUNT;
+export const MOVIE_WORLD_COUNT = 250000;
+export const GAME_WORLD_COUNT = 250000;
+export const TV_WORLD_COUNT = 250000;
+export const APP_TOOL_PLANETS = 250153;
+export const TOTAL_PLANETS = APP_TOOL_PLANETS + MOVIE_WORLD_COUNT + GAME_WORLD_COUNT + TV_WORLD_COUNT;
+const EXPANSION_REGIONS = ["Ember Reach", "Aurora Shallows", "Cinder Vale", "Moonberry Coast", "Crystal Steppe", "Harbor of Echoes", "Willow Deep", "Saffron Dunes", "Onyx Highlands", "Lantern Marsh", "Prism Falls", "Meadow of Bells", "Tempest Shelf", "Lagoon of Stars", "Marble Wilds", "Copper Canyon", "Velvet Tundra", "Summit of Songs", "Glimmer Fen", "Harborlight Bay"];
+const EXPANSION_EPITHETS = ["Reborn", "Uncharted", "Golden Hour", "Second Dawn", "Hidden Chapter", "Festival Season", "Deep Season", "Starfall Edition", "New Frontier", "Echo Season"];
+export function isHorrorIndex(i: number): boolean {
+  return i >= 50000 && (i - 50000) % 20 === 7;
+}
+export function expansionSuffix(i: number): { region: string; epithet: string; suffix: string } {
+  if (i < 50000) return { region: "", epithet: "", suffix: "" };
+  const block = Math.floor(i / 50000);
+  const region = EXPANSION_REGIONS[(Math.floor(i / 20) + block * 7) % 20];
+  const epithet = EXPANSION_EPITHETS[(Math.floor(i / 500) + block * 3) % 10];
+  return { region, epithet, suffix: ` — ${region} (${epithet})` };
+}
 
 const CORES = [
   { label: "Nebula Songforge — music maker", href: "/music" },
@@ -50,14 +64,14 @@ const CAST_A = ["Luma", "Pip", "Fern", "Nova", "Miri", "Sef", "Juno", "Willa", "
 const CAST_B = ["the Guide", "the Keeper", "the Scout", "the Maker", "the Storyteller", "the Guardian", "the Tutor", "the Rival", "the Healer", "the Cartographer"];
 const VOICES = ["warm and wise", "bright and quick", "calm and brave", "playful", "regal and kind", "dry and clever", "soft echo", "bold and warm"];
 
-// Movie-scene dimensions: 20 genres × 25 settings × 10 eras × 10 moods = 50,000 distinct scene cores
+// Movie-scene dimensions: 20 genres × 25 settings × 10 eras × 10 moods = 50,000 cores, × 20 regions × 10 epithets in expansion range = 250,000
 const M_GENRES = ["Space Opera", "Wizard Fantasy", "Dino Adventure", "Superhero", "Pirate Seas", "Desert Epic", "Neon Cyber", "Friendly Haunted", "Candy Wonder", "Undersea", "Jungle Temple", "Wild West", "Spy Thriller", "Robot City", "Fairy Tale", "Heist Caper", "Musical", "Mystery Manor", "Kaiju-Sized Friends", "Time Voyage"];
 const M_SETTINGS = ["floating castle", "jungle island", "skyline rooftops", "treasure archipelago", "dune sea", "rain district", "candle manor", "lollipop forest", "pearl towers", "vine temple", "frontier town", "volcano lounge", "brass tramways", "talking forest", "station cantina", "impossible theatre", "moonlit harbor", "crystal caverns", "sky pirate docks", "enchanted library", "volcano bakery", "floating market", "clockwork city", "aurora tundra", "coral palace"];
 const M_ERAS = ["ancient", "medieval", "clockwork", "golden-age", "retro-future", "near-future", "far-future", "timeless", "dreamtime", "new-dawn"];
 const M_MOODS = ["wondrous", "cozy", "thrilling", "mysterious", "joyful", "bittersweet", "mischievous", "heroic", "dreamy", "festive"];
 const M_OBJECTIVES = ["recover the lost star-crystals", "guide the lost ones home", "restore the signal moons", "share the treasure with every port", "broker peace between rival crews", "deliver the memory parcel", "throw the celebration of the century", "melt the sour spell with a song", "sing the reef back to brightness", "solve the sun-dial chambers"];
 
-// Game-scene dimensions: 20 genres × 25 biomes × 10 mechanics × 10 challenges = 50,000 distinct level cores
+// Game-scene dimensions: 20 genres × 25 biomes × 10 mechanics × 10 challenges = 50,000 cores, × regions/epithets in expansion = 250,000
 const G_GENRES = ["Platform Quest", "Racing Nebula", "Puzzle Temple", "Tower Defense Garden", "Rhythm Arena", "Stealth Garden", "Builder Sandbox", "Rogue-Lite Delve", "Kart Carnival", "Fishing Odyssey", "Farm Galaxy", "Dungeon Delve", "Space Shooter", "Word Wizardry", "Memory Maze", "Cooking Chaos", "Pet Paradise", "City Builder", "Treasure Hunt", "Boss Challenge"];
 const G_BIOMES = ["crystal caverns", "mushroom forest", "lava bakery", "ice palace", "desert ruins", "sky islands", "coral reef", "haunted library", "candy canyon", "robot factory", "bamboo grove", "pirate cove", "moon base", "enchanted swamp", "volcano spa", "cloud kingdom", "gem mines", "sakura valley", "storm coast", "honeycomb hive", "mirror desert", "aurora fields", "toyshop attic", "dragon roost", "starlight pier"];
 const G_MECHANICS = ["double-jump stars", "gravity flips", "time echoes", "companion commands", "build bridges", "rhythm steps", "shadow swap", "element mixing", "portal pairs", "star magnet"];
@@ -84,11 +98,12 @@ export function movieWorld(index: number): SceneWorld {
   const setting = M_SETTINGS[Math.floor(i / 20) % 25];
   const era = M_ERAS[Math.floor(i / 500) % 10];
   const mood = M_MOODS[Math.floor(i / 5000) % 10];
+  const { region, suffix } = expansionSuffix(i);
   return {
     index: i, id: `movie-${i + 1}`, cls: "movie",
-    name: `${NAME_A[i % 20]} ${NAME_B[Math.floor(i / 20) % 20]} #${(i + 1).toLocaleString()}`,
-    genre, setting,
-    flavor: `A ${mood} ${era} ${genre.toLowerCase()} scene in a ${setting} — cinematic CGI-style environment, original cast, scene quest and mini-game on top of a usable AI core.`,
+    name: `${NAME_A[i % 20]} ${NAME_B[Math.floor(i / 20) % 20]} #${(i + 1).toLocaleString()}${suffix}${isHorrorIndex(i) ? " · 🌑 Horror Planet" : ""}`,
+    genre, setting: region ? `${setting}, ${region}` : setting,
+    flavor: `A ${mood} ${era} ${genre.toLowerCase()} scene in a ${setting}${region ? `, ${region}` : ""} — cinematic CGI-style environment, original cast, main + side quests, citizen mini-quests and mini-game on top of a usable AI core. Credit Pack Store on this planet like every world.`,
     objective: M_OBJECTIVES[i % M_OBJECTIVES.length],
     core: CORES[i % CORES.length],
     cast: castFor(i, 3 + (i % 3)),
@@ -102,11 +117,12 @@ export function gameWorld(index: number): SceneWorld {
   const biome = G_BIOMES[Math.floor(i / 20) % 25];
   const mechanic = G_MECHANICS[Math.floor(i / 500) % 10];
   const challenge = G_CHALLENGES[Math.floor(i / 5000) % 10];
+  const { region, suffix } = expansionSuffix(i);
   return {
     index: i, id: `game-${i + 1}`, cls: "game",
-    name: `${NAME_B[i % 20]} of ${NAME_A[Math.floor(i / 20) % 20]} #${(i + 1).toLocaleString()}`,
-    genre, setting: biome,
-    flavor: `A ${genre.toLowerCase()} level in ${biome} built around ${mechanic} — playable quest + mini-game, solo or with your team, on top of a usable AI core.`,
+    name: `${NAME_B[i % 20]} of ${NAME_A[Math.floor(i / 20) % 20]} #${(i + 1).toLocaleString()}${suffix}${isHorrorIndex(i) ? " · 🌑 Horror Planet" : ""}`,
+    genre, setting: region ? `${biome}, ${region}` : biome,
+    flavor: `A ${genre.toLowerCase()} level in ${biome}${region ? `, ${region}` : ""} built around ${mechanic} — playable main + side quests, citizen mini-quests and mini-game, solo or with your team, on top of a usable AI core. Credit Pack Store on this planet like every world.`,
     objective: challenge,
     core: CORES[(i + 5) % CORES.length],
     cast: castFor(i + 999, 3 + (i % 3)),
@@ -130,8 +146,8 @@ export default function SceneWorldsClient() {
     const q = query.trim().toLowerCase();
     if (q) {
       const num = parseInt(q.replace(/[^0-9]/g, ""), 10);
-      if (!Number.isNaN(num) && num >= 1 && num <= 50000) out.push(make(num - 1));
-      for (let k = 0; out.length < 24 && k < 50000; k += 997) {
+      if (!Number.isNaN(num) && num >= 1 && num <= 250000) out.push(make(num - 1));
+      for (let k = 0; out.length < 24 && k < 250000; k += 997) {
         const w = make(k + page * 24);
         if (w.name.toLowerCase().includes(q) || w.genre.toLowerCase().includes(q) || w.setting.includes(q)) out.push(w);
       }
@@ -144,10 +160,10 @@ export default function SceneWorldsClient() {
   }, [cls, genre, query, page, genres, make]);
 
   return (
-    <Card title="🌌 100,000 Scene Worlds — 50,000 movie scenes + 50,000 game scenes">
+    <Card title="🌌 500,000 Scene Worlds — 250,000 movie scenes + 250,000 game scenes">
       <p className="text-sm text-slate-300">
-        On top of the <b className="text-white">50,153 app/tool planets</b>, Magic of AI Multiverse now carries{" "}
-        <b className="text-white">50,000 movie-scene worlds</b> and <b className="text-white">50,000 game-scene planets</b> —{" "}
+        With <b className="text-white">250,153 app/tool planets</b> and 250,000 TV worlds, Magic of AI Multiverse now carries{" "}
+        <b className="text-white">250,000 movie-scene worlds</b> and <b className="text-white">250,000 game-scene planets</b> —{" "}
         <b className="text-white">{TOTAL_PLANETS.toLocaleString()} planets</b> in one open game universe.
         Every world: usable AI app/tool core first, then scene, cast of characters, quest and
         mini-game on top. Similar scene spirit, never copied — original names, characters and quests.
@@ -159,11 +175,11 @@ export default function SceneWorldsClient() {
           <button key={c} type="button" role="tab" aria-selected={cls === c}
             onClick={() => { setCls(c); setGenre("All"); setPage(0); setSelected(c === "movie" ? movieWorld(0) : gameWorld(0)); }}
             className={`min-h-[48px] rounded-full px-4 text-sm font-bold ${cls === c ? "bg-amber-400 text-black" : "bg-white/10 text-white hover:bg-white/20"}`}>
-            {c === "movie" ? "🎬 50,000 Movie-Scene Worlds" : "🎮 50,000 Game-Scene Planets"}
+            {c === "movie" ? "🎬 250,000 Movie-Scene Worlds" : "🎮 250,000 Game-Scene Planets"}
           </button>
         ))}
         <input value={query} onChange={(e) => { setQuery(e.target.value); setPage(0); }}
-          placeholder="Search name/genre/setting or world # (1–50,000)"
+          placeholder="Search name/genre/setting/region or world # (1–250,000)"
           aria-label="Search scene worlds"
           className="min-h-[48px] min-w-[220px] flex-1 rounded-full bg-black/40 px-4 text-sm text-slate-100 outline-none ring-1 ring-white/10 focus:ring-amber-400" />
       </div>
@@ -194,10 +210,10 @@ export default function SceneWorldsClient() {
       <div className="mt-3 flex items-center gap-2">
         <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}
           className="btn-ghost min-h-[44px] px-4 text-sm disabled:opacity-40">← Prev cluster</button>
-        <span className="text-xs text-slate-300">Cluster page {page + 1} of {Math.ceil(50000 / 24).toLocaleString()} · browsing free</span>
+        <span className="text-xs text-slate-300">Cluster page {page + 1} of {Math.ceil(250000 / 24).toLocaleString()} · browsing free</span>
         <button type="button" onClick={() => setPage(page + 1)}
           className="btn-ghost min-h-[44px] px-4 text-sm">Next cluster →</button>
-        <button type="button" onClick={() => setSelected(make(Math.floor(Math.random() * 50000)))}
+        <button type="button" onClick={() => setSelected(make(Math.floor(Math.random() * 250000)))}
           className="btn-primary ml-auto min-h-[44px] px-4 text-sm font-bold">🎲 Random world</button>
       </div>
 

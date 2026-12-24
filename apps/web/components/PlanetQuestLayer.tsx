@@ -44,7 +44,7 @@ const GLYPHS = ["⭐", "🌙", "🪐", "☄️", "✨", "🔮"];
  * Original villain generator: 12 archetypes with coined names,
  * motivations, powers/weaknesses and boss patterns; 24 objective
  * types. Combination is seeded per planet so quests differ across
- * the 200,153 catalog; featured planets carry handcrafted villains
+ * the 1,000,153 catalog; featured planets carry handcrafted villains
  * (Shard Collector, Masked Ruler, Rival Rowan...). Family-safe
  * magic duels, diplomacy/trickery alternatives always rewarded. */
 export const VILLAIN_TYPES = [

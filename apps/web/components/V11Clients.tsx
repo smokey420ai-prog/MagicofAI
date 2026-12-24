@@ -203,7 +203,7 @@ export function AiNetworkClient({ owner = false }: { owner?: boolean }) {
 }
 
 
-/** Skill picker from the 66-skill tool taxonomy (Dec 23, 2026).
+/** Skill picker from the 80-skill tool taxonomy (Dec 23, 2026).
  * Browsing skills is free; creating/chatting costs credits as labeled. */
 function SkillPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const [skills, setSkills] = useState<{ id: string; label: string; tools: number }[]>([]);

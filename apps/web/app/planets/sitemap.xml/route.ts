@@ -3,7 +3,7 @@ import { serverBackendBase } from "@/lib/backend";
 
 /** Web-domain planet sitemap index (Dec 23, 2026): proxies the API's
  * dynamic shard index so every <loc> stays on the public web domain.
- * Shards list public planet previews only (200,153 base +
+ * Shards list public planet previews only (1,000,153 base +
  * James-published additions); private/home-galaxy/owner data never
  * appears. */
 export async function GET() {

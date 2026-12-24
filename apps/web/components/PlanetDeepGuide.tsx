@@ -56,7 +56,7 @@ export default function PlanetDeepGuide({ cls, name, genre, districts, skills, c
       <div className={card}>
         <p className={h}>🌍 Deep planet guide — districts, ecology, culture, history, economy</p>
         <p className={body} aria-live="polite">🚀 Arrival: {deep.arrival}</p>
-        <p className={body}>🧬 Uniqueness fingerprint <b className="text-white">{planetFingerprint(name, cls, genre, districts)}</b> — this planet's exact combination of class, theme, landmarks, biomes, economy and culture exists once in the 200,153-base-planet universe (plus James-published additions); the next planet you land on is built different from this one.</p>
+        <p className={body}>🧬 Uniqueness fingerprint <b className="text-white">{planetFingerprint(name, cls, genre, districts)}</b> — this planet's exact combination of class, theme, landmarks, biomes, economy and culture exists once in the 1,000,153-base-planet universe (plus James-published additions); the next planet you land on is built different from this one.</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {deep.districtsDetail.map((d) => (
             <p key={d.name} className="rounded-xl bg-white/5 p-2 text-[11px] leading-relaxed text-slate-300">

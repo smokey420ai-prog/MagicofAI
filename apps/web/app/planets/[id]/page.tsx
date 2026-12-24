@@ -17,7 +17,7 @@ interface PlanetMeta {
 }
 
 /** Server-fetched planet name/description for share/search metadata
- * (Dec 23, 2026): every one of the 200,153 base planets plus
+ * (Dec 23, 2026): every one of the 1,000,153 base planets plus
  * James-published additions gets its own canonical title/description
  * instead of a generic shell. Falls back honestly if the API is
  * unreachable; the client page still loads the full detail. */
@@ -58,7 +58,7 @@ export async function generateMetadata(
     return {
       title: "Planet not found",
       description:
-        "That planet does not exist in Magic of AI Multiverse. Browse the 200,153 base planets plus James-published additions instead.",
+        "That planet does not exist in Magic of AI Multiverse. Browse the 1,000,153 base planets plus James-published additions instead.",
       robots: { index: false, follow: false },
     };
   }

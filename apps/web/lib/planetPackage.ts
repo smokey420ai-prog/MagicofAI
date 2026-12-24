@@ -5,13 +5,13 @@
  * stuff for each planet add app Feature and skills and Tool feature
  * and skills to them planets as well").
  *
- * Every one of the 200,153 planets (50,153 apps/tools + 50,000 movie
- * + 50,000 game + 50,000 TV) resolves a COMPLETE deterministic
+ * Every one of the 1,000,153 planets (250,153 apps/tools + 250,000 movie
+ * + 250,000 game + 250,000 TV incl. 80,000 cartoon) resolves a COMPLETE deterministic
  * package from its seed — no per-planet assets, same planet always
  * regenerates the same package:
  *   core app/tool (front-and-center, never gated)
  *   + app feature with skills   + tool feature with skills
- *   + skill chips from the real 66-skill taxonomy (mirrors
+ *   + skill chips from the real 80-skill taxonomy (mirrors
  *     apps/api/core/tool_skills.py ids/labels/surfaces)
  *   + coherent theme (genre/setting/era/tone/biome/palette/ambience/
  *     music/art style/culture/festival/weather)
@@ -31,7 +31,7 @@ export type PlanetClass = "app" | "tool" | "movie" | "game" | "tv" | "featured";
 
 export interface SkillDef { id: string; label: string; group: string; surface: string }
 
-/* The real 66-skill taxonomy (mirror of apps/api/core/tool_skills.py). */
+/* The real 80-skill taxonomy (mirror of apps/api/core/tool_skills.py). */
 export const SKILL_TAXONOMY: SkillDef[] = [
   ["text_to_image","Text to image","image","/makers"],["image_editing","Image editing","image","/media-editor"],
   ["background_removal","Background removal","utility","/real-tools"],["image_upscaling","Image upscaling","image","/media-editor"],
@@ -66,6 +66,13 @@ export const SKILL_TAXONOMY: SkillDef[] = [
   ["brand_identity","Brand identity systems","design","/mirrorforge"],["citation_trail","Citations & source trail","chat_llm","/mirrorforge"],
   ["audio_mastering","Stems & audio mastering","voice_audio","/mirrorforge"],["avatar_performance","Avatar performance & talk scenes","image","/mirrorforge"],
   ["storyboard_direction","Storyboard & shot direction","video","/mirrorforge"],["virtual_world_quests","Virtual worlds & quests","games","/starquest"],
+  ["world_building","World & planet building","games","/my-galaxy"],["quest_design","Quest & mini-game design","games","/starquest"],
+  ["citizen_brain_design","Citizen & character brain design","companions","/haven"],["live_presence_social","Live presence & social worlds","companions","/network"],
+  ["creator_marketplace","Creator marketplace & publishing","business","/creator-commission"],["deep_research_reports","Deep research reports","chat_llm","/search"],
+  ["media_restoration","Media restoration & cleanup","image","/media-editor"],["voice_acting","Voice acting & character voices","voice_audio","/voice"],
+  ["interactive_story","Interactive stories & choices","writing","/stories"],["data_storytelling","Data storytelling & dashboards","data_ml","/workbench"],
+  ["workflow_chaining","Workflow chaining (Dreamweave)","chat_llm","/create"],["localization","Multilingual localization","writing","/makers"],
+  ["safety_moderation","Safety, moderation & trust","utility","/real-tools"],["planet_economy","Planet economy & credits design","business","/pricing"],
 ].map(([id, label, group, surface]) => ({ id, label, group, surface }));
 
 const SKILL_BY_ID = new Map(SKILL_TAXONOMY.map((s) => [s.id, s]));
@@ -100,7 +107,7 @@ function pickDistinct<T>(r: () => number, arr: readonly T[], n: number): T[] {
  * rotating blindly. Falls back to class defaults + seeded picks. */
 const GENRE_SKILLS: Record<string, string[]> = {
   "Space Opera": ["text_to_video","storyboard_direction","writing","music_generation"],
-  "Wizard Fantasy": ["writing","text_to_image","avatar_character","family_safe"],
+  "Wizard Fantasy": ["writing","text_to_image","avatar_character","family_safe","interactive_story"],
   "Dino Adventure": ["animation","text_to_image","tutoring_study","family_safe"],
   "Superhero": ["avatar_character","animation","storyboard_direction","social_media"],
   "Pirate Seas": ["writing","music_generation","travel_local","text_to_image"],
@@ -112,7 +119,7 @@ const GENRE_SKILLS: Record<string, string[]> = {
   "Jungle Temple": ["research_search","tutoring_study","travel_local","ocr_extraction"],
   "Wild West": ["writing","music_generation","text_to_image","storyboard_direction"],
   "Spy Thriller": ["research_search","security_privacy","writing","agents_automation"],
-  "Robot City": ["agents_automation","code_generation","chat_assistant","machine_learning"],
+  "Robot City": ["agents_automation","code_generation","chat_assistant","machine_learning","citizen_brain_design"],
   "Fairy Tale": ["writing","text_to_speech","family_safe","text_to_image"],
   "Heist Caper": ["productivity","simulation_whatif","writing","data_analysis"],
   "Musical": ["music_generation","voice_emotion","remix_extend","podcast"],
@@ -125,7 +132,7 @@ const GENRE_SKILLS: Record<string, string[]> = {
   "Tower Defense Garden": ["game_dev","simulation_whatif","data_analysis","virtual_world_quests"],
   "Rhythm Arena": ["music_generation","audio_mastering","game_dev","remix_extend"],
   "Stealth Garden": ["game_dev","virtual_world_quests","security_privacy","animation"],
-  "Builder Sandbox": ["game_dev","model_3d","app_builder","ui_design"],
+  "Builder Sandbox": ["game_dev","model_3d","app_builder","ui_design","world_building"],
   "Rogue-Lite Delve": ["game_dev","virtual_world_quests","simulation_whatif","writing"],
   "Kart Carnival": ["game_dev","animation","virtual_world_quests","color_palette"],
   "Fishing Odyssey": ["game_dev","health_fitness","life_planning","virtual_world_quests"],
@@ -138,7 +145,7 @@ const GENRE_SKILLS: Record<string, string[]> = {
   "Pet Paradise": ["companion_care","avatar_character","family_safe","life_planning"],
   "City Builder": ["simulation_whatif","data_analysis","productivity","ui_design"],
   "Treasure Hunt": ["research_search","travel_local","virtual_world_quests","ocr_extraction"],
-  "Boss Challenge": ["game_dev","virtual_world_quests","avatar_performance","animation"],
+  "Boss Challenge": ["game_dev","virtual_world_quests","avatar_performance","animation","quest_design"],
   "Corporate Hero Satire": ["social_media","marketing_seo","writing","brand_identity"],
   "Superhero Academy": ["avatar_character","tutoring_study","animation","family_safe"],
   "Space Opera Crew": ["writing","storyboard_direction","chat_assistant","music_generation"],
@@ -159,8 +166,8 @@ const GENRE_SKILLS: Record<string, string[]> = {
   "Mild Mystery Anthology": ["writing","audio_editing","podcast","research_search"],
   "Family Saga": ["writing","family_safe","life_planning","personal_knowledge"],
   "Sports Team Season": ["health_fitness","data_analysis","social_media","video_editing"],
-  "Music Band Tour": ["music_generation","audio_mastering","social_media","podcast"],
-  "Newsroom Live": ["research_search","summarization","citation_trail","social_media"],
+  "Music Band Tour": ["music_generation","audio_mastering","social_media","podcast","voice_acting"],
+  "Newsroom Live": ["research_search","summarization","citation_trail","social_media","deep_research_reports"],
   "Science Lab Squad": ["machine_learning","data_analysis","research_search","tutoring_study"],
   "Mystery Small Town": ["writing","research_search","rag_knowledge","podcast"],
   "Villain-of-the-Week": ["avatar_character","writing","animation","virtual_world_quests"],
@@ -211,12 +218,16 @@ const APP_FEATURES: Record<PlanetClass, PlanetFeature[]> = {
     { name: "Companion & Avatar Studio", blurb: "Give this planet a face — design the companion who greets your users here.", href: "/haven", skillIds: ["companion_care","avatar_character","chat_assistant"], creditNote: "Creation actions cost credits on success" },
     { name: "Assistant Maker Dock", blurb: "Build a personal assistant tuned to this app's skills and let it work your projects.", href: "/assistant-maker", skillIds: ["chat_assistant","agents_automation","personal_knowledge"], creditNote: "Assistant creation costs credits on success" },
     { name: "Maker Constellation Port", blurb: "154 makers orbit nearby — logos, stories, plans, decks and more, one portal away.", href: "/makers", skillIds: ["writing","logo_branding","presentation"], creditNote: "Maker actions cost credits on success" },
+    { name: "Agent Crew Bay", blurb: "Design little robot agents with faces and roles, then send them to work this app planet's skills.", href: "/ship-ai", skillIds: ["agents_automation","chat_assistant","avatar_character"], creditNote: "Agent creation and tasks cost credits on success" },
+    { name: "Launch & Publish Dock", blurb: "Publish what you build here to Starwire Prime and the one-of-one marketplace — apps/websites earn you 90%, James 10%.", href: "/starwire", skillIds: ["app_builder","marketing_seo","social_media"], creditNote: "Publishing/listing costs credits on success" },
   ],
   tool: [
     { name: "Galaxy Workbench Bench", blurb: "Writing, slides, charts, study decks, code and access tools beside this planet's core.", href: "/workbench", skillIds: ["writing","presentation","data_analysis","code_generation"], creditNote: "Workbench generations cost credits on success" },
     { name: "Wonder Tools Rack", blurb: "Real utilities — converters, calculators, QR, captions, palettes — no AI guesswork.", href: "/real-tools", skillIds: ["converters_calculators","qr_codes","color_palette"], creditNote: "Tool runs cost credits on success" },
     { name: "Research Observatory", blurb: "Cited multi-provider search to verify anything this planet claims.", href: "/search", skillIds: ["research_search","citation_trail","summarization"], creditNote: "Search actions cost credits on success" },
     { name: "Media Editor Bay", blurb: "Trim, caption, enhance and restyle media made on this planet.", href: "/media-editor", skillIds: ["video_editing","image_editing","captions_subtitles"], creditNote: "Editor actions cost credits on success" },
+    { name: "Oracle Search Portal", blurb: "Search the real internet from this tool planet — cited answers, news, images and video modes.", href: "/search-planet", skillIds: ["research_search","citation_trail","summarization"], creditNote: "Search actions cost credits on success" },
+    { name: "Credit Store & Upgrades", blurb: "Every world carries its own Credit Pack Store — refill credits here without leaving this planet.", href: "/pricing", skillIds: ["productivity","finance_trading","life_planning"], creditNote: "Viewing pricing is free; packs are all-sales-final purchases" },
   ],
   featured: [
     { name: "Starquest Center Galaxy", blurb: "The game heart of the universe — zones, quests, mini-games, ships and portals to every class.", href: "/starquest", skillIds: ["virtual_world_quests","game_dev","companion_care"], creditNote: "Quest actions cost credits on success" },
@@ -235,6 +246,10 @@ const TOOL_FEATURES: PlanetFeature[] = [
   { name: "Source Trail Verifier", blurb: "Check claims and gather citations before you publish from this planet.", href: "/search", skillIds: ["citation_trail","research_search","rag_knowledge"], creditNote: "Search actions cost credits on success" },
   { name: "Access Pack", blurb: "Alt text, contrast, captions and easy-read versions of this planet's creations.", href: "/workbench", skillIds: ["accessibility_tools","captions_subtitles","translation"], creditNote: "Access generations cost credits on success" },
   { name: "Launchpad Templates", blurb: "Publish-ready templates for apps, episodes, quests and listings from this world.", href: "/workbench", skillIds: ["app_builder","ui_design","documents_pdf"], creditNote: "Template generations cost credits on success" },
+  { name: "Voice Note Studio", blurb: "Record, transcribe and voice-design spoken lines for this planet's cast and citizens.", href: "/voice", skillIds: ["text_to_speech","transcription","voice_emotion"], creditNote: "Voice actions cost credits on success" },
+  { name: "Wallpaper & Poster Press", blurb: "Turn this world's palette and landmarks into wallpapers, posters and banners.", href: "/wallpapers", skillIds: ["text_to_image","color_palette","brand_identity"], creditNote: "Image actions cost credits on success" },
+  { name: "Journey Route Planner", blurb: "Plan a mixed-class route from this planet through neighbors, kin and citizen referrals.", href: "/network", skillIds: ["travel_local","productivity","research_search"], creditNote: "Travel actions cost credits on success; previews free" },
+  { name: "Home Galaxy Annex", blurb: "Build your own invite-only home galaxy inspired by this planet — up to 15 worlds with friends.", href: "/my-galaxy", skillIds: ["virtual_world_quests","app_builder","companion_care"], creditNote: "Home-planet creation costs credits on success" },
 ];
 
 export const ART_STYLES = [
@@ -283,6 +298,9 @@ export const MINI_ENGINES = [
   { id: "care", name: "Companion Care Round", how: "Choose the right care actions in order for a tired companion." },
   { id: "maze", name: "Nebula Maze Steps", how: "Guide the explorer through the maze gates — one wrong turn resets the row." },
   { id: "race", name: "Hover Dash Tap Race", how: "Alternate left/right thrusters to reach the finish before time runs out." },
+  { id: "constellation", name: "Constellation Connect", how: "Tap the scattered stars in number order 1 to 6 to draw this planet's constellation." },
+  { id: "echo", name: "Echo Chime Rounds", how: "Watch the chime sequence, repeat it — it grows by one each round, three rounds to win." },
+  { id: "garden", name: "Glow Garden Tending", how: "Four glow-flowers hide among sixteen blooms. Find them all in 7 taps before nightfall." },
 ] as const;
 export type MiniEngineId = (typeof MINI_ENGINES)[number]["id"];
 
@@ -293,8 +311,10 @@ const OBJECTIVES = [
   "exploration and mapping","hidden-object hunt","rhythm and music performance","story choices",
   "app and tool creation","research and citation hunt","repair and heal the planet",
   "festival event","tournament","heroic recovery mission","time trial","boss battle",
+  "constellation charting","echo chime performance","glow-garden restoration",
+  "citizen brain tuning","one-of-one marketplace debut","welcome-party hosting",
 ];
-const VILLAIN_KINDS = ["Trickster","Collector","Corrupted Guardian","Rival Champion","Shadow Echo","Greedy Merchant","Rogue Robot","Storm Spirit","Puzzle Keeper","Jealous Creator","Cosmic Tyrant","Misunderstood Creature"];
+const VILLAIN_KINDS = ["Trickster","Collector","Corrupted Guardian","Rival Champion","Shadow Echo","Greedy Merchant","Rogue Robot","Storm Spirit","Puzzle Keeper","Jealous Creator","Cosmic Tyrant","Misunderstood Creature","Copycat Forger","Silence Keeper","Market Monopolist","Lost Echo"];
 const ENCOUNTERS = [
   "A traveling merchant just docked with rare cosmetic patterns and a rumor about a neighboring planet.",
   "Festival rehearsal is spilling into the plaza — the cast needs one more performer.",
@@ -315,8 +335,8 @@ const ENCOUNTERS = [
  * the living-world generator. Play costs 1 credit (quest_play,
  * shown before start, success-only, owner free); rewards are
  * stars/friendship/lore, capped anti-farming by daily rotation. */
-const CITIZEN_FIRST = ["Astra","Briar","Cosmo","Della","Ember","Fable","Glimmer","Halo","Ivo","Juniper","Koda","Luma","Mica","Nova","Ondine","Pippa","Quill","Runa","Solace","Tillo","Uma","Vesper","Wren","Yara","Zephyr","Clover","Dario","Elowen","Fenwick","Marigold"];
-const CITIZEN_LAST = ["Starwhistle","Moonberry","Galewind","Petalforge","Comettail","Lanternwick","Nebulane","Orbitelle","Crystalpine","Dreamharbor","Sparklemere","Tidewalker","Emberlyn","Willowshade","Prismvale","Cloudsinger","Meadowlark","Voidbloom","Harborlight","Quasarill"];
+const CITIZEN_FIRST = ["Astra","Briar","Cosmo","Della","Ember","Fable","Glimmer","Halo","Ivo","Juniper","Koda","Luma","Mica","Nova","Ondine","Pippa","Quill","Runa","Solace","Tillo","Uma","Vesper","Wren","Yara","Zephyr","Clover","Dario","Elowen","Fenwick","Marigold","Alder","Bexley","Caspian","Dahlia","Eamon","Freya","Gideon","Hazel","Indigo","Jasper","Keira","Linden","Mirabel","Nico","Opal","Percival","Quinlan","Rosalind","Silas","Tamsin","Ulric","Vala","Wilbur","Xenia","Yorick","Zelda","Ambrose","Blythe","Corin","Delphine"];
+const CITIZEN_LAST = ["Starwhistle","Moonberry","Galewind","Petalforge","Comettail","Lanternwick","Nebulane","Orbitelle","Crystalpine","Dreamharbor","Sparklemere","Tidewalker","Emberlyn","Willowshade","Prismvale","Cloudsinger","Meadowlark","Voidbloom","Harborlight","Quasarill","Aurorafall","Bramblewick","Cinderpath","Duskhaven","Elmshadow","Frostpetal","Goldenthread","Hollowbrook","Ivorygate","Juniperfall","Kindlewood","Larkspur","Mistraline","Nightgarden","Opalshore","Pinewhisper","Quillfeather","Ravenwood","Solstice","Thistledown"];
 const MINI_QUEST_TEMPLATES: { kind: string; title: string; objective: string; steps: string[] }[] = [
   { kind: "delivery", title: "Parcel for the {district}", objective: "Deliver a {item} to a neighbor in {district} before the festival bell.", steps: ["Pick up the {item} from {giver}", "Cross {district} (watch for the friendly rival)", "Deliver it and hear the family's thanks"] },
   { kind: "lost-pet", title: "Lost companion near {district}", objective: "{giver}'s young companion wandered off toward {district}. Find and gently guide it home.", steps: ["Ask citizens in {district} for sightings", "Follow the sparkle pawprints", "Calm the companion with a snack and walk it home"] },
@@ -332,6 +352,12 @@ const MINI_QUEST_TEMPLATES: { kind: string; title: string; objective: string; st
   { kind: "exploration-errand", title: "Chart the quiet corner", objective: "{giver} needs a sketch-map of the quiet corner beyond {district} for new arrivals.", steps: ["Walk the route with a scout", "Mark homes, water and shade", "Pin the map at the arrival plaza"] },
   { kind: "garden", title: "Glow-garden tending", objective: "The glow-garden at {district} is dimming; {giver} needs help before nightfall.", steps: ["Water the singing plants", "Tune the crystal chimes (rhythm)", "Watch the garden relight for the street"] },
   { kind: "story-swap", title: "Story for the library steps", objective: "{giver} collects visitor stories at {district}. Bring one from your travels.", steps: ["Choose a planet you explored", "Tell its story to the circle", "Receive a citizen tale in return"] },
+  { kind: "constellation-map", title: "Chart tonight's constellation", objective: "{giver} keeps the sky-chart for {district} and needs tonight's stars connected in order.", steps: ["Climb to the observatory steps with {giver}", "Connect the stars in number order (mini-game)", "Pin the chart where new arrivals can see it"] },
+  { kind: "echo-rehearsal", title: "Echo chime rehearsal", objective: "The chime tower at {district} plays at festival open; {giver} needs a partner to rehearse the echo rounds.", steps: ["Listen to the first chime sequence", "Echo it back as it grows each round", "Ring the festival opening together"] },
+  { kind: "glow-garden-night", title: "Glow-flowers before nightfall", objective: "Four glow-flowers near {district} must be lit before dark; {giver} knows the beds but not which blooms glow.", steps: ["Search the sixteen blooms with {giver}", "Light each glow-flower you find", "Watch the street glow for evening visitors"] },
+  { kind: "brain-tuning", title: "Tune a citizen brain", objective: "{giver} is teaching a young robot citizen at {district} how to greet travelers kindly.", steps: ["Ask the robot citizen three questions", "Show it this planet's greeting custom", "Let it greet the next arrival on its own"] },
+  { kind: "marketplace-debut", title: "First one-of-one listing", objective: "{giver} made something original and wants to publish it one-of-one from {district} — no copies, ever.", steps: ["Photograph the creation in good light", "Write its story and set a fair credit price", "Publish it so Starwire Prime can find it"] },
+  { kind: "presence-welcome", title: "Welcome party for new explorers", objective: "New explorers keep landing at {district} shy and lost; {giver} wants a welcome party with directions.", steps: ["Gather citizens at the arrival plaza", "Paint a welcome banner in planet colors", "Greet arrivals and point them to the core"] },
 ];
 const MINI_ITEMS = ["moonberry parcel","lantern kit","crystal key","recipe scroll","star-chart tube","seed pouch","music flute","orbit ring","map scroll","glowing orb","festival banner","tool satchel"];
 
@@ -386,11 +412,11 @@ export interface CitizenIdentity {
   personality: string; hobby: string; routine: string; mood: string; district: string;
 }
 
-const CITIZEN_HOUSES = ["of House Lantern","of House Comet","of House Willow","of House Ember","of House Pearl","of House Orbit","of House Crystal","of House Harbor","of House Nebula","of House Garden","of House Brass","of House Aurora","of House Moonberry","of House Starfall","of House Tidepool","of House Firefly","of House Quasar","of House Meadow","of House Eclipse","of House Songbird","of House Driftwood","of House Prism","of House Cinder","of House Zephyr"];
+const CITIZEN_HOUSES = ["of House Lantern","of House Comet","of House Willow","of House Ember","of House Pearl","of House Orbit","of House Crystal","of House Harbor","of House Nebula","of House Garden","of House Brass","of House Aurora","of House Moonberry","of House Starfall","of House Tidepool","of House Firefly","of House Quasar","of House Meadow","of House Eclipse","of House Songbird","of House Driftwood","of House Prism","of House Cinder","of House Zephyr","of House Solace","of House Bramble","of House Ivory","of House Larkspur","of House Mistral","of House Opal","of House Raven","of House Solstice","of House Thistle","of House Aurorafall","of House Duskhaven","of House Kindlewood"];
 
 export function citizenIdentity(planet: string, index: number, districts: string[] = []): CitizenIdentity {
   const r = rng(`${planet}|citizen|${index}`);
-  // First × last × star-house ≈ 14,400 name combinations per planet;
+  // First × last × star-house = 86,400 name combinations per planet (v26 pool expansion; citizen index remains the stable identity key, so index-keyed memory/quests persist);
   // citizen index remains the unique identity key at city scale.
   const name = `${pick(r, CITIZEN_FIRST)} ${pick(r, CITIZEN_LAST)} ${pick(r, CITIZEN_HOUSES)}`;
   const life = lifeForCharacter(`${name}#${index}`, planet);
@@ -455,6 +481,16 @@ export interface PlanetPackage {
     main: { title: string; objective: string; villainKind: string; steps: string[]; rewardStars: number; difficulty: string };
     side: { title: string; objective: string };
     emergent: string;
+    // Every planet's quest tells a little story (James Dec 23, 2026
+    // 11:36 PM EST), distinct per planet, connected to the one main
+    // arc: collecting the Three Hidden Moons. Clues never reveal a
+    // hiding place; locations owner/Sovereign-only.
+    story: {
+      setup: string; conflict: string; choice: string; climax: string;
+      resolution: string; epilogue: string; sideStory: string;
+      moonClue: { moon: string; clueType: string; clue: string };
+    };
+    horror: boolean;
   };
   miniGame: (typeof MINI_ENGINES)[number];
   citizenMiniQuests: CitizenMiniQuest[];
@@ -500,6 +536,60 @@ export function planetPackage(input: {
     : cls === "game" ? "Level arc — tutorial grove → challenge zones → boss gate"
     : cls === "featured" ? "Flagship arc — handcrafted quests + generated side stories"
     : "App task arc — first result → remix → publish & portal onward";
+  const horror = /Horror Planet|horror/i.test(name) || /haunted|horror/i.test(genre);
+  const storyPick = (pool: string[], salt: string) =>
+    pool[planetHash(`${cls}|${name}|${salt}`) % pool.length];
+  const moon = storyPick([
+    "First Hidden Moon (Star of Creation)",
+    "Second Hidden Moon (Star of Exploration)",
+    "Third Hidden Moon (Star of Harmony)"], "moon");
+  const clueType = storyPick([
+    "constellation riddle", "citizen rumor", "echo fragment", "memory shard",
+    "keeper's whisper", "margin note", "festival lyric", "ship-log entry",
+    "dream image", "carved token", "song verse", "map annotation"], "clue");
+  const story = {
+    setup: `On ${name.replace(/\s*#[\d,]+.*$/, "")}, it begins with ${storyPick([
+      "a festival lantern that lights itself", "a map with one street too many",
+      "a citizen who remembers tomorrow", "a parcel addressed to the planet itself",
+      "a song every citizen hums but nobody taught", "a door that appears only in reflections",
+      "a harvest of glass fruit", "a rival crew asking for help",
+      "a clock that chimes thirteen", "a garden growing in the shape of a constellation",
+      "a letter sealed with moon-wax", "a bridge that hums when liars cross"], "setup")}.`,
+    conflict: `Then trouble: ${storyPick([
+      "the keeper of the custom has vanished", "two guilds claim the same treasure",
+      "the celebration will fail without one missing piece", "a shadow echo copies everyone's mistakes",
+      "the old law and the kind choice disagree", "a storm is coming and the beacon is dark",
+      "the villain is frightened, not evil", "the prize changes whoever holds it",
+      "every clue points to a different citizen", "the planet's core is dreaming out loud",
+      "a festival mask will not come off", "the tide brought back something lost years ago"], "conflict")}.`,
+    choice: `You must choose: ${storyPick([
+      "tell the truth publicly", "protect the keeper's secret", "share the prize with rivals",
+      "trade a memory for the key", "let the citizen decide", "build a new custom together",
+      "forgive the villain first", "race the storm", "sing the old song wrong on purpose",
+      "give the treasure to the smallest citizen", "open the door together", "wait for moonrise"], "choice")} — choices change reputation, citizen friendships and your journal epilogue; diplomacy/kindness always rewarded.`,
+    climax: `It comes to a head in ${storyPick([
+      "a sparkle duel on the festival green", "a chase across rooftops and portal lanes",
+      "a riddle answered by the whole crowd", "a mini-game played for the planet's heart",
+      "a storm-night rescue by ship light", "a trial where kindness is the evidence",
+      "a dance-off with the shadow echo", "a quiet conversation that changes everything",
+      "a constellation connected star by star", "a door opening onto a dark room",
+      "a parade that reroutes itself home", "a beacon relit by a thousand small lights"], "climax")}.`,
+    resolution: `In the end, ${storyPick([
+      "the custom is rewritten kinder", "the rival becomes the new keeper",
+      "the treasure becomes a public garden", "the shadow echo gets a name and a job",
+      "the festival gains a new first song", "the lost citizen comes home changed",
+      "the law learns an exception for mercy", "the beacon now answers to citizens",
+      "the mask becomes a museum piece", "the map loses its extra street",
+      "the core wakes up humming", "everyone keeps one small piece of the prize"], "resolution")}.`,
+    epilogue: "Your journal keeps this planet's chapter; citizens remember what you chose, and a chapter-two citizen mini-quest unlocks.",
+    sideStory: horror
+      ? "A horrifying side quest tells the keeper's chapter in parallel — same night, darker corridor, its own choice and consequence. Intensity labelled; reduced-scares and instant exit always available."
+      : "A side quest tells a citizen's parallel chapter the same day — its own choice and consequence. Every citizen mini-quest is a one-scene story from their home, family, job and mood.",
+    moonClue: {
+      moon, clueType,
+      clue: `A ${clueType} here echoes the ${moon} — one fragment toward collecting the Three Hidden Moons (hidden and invisible, in a dark place, inside a dark room, inside a dark place). It points onward to another planet's story, never to the hiding place itself. Free progressive hints, no pay-to-win.`,
+    },
+  };
   const daySeed = Math.floor(Date.now() / 86400000);
   const encounterToday = ENCOUNTERS[planetHash(`${name}|${daySeed}`) % ENCOUNTERS.length];
   const districts = pickDistinct(r, DISTRICTS, 5);
@@ -527,13 +617,15 @@ export function planetPackage(input: {
           `Win the ${pick(r, MINI_ENGINES).name} moon and celebrate at ${pick(r, DISTRICTS)}`,
         ],
         rewardStars: 15 + Math.floor(r() * 6) * 5,
-        difficulty: pick(r, ["Cozy (hints always on)","Adventurer (hints on request)","Legendary (Three Stars clue may drop)"]),
+        difficulty: pick(r, ["Cozy (hints always on)","Adventurer (hints on request)","Legendary (Three Hidden Moons clue may drop)"]),
       },
       side: {
         title: `${pick(r, ["Errand","Favor","Delivery","Lesson","Repair","Celebration"])} for the ${pick(r, JOBS)}`,
         objective: `${pick(r, OBJECTIVES)} — a short kindness-sized quest from a citizen with a home, family and routine here.`,
       },
       emergent: encounterToday,
+      story,
+      horror,
     },
     miniGame: pick(r, MINI_ENGINES),
     citizenMiniQuests: citizenMiniQuests(name, districts, daySeed),

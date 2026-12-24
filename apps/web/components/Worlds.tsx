@@ -130,7 +130,7 @@ export const STUDIO_WORLDS: StudioWorld[] = [
     guide: "Avatar creator, 8 zones, the three Star Keys quest, hover race, star shooter, memory constellation, rhythm arena, room decorating and Star Circles — one original virtual world inside Magic of AI Multiverse.",
     portals: [{ label: "💖 Heartlight Haven", href: "/haven" }, { label: "🎮 Game Maker", href: "/games" }, { label: "💸 Creator 90/10", href: "/creator-commission" }] },
   { name: "Tool Multiverse", descriptor: "All 50,153 tools, each its own world", href: "/tools", icon: "🪐",
-    guide: "614 worlds run inside Magic of AI Multiverse; the rest open launch portals to their free official homes.",
+    guide: "200,614 app/tool planets run inside Magic of AI Multiverse (614 catalog tools + 200,000 original generated AI app worlds); 49,539 directory tools open launch portals to their free official homes.",
     portals: [{ label: "🗺️ Multiverse Map", href: "/multiverse" }, { label: "🔍 Search", href: "/search" }, { label: "👑 My Realm", href: "/my-realm" }] },
 ];
 

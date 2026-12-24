@@ -92,12 +92,12 @@ export default function MultiverseNetworkClient() {
         <h1 className="text-3xl font-bold text-white">Multiverse Network</h1>
         <p className="text-slate-300 max-w-3xl mx-auto">
           One network for the whole app + website:{" "}
-          {status ? `${status.graph.planets.toLocaleString()} planets · ${status.graph.citizens_min.toLocaleString()}+ citizens · ${status.graph.skills} skills · ${status.graph.addressable_edges.toLocaleString()} addressable routes` : "200,153 planets · 265,009,500+ citizens · 66 skills"}.
+          {status ? `${status.graph.planets.toLocaleString()} planets · ${status.graph.citizens_min.toLocaleString()}+ citizens · ${status.graph.skills} skills · ${status.graph.addressable_edges.toLocaleString()} addressable routes` : "1,000,153 planets · 500,076,500+ citizens (minimum; ~1.33 billion expected model) · 80 skills"}.
           Planets, citizens, friends, creators, agents, tools, events and ships —
           connected, mixed, and explorable.
         </p>
         <div className="flex flex-wrap justify-center gap-2">
-          <Link href="/planets" className="rounded-full bg-fuchsia-600 px-4 py-2 text-white font-semibold">🪐 Browse all planets (200,153 base + James additions)</Link>
+          <Link href="/planets" className="rounded-full bg-fuchsia-600 px-4 py-2 text-white font-semibold">🪐 Browse all planets (1,000,153 base + James additions)</Link>
           <Link href="/multiverse" className="rounded-full bg-slate-700 px-4 py-2 text-white font-semibold">🗺️ Galaxy map</Link>
           <Link href="/starwire" className="rounded-full bg-slate-700 px-4 py-2 text-white font-semibold">📡 Starwire Prime</Link>
           <Link href="/my-galaxy" className="rounded-full bg-slate-700 px-4 py-2 text-white font-semibold">🏡 My home galaxy (15/3/2)</Link>
@@ -188,7 +188,7 @@ export default function MultiverseNetworkClient() {
               mini-quests, mini-games, app/tool features + skills, local custom
               features/skills, hologram/robot help. Planet create 25 credits shown first,
               charged on success. Guests tour/play; marketplace design listing grants no
-              home-galaxy access. Personal planets never count toward the main 200,153 or
+              home-galaxy access. Personal planets never count toward the main 1,000,153 or
               your allowance.
             </p>
             <Link href="/my-galaxy" className="text-cyan-200 hover:underline">Build in my home galaxy →</Link>
@@ -200,7 +200,7 @@ export default function MultiverseNetworkClient() {
               approvals, adds new main planets, new features and new skills/sub-skills:
               describe it → workforce drafts the full package → preview/test → James
               approves → published into registry, search, map, this Network and a Starwire
-              announcement. The public total grows beyond 200,153 only by his published
+              announcement. The public total grows beyond 1,000,153 only by his published
               additions; drafts never inflate it. Versioning + rollback + audit on every
               publish.
             </p>

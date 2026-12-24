@@ -1,6 +1,6 @@
 """Merge James-published Sovereign additions into the public registry.
 
-Base universe is exactly 200,153 planets. Only rows in
+Base universe is exactly 1,000,153 planets. Only rows in
 main_multiverse_additions with status='published' extend public
 surfaces: planet additions extend counts/browse/search/detail/network/
 Starwire/sitemap; feature/skill additions extend the taxonomy.
@@ -160,7 +160,7 @@ def dynamic_counts(db: Session) -> dict:
             "skills": len(skills),
             "planets_by_class": additions_by_class,
             "rule": ("Only James-published Sovereign additions extend the "
-                     "200,153 base; drafts/proposals/rolled-back records "
+                     "1,000,153 base; drafts/proposals/rolled-back records "
                      "never count."),
         },
         "skills_total": len(_skills.SKILLS) + len(skills),

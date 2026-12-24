@@ -120,7 +120,7 @@ export default function TeamMagicAvengeClient() {
         Hero headquarters sky-city, cosmic battlefield zones, and an original hero team facing the
         Shard Collector, who seeks the Star Shards to unmake galaxies. Ensemble hero-team spirit,
         rebuilt as Magic of AI Multiverse originals — our heroes, villain, shards, zones and quests.
-        Family-safe cartoon action, no gore. Featured among the 50,000 movie-scene worlds.
+        Family-safe cartoon action, no gore. Featured among the 250,000 movie-scene worlds.
       </p>
 
       {/* CORE FIRST: Hero Forge */}

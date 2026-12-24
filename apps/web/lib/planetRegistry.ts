@@ -14,6 +14,14 @@ export interface PlanetSummary {
   origin: string; credit_note: string; allowance_note: string;
   source?: string; category?: string; runs_inside?: boolean;
   free_basis_label?: string; equivalent?: string;
+  subcollection?: string; cartoon_family?: string; art_style?: string;
+  content_rating?: string; originality_note?: string;
+  horror_family?: string; horror_atmosphere?: string;
+  safety_controls?: string;
+  genre_tags?: string[];
+  difficulty?: { tier: string; extreme_optional: boolean;
+    credit_cost: string; hints: string; anti_frustration: string;
+    challenge_kinds: string[] };
 }
 
 export interface PlanetDetail extends PlanetSummary {
@@ -28,6 +36,15 @@ export interface PlanetDetail extends PlanetSummary {
               tool_feature: boolean; skill_moons: string[]; note: string };
   neighbors_mixed: PlanetSummary[];
   systems: string[]; share_path: string; preview_free: boolean;
+  quest_story?: { setup: string; conflict: string; choice: string;
+    climax: string; resolution: string; epilogue: string;
+    side_story: string;
+    main_arc: { arc: string; lore: string;
+      this_planet_clue: { moon: string; clue_type: string; clue: string } } };
+  epic_game?: { scale: string; modes: string; performance: string } | null;
+  story_characters?: { role: string; arc: string; relationship: string }[];
+  speech_to_speech?: { talk: string; controls: string; cost: string;
+    lanes: string; privacy_safety: string };
 }
 
 export async function registryGet<T>(path: string): Promise<T | null> {

@@ -3,7 +3,7 @@
 /* Oracle Lantern — the Search Engine Planet (Dec 23, 2026 7:07 PM
  * EST, James: "make a search engine planet to be able to search
  * anything on the internet through that planet"). Original coined
- * name; counts INSIDE the 200,153 (app-tool-50140, in-app flagship
+ * name; counts INSIDE the 1,000,153 (app-tool-50140, in-app flagship
  * slot). Starwire Prime stays biggest planet / news capital; Oracle
  * Lantern is the internet gateway.
  *
@@ -11,7 +11,7 @@
  * tabs ONLY when a configured free provider actually serves them
  * (modes come from the backend, never faked). AI answer synthesis
  * with citations, follow-up context, source cards with domain/
- * snippet, unified Multiverse internal results (200,153 planets)
+ * snippet, unified Multiverse internal results (1,000,153 planets)
  * clearly labelled, bookmarks/collections + user-controlled history
  * (delete/export, private, never sold), voice search + spoken
  * answers, related searches. Provider fabric: Tavily/Jina/Serper
@@ -180,10 +180,10 @@ export default function SearchPlanetClient() {
         <h1 className="text-3xl font-bold text-white">Oracle Lantern — Search Engine Planet</h1>
         <p className="text-slate-300 max-w-3xl mx-auto">
           Search anything on the internet through this planet — web + news with cited AI
-          answers, plus unified search across all 200,153 base Multiverse planets plus James-published additions, tools,
+          answers, plus unified search across all 1,000,153 base Multiverse planets plus James-published additions, tools,
           skills and published creations. Starwire Prime is the news capital; Oracle
           Lantern is your internet gateway. Planet <code>app-tool-50140</code> inside the
-          200,153 — 5,000+ librarian/oracle/researcher citizens when featured, every
+          1,000,153 — 5,000+ librarian/oracle/researcher citizens when featured, every
           citizen with their own mini-quest + brain below.
         </p>
         <p className="text-xs text-slate-400">
@@ -334,7 +334,7 @@ export default function SearchPlanetClient() {
           </div>
           <p className="mt-2 text-sm">
             <Link href={`/planets?q=${encodeURIComponent(q)}`} className="text-cyan-200 hover:underline">
-              Search all planets in the registry (200,153 base + James additions) →</Link>
+              Search all planets in the registry (1,000,153 base + James additions) →</Link>
             {" · "}
             <Link href="/starwire" className="text-cyan-200 hover:underline">
               Published creations on Starwire Prime →</Link>

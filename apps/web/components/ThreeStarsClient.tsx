@@ -1,9 +1,17 @@
 "use client";
-/* The Three Stars — legendary main quests of the 200,153-planet
- * system (Dec 23, 2026, James). Each Star begins on a really small
- * HIDDEN MOON orbiting a different planet, concealed inside the moon
- * behind a riddle lock and a character keeper. Moon locations are
- * secret: never on the map, search, sitemap or any API. Clues are
+/* The Three Hidden Moons — the ONE main story of the 1,000,153-
+ * planet system (James Dec 23, 2026 11:36 PM EST: collecting the
+ * three moons "hidden invisible and in a dark place inside a dark
+ * room inside a dark place"; every planet's quest story contributes
+ * a distinct clue/echo/fragment toward it). Naming/continuity: the
+ * Three Hidden Moons is the main arc; the three Star quests (Star of
+ * Creation / Exploration / Harmony) are its Moon quests, preserving
+ * the Star of Creation creator-profit milestone. Each Moon quest
+ * begins on a really small HIDDEN MOON orbiting a different planet,
+ * concealed behind a riddle lock and a character keeper. Moon
+ * locations are owner/Sovereign-only: never on the map, search,
+ * sitemap or any API; horror planets carry darker clues/keepers but
+ * are never the sole path. Clues are
  * scattered across planets/characters/quests with per-user variants
  * and progressive free hints (accessibility alternatives included).
  * Star of Creation: design your own app → build it in Magic of AI Multiverse →
@@ -123,15 +131,19 @@ export default function ThreeStarsClient() {
   };
 
   return (
-    <Card title="⭐ The Three Stars — legendary main quests of the whole system">
+    <Card title="🌑 The Three Hidden Moons — the main story of the whole system">
       <p className="text-sm text-slate-300">
-        Three epic quests hidden on <b className="text-white">really small moons</b> orbiting different
-        planets across the 200,153-planet multiverse — concealed inside the moons, never on the map,
-        search or any API. Clues hide with planet characters, quest moons and constellation riddles;
-        hints are always free. Rewards are legendary titles, cosmetics and secret-galaxy access —
-        digital only, never pay-to-win.
+        Every planet&apos;s quest tells its own little story — and every story equals out to one main
+        story: <b className="text-white">collecting the Three Hidden Moons</b>, hidden and invisible,
+        in a dark place, inside a dark room, inside a dark place. Three epic Moon quests (the Star of
+        Creation, Exploration and Harmony) begin on <b className="text-white">really small hidden
+        moons</b> orbiting different planets across the 1,000,153-planet multiverse — locations
+        owner-only, never on the map, search or any API. Each planet contributes a distinct clue, echo,
+        fragment or citizen rumor (horror planets carry darker keeper clues, never the only path);
+        hints are always free with accessibility alternatives. Rewards are legendary titles, cosmetics
+        and secret-galaxy access — digital only, never pay-to-win, no cash prizes without James&apos;s approval.
       </p>
-      <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="The Three Stars">
+      <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="The Three Hidden Moons quests">
         {STARS.map((s) => (
           <button key={s.id} type="button" role="tab" aria-selected={openId === s.id}
             onClick={() => { setOpenId(s.id); setGuess(""); setMsg(""); }}
@@ -210,7 +222,7 @@ export default function ThreeStarsClient() {
         {msg && <p className="mt-2 text-sm font-semibold text-amber-100" aria-live="polite">{msg}</p>}
       </article>
       <p className="mt-3 text-[11px] text-slate-400">
-        Hall of Legends in the center galaxy lists Star holders who opt in. Owner plays free with all
+        Hall of Legends in the center galaxy lists Moon/Star holders who opt in. Owner plays free with all
         access and can see/control moon locations from the owner panel — nobody else can. Anti-cheat:
         profit, exploration and harmony milestones are ledger/activity-verified, never self-declared.
       </p>

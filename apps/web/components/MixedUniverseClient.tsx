@@ -32,7 +32,7 @@ const GALAXIES = [
   { name: "Neon Circuit Galaxy", flavor: "coding tools, cyber movie districts, arcade game planets, spy TV agencies" },
   { name: "Crystal Garden Galaxy", flavor: "art apps, fairy movie forests, creature games, cooking TV arenas" },
   { name: "Heroes' Cluster", flavor: "hero-forge tools, team movie planets, battle game worlds, corporate-hero TV satire" },
-  { name: "Center Galaxy — Starquest Nexus", flavor: "the game heart: avatar hub, portals to every class, Three Stars rumors" },
+  { name: "Center Galaxy — Starquest Nexus", flavor: "the game heart: avatar hub, portals to every class, Three Hidden Moons rumors" },
 ];
 const NAMES: Record<PlanetClass, string[]> = {
   App: ["Songforge App Planet", "Canvas AI Planet", "Chat Companion Planet", "Code Spell App", "Photo Magic Planet"],
@@ -82,7 +82,7 @@ export default function MixedUniverseClient() {
         <span className="rounded-full bg-white/10 px-2 py-1">XP Lv 1</span>
         <span className="flex items-center gap-1">Quest tracker:
           <span className="h-2 w-24 overflow-hidden rounded-full bg-white/15"><span className="block h-full w-1/3 bg-cyan-300" /></span>
-          Three Stars clue hunt
+          Three Hidden Moons clue hunt
         </span>
         <span className="relative ml-auto hidden h-12 w-20 overflow-hidden rounded-xl border border-white/15 bg-indigo-950 sm:block" aria-label="Minimap">
           {planets.slice(0, 10).map((p, i) => (
@@ -93,11 +93,11 @@ export default function MixedUniverseClient() {
         </span>
       </div>
       <p className="mt-3 text-sm text-slate-300">
-        All <b className="text-white">200,000 planets are mixed together</b> — no segregated quadrants.
+        All <b className="text-white">1,000,153 base planets are mixed together</b> — no segregated quadrants.
         Pop up on an app planet, fly to a movie planet, portal to a TV planet, dock at a tool planet,
         drop into a game planet. Galaxies have flavor, neighbors are always a surprise, and filters
-        still find exact types when you want them. Counts stay exact per class: 50,153 apps/tools ·
-        50,000 movie · 50,000 game · 50,000 TV.
+        still find exact types when you want them. Counts stay exact per class: 250,153 apps/tools ·
+        250,000 movie · 250,000 game · 250,000 TV (80,000 cartoon).
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {GALAXIES.map((g, i) => (
@@ -165,7 +165,7 @@ export default function MixedUniverseClient() {
       <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
         Sample journey: 🤖 Songforge App Planet → 🎬 Magic Pot World quest → 🎮 Magic Royale AI match →
         📺 Fameforge Heroes episode → 🛠️ Wonder Tools — one flight, five kinds of planet. Character
-        rumors and Three Stars clues point across classes; daily mixed itineraries chain app → movie →
+        rumors and Three Hidden Moons clues point across classes; daily mixed itineraries chain app → movie →
         game → TV. Original Magic of AI Multiverse virtual-world design: neon-cosmic map, floating islands, portal
         rings, flight lanes and HUD — no copied film designs, names or scenes. Reduced-motion respected;
         sign-in/pricing/legal stay plain and trustworthy.

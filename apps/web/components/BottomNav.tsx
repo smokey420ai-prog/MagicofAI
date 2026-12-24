@@ -186,7 +186,7 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
     heading: "Multiverse",
     items: [
       { href: "/multiverse", label: "Multiverse Map", icon: "🗺️" },
-      { href: "/planets", label: "Planet Registry (200,153+)", icon: "🪐" },
+      { href: "/planets", label: "Planet Registry (1,000,153+)", icon: "🪐" },
       { href: "/network", label: "Multiverse Network", icon: "🕸️" },
       { href: "/search-planet", label: "Oracle Lantern Search Planet", icon: "🏮" },
       { href: "/starwire", label: "Starwire Prime News Planet", icon: "📡" },
@@ -196,7 +196,7 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
       { href: "/orbit-life", label: "Orbit Life", icon: "🛰️" },
       { href: "/starquest", label: "Starquest Nexus", icon: "🌌" },
       { href: "/movie-planets", label: "Movie-Scene Planets", icon: "🎬" },
-      { href: "/scene-worlds", label: "100K Scene Worlds", icon: "🌌" },
+      { href: "/scene-worlds", label: "500K Scene Worlds", icon: "🌌" },
       { href: "/tv-worlds", label: "TV Worlds + Mixed Universe", icon: "📺" },
       { href: "/magic-pot-world", label: "Magic Pot World", icon: "🪄" },
       { href: "/team-magic-avenge", label: "Team Magic Avenge", icon: "🦸" },

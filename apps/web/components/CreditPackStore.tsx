@@ -5,7 +5,7 @@
  * credits on every world").
  *
  * One shared store rendered by the planet-detail template (all
- * 200,153 base planets + James-published additions), every flagship
+ * 1,000,153 base planets + James-published additions), every flagship
  * world, home galaxy, My Realm and world-listing surfaces. Shows
  * balance, tier and planet allowance; the exact ten packs; locked
  * accounts must renew a subscription first (packs cannot be bought

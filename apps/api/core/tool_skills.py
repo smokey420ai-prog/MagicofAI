@@ -105,12 +105,29 @@ _s("audio_mastering", "Stems & audio mastering", "voice_audio", r"mastering|stem
 _s("avatar_performance", "Avatar performance & talk scenes", "image", r"talking avatar|lip sync|avatar video|presenter avatar|digital presenter", "/mirrorforge")
 _s("storyboard_direction", "Storyboard & shot direction", "video", r"storyboard|shot list|camera direction|scene breakdown|animatic", "/mirrorforge")
 _s("virtual_world_quests", "Virtual worlds & quests", "games", r"virtual world|metaverse|quest world|avatar world|online world|game planet", "/starquest")
+# Million-planet expansion skills (Dec 23, 2026 v27 — James: "Add
+# more AI apps features and skills"): original taxonomy labels for
+# capability patterns across AI apps/worlds, similar-not-exact.
+_s("world_building", "World & planet building", "games", r"world build|planet build|world generat|terrain generat|biome|level editor", "/my-galaxy")
+_s("quest_design", "Quest & mini-game design", "games", r"quest design|mini[- ]game|boss fight|reward system|game quest", "/starquest")
+_s("citizen_brain_design", "Citizen & character brain design", "companions", r"npc brain|character brain|personality design|citizen ai|agent persona", "/haven")
+_s("live_presence_social", "Live presence & social worlds", "companions", r"live presence|multiplayer|social world|party chat|guild|proximity chat", "/network")
+_s("creator_marketplace", "Creator marketplace & publishing", "business", r"marketplace|sell creations|creator payout|publish and sell|one[- ]of[- ]one", "/creator-commission")
+_s("deep_research_reports", "Deep research reports", "chat_llm", r"deep research|research report|literature review|evidence synthesis", "/search")
+_s("media_restoration", "Media restoration & cleanup", "image", r"photo restor|media restor|denoise|deblur|old photo|image cleanup", "/media-editor")
+_s("voice_acting", "Voice acting & character voices", "voice_audio", r"voice act|character voice|voice performance|dubbing|voice cast", "/voice")
+_s("interactive_story", "Interactive stories & choices", "writing", r"interactive story|choice story|branching narrative|choose your own|visual novel", "/stories")
+_s("data_storytelling", "Data storytelling & dashboards", "data_ml", r"data story|dashboard|data narrative|infographic|chart story", "/workbench")
+_s("workflow_chaining", "Workflow chaining (Dreamweave)", "chat_llm", r"workflow chain|tool chain|pipeline builder|multi[- ]step ai|dreamweave", "/create")
+_s("localization", "Multilingual localization", "writing", r"localization|localisation|multilingual|translate app|language pack", "/makers")
+_s("safety_moderation", "Safety, moderation & trust", "utility", r"moderation|content safety|trust and safety|abuse detection|spam filter", "/real-tools")
+_s("planet_economy", "Planet economy & credits design", "business", r"virtual economy|credit system|token economy|market design|pricing design", "/pricing")
 
 CATEGORY_DEFAULT_SKILLS = {
     "image": ["text_to_image", "image_editing"],
     "video": ["text_to_video", "video_editing"],
     "voice_audio": ["text_to_speech", "music_generation"],
-    "chat_llm": ["chat_assistant"],
+    "chat_llm": ["chat_assistant", "workflow_chaining"],
     "coding": ["code_generation"],
     "writing": ["writing"],
     "3d": ["model_3d"],
@@ -118,7 +135,7 @@ CATEGORY_DEFAULT_SKILLS = {
     "design": ["ui_design", "logo_branding"],
     "learning": ["tutoring_study"],
     "business": ["marketing_seo", "productivity"],
-    "games": ["game_dev"],
+    "games": ["game_dev", "quest_design"],
     "utility": ["productivity"],
 }
 
