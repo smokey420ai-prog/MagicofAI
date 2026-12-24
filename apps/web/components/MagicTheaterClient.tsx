@@ -306,11 +306,24 @@ export default function MagicTheaterClient() {
   }
 
   async function hostParty() {
-    const c = await chargeLocalTool("theater-party");
-    if (!c.ok) { setNote(c.error); return; }
-    const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+    // v38 price reconciliation: ONE party-host price everywhere —
+    // party_host base 2 credits, tier discounts apply (trial pays 1),
+    // shown first, charged only on success, owner James 0. The old
+    // flat 1-credit "theater-party" receipt is retired; hosting now
+    // creates a real Starphone party (join by code / invite friends).
+    const r = await godPost<any>("v1/starphone/party", {
+      planet_id: "magic-theater-planet", activity_kind: "theater",
+      activity_ref: "magic-theater-planet",
+      title: "Magic Theater Planet watch party",
+    }, true);
+    if (!r.live || !r.data?.party?.code) {
+      setNote(r.error || "Could not open the watch party — nothing was charged. Sign in, check balance/subscription, then retry.");
+      return;
+    }
+    const code = r.data.party.code as string;
     setParty(code);
-    setNote(`Watch-party balcony opened (${c.creditsCharged ? "1 credit" : "owner free"}). Share the invite link — friends join this planet, pick the same title, and press play together. Live synced chat/presence uses planet presence; block/report always apply.`);
+    const charged = Number(r.data.credits_charged ?? 0);
+    setNote(`Watch-party balcony opened (${charged ? `${charged} credit${charged === 1 ? "" : "s"} charged — party host base 2, tier discounts applied` : "owner free"}). Party code ${code}: invite friends from your Starphone or the co-op panel below, pick the same title, and press play together. Party state is polled, not frame-synced playback; block/report always apply.`);
   }
 
   async function addOwnFiles(files: FileList | null) {
@@ -352,7 +365,7 @@ export default function MagicTheaterClient() {
           <Link href="/movies" className="min-h-[44px] rounded-full bg-fuchsia-600 px-4 py-2 font-semibold">🎥 Make a movie</Link>
           <Link href="/starwire" className="min-h-[44px] rounded-full bg-slate-700 px-4 py-2 font-semibold">📡 Starwire premieres</Link>
           <button onClick={hostParty} className="min-h-[44px] rounded-full bg-amber-500 px-4 font-semibold text-black">
-            🍿 Host watch party · 1 credit</button>
+            🍿 Host watch party · 2 credits base (tier discounts, owner free)</button>
           {party && <button className="min-h-[44px] rounded-full bg-emerald-600 px-4 font-semibold"
             onClick={() => navigator.clipboard?.writeText(`${location.origin}/magic-theater-planet?party=${party}`)}>
             Copy invite · balcony {party}</button>}

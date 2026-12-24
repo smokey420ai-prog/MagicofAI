@@ -69,7 +69,10 @@ def test_legal_catalog_rights_and_resolution_truth():
     downloadable = [i for i in theater.LEGAL_CATALOG if i["download_allowed"]]
     assert all("CC BY" in i["license"] for i in downloadable)
     assert theater.PLANET["count_note"].find("1,000,153") >= 0
-    assert {"theater-watch", "theater-download", "theater-party"} <= REAL_TOOL_IDS
+    assert {"theater-watch", "theater-download"} <= REAL_TOOL_IDS
+    # v38: one party-host price everywhere (base 2, tier discounts);
+    # the flat 1-credit theater-party receipt is retired.
+    assert "theater-party" not in REAL_TOOL_IDS
 
 
 def test_originals_slate_playable_vs_pipeline_honest():

@@ -27,6 +27,7 @@ const USER_SECTIONS: NavSection[] = [
     items: [
       { href: "/home", label: "Home", icon: "🏠" },
       { href: "/create", label: "Galaxy Forge", icon: "✨" },
+      { href: "/starphone", label: "Starphone — Avatar Phone, Friends, Map & Flight", icon: "📱" },
       { href: "/multiverse", label: "Multiverse Map", icon: "🗺️" },
       { href: "/planets", label: "Planet Registry (1,000,153+)", icon: "🪐" },
       { href: "/network", label: "Multiverse Network", icon: "🕸️" },

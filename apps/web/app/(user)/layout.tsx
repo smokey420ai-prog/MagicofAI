@@ -6,6 +6,7 @@ import BottomNav from "@/components/BottomNav";
 import AppBackground from "@/components/AppBackground";
 import TalkToTalk from "@/components/TalkToTalk";
 import LockedGate from "@/components/LockedGate";
+import StarphoneHud from "@/components/StarphoneHud";
 
 /** User App shell: sidebar + top bar (with owner role switcher) around every user page.
  *  BottomNav is the persistent Cinely-style floating nav (Home / Explore /
@@ -39,6 +40,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
       </div>
       <BottomNav isOwner={session.role === "owner"} />
       <TalkToTalk />
+      <StarphoneHud />
     </div>
   );
 }

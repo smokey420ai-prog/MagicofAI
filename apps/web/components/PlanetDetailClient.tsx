@@ -15,6 +15,10 @@ import Card from "@/components/Card";
 import PlanetCast from "@/components/PlanetCast";
 import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetPresencePanel from "@/components/PlanetPresencePanel";
+import InsideStoriesPanel from "@/components/InsideStoriesPanel";
+import PlayableMiniGamesPanel from "@/components/PlayableMiniGamesPanel";
+import HdPlanetPanel from "@/components/HdPlanetPanel";
+import PlanetCoopPanel from "@/components/PlanetCoopPanel";
 import CreditPackStore from "@/components/CreditPackStore";
 import PlanetDetailPlusPanel from "@/components/PlanetDetailPlusPanel";
 import AvatarMovementStage from "@/components/AvatarMovementStage";
@@ -245,6 +249,39 @@ export default function PlanetDetailClient({ id }: { id: string }) {
       <PlanetPackagePanel cls={cls} name={planet.name} genre={planet.genre}
         setting={planet.setting} coreLabel={planet.core.label}
         skillLabels={planet.skill_labels} />
+
+
+      <InsideStoriesPanel planet={{
+        id: planet.id, name: planet.name, cls: planet.cls,
+        genre: planet.genre, setting: planet.setting,
+        subcollection: planet.subcollection,
+        cartoon_family: planet.cartoon_family,
+        horror_family: planet.horror_family,
+        art_style: planet.art_style, hue: planet.hue,
+        genre_tags: planet.genre_tags, districts: planet.districts,
+      }} />
+
+      <PlayableMiniGamesPanel planet={{
+        id: planet.id, name: planet.name, cls: planet.cls,
+        genre: planet.genre, setting: planet.setting,
+        subcollection: planet.subcollection,
+        cartoon_family: planet.cartoon_family,
+        horror_family: planet.horror_family,
+        art_style: planet.art_style, hue: planet.hue,
+        genre_tags: planet.genre_tags, districts: planet.districts,
+      }} />
+
+      <HdPlanetPanel planet={{
+        id: planet.id, name: planet.name, cls: planet.cls,
+        genre: planet.genre, setting: planet.setting,
+        subcollection: planet.subcollection,
+        cartoon_family: planet.cartoon_family,
+        horror_family: planet.horror_family,
+        art_style: planet.art_style, hue: planet.hue,
+        genre_tags: planet.genre_tags, districts: planet.districts,
+      }} />
+
+      <PlanetCoopPanel planetId={planet.id} planetName={planet.name} />
 
       <PlanetPresencePanel planetId={planet.id} planetName={planet.name} />
 

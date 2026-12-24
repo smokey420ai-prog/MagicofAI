@@ -104,6 +104,13 @@ CREDIT_COSTS = {
     "watchlist_create": 1, "paper_order": 1,
     "nexus_job_create": 2, "nexus_job_run": 5,
     "service_revision": 1,
+    # v38 Starphone/map/flight/co-op (Dec 24, 2026): teleport only
+    # to unlocked planets; new planets are flown to. Call charge is
+    # caller-only on callee accept, per accepted call block shown
+    # first (up to 10 minutes; no silent per-minute meter). Owner 0.
+    "planet_teleport": 1, "planet_scan": 1,
+    "starphone_call": 1, "starphone_group_call": 2,
+    "invite_boost": 1, "hd_4k_export": 1,
 }
 #: Higher tiers pay fewer credits per action (more money, more you get):
 #: fraction of base cost charged. Trial = Universe rate. Owner = 0.
@@ -135,7 +142,7 @@ CREDIT_ACTION_SURFACES: dict[str, str] = {
     "search": "Oracle Lantern / search / memory", "chat": "Gody / companions",
     "character_brain_chat": "Every planet cast + citizens",
     "quest_play": "Every planet", "minigame_play": "Every planet",
-    "boss_fight": "Flagships + planets", "party_host": "Presence worlds",
+    "boss_fight": "Flagships + planets", "party_host": "Planets, flagships, Theater",
     "voice": "Voice studio / talk", "companion_chat": "Companions / Haven",
     "assistant_chat": "Hologram assistant", "workflow_plan": "Pathweaver / planning",
     "learning": "Learning studio", "gateway_job": "Brain-routed generation",
@@ -172,6 +179,12 @@ CREDIT_ACTION_SURFACES: dict[str, str] = {
     "paper_order": "Paper trading (simulated)",
     "nexus_job_create": "Nexus jobs", "nexus_job_run": "Nexus job start/retry",
     "service_revision": "Service order revision",
+    "planet_teleport": "Starphone personal map (unlocked planets)",
+    "planet_scan": "Spaceship exploration scan",
+    "starphone_call": "Starphone voice call (accepted, up to 10 min)",
+    "starphone_group_call": "Starphone group/party call (accepted, up to 10 min)",
+    "invite_boost": "Starphone boosted invite (optional)",
+    "hd_4k_export": "HD/4K poster, scene, portrait, ship or Theater frame export",
 }
 
 #: The ONLY free exceptions — safety, legal, account essentials and
@@ -191,6 +204,9 @@ CREDIT_FREE_EXCEPTIONS: list[str] = [
     "Basic avatar/companion movement, navigation and accessibility controls",
     "Ambient living faces (blink/breathe/expressions) and citizen life around you",
     "Reading the Manual, rules and story/planet previews",
+    "Starphone friend add/accept/decline, basic friend text and voice-note transcript, invite accept/decline, block/report and safety settings",
+    "Viewing your personal map, unlocked-planet previews and adaptive HD detail (teleport/flight/scan/call/export actions cost credits shown first)",
+    "Game preview and how-to-play tutorial before playing",
     "Free Networks launch click to the official network (their content is free/ad-supported there; watching inside Magic Theater Planet costs credits shown first)",
 ]
 

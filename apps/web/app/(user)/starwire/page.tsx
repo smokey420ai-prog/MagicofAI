@@ -1,5 +1,7 @@
 import StarwirePrimeClient from "@/components/StarwirePrimeClient";
 import CreditPackStore from "@/components/CreditPackStore";
+import HdPlanetPanel from "@/components/HdPlanetPanel";
+import PlanetCoopPanel from "@/components/PlanetCoopPanel";
 
 export const metadata = {
   title: "Starwire Prime — Biggest News Planet in the Multiverse",
@@ -8,5 +10,5 @@ export const metadata = {
 };
 
 export default function StarwirePage() {
-  return (<div className="space-y-4"><StarwirePrimeClient /><CreditPackStore worldName="Starwire Prime" returnTo="/starwire" /></div>);
+  return (<div className="space-y-4"><StarwirePrimeClient /><PlanetCoopPanel planetId="starwire" planetName="Starwire Prime" /><HdPlanetPanel planet={{ id: "starwire", name: "Starwire Prime", cls: "app-tool", genre: "News capital", hue: 200 }} /><CreditPackStore worldName="Starwire Prime" returnTo="/starwire" /></div>);
 }

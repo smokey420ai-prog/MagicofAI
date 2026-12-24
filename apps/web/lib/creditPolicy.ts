@@ -34,7 +34,7 @@ export const CREDIT_ACTION_REGISTRY: CreditAction[] = [
   { action: "quest_play", label: "Accept / play a quest or citizen mini-quest", baseCost: 1, surface: "Every planet" },
   { action: "minigame_play", label: "Play a mini-game", baseCost: 1, surface: "Every planet" },
   { action: "boss_fight", label: "Boss fight / duel", baseCost: 2, surface: "Flagships + planets" },
-  { action: "party_host", label: "Host a party/event", baseCost: 2, surface: "Presence worlds" },
+  { action: "party_host", label: "Host a party/event (incl. Theater watch party — one party price everywhere)", baseCost: 2, surface: "Planets, flagships, Theater" },
   { action: "voice", label: "Voice generation / speech", baseCost: 2, surface: "Voice studio / talk" },
   { action: "companion_chat", label: "Companion chat", baseCost: 2, surface: "Companions / Haven" },
   { action: "assistant_chat", label: "Personal assistant chat", baseCost: 2, surface: "Hologram assistant" },
@@ -95,6 +95,12 @@ export const CREDIT_ACTION_REGISTRY: CreditAction[] = [
   { action: "paper_order", label: "Place a paper trade (simulated)", baseCost: 1, surface: "Paper trading (simulated)" },
   { action: "nexus_job_create", label: "Create a Nexus job", baseCost: 2, surface: "Nexus jobs" },
   { action: "nexus_job_run", label: "Start / retry a Nexus job", baseCost: 5, surface: "Nexus job start/retry" },
+  { action: "planet_teleport", label: "Teleport to an unlocked planet on your map", baseCost: 1, surface: "Starphone personal map" },
+  { action: "planet_scan", label: "Spaceship exploration scan of a new planet", baseCost: 1, surface: "Spaceship exploration" },
+  { action: "starphone_call", label: "Starphone voice call (charged to caller only when friend accepts, up to 10 minutes)", baseCost: 1, surface: "Starphone" },
+  { action: "starphone_group_call", label: "Starphone group/party call (host/caller only on accept, up to 10 minutes)", baseCost: 2, surface: "Starphone party" },
+  { action: "invite_boost", label: "Optional boosted Starphone invite", baseCost: 1, surface: "Starphone invites" },
+  { action: "hd_4k_export", label: "HD/4K poster/scene/portrait/ship/Theater frame export (measured pixels)", baseCost: 1, surface: "Every planet HD/4K detail" },
   { action: "service_revision", label: "Request a service revision", baseCost: 1, surface: "Service order revision" },
 ];
 
@@ -115,6 +121,9 @@ export const CREDIT_FREE_EXCEPTIONS: string[] = [
   "Basic avatar/companion movement, navigation and accessibility controls",
   "Ambient living faces (blink/breathe/expressions) and citizen life around you",
   "Reading the Manual, rules and story/planet previews",
+  "Starphone friend add/accept/decline, basic friend text and voice-note transcript, invite accept/decline, block/report and safety settings",
+  "Viewing your personal map, unlocked-planet previews and adaptive HD detail (teleport/flight/scan/call/export actions cost credits shown first)",
+  "Game preview and how-to-play tutorial before playing",
   "Free Networks launch click to the official network (their content is free/ad-supported there; watching inside Magic Theater Planet costs credits shown first)",
 ];
 

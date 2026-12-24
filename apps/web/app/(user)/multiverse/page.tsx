@@ -43,7 +43,7 @@ export default function MultiversePage() {
           <span className="galaxy-heading">world</span>
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-slate-400">
-          Every studio and all 50,153 tools live as their own world inside the one
+          Every studio and all 1,000,153 base planets live as their own worlds inside the one
           Magic of AI Multiverse app and website — our version of each kind of app, working
           together through portals. 614 worlds run inside; the rest open clearly
           labeled launch portals to their free official homes.
@@ -96,7 +96,7 @@ export default function MultiversePage() {
           </section>
           <section aria-label="Tool world clusters">
             <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">
-              Tool-world clusters — all 50,153 tools, each with its own planet
+              Tool-world clusters — inside the exact 1,000,153 base planets, each with its own world
             </h2>
             <div className="flex snap-x gap-4 overflow-x-auto pb-3 lg:grid lg:grid-cols-5 lg:overflow-visible">
               {CLUSTERS.map((c) => (
@@ -142,10 +142,27 @@ export default function MultiversePage() {
         </section>
       )}
       <p className="text-center text-sm text-slate-400">
-        Prefer searching? <Link href="/tools" className="text-violet-300 underline">All 50,153 tools with skill filters</Link>
+        Prefer searching? <Link href="/tools" className="text-violet-300 underline">All 1,000,153 planets with skill filters</Link>
         {" · "}<Link href="/search" className="text-violet-300 underline">Cited search</Link>
         {" · "}<Link href="/create" className="text-violet-300 underline">Dreamweave Router</Link>
       </p>
+      <section className="glass epic-card p-5">
+        <h2 className="text-xl font-bold text-white">📱 Your personal map lives on your Starphone</h2>
+        <p className="mt-1 text-sm text-slate-200">
+          Planets you reach unlock on your personal Multiverse map — teleport
+          back through the map instead of flying. New planets must be flown to
+          by spaceship first. Call friends voice-to-voice across the
+          Multiverse through your avatar Starphone; on the same planet, meet
+          in person for quests and mini-games together. Teleport/flight/scan/
+          calls cost credits shown first, success-only; owner James free/all unlocked.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link href="/starphone?tab=map" className="rounded-full bg-fuchsia-600 px-4 py-2 font-semibold text-white">🗺️ Open my map & teleport</Link>
+          <Link href="/starphone?tab=flight" className="rounded-full bg-slate-700 px-4 py-2 font-semibold text-white">🚀 Fly to a new planet</Link>
+          <Link href="/starphone" className="rounded-full bg-slate-700 px-4 py-2 font-semibold text-white">📱 Starphone friends & calls</Link>
+        </div>
+      </section>
+
       <CreditPackStore worldName="the Multiverse Map" returnTo="/multiverse" />
     </div>
   );

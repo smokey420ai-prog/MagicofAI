@@ -222,6 +222,8 @@ from .wallpapers import WALLPAPER_ASPECTS, WALLPAPER_PURPOSES, Wallpaper
 from .planets import (CreationProposal, MainMultiverseAddition,
                       PlanetChatMessage, PlanetPresence,
                       PlanetRegistryMeta, UserPlanetState, UserSyncState)
+from .starphone import (FlightSession, FriendLink, PartyMember,
+                        PartySession, StarphoneCall, StarphoneInvite)
 
 # --------------------------------------------------------------------------- #
 # Legacy aliases — previous scaffold names used by early API code.
@@ -458,4 +460,10 @@ __all__ = [
     "PlanetRegistryMeta",
     "CreationProposal",
     "MainMultiverseAddition",
+    "FriendLink",
+    "StarphoneInvite",
+    "StarphoneCall",
+    "PartySession",
+    "PartyMember",
+    "FlightSession",
 ]

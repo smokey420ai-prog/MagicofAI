@@ -185,6 +185,7 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
     // sheet now carries them (owner items stay ownerOnly).
     heading: "Multiverse",
     items: [
+      { href: "/starphone", label: "Starphone — Avatar Phone, Friends, Map & Flight", icon: "📱" },
       { href: "/multiverse", label: "Multiverse Map", icon: "🗺️" },
       { href: "/planets", label: "Planet Registry (1,000,153+)", icon: "🪐" },
       { href: "/network", label: "Multiverse Network", icon: "🕸️" },

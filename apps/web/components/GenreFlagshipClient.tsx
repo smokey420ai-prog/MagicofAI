@@ -22,6 +22,10 @@ import StoryLootPanel from "@/components/StoryLootPanel";
 import StoryProgressPanel from "@/components/StoryProgressPanel";
 import StoryEverywherePanel from "@/components/StoryEverywherePanel";
 import CelestialPanel from "@/components/CelestialPanel";
+import InsideStoriesPanel from "@/components/InsideStoriesPanel";
+import PlayableMiniGamesPanel from "@/components/PlayableMiniGamesPanel";
+import HdPlanetPanel from "@/components/HdPlanetPanel";
+import PlanetCoopPanel from "@/components/PlanetCoopPanel";
 import { costumeFor, emblemFor } from "@/lib/emblemCostumeV36";
 import LivingFace from "@/components/LivingFace";
 import type { Expression } from "@/lib/livingFace";
@@ -186,6 +190,14 @@ export default function GenreFlagshipClient({ flagship }: { flagship: GenreFlags
       <StoryEverywherePanel planet={planet} />
 
       <CelestialPanel planet={planet} />
+
+      {/* v38 integration: inside stories, 4 playable full-detail
+          mini-games, HD/4K detail package, same-planet co-op party
+          on every flagship (Heaven/Hell/Northern Gods included). */}
+      <InsideStoriesPanel planet={{ ...planet, hue: f.hue }} />
+      <PlayableMiniGamesPanel planet={{ ...planet, hue: f.hue }} />
+      <HdPlanetPanel planet={{ ...planet, hue: f.hue }} />
+      <PlanetCoopPanel planetId={f.slug} planetName={f.name} />
     </div>
   );
 }

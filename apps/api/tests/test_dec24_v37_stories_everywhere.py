@@ -107,13 +107,18 @@ def test_mounted_everywhere_and_credits():
 
 
 def test_manual_and_version_v37():
-    assert "Summon Manual v5" in MANUAL
+    # v38 supersession (stricter): manual v6 + v38 markers, while
+    # every v37 story/celestial truth below must still hold.
+    assert "Summon Manual v6" in MANUAL
+    assert 'id: "starphone"' in MANUAL
+    assert "Starphone" in MANUAL and "teleport" in MANUAL.lower()
     assert "12-chapter" in MANUAL
     assert "4 twists per planet" in MANUAL
     assert "24-engine" in MANUAL
-    assert "stories-everywhere-v37" in VERSION
-    assert "v37-2026-12-24-stories-everywhere" in VERSION
-    assert "v37-2026-12-24-stories-everywhere" in SW
+    assert "starphone-friends-map-flight-coop-v38" in VERSION
+    assert "v38-2026-12-24-starphone-friends-map-flight-coop" in VERSION
+    assert "v38-2026-12-24-starphone-friends-map-flight-coop" in SW
+    assert "Stories Everywhere" in VERSION  # v37 history retained
 
 
 def test_no_copied_story_ip():

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import SearchPlanetClient from "@/components/SearchPlanetClient";
 import CreditPackStore from "@/components/CreditPackStore";
+import HdPlanetPanel from "@/components/HdPlanetPanel";
+import PlanetCoopPanel from "@/components/PlanetCoopPanel";
 
 export const metadata: Metadata = {
   title: "Oracle Lantern — Search Engine Planet",
@@ -9,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function SearchPlanetPage() {
-  return (<div className="space-y-4"><SearchPlanetClient /><CreditPackStore worldName="Oracle Lantern" returnTo="/search-planet" /></div>);
+  return (<div className="space-y-4"><SearchPlanetClient /><PlanetCoopPanel planetId="search-planet" planetName="Oracle Lantern" /><HdPlanetPanel planet={{ id: "search-planet", name: "Oracle Lantern", cls: "app-tool", genre: "Search engine library", hue: 45 }} /><CreditPackStore worldName="Oracle Lantern" returnTo="/search-planet" /></div>);
 }

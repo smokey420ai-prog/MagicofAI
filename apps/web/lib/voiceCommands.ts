@@ -68,6 +68,13 @@ export const VOICE_ROUTES: Record<string, { route: string; label: string }> = {
   "my realm": { route: "/my-realm", label: "My Realm" },
   "network": { route: "/network", label: "Multiverse Network" },
   "multiverse": { route: "/multiverse", label: "Multiverse Map" },
+  "starphone": { route: "/starphone", label: "Starphone — avatar phone, friends, calls, map and flight" },
+  "my phone": { route: "/starphone", label: "Starphone — avatar phone" },
+  "avatar phone": { route: "/starphone", label: "Starphone — avatar phone" },
+  "friends": { route: "/starphone?tab=friends", label: "Starphone friends" },
+  "my map": { route: "/starphone?tab=map", label: "My personal Multiverse map — unlocked planets and teleport" },
+  "personal map": { route: "/starphone?tab=map", label: "My personal Multiverse map" },
+  "spaceship flight": { route: "/starphone?tab=flight", label: "Spaceship flight to a new planet" },
   "makers": { route: "/makers", label: "Maker Constellation" },
   "music": { route: "/music", label: "Nebula Songforge" },
   "images": { route: "/images", label: "Nebula Canvas" },
@@ -145,13 +152,47 @@ export function parseVoiceCommand(raw: string): VoiceCommand {
              label: "Opening Credits — pick a pack and confirm on screen. Voice never completes a purchase." };
   }
   if (has("help", "what can you do", "commands")) {
-    return { kind: "help", label: "Summon me anytime with “I summon Magic of AI”, “Magic of AI, I summon you”, or “Magic of AI summon”. Then try: walk forward, run left, stop, go to the market, pick up the crystal, drop it, companion follow me, companion fetch, open planets, search wizard, buy credits (opens the store), mute." };
+    return { kind: "help", label: "Summon me anytime with “I summon Magic of AI”, “Magic of AI, I summon you”, or “Magic of AI summon”. Then try: walk forward, run left, stop, go to the market, pick up the crystal, drop it, companion follow me, companion fetch, open planets, call a friend, open my map, teleport to an unlocked planet, fly to a new planet, search wizard, buy credits (opens the store), mute. Teleport/flight/calls confirm on screen with credit cost shown; voice never charges by itself." };
   }
   if (has("mute", "stop listening", "voice off", "quiet")) {
     return { kind: "mute", label: "Voice listening off." };
   }
   if (has("stop", "halt", "stand still")) {
     return { kind: "stop", label: "Stopping." };
+  }
+
+  // Starphone (v38): call/map/teleport/flight open the right
+  // Starphone tab with the target prefilled — consequential
+  // actions always confirm on screen with credit cost shown;
+  // voice itself never charges, buys, pays or withdraws.
+  const callMatch = text.match(/ call ([a-z0-9 ]+?) $/);
+  if (callMatch && !has("call the store", "call credits")) {
+    const friend = callMatch[1].trim();
+    return { kind: "navigate",
+             route: `/starphone?tab=calls&call=${encodeURIComponent(friend)}`,
+             label: `Opening Starphone to call ${friend}. Confirm on screen — caller pays 1 credit only if they accept (group 2), owner free. Cross-planet voice goes through the Starphone.` };
+  }
+  if (has("open my map", "show my map", "my map", "personal map",
+          "open map", "show map")) {
+    return { kind: "navigate", route: "/starphone?tab=map",
+             label: "Opening your personal Multiverse map — unlocked planets teleport through the map; new planets must be flown to by spaceship first. Map viewing is free; teleport 1 credit shown first, owner free." };
+  }
+  const teleportMatch = text.match(/ teleport to ([a-z0-9 ]+?) $/);
+  if (teleportMatch) {
+    const destination = teleportMatch[1].trim();
+    return { kind: "navigate",
+             route: `/starphone?tab=map&teleport=${encodeURIComponent(destination)}`,
+             label: `Opening your map for ${destination}. Teleport works only if that planet is unlocked on your map and confirms on screen — 1 credit shown first, success-only, owner free. New planets must be flown to first.` };
+  }
+  if (has("fly to a new planet", "fly to new planet",
+          "spaceship flight", "fly my spaceship",
+          "explore a new planet", "new planet flight")) {
+    return { kind: "navigate", route: "/starphone?tab=flight",
+             label: "Opening spaceship flight — new planets are flown to and explored to unlock them on your map. Flight 1 credit shown first, success-only, owner free." };
+  }
+  if (has("open starphone", "starphone", "avatar phone", "my phone")) {
+    return { kind: "navigate", route: "/starphone",
+             label: "Opening your Starphone — friends, voice-to-voice calls across the Multiverse, personal map, teleport, spaceship flight and party co-op." };
   }
 
   // Companion commands first ("companion fetch" contains no move verb,

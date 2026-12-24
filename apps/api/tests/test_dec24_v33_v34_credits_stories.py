@@ -110,6 +110,6 @@ def test_version_markers_together_v34():
     version = read(WEB / "lib" / "version.ts")
     sw = read(WEB / "public" / "sw.js")
     # Marker superseded by v35 keyless wave; markers move together.
-    marker = "v37-2026-12-24-stories-everywhere"
+    marker = "v38-2026-12-24-starphone-friends-map-flight-coop"
     assert marker in version and marker in sw
     assert "1,000,153" in version

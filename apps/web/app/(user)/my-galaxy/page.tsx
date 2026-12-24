@@ -1,5 +1,6 @@
 import PersonalGalaxyClient from "@/components/PersonalGalaxyClient";
 import CreditPackStore from "@/components/CreditPackStore";
+import PlanetCoopPanel from "@/components/PlanetCoopPanel";
 
 export const metadata = {
   title: "My Home Galaxy (15 Planets) — Magic of AI Multiverse",
@@ -8,5 +9,5 @@ export const metadata = {
 };
 
 export default function MyGalaxyPage() {
-  return (<div className="space-y-4"><PersonalGalaxyClient /><CreditPackStore worldName="your home galaxy" returnTo="/my-galaxy" /></div>);
+  return (<div className="space-y-4"><PersonalGalaxyClient /><PlanetCoopPanel planetId="my-galaxy" planetName="your home galaxy" /><CreditPackStore worldName="your home galaxy" returnTo="/my-galaxy" /></div>);
 }

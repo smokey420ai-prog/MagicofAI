@@ -521,9 +521,11 @@ REAL_TOOL_IDS = {
     # Avatar movement stage (Dec 23, 2026): walking/navigation free;
     # collecting a quest item and story-character talk charge 1.
     "avatar-collect", "avatar-talk",
-    # Magic Theater Planet: watch session / licensed download /
-    # watch-party hosting, 1 credit success-only, owner 0.
-    "theater-watch", "theater-download", "theater-party",
+    # Magic Theater Planet: watch session / licensed download,
+    # 1 credit success-only, owner 0. Watch-party hosting moved to
+    # the unified party_host action (base 2, tier discounts) via
+    # POST /v1/starphone/party in v38 — one party price everywhere.
+    "theater-watch", "theater-download",
     "haven-companion", "haven-scene",
     "orbit-life", "orbit-tutor", "orbit-meeting", "orbit-journey",
     "orbit-sim",
@@ -624,7 +626,7 @@ ACTION_KINDS = {
     "robot_agent_create", "ship_travel", "surprise_jump",
     "planet_enter", "quest_play", "minigame_play", "boss_fight",
     "party_host", "marketplace_list", "publish_creation", "character_brain_chat",
-    "agent_create", "assistant_create",
+    "agent_create", "assistant_create", "hd_4k_export",
 }
 
 

@@ -1,5 +1,9 @@
 import MagicPotWorldClient from "@/components/MagicPotWorldClient";
 import CreditPackStore from "@/components/CreditPackStore";
+import InsideStoriesPanel from "@/components/InsideStoriesPanel";
+import PlayableMiniGamesPanel from "@/components/PlayableMiniGamesPanel";
+import HdPlanetPanel from "@/components/HdPlanetPanel";
+import PlanetCoopPanel from "@/components/PlanetCoopPanel";
 
 export const metadata = {
   title: "Magic Pot World — Wizard Academy Planet",
@@ -8,5 +12,10 @@ export const metadata = {
 };
 
 export default function MagicPotWorldPage() {
-  return (<div className="space-y-4"><MagicPotWorldClient /><CreditPackStore worldName="Magic Pot World" returnTo="/magic-pot-world" /></div>);
+  return (<div className="space-y-4"><MagicPotWorldClient />
+      <InsideStoriesPanel planet={{ id: "magic-pot-world", name: "Magic Pot World", cls: "movie", genre: "Fantasy wizard academy", hue: 275 }} />
+      <PlayableMiniGamesPanel planet={{ id: "magic-pot-world", name: "Magic Pot World", cls: "movie", genre: "Fantasy wizard academy", hue: 275 }} />
+      <HdPlanetPanel planet={{ id: "magic-pot-world", name: "Magic Pot World", cls: "movie", genre: "Fantasy wizard academy", hue: 275 }} />
+      <PlanetCoopPanel planetId="magic-pot-world" planetName="Magic Pot World" />
+      <CreditPackStore worldName="Magic Pot World" returnTo="/magic-pot-world" /></div>);
 }
