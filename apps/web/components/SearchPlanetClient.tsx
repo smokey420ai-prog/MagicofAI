@@ -33,6 +33,8 @@ import CpuStudioPanel from "@/components/CpuStudioPanel";
 import { aiSearchModes, aiWebSearch, type WebSearchResult } from "@/lib/nonai";
 import { registryGet, type PlanetSummary } from "@/lib/planetRegistry";
 import FlagshipDepthPanel from "@/components/FlagshipDepthPanel";
+import AvatarMovementStage from "@/components/AvatarMovementStage";
+import { flagshipScene } from "@/lib/fineDetailV31";
 
 const DISTRICTS = [
   ["📚 Library of Web", "General web results, librarian guides, citation desks"],
@@ -449,6 +451,7 @@ export default function SearchPlanetClient() {
         coreLabel="Oracle Lantern search engine"
         skillLabels={["Research & search", "Citations & source trail"]}
         featured />
+      <AvatarMovementStage scene={flagshipScene("oracle")} />
       <FlagshipDepthPanel id="oracle-lantern" />
     </main>
   );

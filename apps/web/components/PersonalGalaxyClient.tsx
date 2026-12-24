@@ -12,6 +12,8 @@
  * count toward 200,000; visits don't consume main allowance. */
 import { useEffect, useMemo, useState } from "react";
 import Card from "@/components/Card";
+import AvatarMovementStage from "@/components/AvatarMovementStage";
+import { flagshipScene } from "@/lib/fineDetailV31";
 
 const CAPACITY = 15, HOST_MAX = 3, FRIEND_MAX = 2;
 const THEMES = ["Nebula Garden", "Crystal Kingdom", "Candy Nebula", "Ocean Pearl", "Steampunk Brass", "Forest Spirit", "Neon Cosmic", "Storybook Village", "Robot Borough", "Wizard Academy (original)", "Hero City (original)", "TV Town (original)"];
@@ -439,7 +441,8 @@ export default function PersonalGalaxyClient() {
           sessions and version history are the next wave. Caps 15/3/2, invite-only privacy and credit
           costs above are the enforced rules; owner James exempt from caps and always 0 credits.
         </p>
-      </Card>
+        <AvatarMovementStage scene={flagshipScene("home-galaxy")} />
+    </Card>
     </div>
   );
 }

@@ -25,7 +25,7 @@ const DESTINATIONS = [
   { name: "Heartlight Haven", href: "/haven", icon: "💖", x: 16, y: 82, planetId: "studio:haven" },
   { name: "Orbit Life", href: "/orbit-life", icon: "🛰️", x: 84, y: 84, planetId: "studio:orbit-life" },
   { name: "Mirrorforge Planets", href: "/mirrorforge", icon: "🪞", x: 50, y: 10, planetId: "studio:mirrorforge" },
-  { name: "Tool Multiverse (50,153 planets)", href: "/tools", icon: "🪐", x: 50, y: 92, planetId: "studio:tools" },
+  { name: "Tool Multiverse (250,153 app/tool planets)", href: "/tools", icon: "🪐", x: 50, y: 92, planetId: "studio:tools" },
   { name: "Galaxy Workbench", href: "/workbench", icon: "🌌", x: 8, y: 50, planetId: "studio:workbench" },
   { name: "My Realm", href: "/my-realm", icon: "👑", x: 92, y: 50, planetId: "studio:my-realm" },
 ];

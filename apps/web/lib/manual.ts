@@ -6,7 +6,7 @@ export interface ManualChapter {
   id: string; title: string; icon: string; body: string[];
 }
 
-export const MANUAL_VERSION = "Summon Manual v1 · Dec 24, 2026";
+export const MANUAL_VERSION = "Summon Manual v2 · Dec 24, 2026 (finer detail + full-scan update)";
 
 export const MANUAL_CHAPTERS: ManualChapter[] = [
   {
@@ -48,6 +48,8 @@ export const MANUAL_CHAPTERS: ManualChapter[] = [
       "Move like a human: walk/run/turn/stop, pick up/carry/drop/use objects, talk to characters — by voice (“walk forward”, “pick up the crystal”), touch (tap-to-move + joystick), keyboard (WASD/arrows, Shift run, E/Q/T), or controller/gamepad. Reduced-motion teleport option included. Basic movement/navigation is free; meaningful actions (collect quest items, talk, generate) show their credit cost first and charge only on success.",
       "Command your companion by voice/touch/buttons: follow, stay, come here, fetch, scout, guard, dance, talk, help with the quest.",
       "Every planet page now has its own walkable scene — seeded districts, places, obstacles, collectibles, living-face citizens with names/roles/expressions, and a Keeper who talks about that planet's story. Cartoon, horror, movie, game, TV and app/tool planets each look and feel different; far crowds simplify for phone performance (LOD).",
+      "Finer detail everywhere (v31): every walkable scene layers foreground props, lit-window buildings, parallax ridges, winding paths, drifting particles, ground textures, lighting, weather and labelled soundscapes — unique per place, scaling to your phone, still under reduced-motion. Tap “Finer detail here” under any scene for its ground/light/weather/sound/signage notes.",
+      "Flagships are walkable too: Magic Pot World academy plaza, Team Magic Avenge sky-city, Magic Royale lobby island, Starwire Mega-Screen Plaza, Oracle Lantern Library of Web, your Home Galaxy meadow, the Ship Dock, Creator Studios, Starquest Nexus and My Realm each have their own cast of living-face citizens, keeper, collectibles and companion commands — same voice/touch/keys/controller controls as every planet.",
       "Living faces everywhere: avatar, companion, characters and citizens show distinct features and expressions matching personality, feelings and actions; mouths move when talking (lip-sync + captions); even silent, they blink, breathe and glance like humans. Near characters animate fully, far crowds simplify — performance scales to your phone. No camera or biometric emotion reading.",
     ],
   },

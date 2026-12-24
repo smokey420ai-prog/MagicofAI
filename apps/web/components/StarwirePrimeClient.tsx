@@ -17,6 +17,8 @@ import PlanetCast from "@/components/PlanetCast";
 import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetQuestLayer from "@/components/PlanetQuestLayer";
 import FlagshipDepthPanel from "@/components/FlagshipDepthPanel";
+import AvatarMovementStage from "@/components/AvatarMovementStage";
+import { flagshipScene } from "@/lib/fineDetailV31";
 
 type UniqueItem = {
   id: string; name: string; kind: string; category: string;
@@ -377,6 +379,7 @@ export default function StarwirePrimeClient() {
         Starwire Prime counts as a featured flagship within the 1,000,153 base planets (James-published additions merge into its screens/counts automatically); population largest tier
         (5,000+ citizens, anchors/reporters/camera bots). Owner curation/announcements via Sovereign only.
       </p>
+      <AvatarMovementStage scene={flagshipScene("starwire")} />
       <FlagshipDepthPanel id="starwire-prime" />
     </div>
   );

@@ -14,6 +14,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Card from "@/components/Card";
 import PlanetQuestLayer from "@/components/PlanetQuestLayer";
 import FlagshipDepthPanel from "@/components/FlagshipDepthPanel";
+import AvatarMovementStage from "@/components/AvatarMovementStage";
+import { flagshipScene } from "@/lib/fineDetailV31";
 
 const W = 720, H = 480;
 const MAPS = ["Crystal Forest", "Neon City Ruins", "Candy Nebula", "Sky Islands", "Lava Forge", "Ice Kingdom"];
@@ -318,6 +320,7 @@ export default function MagicRoyaleClient() {
       </p>
       <PlanetQuestLayer planet="Magic Royale AI" galaxy="Center Galaxy Game"
         skills={["battle royale", "building", "teamwork"]} coreLabel="Magic Royale AI battle + loadout" />
+      <AvatarMovementStage scene={flagshipScene("magic-royale")} />
       <FlagshipDepthPanel id="magic-royale" />
     </Card>
   );

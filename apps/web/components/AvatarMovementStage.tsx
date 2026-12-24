@@ -28,6 +28,7 @@ import { chargeLocalTool } from "@/lib/localToolCharge";
 import LivingFace from "@/components/LivingFace";
 import { Expression, expressionForText } from "@/lib/livingFace";
 import type { PlanetScene } from "@/lib/planetScene";
+import { sceneFineDetail } from "@/lib/fineDetailV31";
 
 const OBSTACLES: Obstacle[] = [
   { x: 30, y: 22, r: 5, label: "Moon fountain" },
@@ -345,6 +346,7 @@ export default function AvatarMovementStage({ scene: sceneProp }: { scene?: Plan
     if (input.current) voiceMove.current = null;
   }
 
+  const fine = sceneFineDetail(scene.seedPrefix);
   const a = avatar.current, c = companion.current;
   const carryIcon = (id: string | null) =>
     objectsRef.current.find((o) => o.id === id)?.icon;
@@ -403,6 +405,32 @@ export default function AvatarMovementStage({ scene: sceneProp }: { scene?: Plan
             <circle cx="896" cy="66" r="30" fill="rgba(20,16,60,0.85)" />
             <path d="M0 500 Q 250 460 500 500 T 1000 500 V620 H0 Z" fill="rgba(0,0,0,0.30)" />
             <path d="M0 560 Q 300 525 620 560 T 1000 555 V620 H0 Z" fill="rgba(0,0,0,0.42)" />
+            {/* v31 finer graphics: parallax ridge, lit-window midground,
+                winding path, drifting particles (static if reduced) */}
+            <polygon aria-hidden fill="rgba(15,10,45,0.55)"
+              points={fine.ridge.map((pt) => `${pt.x * 10},${pt.y * 6.2}`).join(" ") + " 1000,620 0,620"} />
+            {fine.buildings.map((b, i) => (
+              <g key={`fb${i}`} opacity="0.8">
+                <rect x={b.x * 10} y={470 - b.h * 6} width={b.w * 10} height={b.h * 6}
+                  rx="8" fill={`hsl(${b.hue} 45% 14% / 0.85)`} />
+                {Array.from({ length: 12 }, (_, w) => (
+                  <rect key={w} x={b.x * 10 + 8 + (w % 4) * (b.w * 2.2)}
+                    y={482 - b.h * 6 + Math.floor(w / 4) * 30}
+                    width="7" height="10" fill="#ffd97a"
+                    opacity={((i * 7 + w * 3) % 10) / 10 < b.lit ? 0.85 : 0.12} />
+                ))}
+              </g>
+            ))}
+            <path d="M60 620 Q 320 520 520 565 T 980 545" fill="none"
+              stroke="rgba(255,217,122,0.35)" strokeWidth="10" strokeLinecap="round" />
+            {fine.particles.map((pt, i) => (
+              <circle key={`fp${i}`} cx={pt.x * 10} cy={pt.y * 6.2} r={pt.r * 1.6}
+                fill="#ffe9a8" opacity={reduced ? 0.35 : 0.65}>
+                {!reduced && <animate attributeName="cy"
+                  values={`${pt.y * 6.2};${pt.y * 6.2 - 14};${pt.y * 6.2}`}
+                  dur={`${4 + pt.delay}s`} repeatCount="indefinite" />}
+              </circle>
+            ))}
           </svg>
           {Object.entries(PLACES).map(([name, p]) => (
             <div key={name} className="absolute -translate-x-1/2 -translate-y-1/2 text-center"
@@ -445,7 +473,27 @@ export default function AvatarMovementStage({ scene: sceneProp }: { scene?: Plan
               : a.state === "run" ? "determined"
               : a.state === "walk" ? "curious"
               : expressionForText(caption)} />
+          {/* v31 foreground near-layer props */}
+          {fine.foreground.map((fg, i) => (
+            <div key={`fg${i}`} aria-hidden title={fg.label}
+              className="pointer-events-none absolute -translate-x-1/2"
+              style={{ left: `${fg.x}%`, bottom: "1%", zIndex: 70,
+                       fontSize: `${Math.round(18 * fg.scale)}px`,
+                       filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.55))" }}>
+              {fg.icon}
+            </div>
+          ))}
         </div>
+        <details className="rounded-xl bg-white/5 px-3 py-2 text-xs text-slate-300">
+          <summary className="min-h-[44px] cursor-pointer font-semibold text-white">
+            ✨ Finer detail here — ground, light, weather, sound, signage
+          </summary>
+          <ul className="mt-1 space-y-1">
+            {fine.textureNotes.map((line) => <li key={line}>• {line}</li>)}
+            <li>• Foreground: {fine.foreground.map((f) => f.label).join(", ")}</li>
+            <li>• Detail fingerprint {fine.fingerprint} — generated seeded detail, unique to this place; LOD scales to your phone, reduced-motion stills particles.</li>
+          </ul>
+        </details>
 
         <div className="flex flex-wrap items-center gap-3">
           <div ref={joyRef} role="slider" aria-label="Virtual joystick — drag to walk"

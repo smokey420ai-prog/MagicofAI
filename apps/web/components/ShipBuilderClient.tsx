@@ -13,6 +13,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Card from "@/components/Card";
 import { godPost } from "@/lib/god";
+import AvatarMovementStage from "@/components/AvatarMovementStage";
+import { flagshipScene } from "@/lib/fineDetailV31";
 
 const IN = "w-full rounded-lg bg-black/40 px-3 py-2 text-slate-100 outline-none ring-1 ring-white/10 focus:ring-violet-500";
 const BTN = "rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-violet-300";
@@ -309,6 +311,7 @@ export default function ShipBuilderClient() {
         <p className="mt-2 text-xs text-slate-400">Upgrades (speed, cargo, rooms, effects) earn through quests/stars; optional credit cosmetics only, confirmed before spend, owner free. Ship quests: delivery, rescue, exploration and races join the quest catalog seeds.</p>
       </div>
       {msg && <p className="mt-3 rounded-lg bg-violet-600/20 px-3 py-2 text-sm text-violet-100" role="status">{msg}</p>}
+      <AvatarMovementStage scene={flagshipScene("ship-dock")} />
     </Card>
   );
 }
