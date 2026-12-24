@@ -47,6 +47,7 @@ const USER_PREFIXES = [
   "v1/share/", "v1/tools/", "v1/studios/", "v1/messages", "v1/music/", "v1/weather/", "v1/news/", "v1/services/",
   "v1/planets/", "v1/network/", "v1/media/", // registry sync/proposals (studio owner-only below)
   "v1/loot/", "v1/story/", // v41 server-validated loot claim + monotonic story progress (user-scoped server-side)
+  "v1/realtime/", "v1/narration/", // v42 Starstream (Apinator) rooms/auth + Rewind narration (user-scoped server-side; key-pending labelled, never faked)
   "v1/runtime/", "v1/trading/", "v1/learning/", "billing/", "gateway/jobs",
   "gateway/text", "gateway/acceptance/", "cost/", "evals/runs",
   "evals/prompts", "evals/results",
@@ -114,6 +115,13 @@ async function forward(req: NextRequest, path: string[]) {
   const scopeHeader = req.headers.get("x-owner-assistant-scope");
   if (scopeHeader && session.role === "owner") {
     headers["X-Owner-Assistant-Scope"] = scopeHeader;
+  }
+  // v42 Starstream: the Apinator SDK auth call carries the
+  // server-issued room token in this one header — forward only
+  // it (no other client headers pass through this proxy).
+  const starstreamRoom = req.headers.get("x-starstream-room");
+  if (starstreamRoom) {
+    headers["X-Starstream-Room"] = starstreamRoom;
   }
   let res: Response;
   try {

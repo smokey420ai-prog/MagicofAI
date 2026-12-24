@@ -62,7 +62,7 @@ ENTRIES: tuple[dict, ...] = (
        ("version", "live version", "how many planets", "planet count",
         "counts", "million planets", "how many skills", "cartoon planets",
         "horror planets", "inside planets", "launch planets"),
-       "Magic of AI Multiverse v39 is live. There are exactly 1,000,153 "
+       "Magic of AI Multiverse v41 is live (v42 Starstream realtime + Rewind narration lanes building, key-pending until James pastes free keys). There are exactly 1,000,153 "
        "base planets: 250,153 app/tool planets (200,614 run inside the "
        "app, 49,539 launch out to the official free site, labelled), "
        "250,000 movie planets, 250,000 game planets and 250,000 TV "
@@ -72,7 +72,7 @@ ENTRIES: tuple[dict, ...] = (
        "flagships — not a million hand-authored worlds; citizens, brains "
        "and quests instantiate when you interact. The core app/tool on "
        "each planet comes first and is never quest-gated.",
-       {"live_version": "v39", "total_planets": 1000153,
+       {"live_version": "v41", "total_planets": 1000153,
         "app_tool_planets": 250153, "app_tool_inside": 200614,
         "app_tool_launch": 49539, "movie_planets": 250000,
         "game_planets": 250000, "tv_planets": 250000,
@@ -134,16 +134,20 @@ ENTRIES: tuple[dict, ...] = (
         "group_mesh_cap": 4, "teleport_credits": 1,
         "favorite_unlocks": False}),
     _e("public-royale", "public", "royale",
-       "Magic Royale status", "approved_building",
+       "Magic Royale status", "live",
        ("royale", "battle royale", "human lobby", "party voice",
         "multiplayer lobby"),
-       "Magic Royale is playable today against clearly labelled AI bots. "
-       "A human lobby with party voice and synchronized party boards is "
-       "being built in the current v40 wave — it is not claimed live "
-       "until it is proven with real accounts, and bots are always "
-       "labelled as bots, never passed off as people.",
-       {"bots_labelled": True, "human_lobby": "building in v40, not yet "
-        "claimed live", "party_boards": "synchronized boards building"}),
+       "Magic Royale human lobby is live since v40: queue solo/duo/squad/"
+       "rumble free, party-code teaming, labelled AI bot backfill to 24, "
+       "synchronized drop and server-reconciled results, drop 1 credit "
+       "once (owner free), party voice through Starphone mesh up to 4. "
+       "Bots are always labelled as bots, never passed off as people. "
+       "Movement runs on your device; two-account lobby/voice proof on "
+       "real phones is still James's eyeball step, so it is not claimed "
+       "two-account proven.",
+       {"bots_labelled": True, "human_lobby": "live since v40",
+        "party_boards": "synchronized boards live",
+        "two_account_proof": False}),
     _e("public-ai-labels", "public", "ai_labels",
        "Starlabel AI-content labels for sharing", "approved_building",
        ("ai label", "ai labels", "starlabel", "label ai", "disclosure",
@@ -155,13 +159,13 @@ ENTRIES: tuple[dict, ...] = (
        "carry an in-file disclosure (DigitalSourceType = "
        "trainedAlgorithmicMedia) with provenance preserved. It is wired "
        "into HD exports, emblems, generated images and avatar cards; "
-       "Theater, video, audio and promo exports are queued next. "
+       "Theater publish and Launch Kit promo steps wired in v41; studio video/audio in-file disclosure queued. "
        "Labelling is honest and encouraged — never strip the disclosure "
        "to pass AI media off as a camera original.",
        {"destinations": ["Instagram", "Facebook", "TikTok", "YouTube"],
         "in_file_disclosure": "DigitalSourceType=trainedAlgorithmicMedia",
         "wired": ["HD export", "emblem", "generated image", "avatar card"],
-        "queued": ["Theater", "video", "audio", "promo"]}),
+        "queued": ["studio video/audio in-file disclosure"]}),
     _e("public-learning-privacy", "public", "learning_privacy",
        "How activity learning respects privacy", "standing_rule",
        ("privacy", "learning", "learn from", "opt out", "opt-out",
@@ -256,22 +260,27 @@ ENTRIES: tuple[dict, ...] = (
         "destinations": ["Instagram", "Facebook", "TikTok", "YouTube"],
         "queued": ["Theater", "video", "audio", "promo"]}),
     _e("owner-v40-v41", "owner", "build_state",
-       "v40 building / v41 queued (James sequence)", "approved_building",
-       ("v40", "v41", "building now", "next wave", "rescan", "depth slice",
+       "v40+v41 live / v42 Starstream+Rewind building", "live",
+       ("v40", "v41", "v42", "starstream", "rewind", "building now", "next wave", "rescan", "depth slice",
         "galaxy zoom", "accessibility wave"),
-       "James's Dec 24, 2026 2:31 AM EST sequence: upgrade + full scan + "
-       "fix everything, make live, scan again + upgrade + fix, make live, "
-       "full detail scan. v40 is building under that direction: billing "
-       "fixes + Starlabel merged, Royale human lobby and party voice, "
-       "synchronized party boards, accessibility pass, galaxy zoom, and "
-       "this brain save/upgrade (core-truth registry, memory-bank "
-       "entries, retrieval evals, routing plan, Sovereign briefing "
-       "accuracy). v41 is queued behind it: rescan, sync/anti-cheat and "
-       "depth slice. Neither v40 nor v41 is called live — not yet "
-       "live-verified — until deploy proof returns; James approves each "
-       "push/deploy wave by version.",
-       {"v40": "building — not yet live-verified",
-        "v41": "queued — rescan, sync/anti-cheat, depth slice",
+       "James Dec 24, 2026 sequence completed: v40 live (commit ff06c583, "
+       "migration 0023, 217 tables: Royale human lobby, party boards, "
+       "billing fixes, Starlabel, brain save/upgrade, a11y 0 violations) "
+       "then v41 live (commit 4251d2ad, migration 0024, 219 tables: "
+       "chapter 13 epilogue, daily 5th game, server loot claim-once + "
+       "story progress monotonic, Royale 200 to 90kB, Python 3.12 pinned, "
+       "lazy heavy imports). v42 building: Starstream realtime via "
+       "Apinator free tier (500 connections, 100 channels, bucketed to "
+       "96 channels max, presence/party/Royale/Theater nudges, polling "
+       "fallback truth) and Lunachapter Rewind.ai narration (free "
+       "5,000 tokens/day pool, conservative 4,500 self-budget, hard stop "
+       "never auto-pay). Both lanes key-pending until James creates free "
+       "accounts himself and pastes env values into Vercel API "
+       "Production; absent keys the app polls / uses browser voice, "
+       "labelled, never faked.",
+       {"v40": "live ff06c583 migration 0023 tables 217",
+        "v41": "live 4251d2ad migration 0024 tables 219",
+        "v42": "building Starstream Apinator + Rewind narration, key-pending",
         "deploy_gate": "James approves by version number"}),
     _e("owner-pricing-owner-free", "owner", "pricing",
        "Owner-free rule and money gates", "standing_rule",
@@ -360,7 +369,7 @@ ENTRIES: tuple[dict, ...] = (
         "stripe connect", "hq sync", "ipsion", "qr scan", "two account",
         "first real charge", "key paste", "vercel paste"),
        "Open steps only James can do: (1) two-account proof of Starphone "
-       "calls, Royale human lobby and party voice once v40 is live; "
+       "calls, Royale human lobby and party voice (live since v40); "
        "(2) QR invite phone-scan check; (3) enable Stripe Connect so "
        "creator payouts stop being recorded payables only; (4) HQ Share "
        "link > Sync updates tap to republish the public HQ (public-only, "
@@ -370,13 +379,44 @@ ENTRIES: tuple[dict, ...] = (
        "checkout proof; (7) optional Vercel paste of the 16 verified "
        "provider keys — the app works keyless without them, paste only "
        "activates extra lanes; (8) signed-in flow eyeball on his phone "
-       "(/update first if it shows old content).",
+       "(/update first if it shows old content); (9) Apinator free "
+       "account + app (US region), paste APINATOR_APP_ID/APINATOR_KEY/"
+       "APINATOR_SECRET/APINATOR_CLUSTER=us into Vercel API Production "
+       "to light Starstream realtime; (10) Rewind.ai free account, "
+       "paste REWIND_API_KEY into Vercel API Production to claim the "
+       "5,000 free daily narration tokens — never buy/top up.",
        {"steps": ["two-account call/Royale/voice proof", "QR phone scan",
                   "enable Stripe Connect", "HQ Sync tap",
                   "Ipsion sign-in by 2026-12-26, pay nothing",
                   "first real charge proof",
                   "optional Vercel key paste (16 verified)",
-                  "signed-in eyeball, /update if stale"]}),
+                  "signed-in eyeball, /update if stale",
+                  "Apinator free app US + paste 4 env names API Production",
+                  "Rewind free account + paste REWIND_API_KEY, no buying"]}),
+    _e("public-starstream-rewind", "public", "realtime_narration",
+       "Starstream realtime presence and Lunachapter narration lanes",
+       "approved_building",
+       ("starstream", "realtime", "presence", "live roster", "apinator",
+        "rewind", "narration", "audiobook voice", "lunachapter",
+        "5000 tokens", "free tokens"),
+       "Starstream is Magic's realtime presence layer (transport "
+       "provider Apinator, named honestly in Provider Health): live "
+       "planet/party/Royale rosters and instant board/lobby nudges when "
+       "configured, with polling always as the truth and fallback. "
+       "Presence is free, blocked members stay mutually invisible, "
+       "appear-offline is respected in rosters, and location is "
+       "planet-level only. Until the free provider keys are pasted it "
+       "is labelled key-pending and polling carries presence — never "
+       "faked. Lunachapter Tales narration gains a Rewind.ai lane "
+       "(Kokoro voice) on a free 5,000 tokens/day pool with a conservative "
+       "self-budget and hard stop at exhaustion — it queues for the "
+       "next reset and never auto-pays; chapter text is sent to "
+       "Rewind.ai, rights attestation and AI disclosure apply, and "
+       "browser/CPU voice is the labelled fallback while key-pending.",
+       {"starstream_provider": "Apinator", "starstream_state":
+        "key-pending until free keys pasted, polling fallback",
+        "presence_credits": 0, "rewind_free_tokens_day": 5000,
+        "rewind_self_budget": 4500, "auto_pay": False}),
     _e("owner-honest-limits", "owner", "honest_limits",
        "Owner honest limits and dormant pieces", "honest_limit",
        ("dormant", "not proven", "no turn", "key pending", "license hold",
@@ -384,7 +424,7 @@ ENTRIES: tuple[dict, ...] = (
        "Honest limits, owner view: Starphone calls/group mesh are not "
        "two-browser proven and there is no TURN server, so some networks "
        "will fail to connect (uncharged). Royale human lobby/party voice "
-       "is v40 building, not live-claimed. 16 verified provider keys are "
+       "live since v40, not two-account proven. Starstream (Apinator) and Rewind narration key-pending until James pastes free keys; polling/browser-voice fallback meanwhile. 16 verified provider keys are "
        "code-wired but not pasted into Vercel — those lanes are "
        "key-pending, never claimed live; keyless lanes carry the app. "
        "Gody voice option 1 has no free commercial licence and does not "
@@ -508,7 +548,7 @@ def answer(query: str, audience: str = "public") -> dict | None:
 # after every save/upgrade; run via run_evals() and the pytest file.
 EVAL_CASES: tuple[dict, ...] = (
     {"q": "What version is live and how many planets are there?",
-     "audience": "public", "include": ("v39", "1,000,153", "200,614",
+     "audience": "public", "include": ("v41", "1,000,153", "200,614",
                                        "49,539", "80,000", "26,000")},
     {"q": "How much is the Multiverse plan and how many credits?",
      "audience": "public", "include": ("$100", "30,000", "$5", "500")},
@@ -522,8 +562,15 @@ EVAL_CASES: tuple[dict, ...] = (
                                        "connects", "host pays 2", "up to 4",
                                        "never charged")},
     {"q": "Is the Royale human lobby live?",
-     "audience": "public", "include": ("labelled AI bots",
-                                       "not claimed live")},
+     "audience": "public", "include": ("human lobby is live",
+                                       "labelled as bots",
+                                       "not claimed")},
+    {"q": "What is Starstream realtime presence?",
+     "audience": "public", "include": ("Apinator", "key-pending",
+                                       "polling")},
+    {"q": "How does Lunachapter Rewind narration billing work?",
+     "audience": "public", "include": ("5,000", "never auto-pays",
+                                       "browser/CPU voice")},
     {"q": "How do I label AI media on TikTok?",
      "audience": "public", "include": ("TikTok", "trainedAlgorithmicMedia",
                                        "Instagram")},
@@ -536,9 +583,9 @@ EVAL_CASES: tuple[dict, ...] = (
     {"q": "What are the approved billing fixes?",
      "audience": "owner", "include": ("abandoned checkout", "ends at 0",
                                       "defer_charge")},
-    {"q": "What is building in v40 and queued in v41?",
-     "audience": "owner", "include": ("Royale human lobby", "galaxy zoom",
-                                      "v41", "not yet live-verified")},
+    {"q": "What is building in v42 Starstream and Rewind?",
+     "audience": "owner", "include": ("v41 live", "4251d2ad",
+                                      "Apinator", "key-pending")},
     {"q": "How many cores does the brain have and where does Gemini route?",
      "audience": "owner", "include": ("72", "#56 is CPU Compute",
                                       "Gemini last", "never auto-route")},
@@ -743,9 +790,8 @@ def sovereign_briefing() -> dict:
     truth = core_registry_truth()
     return {
         "as_of": AS_OF,
-        "live_version": "v39", "commit": v39["facts"]["commit"],
-        "migration": v39["facts"]["migration"],
-        "tables": v39["facts"]["tables"],
+        "live_version": "v41", "commit": "4251d2ad",
+        "migration": "0024", "tables": 219,
         "total_planets": 1000153,
         "counts": {"app_tool": 250153, "inside": 200614, "launch": 49539,
                    "movie": 250000, "game": 250000, "tv": 250000,
@@ -756,10 +802,11 @@ def sovereign_briefing() -> dict:
                     "refunds": "none", "owner_credits_charged": 0},
         "theater": {"legal_titles": 13, "true_4k": ["Sintel"],
                     "networks": "14 = 12 launch + 2 inside"},
-        "building": "v40 (billing fixes, Starlabel, Royale human lobby/"
-                    "party voice, party boards, a11y, galaxy zoom, brain "
-                    "save/upgrade) — not live until proof returns",
-        "queued": "v41 rescan + sync/anti-cheat + depth slice",
+        "building": "v42 Starstream realtime (Apinator free, key-pending) "
+                    "+ Lunachapter Rewind narration (free daily pool, "
+                    "key-pending, never auto-pay)",
+        "queued": "Theater 2160 Original (storage), studio video/audio "
+                  "label embedding, Next/React majors, TURN",
         "money_gates": ("agents never spend/touch credentials; "
                         "withdrawals = explicit approval + passkey; "
                         "Stripe Connect not yet enabled (creator payouts "
@@ -940,6 +987,6 @@ def summary() -> dict:
             "public_entries": len(PUBLIC_ENTRIES),
             "owner_entries": len(OWNER_ENTRIES),
             "topics": sorted({e["topic"] for e in ENTRIES}),
-            "live_version": "v39", "building": "v40", "queued": "v41",
+            "live_version": "v41", "building": "v42 Starstream+Rewind key-pending lanes", "queued": "Theater 2160/storage, majors, TURN",
             "note": "Structured current-state record; public subset is "
                     "Gody-safe, owner subset is Sovereign-only."}

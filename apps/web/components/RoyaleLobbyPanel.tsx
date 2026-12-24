@@ -18,7 +18,14 @@
  * Polling: visible-tab only, 1.5s base with backoff on failure;
  * heartbeat rides every 4th poll while in the lobby. */
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+
+/* v42 Starstream: lazy realtime nudge lane for the lobby; a
+ * nudge only refetches server lobby truth (polling stays). */
+const StarstreamPresence = dynamic(
+  () => import("@/components/StarstreamPresence"),
+  { ssr: false });
 import Card from "@/components/Card";
 import { useIsOwner } from "@/lib/useIsOwner";
 import {
@@ -318,6 +325,27 @@ export default function RoyaleLobbyPanel() {
                 <li key={`${e.seq}-${i}`}>• {e.text}</li>
               ))}
             </ul>
+          )}
+
+          {inLobby && (
+            <StarstreamPresence
+              kind="royale"
+              roomKey={match.code}
+              label={`Lobby ${match.code} realtime — server lobby polling above is the record`}
+              onNudge={() => {
+                const cur = matchRef.current;
+                if (!cur) return;
+                const sinceSeq = cur.events.length
+                  ? Math.max(...cur.events.map((e) => e.seq)) : 0;
+                void getRoyaleMatch(cur.code, cur.version ?? 0, sinceSeq)
+                  .then((r) => {
+                    if (r.live && r.match) {
+                      setMatch((prev) => mergeMatch(prev, r.match as RoyaleMatch));
+                    }
+                  })
+                  .catch(() => { /* polling remains the record */ });
+              }}
+            />
           )}
 
           {inLobby && (

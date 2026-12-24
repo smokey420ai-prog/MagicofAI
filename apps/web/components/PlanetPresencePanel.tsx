@@ -10,7 +10,15 @@
  * report are included safety/social features; planet entry/actions/
  * quests/travel still follow allowance + credits shown first. */
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Card from "@/components/Card";
+
+/* v42 Starstream: lazy supplementary realtime roster over the
+ * heartbeat polling truth below; SDK loads only if the backend
+ * lane is enabled. Mounted only after opt-in join. */
+const StarstreamPresence = dynamic(
+  () => import("@/components/StarstreamPresence"),
+  { ssr: false });
 
 interface Peer {
   user_id: string; display_name: string; avatar_label: string;
@@ -228,6 +236,16 @@ export default function PlanetPresencePanel({
           </button>
         )}
       </div>
+      {joined && !signedOut && (
+        <StarstreamPresence
+          kind="planet"
+          roomKey={data?.instance_id || planetId}
+          planetId={planetId}
+          visible={visible}
+          label={`Live room for ${planetName} — heartbeat roster below is the record`}
+          onNudge={() => { void heartbeat(); }}
+        />
+      )}
       {data && (
         <>
           <p className="text-sm text-slate-200">

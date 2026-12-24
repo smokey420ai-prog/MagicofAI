@@ -16,9 +16,16 @@
  * sends the server-issued objective token when party/board state
  * provides one. */
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import Card from "@/components/Card";
 import { godGet, godPost } from "@/lib/god";
+
+/* v42 Starstream: lazy realtime nudge lane for the party room;
+ * a nudge only refetches party/board truth (polling stays). */
+const StarstreamPresence = dynamic(
+  () => import("@/components/StarstreamPresence"),
+  { ssr: false });
 
 interface PartyMemberRow {
   user: { id: string; name: string; username: string } | null;
@@ -359,6 +366,14 @@ export default function PlanetCoopPanel({
               </li>
             ))}
           </ul>
+
+          <StarstreamPresence
+            kind="party"
+            roomKey={party.code}
+            planetId={planetId}
+            label={`Party ${party.code} realtime — board/party polling below is the record`}
+            onNudge={() => { void load(); }}
+          />
 
           <section aria-label="Live party board"
             className="mt-3 rounded-2xl border border-white/10 bg-black/30 p-3">

@@ -22,6 +22,12 @@ const AiLabelSharePanel = dynamic(
     <p role="status" className="mt-3 text-sm opacity-80">
       🏷️ Summoning AI-label share steps…
     </p>) });
+/* v42 Starstream: lazy realtime nudge lane for the watch-party
+ * balcony (only once a party code exists); party state/playback
+ * polling stays the record — never frame-synced claims. */
+const StarstreamPresence = dynamic(
+  () => import("@/components/StarstreamPresence"),
+  { ssr: false });
 import { godGet, godPost } from "@/lib/god";
 import { chargeLocalTool } from "@/lib/localToolCharge";
 import CreditPackStore from "@/components/CreditPackStore";
@@ -389,6 +395,16 @@ export default function MagicTheaterClient() {
             Copy invite · balcony {party}</button>}
         </div>
       </header>
+
+      {party && (
+        <StarstreamPresence
+          kind="theater"
+          roomKey={party}
+          planetId="magic-theater-planet"
+          label={`Watch-party balcony ${party} realtime — party state is polled, playback is not frame-synced`}
+          onNudge={() => { void load(); }}
+        />
+      )}
 
       {/* Player */}
       {selected && (

@@ -32,6 +32,7 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "video", label: KIND_LABELS.video },
   { id: "chat", label: KIND_LABELS.chat },
   { id: "voice", label: KIND_LABELS.voice },
+  { id: "realtime", label: KIND_LABELS.realtime },
 ];
 
 interface MediaProviderRow { provider: string; status: string }

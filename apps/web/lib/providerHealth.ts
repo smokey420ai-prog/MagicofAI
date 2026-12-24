@@ -23,7 +23,7 @@
  * Env var NAMES only — values never appear in client code or UI.
  * Keys are pasted by James into Vercel himself; never sent in chat. */
 
-export type LaneKind = "search" | "image" | "video" | "chat" | "voice";
+export type LaneKind = "search" | "image" | "video" | "chat" | "voice" | "realtime";
 export type LaneStatus =
   | "live"
   | "keyless-degraded"
@@ -89,6 +89,7 @@ export const KIND_LABELS: Record<LaneKind, string> = {
   video: "🎬 Video",
   chat: "💬 Chat brains",
   voice: "🎙️ Voice",
+  realtime: "✨ Realtime presence",
 };
 
 const SEARCH_CREDIT = "1 credit on real sources, shown first; owner free";
@@ -248,6 +249,14 @@ export const PROVIDER_LANES: ProviderLane[] = [
     note: "REJECTED v35: no free API credits — metered ~$0.10-0.12/hour. Removed from James's paste checklist; metered guard stays off unless James explicitly approves spending.",
     fallback: "Browser speech (keyless) + text fallback",
     creditNote: "Not charged — lane never routed" },
+  { id: "apinator-starstream", name: "Starstream realtime via Apinator (free tier)", kind: "realtime", status: "key-pending",
+    note: "James directed Dec 24, 2026. Apinator free $0 forever, no card, no paid tier: 500 concurrent connections, 500K messages/day, 100 channels (Magic buckets rooms into max 96 channels), 500 presence members/channel. Live planet/party/Royale/Theater presence + board/lobby nudges; polling stays truth and fallback. Key-pending until James creates the free Apinator app (US region) and pastes APINATOR_APP_ID/APINATOR_KEY/APINATOR_SECRET/APINATOR_CLUSTER=us into Vercel API Production himself — never in chat. Blocked members mutually invisible, appear-offline respected in rosters, planet-level location only.",
+    envName: "APINATOR_KEY", fallback: "Polling presence/party/Royale boards (current truth, labelled)",
+    creditNote: "Presence/chat/emotes free; realtime never charges or grants; actions keep their shown credits, owner free" },
+  { id: "rewind-narration", name: "Lunachapter narration via Rewind.ai (Kokoro, free daily pool)", kind: "voice", status: "key-pending",
+    note: "James directed Dec 24, 2026: claim 5,000 free tokens/day (free account, +10,000 signup bonus, reset 24h, no card). Magic self-budgets 4,500 estimated tokens/day (conservative 1 token/char estimate — provider rate unverified until first live run), chunks chapters, caches audio, queues for next reset at exhaustion and NEVER auto-pays/tops up (paid plans exist and stay off). Key-pending until James signs up free himself and pastes REWIND_API_KEY into Vercel API Production — never in chat. Chapter text is sent to Rewind.ai (labelled, no private/owner content); rights attestation + Starlabel AI disclosure on exports; Kokoro-82M Apache-2.0 model, Rewind commercial terms 'in most cases' — verify before commercial publishing.",
+    envName: "REWIND_API_KEY", fallback: "Browser/CPU voice narration (labelled)",
+    creditNote: "Existing audiobook policy, shown first, success-only; queued/key-pending never charged; owner free" },
   { id: "elevenlabs", name: "ElevenLabs (Gody voice option 1)", kind: "voice",
     status: "license-hold",
     note: "James picked voice option 1 Dec 20, 2026, but the free tier has no commercial licence, so it does not ship into the paid app until James chooses Starter ($6/month) or a free commercial alternative. Nothing purchased.",

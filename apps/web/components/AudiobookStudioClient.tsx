@@ -15,7 +15,17 @@
  * audio. Own-voice cloning needs consent + connected lane.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+
+/* v42 Rewind.ai narration lane: lazy chunk over the existing
+ * browser-voice narration (untouched fallback). */
+const RewindNarrationPanel = dynamic(
+  () => import("@/components/RewindNarrationPanel"),
+  { ssr: false, loading: () => (
+    <p role="status" className="text-sm text-slate-300">
+      🎙️ Summoning the Rewind.ai narration lane…
+    </p>) });
 import { godPost } from "@/lib/god";
 import { HONEST_LANES, STUDIO_COSTS, downloadBlob, downloadText, saveAssetToProject, setHandoff, takeHandoff } from "@/lib/studioProjects";
 
@@ -454,6 +464,12 @@ export default function AudiobookStudioClient() {
           </section>
         </>
       )}
+
+      <RewindNarrationPanel
+        key={chapter?.id ?? "manuscript"}
+        initialText={chapter?.text ?? manuscript}
+        title={chapter ? `${title} — ${chapter.title}` : title}
+      />
     </div>
   );
 }

@@ -50,7 +50,7 @@ def test_entries_public_owner_separated_exact_facts():
         assert leak not in public_blob, leak
     counts = next(e for e in bk.ENTRIES
                   if e["id"] == "public-version-counts")["facts"]
-    assert counts == {"live_version": "v39", "total_planets": 1000153,
+    assert counts == {"live_version": "v41", "total_planets": 1000153,
                       "app_tool_planets": 250153, "app_tool_inside": 200614,
                       "app_tool_launch": 49539, "movie_planets": 250000,
                       "game_planets": 250000, "tv_planets": 250000,
@@ -254,13 +254,13 @@ def test_seed_memory_banks_idempotent_supersede_and_isolation():
 
 def test_sovereign_briefing_from_entries():
     brief = bk.sovereign_briefing()
-    assert brief["live_version"] == "v39"
-    assert brief["commit"] == "737a6946" and brief["migration"] == "0022"
-    assert brief["tables"] == 211 and brief["total_planets"] == 1000153
+    assert brief["live_version"] == "v41"
+    assert brief["commit"] == "4251d2ad" and brief["migration"] == "0024"
+    assert brief["tables"] == 219 and brief["total_planets"] == 1000153
     assert brief["counts"]["inside"] + brief["counts"]["launch"] == 250153
     assert brief["pricing"]["tiers_usd"] == [5, 10, 20, 50, 70, 100]
     assert brief["pricing"]["owner_credits_charged"] == 0
-    assert "not live until proof" in brief["building"]
+    assert "key-pending" in brief["building"]
     assert brief["brain"]["subsystems"] == 72
     steps = " ".join(brief["james_steps"])
     for needle in ("Stripe Connect", "HQ", "2026-12-26", "QR",
@@ -338,9 +338,9 @@ def test_sovereign_command_answers_from_brain_entries():
                              "what approvals are waiting?", body)
     assert out["intent"] == "approvals_list"
     brief = oa.build_briefing(db, owner)
-    assert brief["brain_state"]["live_version"] == "v39"
+    assert brief["brain_state"]["live_version"] == "v41"
     assert brief["brain_state"]["memory_bank_seed"]["entries"] == len(
         bk.ENTRIES)
     assert brief["brain_state"]["retrieval_eval"]["all_passed"]
-    assert "v39 is live" in brief["spoken_summary"]
+    assert "v41 is live" in brief["spoken_summary"]
     assert any("Steps only you can do" in s for s in brief["needs_done"])

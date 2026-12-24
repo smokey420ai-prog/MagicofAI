@@ -145,6 +145,19 @@ def _append_event(db: Session, match: m.RoyaleMatch, kind: str,
                              kind=kind, payload=payload)
     db.add(row)
     db.flush()
+    # v42 Starstream nudge on lobby/countdown/live/finish
+    # transitions only (best-effort, background, env-gated):
+    # transport hint — append-only events + polling stay truth.
+    if kind in ("countdown", "live", "finished"):
+        try:
+            from core import realtime as _rt
+            _rt.publish_nudge("royale", match.code,
+                              f"royale.{kind}",
+                              {"seq": row.seq,
+                               "status": match.status},
+                              background=True)
+        except Exception:
+            pass
     return row
 
 

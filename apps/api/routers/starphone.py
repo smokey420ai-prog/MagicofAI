@@ -1525,6 +1525,19 @@ def _append_signal(db: Session, call: m.StarphoneCall, sender_id,
             signal["last_seq"] = row.seq
             call.signal = signal
             db.commit()
+            # v42 Starstream nudge (best-effort, background,
+            # env-gated): hint only, after commit; the
+            # append-only signal table stays truth, polling
+            # remains fallback. Signal payload never leaves.
+            try:
+                from core import realtime as _rt
+                _rt.publish_nudge("starphone", str(call.id),
+                                  "starphone.signal",
+                                  {"seq": row.seq,
+                                   "signal_kind": kind},
+                                  background=True)
+            except Exception:
+                pass
             return {"ok": True, "seq": row.seq,
                     "next_since": row.seq,
                     "signals": len(messages)}
@@ -2045,6 +2058,15 @@ def _append_party_event(db: Session, party: m.PartySession, kind: str,
                      kind=kind, member_id=member_id, payload=payload)
     db.add(row)
     db.flush()
+    # v42 Starstream nudge (best-effort, background, env-gated):
+    # transport hint only — this append-only board stays truth
+    # and polling remains fallback. No payload content is sent.
+    try:
+        from core import realtime as _rt
+        _rt.publish_nudge("party", party.code, f"party.{kind}",
+                          {"seq": row.seq}, background=True)
+    except Exception:
+        pass
     return row
 
 
