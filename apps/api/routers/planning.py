@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import planning, plans, rules
+from core import credits, planning, plans, rules
 from core.deps import get_db
 from core.ids import as_uuid
 from core.security import get_current_user
@@ -89,9 +89,13 @@ def create_plan(payload: PlanIn, user: m.User = Depends(get_current_user), db: S
     _check_plan_cap(db, user)
     if payload.studio not in planning.DECOMPOSITION_TEMPLATES:
         raise HTTPException(status_code=422, detail=f"studio must be one of {sorted(planning.DECOMPOSITION_TEMPLATES)}")
+    # Credits-everywhere: creating a plan costs credits
+    # ("workflow_plan", owner 0), charged only on success.
+    credits.precheck(db, user, "workflow_plan")
     plan = planning.create_plan_from_goal(db, user, title=payload.title, goal=payload.goal,
                                           studio=payload.studio, deadline=payload.deadline,
                                           project_id=payload.project_id)
+    credits.spend(db, user, "workflow_plan")
     return planning.plan_out(db, plan)
 
 

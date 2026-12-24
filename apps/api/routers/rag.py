@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import plans, rag
+from core import credits, plans, rag
 from core.deps import get_db
 from core.ids import as_uuid
 from core.security import get_current_user, require_owner
@@ -63,10 +63,17 @@ class SearchHit(BaseModel):
 @router.post("/ingest", response_model=IngestOut, status_code=201)
 def ingest(payload: IngestIn, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
     plans.require_feature(db, user, "rag_basic")
+    # Credits-everywhere: adding to personal memory costs credits
+    # ("memory_ingest", owner 0), charged only on success; a
+    # duplicate re-ingest that adds nothing is not charged.
+    credits.precheck(db, user, "memory_ingest")
     try:
-        return rag.ingest_text(db, user, payload.text, payload.source, payload.title, payload.project_id)
+        out = rag.ingest_text(db, user, payload.text, payload.source, payload.title, payload.project_id)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    if not (isinstance(out, dict) and out.get("duplicate")):
+        credits.spend(db, user, "memory_ingest")
+    return out
 
 
 @router.get("/search", response_model=list[SearchHit])
@@ -77,7 +84,14 @@ def search(
     user: m.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    return rag.search(db, user, q, top_k=_top_k(db, user, top_k), project_id=project_id)
+    # Credits-everywhere: memory search costs credits ("search",
+    # owner 0), charged only when it returns real hits — an empty
+    # search is never charged (same rule as internet search).
+    credits.precheck(db, user, "search")
+    hits = rag.search(db, user, q, top_k=_top_k(db, user, top_k), project_id=project_id)
+    if hits:
+        credits.spend(db, user, "search")
+    return hits
 
 
 @router.get("/documents")

@@ -1,4 +1,5 @@
 import WorldsClient from "@/components/WorldsClient";
+import CreditPackStore from "@/components/CreditPackStore";
 import Link from "next/link";
 
 export const metadata = { title: "World Maker — Magic of AI Multiverse" };
@@ -12,6 +13,7 @@ export default function WorldsPage() {
         <p className="page-sub">Build a world to set your stories in — Starter: 1 world</p>
       </div>
       <WorldsClient />
+      <CreditPackStore worldName="World Maker" returnTo="/worlds" />
       <div className="flex flex-wrap gap-3">
         <Link href="/stories" className="btn-primary min-h-[48px]">Write in Story Studio →</Link>
         <Link href="/tv" className="btn-ghost min-h-[48px]">TV &amp; Movie Studio →</Link>

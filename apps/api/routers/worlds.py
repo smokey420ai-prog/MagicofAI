@@ -33,7 +33,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import consent, plans
+from core import consent, credits, plans
 from core.deps import get_db
 from core.ids import as_uuid
 from core.security import get_current_user
@@ -331,10 +331,16 @@ def create_world(payload: WorldIn, user: m.User = Depends(get_current_user),
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"World limit reached ({count}/{limit} on the {tier} plan). "
                        "Upgrade to Creator ($10/mo) for unlimited worlds.")
+    # Credits-everywhere (Dec 23, 2026): creating a world costs
+    # credits ("world", shown in UI, tier-discounted, owner 0).
+    # Precheck first; charge written with the world row on success —
+    # locked/insufficient are blocked uncharged.
+    credits.precheck(db, user, "world")
     world = m.World(user_id=user.id, name=payload.name, description=payload.description,
                     bible=payload.bible or {}, status=payload.status, canon_version=1)
     db.add(world)
-    db.commit()
+    db.flush()
+    credits.spend(db, user, "world")  # commits world + ledger together
     db.refresh(world)
     return _world_out(world)
 

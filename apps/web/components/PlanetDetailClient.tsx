@@ -15,6 +15,7 @@ import Card from "@/components/Card";
 import PlanetCast from "@/components/PlanetCast";
 import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetPresencePanel from "@/components/PlanetPresencePanel";
+import CreditPackStore from "@/components/CreditPackStore";
 import type { PlanetClass } from "@/lib/planetPackage";
 import { godPost } from "@/lib/god";
 import {
@@ -152,6 +153,8 @@ export default function PlanetDetailClient({ id }: { id: string }) {
           ))}
         </div>
       </header>
+
+      <CreditPackStore worldName={planet.name} returnTo={`/planets/${planet.id}`} />
 
       <PlanetCast planet={planet.name} galaxy={planet.class_label}
         skills={planet.skill_labels} description={planet.flavor}

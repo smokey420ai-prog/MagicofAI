@@ -362,8 +362,12 @@ export const PLANET_CREDIT_POLICY = {
   revisits:
     "Stepping into a new planet counts once toward your monthly planet allowance. Revisits to planets " +
     "you've already explored and your favorites still work and never count again — even after your " +
-    "allowance is used up, you can preview new planets and talk with their cast for free; only the " +
-    "portals (open inside / launch / download) stay locked until you upgrade or your allowance resets.",
+    "allowance is used up, you can still preview new planets for free; entering, portals " +
+    "(open inside / launch / download), quests, mini-games and talking with cast/citizen " +
+    "brains cost credits (shown first, success-only) and new-planet entry stays locked " +
+    "until you upgrade or your allowance resets. A Credit Pack Store on every world lets " +
+    "you buy credit packs without leaving that world — packs refill credits only and " +
+    "never raise planet allowance.",
 } as const;
 
 /** Feature keys that require the Creator ($10) tier. Starter users see an upgrade prompt. */

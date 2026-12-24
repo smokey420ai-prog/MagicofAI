@@ -1,4 +1,5 @@
 import MagicPotWorldClient from "@/components/MagicPotWorldClient";
+import CreditPackStore from "@/components/CreditPackStore";
 
 export const metadata = {
   title: "Magic Pot World — Wizard Academy Planet",
@@ -7,5 +8,5 @@ export const metadata = {
 };
 
 export default function MagicPotWorldPage() {
-  return <MagicPotWorldClient />;
+  return (<div className="space-y-4"><MagicPotWorldClient /><CreditPackStore worldName="Magic Pot World" returnTo="/magic-pot-world" /></div>);
 }

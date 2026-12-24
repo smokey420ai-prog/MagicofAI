@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
+from core import credits
 from core import knowledge as kn
 from core.deps import get_db
 from core.ids import as_uuid
@@ -58,10 +59,15 @@ def policy_check(payload: PolicyCheckIn, user: m.User = Depends(get_current_user
 @router.post("/documents", status_code=201)
 def ingest_document(payload: DocumentIn, user: m.User = Depends(get_current_user),
                     db: Session = Depends(get_db)):
-    return kn.ingest_document(db, user, title=payload.title, text=payload.text,
+    # Credits-everywhere: ingesting a learning document costs
+    # credits ("learning", owner 0); charged only on success.
+    credits.precheck(db, user, "learning")
+    out = kn.ingest_document(db, user, title=payload.title, text=payload.text,
                               source_url=payload.source_url,
                               publisher=payload.publisher,
                               confidence=payload.confidence)
+    credits.spend(db, user, "learning")
+    return out
 
 
 @router.get("/documents")
@@ -114,11 +120,13 @@ def reverify_document(doc_id: str, user: m.User = Depends(get_current_user),
 @router.post("/lessons", status_code=201)
 def create_lesson(payload: LessonIn, user: m.User = Depends(get_current_user),
                   db: Session = Depends(get_db)):
+    credits.precheck(db, user, "learning")  # owner 0; locked blocked
     row = m.Lesson(user_id=user.id, title=payload.title, level=payload.level,
                    content=payload.content or {}, quiz=payload.quiz or [],
                    progress={})
     db.add(row)
-    db.commit()
+    db.flush()
+    credits.spend(db, user, "learning")  # commits lesson + ledger
     db.refresh(row)
     return {"id": str(row.id), "title": row.title, "level": row.level,
             "status": row.status}

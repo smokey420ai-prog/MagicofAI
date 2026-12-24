@@ -1,4 +1,5 @@
 import MagicRoyaleClient from "@/components/MagicRoyaleClient";
+import CreditPackStore from "@/components/CreditPackStore";
 
 export const metadata = {
   title: "Magic Royale AI — Battle Royale Planet",
@@ -7,5 +8,5 @@ export const metadata = {
 };
 
 export default function MagicRoyalePage() {
-  return <MagicRoyaleClient />;
+  return (<div className="space-y-4"><MagicRoyaleClient /><CreditPackStore worldName="Magic Royale AI" returnTo="/magic-royale" /></div>);
 }

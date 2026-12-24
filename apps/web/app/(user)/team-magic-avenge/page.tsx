@@ -1,4 +1,5 @@
 import TeamMagicAvengeClient from "@/components/TeamMagicAvengeClient";
+import CreditPackStore from "@/components/CreditPackStore";
 
 export const metadata = {
   title: "Team Magic Avenge — Hero-Team Cosmic Planet",
@@ -7,5 +8,5 @@ export const metadata = {
 };
 
 export default function TeamMagicAvengePage() {
-  return <TeamMagicAvengeClient />;
+  return (<div className="space-y-4"><TeamMagicAvengeClient /><CreditPackStore worldName="Team Magic Avenge" returnTo="/team-magic-avenge" /></div>);
 }

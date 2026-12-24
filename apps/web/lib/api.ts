@@ -512,12 +512,40 @@ export interface CreditsStatus {
   monthly_allowance: number | null;
   packs: { credits: number; price_cents: number; credits_per_dollar: number; checkout_available?: boolean; checkout_state?: string }[];
   costs: Record<string, number>;
+  your_costs?: Record<string, number>;
+  tier_credit_rate?: number;
+  free_exceptions?: string[];
   history: { amount: number; kind: string; note: string | null; created_at: string | null }[];
   note: string;
 }
 export async function getCredits(): Promise<CreditsStatus | null> {
   return proxyGet<CreditsStatus>("v1/credits");
 }
-export async function buyCredits(credits: number): Promise<{ checkout_url: string } | null> {
-  return proxyPost<{ checkout_url: string }>("v1/credits/checkout", { credits });
+/** Buy a credit pack from any world. returnTo is an internal path
+ * (validated server-side) so Stripe checkout returns the user to
+ * the exact world they bought from; idempotencyKey makes duplicate
+ * clicks/retries reuse one Stripe Checkout Session. Credits grant
+ * only after the verified Stripe webhook — never here. */
+export async function buyCredits(
+  credits: number,
+  opts?: { returnTo?: string; idempotencyKey?: string },
+): Promise<{ checkout_url: string } | null> {
+  return proxyPost<{ checkout_url: string }>("v1/credits/checkout", {
+    credits,
+    return_to: opts?.returnTo,
+    idempotency_key: opts?.idempotencyKey,
+  });
+}
+export interface PlanetAllowanceStatus {
+  tier: string;
+  allowance: number | null;
+  explored_count: number;
+  remaining: number | null;
+  reset_date: string;
+  unlimited: boolean;
+  all_planets?: boolean;
+  credits?: { balance: number | null; monthly_allowance: number | null };
+}
+export async function getPlanetAllowance(): Promise<PlanetAllowanceStatus | null> {
+  return proxyGet<PlanetAllowanceStatus>("tools/planet-allowance");
 }

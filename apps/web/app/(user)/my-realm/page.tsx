@@ -1,4 +1,5 @@
 import UserRealmClient from "@/components/UserRealmClient";
+import CreditPackStore from "@/components/CreditPackStore";
 
 export const metadata = { title: "My Realm — your assistant, avatar & creations" };
 
@@ -13,6 +14,7 @@ export default function Page() {
         </p>
       </div>
       <UserRealmClient />
+      <CreditPackStore worldName="My Realm" returnTo="/my-realm" />
     </div>
   );
 }

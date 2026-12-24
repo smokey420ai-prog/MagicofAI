@@ -1,4 +1,5 @@
 import ShipAiCrewClient from "@/components/ShipAiCrewClient";
+import CreditPackStore from "@/components/CreditPackStore";
 
 export const metadata = {
   title: "Ship AI Crew + Hologram Assistant — Magic of AI Multiverse",
@@ -7,5 +8,5 @@ export const metadata = {
 };
 
 export default function ShipAiPage() {
-  return <ShipAiCrewClient />;
+  return (<div className="space-y-4"><ShipAiCrewClient /><CreditPackStore worldName="your spaceship" returnTo="/ship-ai" /></div>);
 }

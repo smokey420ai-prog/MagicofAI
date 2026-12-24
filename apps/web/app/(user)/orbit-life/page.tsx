@@ -1,4 +1,5 @@
 import LifeWorldClient from "@/components/LifeWorldClient";
+import CreditPackStore from "@/components/CreditPackStore";
 
 export const metadata = { title: "🪐 Orbit Life — Life, Learning & Planning" };
 
@@ -24,6 +25,7 @@ export default function OrbitLifePage() {
         </p>
       </section>
       <LifeWorldClient />
+      <CreditPackStore worldName="Orbit Life" returnTo="/orbit-life" />
     </div>
   );
 }

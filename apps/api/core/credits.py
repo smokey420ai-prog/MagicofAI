@@ -91,6 +91,9 @@ CREDIT_COSTS = {
     "quest_play": 1, "minigame_play": 1, "boss_fight": 2,
     "character_brain_chat": 1,  # per-message personal-brain activation (owner 0)
     "party_host": 2, "marketplace_list": 1, "proposal_submit": 1,
+    # v23 credits-everywhere (Dec 23, 2026): memory/knowledge ingest
+    # was ungated; every user action costs credits (owner 0).
+    "memory_ingest": 1,
 }
 #: Higher tiers pay fewer credits per action (more money, more you get):
 #: fraction of base cost charged. Trial = Universe rate. Owner = 0.
@@ -110,6 +113,65 @@ CREDIT_VALUE = {
              "25% of base cost, Multiverse 15%, minimum 1 credit on "
              "1-credit actions). Owner: unlimited, free forever."),
 }
+
+
+#: v23 credits-everywhere registry (Dec 23, 2026): every chargeable
+#: user action with its surface. Mirrors apps/web/lib/creditPolicy.ts
+#: CREDIT_ACTION_REGISTRY; server CREDIT_COSTS is enforcement truth.
+CREDIT_ACTION_SURFACES: dict[str, str] = {
+    "planet_enter": "Every planet/world", "ship_travel": "Spaceship / network",
+    "surprise_jump": "Planet browser", "tool_open_inside": "Directory planets",
+    "tool_launch": "Directory planets", "tool_download": "Directory planets",
+    "search": "Oracle Lantern / search / memory", "chat": "Gody / companions",
+    "character_brain_chat": "Every planet cast + citizens",
+    "quest_play": "Every planet", "minigame_play": "Every planet",
+    "boss_fight": "Flagships + planets", "party_host": "Presence worlds",
+    "voice": "Voice studio / talk", "companion_chat": "Companions / Haven",
+    "assistant_chat": "Hologram assistant", "workflow_plan": "Pathweaver / planning",
+    "learning": "Learning studio", "gateway_job": "Brain-routed generation",
+    "maker_text": "Maker Constellation", "real_tool": "Real tools",
+    "creator_tool": "Creator tools", "memory_ingest": "Memory / RAG",
+    "publish_creation": "Starwire / feed / marketplace",
+    "marketplace_list": "Marketplace",
+    "proposal_submit": "Creation proposals",
+    "maker_image": "Nebula Canvas / makers", "wallpaper": "Wallpaper maker",
+    "character": "Character Forge", "character_create": "Home galaxy / forge",
+    "villain_create": "Quest builder", "avatar": "Avatar creator",
+    "companion_art": "Companions", "hologram_redesign": "Ship AI",
+    "planet_customize": "Home galaxy", "research": "Research",
+    "agent_run": "Familiar Forge agents",
+    "crypto_agent_run": "Crypto agents (paper only)",
+    "launch_kit": "Launch tools", "agent_create": "Familiar Forge",
+    "assistant_create": "Companion Forge",
+    "robot_agent_create": "Ship AI crew", "music": "Nebula Songforge",
+    "comic": "Comic studio", "world": "World Maker",
+    "code": "Spellcode Playground", "studio_job": "Studios",
+    "planet_generate_ai": "Home galaxy", "quest_create": "Quest builder",
+    "minigame_create": "Quest builder", "ship_build_own": "Shipyard",
+    "audiobook": "Lunachapter Tales", "cgi_3d": "CGI studio",
+    "video": "Starframe Cinema", "home_planet_create": "Home galaxy",
+    "home_planet_contribute": "Home galaxy",
+    "ship_scout": "Fifty Ships fleet", "ship_cruiser": "Fifty Ships fleet",
+    "ship_royal": "Fifty Ships fleet", "ship_legend": "Fifty Ships fleet",
+    "ship_mythic": "Fifty Ships fleet", "tv_movie": "TV/movie studios",
+    "game": "Game Maker", "app_build": "App builder",
+}
+
+#: The ONLY free exceptions — safety, legal, account essentials and
+#: previews. Everything else costs credits. Owner always 0.
+CREDIT_FREE_EXCEPTIONS: list[str] = [
+    "Sign in / register / password reset",
+    "Viewing pricing, FAQ and legal pages",
+    "Viewing your own balance, account and library",
+    "Checkout itself (buying credits/subscription)",
+    "Support and contact",
+    "Report, block and safety tools",
+    "Exporting or deleting your own data",
+    "Map, search and planet previews before entering",
+    "Ambient citizen life happening around you",
+    "Presence, proximity/party/guild chat, emotes, likes and comments (social safety layer)",
+    "Favoriting, revisiting explored planets, and your own home-galaxy visits",
+]
 
 def cost_for(db: Session, user: m.User, action: str) -> int:
     """Effective credit cost for this user's tier (owner always 0)."""
@@ -339,6 +401,18 @@ def status_for(db: Session, user: m.User) -> dict:
         "your_costs": {a: (0 if st["unlimited"] else cost_for(db, user, a))
                        for a in CREDIT_COSTS},
         "tier_credit_rate": TIER_CREDIT_RATE.get(st["tier"], 1.0),
+        "action_registry": [
+            {"action": a, "base_cost": CREDIT_COSTS[a],
+             "your_cost": (0 if st["unlimited"] else cost_for(db, user, a)),
+             "surface": CREDIT_ACTION_SURFACES.get(a, "")}
+            for a in sorted(CREDIT_COSTS)],
+        "free_exceptions": CREDIT_FREE_EXCEPTIONS,
+        "pack_store_note": ("A Credit Pack Store lives on every world: "
+                            "buy packs without leaving the planet you are on; "
+                            "checkout returns you to that world. Packs refill "
+                            "credits only, never planet allowance; granted "
+                            "only after verified Stripe payment; prices "
+                            "exclude tax; all sales final, no refunds."),
         "credit_value": CREDIT_VALUE,
         "history": [{"amount": r.amount, "kind": r.kind, "note": r.note,
                      "created_at": r.created_at.isoformat() if r.created_at else None}

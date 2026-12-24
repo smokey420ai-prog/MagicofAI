@@ -1,4 +1,5 @@
 import CompanionWorldClient from "@/components/CompanionWorldClient";
+import CreditPackStore from "@/components/CreditPackStore";
 
 export const metadata = { title: "Heartlight Haven — Companions & Avatars" };
 
@@ -23,6 +24,7 @@ export default function HavenPage() {
         </p>
       </section>
       <CompanionWorldClient />
+      <CreditPackStore worldName="Heartlight Haven" returnTo="/haven" />
     </div>
   );
 }

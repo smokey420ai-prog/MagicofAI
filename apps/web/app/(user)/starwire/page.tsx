@@ -1,4 +1,5 @@
 import StarwirePrimeClient from "@/components/StarwirePrimeClient";
+import CreditPackStore from "@/components/CreditPackStore";
 
 export const metadata = {
   title: "Starwire Prime — Biggest News Planet in the Multiverse",
@@ -7,5 +8,5 @@ export const metadata = {
 };
 
 export default function StarwirePage() {
-  return <StarwirePrimeClient />;
+  return (<div className="space-y-4"><StarwirePrimeClient /><CreditPackStore worldName="Starwire Prime" returnTo="/starwire" /></div>);
 }

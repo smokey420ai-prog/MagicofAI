@@ -2,6 +2,7 @@ import SceneWorldsClient from "@/components/SceneWorldsClient";
 import LivingWorldClient from "@/components/LivingWorldClient";
 import PopulationMultiplayerClient from "@/components/PopulationMultiplayerClient";
 import ThreeStarsClient from "@/components/ThreeStarsClient";
+import CreditPackStore from "@/components/CreditPackStore";
 
 export const metadata = {
   title: "100,000 Scene Worlds — Magic of AI Multiverse",
@@ -10,5 +11,5 @@ export const metadata = {
 };
 
 export default function SceneWorldsPage() {
-  return (<div className="space-y-4"><ThreeStarsClient /><SceneWorldsClient /></div>);
+  return (<div className="space-y-4"><ThreeStarsClient /><SceneWorldsClient /><CreditPackStore worldName="Scene Worlds & The Three Stars" returnTo="/scene-worlds" /></div>);
 }

@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PlanetVisual, STUDIO_WORLDS } from "@/components/Worlds";
+import CreditPackStore from "@/components/CreditPackStore";
 
 const CLUSTERS: { name: string; blurb: string; href: string; seed: string }[] = [
   { name: "Image & Design Cluster", blurb: "Art, logos, avatars, palettes — directory worlds + Nebula Canvas", href: "/tools", seed: "image-design-cluster" },
@@ -145,6 +146,7 @@ export default function MultiversePage() {
         {" · "}<Link href="/search" className="text-violet-300 underline">Cited search</Link>
         {" · "}<Link href="/create" className="text-violet-300 underline">Dreamweave Router</Link>
       </p>
+      <CreditPackStore worldName="the Multiverse Map" returnTo="/multiverse" />
     </div>
   );
 }

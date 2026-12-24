@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 import db_models as m
 
-from core import notifications, social_safety
+from core import credits, notifications, social_safety
 from core.deps import get_db
 from core.ids import as_uuid
 from core.security import get_current_user, get_optional_user
@@ -99,9 +99,14 @@ def list_posts(
 
 @router.post("/posts", response_model=PostOut, status_code=status.HTTP_201_CREATED)
 def create_post(payload: PostCreate, user: m.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    # Credits-everywhere: publishing costs credits
+    # ("publish_creation", owner 0), charged only on success.
+    # Likes/comments remain free (social safety layer exception).
+    credits.precheck(db, user, "publish_creation")
     post = m.Post(author_id=user.id, body=payload.body, media_url=payload.media_url, is_public=payload.is_public)
     db.add(post)
-    db.commit()
+    db.flush()
+    credits.spend(db, user, "publish_creation")  # commits post + ledger
     db.refresh(post)
     return _post_out(db, post, user)
 
@@ -310,6 +315,9 @@ def schedule_post(payload: ScheduledPostIn,
                             detail="scheduled_for must be an ISO datetime")
     if when.tzinfo is None:
         when = when.replace(tzinfo=dt.timezone.utc)
+    # Charged once at schedule time ("publish_creation"); the later
+    # auto/manual publish of this scheduled post is not charged again.
+    credits.precheck(db, user, "publish_creation")
     row = _scheduled_prefs(db, user)
     items = list((row.preferences or {}).get("scheduled_posts", []))
     item = {"id": uuid.uuid4().hex, "body": payload.body,
@@ -317,6 +325,7 @@ def schedule_post(payload: ScheduledPostIn,
             "scheduled_for": when.isoformat(), "status": "scheduled"}
     items.append(item)
     _save_scheduled(db, row, items)
+    credits.spend(db, user, "publish_creation")
     published = _publish_due_scheduled(db, user)
     if published:
         item = {**item, "status": "published", "post_id": published[-1]}

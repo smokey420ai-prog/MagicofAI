@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CreditPackStore from "@/components/CreditPackStore";
 
 export const metadata = { title: "🎨 Creator Studios — Magic of AI Multiverse" };
 
@@ -82,6 +83,7 @@ export default function Page() {
           ))}
         </div>
       </section>
+      <CreditPackStore worldName="Creator Studios" returnTo="/studios" />
     </div>
   );
 }

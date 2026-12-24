@@ -1,5 +1,6 @@
 import TvWorldsClient from "@/components/TvWorldsClient";
 import MixedUniverseClient from "@/components/MixedUniverseClient";
+import CreditPackStore from "@/components/CreditPackStore";
 
 export const metadata = {
   title: "TV-Show Worlds + Mixed Universe — Magic of AI Multiverse",
@@ -8,5 +9,5 @@ export const metadata = {
 };
 
 export default function TvWorldsPage() {
-  return (<div className="space-y-4"><MixedUniverseClient /><TvWorldsClient /></div>);
+  return (<div className="space-y-4"><MixedUniverseClient /><TvWorldsClient /><CreditPackStore worldName="TV-Show Worlds" returnTo="/tv-worlds" /></div>);
 }

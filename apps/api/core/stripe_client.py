@@ -306,7 +306,8 @@ def webhook_secret_configured() -> bool:
 
 
 def create_credit_pack_session(*, price_id: str, credits: int, user_id: str,
-                               email: str, success_url: str, cancel_url: str) -> dict:
+                               email: str, success_url: str, cancel_url: str,
+                               idempotency_key: str = "") -> dict:
     """Real Stripe one-time Checkout Session for a credit pack.
     Credits are granted ONLY by the verified webhook
     (metadata kind=credit_pack) — never here, never faked."""
@@ -324,9 +325,13 @@ def create_credit_pack_session(*, price_id: str, credits: int, user_id: str,
         "metadata[user_id]": user_id,
     }
     _tax_checkout(data)
+    headers = _auth()
+    if idempotency_key:
+        # Duplicate clicks/retries reuse one Checkout Session.
+        headers["Idempotency-Key"] = idempotency_key[:200]
     with httpx.Client(timeout=20) as client:
         resp = client.post(f"{STRIPE_API}/checkout/sessions",
-                           headers=_auth(), data=data)
+                           headers=headers, data=data)
     return _raise_for_status(resp, "create credit pack checkout session")
 
 
