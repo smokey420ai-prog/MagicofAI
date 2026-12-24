@@ -156,6 +156,37 @@ LEGAL_CATALOG: list[dict] = [
      "resolutions": ["SD", "720p adaptive"], "is_4k": False,
      "download_allowed": False, "section": "free_classics",
      **_ia("NightOfTheLivingDead1968-Restored")},
+    {"id": "legal-the-general", "title": "The General", "kind": "movie",
+     "year": 1926, "genre": "Silent Comedy / Adventure", "runtime_min": 79,
+     "rating": "Family", "language": "Silent, English intertitles",
+     "captions": "Intertitles on screen",
+     "license": "Public domain (US, published 1926; 95-year term expired)",
+     "rights_basis": "Buster Keaton classic published 1926; US public domain by term expiry. Later recorded scores/editions can carry separate rights — stream this archival copy, download not offered",
+     "attribution": "Buster Keaton & Clyde Bruckman (1926), via Internet Archive",
+     "resolutions": ["SD", "720p adaptive"], "is_4k": False,
+     "download_allowed": False, "section": "free_classics", **_ia("TheGeneral_201312")},
+    {"id": "legal-metropolis", "title": "Metropolis", "kind": "movie",
+     "year": 1927, "genre": "Sci-Fi (silent)", "runtime_min": 119,
+     "rating": "PG", "language": "Silent, English intertitles",
+     "captions": "Intertitles on screen",
+     "license": "Public domain (US only, published 1927; term expired Jan 1 2023)",
+     "rights_basis": "Fritz Lang 1927 print is US public domain by term expiry; still protected in Germany/EU until 2047 and modern restorations/scores carry separate rights — archival English-version copy streamed, download not offered, viewers outside the US check local law",
+     "attribution": "Fritz Lang (1927), via Internet Archive",
+     "resolutions": ["SD", "720p adaptive"], "is_4k": False,
+     "download_allowed": False, "section": "free_classics",
+     **_ia("Metropolis1927EnglishVersion")},
+    {"id": "legal-hillbillies-garden-party", "title": "The Beverly Hillbillies — The Garden Party (S2 E11)",
+     "kind": "tv", "year": 1963, "genre": "Classic TV Comedy", "runtime_min": 25,
+     "rating": "Family", "language": "English",
+     "captions": "Check source file page",
+     "license": "Public domain (US, copyright not renewed)",
+     "rights_basis": "55 early episodes (all of season 1, 19 of season 2) entered US public domain when copyrights were not renewed; this episode 47 copy is PD-marked on Wikimedia Commons with non-renewal basis stated. Series trademarks/characters remain CBS property — episode streamed as-is, no merchandise/derivative claim, download not offered here",
+     "attribution": "CBS / Filmways (1963), via Wikimedia Commons public-domain file",
+     "resolutions": ["240p archival (320x240 source)"], "is_4k": False,
+     "download_allowed": False, "section": "free_classics",
+     "embed_url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Beverly_Hillbillies_Episode_47_The_Garden_Party.ogv",
+     "source_url": "https://commons.wikimedia.org/wiki/File:Beverly_Hillbillies_Episode_47_The_Garden_Party.ogv",
+     "source": "Wikimedia Commons"},
 ]
 
 # Magic Originals slate — original coined titles/characters/worlds.
@@ -195,34 +226,49 @@ ORIGINALS: list[dict] = [
      "captions": "Built-in captions + transcript", "section": "magic_originals"},
     {"id": "orig-velvet-comet", "title": "Velvet Comet", "kind": "movie",
      "genre": "Sci-Fi Epic", "runtime_min": 24, "rating": "PG",
-     "status": "in_production", "playable": None, "stage": "storyboard + voice",
+     "status": "premiere", "playable": "canvas_animation", "seed": 505,
      "logline": "A retired comet-racer flies one last charity race across a ringed planet to save her hometown theater.",
      "cast": ["Captain Velvet Voss", "Mechanic Tumble", "Rival racer Prince Static"],
-     "resolutions": ["720p/1080p target render — not yet rendered"], "is_4k": False,
-     "captions": "Captions in pipeline", "section": "magic_originals"},
+     "resolutions": ["720p canvas render (device-scaled) · 2160p master queued"], "is_4k": False,
+     "captions": "Built-in captions + transcript", "section": "magic_originals"},
     {"id": "orig-paper-diorama", "title": "Paper-Diorama Snow Village", "kind": "tv",
      "genre": "Cartoon Satire (family-safe)", "runtime_min": 11, "rating": "Family",
-     "status": "in_production", "playable": None, "stage": "script + character sheets",
+     "status": "premiere", "playable": "canvas_animation", "seed": 606,
      "season": 1, "episode": 1,
      "logline": "A folded-paper village argues about whose turn it is to be the mayor, the snowplow, and the weather.",
      "cast": ["Mayor Foldsworth", "Plow-Driver Prudence", "The Weather, personally"],
-     "resolutions": ["720p target render — not yet rendered"], "is_4k": False,
-     "captions": "Captions in pipeline", "section": "magic_originals"},
+     "resolutions": ["720p canvas render (device-scaled) · 2160p master queued"], "is_4k": False,
+     "captions": "Built-in captions + transcript", "section": "magic_originals"},
     {"id": "orig-glass-garden", "title": "The Glass Garden Detectives", "kind": "tv",
      "genre": "Mystery", "runtime_min": 22, "rating": "PG",
-     "status": "in_production", "playable": None, "stage": "script",
+     "status": "premiere", "playable": "canvas_animation", "seed": 707,
      "season": 1, "episode": 1,
      "logline": "Two greenhouse detectives solve crimes committed by weather, pollen, and very polite statues.",
      "cast": ["Detective Fern", "Inspector Droplet", "Statue No. 9"],
-     "resolutions": ["720p target render — not yet rendered"], "is_4k": False,
-     "captions": "Captions in pipeline", "section": "magic_originals"},
+     "resolutions": ["720p canvas render (device-scaled) · 2160p master queued"], "is_4k": False,
+     "captions": "Built-in captions + transcript", "section": "magic_originals"},
     {"id": "orig-ember-choir", "title": "Ember Choir", "kind": "movie",
      "genre": "Musical Fantasy", "runtime_min": 18, "rating": "Family",
-     "status": "in_production", "playable": None, "stage": "music + storyboard",
+     "status": "premiere", "playable": "canvas_animation", "seed": 808,
      "logline": "A choir of fireflies learns one song in seven languages to guide a lost sky-whale home.",
      "cast": ["Soloist Lumen", "Conductor Ash", "The Sky-Whale Chorus"],
+     "resolutions": ["720p canvas render (device-scaled) · 2160p master queued"], "is_4k": False,
+     "captions": "Built-in captions + lyrics transcript", "section": "magic_originals"},
+    {"id": "orig-tide-clock-circus", "title": "The Tide-Clock Circus", "kind": "tv",
+     "genre": "Animated Comedy", "runtime_min": 11, "rating": "Family",
+     "status": "in_production", "playable": None, "stage": "script + character sheets",
+     "season": 1, "episode": 1,
+     "logline": "A traveling circus performs only when the tide-clock strikes thirteen, and the ringmaster keeps losing the thirteenth hour.",
+     "cast": ["Ringmaster Ondine", "Juggler Pim", "The Thirteenth Hour, personally"],
+     "resolutions": ["720p target render — not yet rendered"], "is_4k": False,
+     "captions": "Captions in pipeline", "section": "magic_originals"},
+    {"id": "orig-starforge-heist", "title": "Starforge Heist", "kind": "movie",
+     "genre": "Sci-Fi Heist", "runtime_min": 26, "rating": "PG",
+     "status": "in_production", "playable": None, "stage": "storyboard + voice",
+     "logline": "A retired spaceship crew steals back their own ship from a museum that insists it is an exhibit, not a vehicle.",
+     "cast": ["Captain Rue Alloy", "Engineer Bex", "Curator Prism"],
      "resolutions": ["720p/1080p target render — not yet rendered"], "is_4k": False,
-     "captions": "Captions + lyrics in pipeline", "section": "magic_originals"},
+     "captions": "Captions in pipeline", "section": "magic_originals"},
 ]
 
 AGENT_STUDIO = {
@@ -265,3 +311,83 @@ def catalog_counts(user_premieres: int) -> dict:
         "originals_playable_now": sum(1 for x in ORIGINALS if x["playable"]),
         "user_premieres": user_premieres,
     }
+
+# --- Free Networks hub (v30, James Dec 24 2026) -----------------------
+# Tubi / Roku Channel / Pluto TV etc. are ad-supported licensed
+# networks. Their catalogs/streams may NOT be copied, scraped,
+# ripped, restreamed, ad-stripped, or DRM/geo/account bypassed, and
+# no public embed/API/partner route was verified that lets Theater
+# play their titles inside. So they are LAUNCH-ONLY official handoffs:
+# text cards (nominative names only, no logos/brand assets), free /
+# ads / account / region disclosed before tap, official URL opens in
+# a new tab, return to Theater anytime. Launch handoff is FREE (the
+# content is free/ad-supported there; we never charge for a click or
+# a failed/blocked launch). Inside-watchable stays legal catalog +
+# originals + user premieres. Crackle excluded: defunct as of Dec
+# 2026 checks (site/apps gone). Resolution on launch networks is
+# theirs/adaptive — never claimed 4K by us.
+def _net(name, url, best_for, genres, ads, account, region, mode="launch_only"):
+    return {"name": name, "url": url, "mode": mode, "best_for": best_for,
+            "genres": genres, "ads": ads, "account": account,
+            "region": region,
+            "resolution_note": ("Their player, adaptive quality — resolution "
+                                "is theirs to label; we never claim 4K for "
+                                "launch-only networks."),
+            "terms_note": ("Official site/app only. Their terms, ads, DRM "
+                           "and region rules apply there; nothing is copied "
+                           "or restreamed into Magic Theater Planet.")}
+
+FREE_NETWORKS: list[dict] = [
+    _net("Tubi", "https://tubitv.com", "Biggest free on-demand movie/TV library",
+         ["movies", "TV", "horror", "comedy", "drama"], "Free with ads",
+         "No account needed (optional)", "US, Canada, Mexico, UK, Australia, parts of Latin America"),
+    _net("The Roku Channel", "https://app.roku.com", "Free movies, shows + live channels in browser",
+         ["movies", "TV", "live channels", "kids"], "Free with ads",
+         "No Roku account for free titles on web", "Web: US; Roku devices: US, Canada, UK, Mexico"),
+    _net("Pluto TV", "https://pluto.tv", "Channel-surfing live TV + on-demand movies",
+         ["live channels", "movies", "classic TV", "news"], "Free with ads",
+         "No account needed", "US, Canada and other countries"),
+    _net("Plex Free Movies & TV", "https://watch.plex.tv", "Free movies/shows + live channels, plus your own media",
+         ["movies", "TV", "live channels"], "Free with ads (rentals/Pass separate)",
+         "Free account optional (keeps your place)", "Many countries"),
+    _net("Xumo Play", "https://play.xumo.com", "Live channels + on-demand, local news",
+         ["live channels", "movies", "news"], "Free with ads",
+         "No subscription, account, sign-in or card", "US only"),
+    _net("Sling Freestream", "https://watch.sling.com", "600+ free live channels + on-demand inside Sling",
+         ["live channels", "TV", "movies"], "Free with ads",
+         "Usually no login for free viewing", "US"),
+    _net("Prime Video — Watch for Free", "https://www.amazon.com/primevideo",
+         "Free-with-ads titles inside Prime Video (no Prime needed for free section)",
+         ["movies", "TV"], "Free section with ads; rentals/purchases separate",
+         "Amazon account required (Prime not required for free titles)", "Varies by country"),
+    _net("PBS", "https://www.pbs.org", "Documentaries, drama, local public TV",
+         ["documentary", "drama", "kids", "local"], "Free; some programs member Passport",
+         "Optional account; Passport is a member perk", "US"),
+    _net("Kanopy", "https://www.kanopy.com", "Ad-free indie/classic/documentary films via your library",
+         ["classics", "documentary", "indie", "kids"], "No ads — library-funded, monthly ticket limits",
+         "Participating library/university card required", "Where your library offers it"),
+    _net("hoopla", "https://www.hoopladigital.com", "Borrow movies/TV ad-free with a library card",
+         ["movies", "TV", "family"], "No ads — library-funded, monthly borrow limits",
+         "Participating library card required", "Where your library offers it"),
+    _net("Samsung TV Plus", "https://www.samsung.com", "Built-in free channels on Samsung TVs/Galaxy/web where offered",
+         ["live channels", "movies", "TV"], "Free with ads",
+         "No account needed on device", "Lineups differ by country; open on your Samsung device"),
+    _net("LG Channels", "https://www.lg.com", "Built-in free channels on LG smart TVs where offered",
+         ["live channels", "movies", "TV"], "Free with ads",
+         "No sign-up on device", "Compatible LG TVs; lineups differ by country"),
+    _net("Internet Archive", "https://archive.org", "Public-domain + open movies — our inside catalog source",
+         ["classics", "horror", "silent", "open movies"], "No ads",
+         "No account needed", "Worldwide (per-item rights notes apply)",
+         mode="inside_watchable_source"),
+    _net("Wikimedia Commons", "https://commons.wikimedia.org",
+         "Public-domain/open media files — per-file license stated",
+         ["classic TV", "documentary", "open media"], "No ads",
+         "No account needed", "Worldwide (per-file license applies)",
+         mode="inside_watchable_source"),
+]
+
+def free_network_counts() -> dict:
+    return {"networks": len(FREE_NETWORKS),
+            "launch_only": sum(1 for n in FREE_NETWORKS if n["mode"] == "launch_only"),
+            "inside_sources": sum(1 for n in FREE_NETWORKS
+                                  if n["mode"] == "inside_watchable_source")}

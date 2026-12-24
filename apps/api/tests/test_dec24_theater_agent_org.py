@@ -54,11 +54,13 @@ def balance(h: dict) -> int:
 
 
 def test_legal_catalog_rights_and_resolution_truth():
-    assert len(theater.LEGAL_CATALOG) == 10
+    assert len(theater.LEGAL_CATALOG) == 13
     for item in theater.LEGAL_CATALOG:
         assert item["license"] and item["rights_basis"] and item["attribution"]
-        assert item["source_url"].startswith("https://archive.org/details/")
-        assert item["embed_url"].startswith("https://archive.org/embed/")
+        assert item["source_url"].startswith(
+            ("https://archive.org/details/", "https://commons.wikimedia.org/wiki/"))
+        assert item["embed_url"].startswith(
+            ("https://archive.org/embed/", "https://upload.wikimedia.org/"))
         blob = str(item).lower()
         for piracy in ("123movies", "putlocker", "torrent", "camrip"):
             assert piracy not in blob
@@ -72,7 +74,8 @@ def test_legal_catalog_rights_and_resolution_truth():
 
 def test_originals_slate_playable_vs_pipeline_honest():
     playable = [o for o in theater.ORIGINALS if o["playable"]]
-    assert len(playable) == 4
+    assert len(playable) == 8
+    assert len(theater.ORIGINALS) == 10
     assert all(o["captions"].startswith("Built-in") for o in playable)
     assert all(not o["is_4k"] for o in theater.ORIGINALS)
     pending = [o for o in theater.ORIGINALS if not o["playable"]]
@@ -103,7 +106,7 @@ def test_publish_auto_lists_theater_and_starwire_ticket_split():
     cat = client.get("/v1/theater/catalog", headers=viewer).json()
     listed = [i for i in cat["items"] if i["id"] == item["id"]]
     assert listed and listed[0]["video_url"] is None
-    assert cat["counts"]["legal_free"] == 10
+    assert cat["counts"]["legal_free"] == 13
     # Starwire universal index includes it automatically.
     star = client.get("/marketplace/unique", headers=viewer).json()
     assert any(i["id"] == item["id"] for i in star["items"])
@@ -257,3 +260,63 @@ def test_auto_produce_gates_pass_premiere_and_fail_held():
         assert held.json()["published"] is False
         cat2 = client.get("/v1/theater/catalog", headers=user).json()
         assert not any(i["id"] == held.json()["id"] for i in cat2["items"])
+
+
+def test_v30_legal_tv_episode_per_episode_rights():
+    tv = [i for i in theater.LEGAL_CATALOG if i["kind"] == "tv"]
+    assert len(tv) == 1
+    ep = tv[0]
+    assert "not renewed" in ep["license"]
+    assert "trademarks" in ep["rights_basis"]  # series rights caveat kept
+    assert ep["is_4k"] is False and ep["download_allowed"] is False
+    assert "240p" in ep["resolutions"][0]  # archival truth, no fake HD
+
+
+def test_v30_verify_render_4k_truth():
+    from core import theater_production as prod
+    native = prod.verify_render(3840, 2160, full_stream=True)
+    assert native["is_4k"] is True and native["native_4k"] is True
+    frame = prod.verify_render(3840, 2160)  # frame proof only
+    assert frame["is_4k"] is False and "frame proof" in frame["badge"]
+    up = prod.verify_render(3840, 2160, upscaled_from="720p", full_stream=True)
+    assert up["is_4k"] is False and up["ai_enhanced_4k"] is True
+    assert prod.verify_render(1920, 1080)["badge"] == "Full HD 1080p"
+    assert prod.verify_render(1280, 720)["badge"] == "HD 720p"
+    assert prod.verify_render(320, 240)["is_4k"] is False
+
+
+def test_v30_ops_board_and_owner_gates():
+    board = agent_org.ops_board()
+    assert board["areas"] == 25 and len(board["queue"]) == 25
+    assert board["approval_gated"] >= 3
+    assert all(q["next_action"] and q["approval"] for q in board["queue"])
+    assert "no completed work is claimed" in board["note"]
+    h = headers()  # regular user: owner-only surfaces deny
+    assert client.get("/owner-assistant/org/ops", headers=h).status_code == 403
+    r = client.post("/v1/theater/agent-studio/render-proof", headers=h,
+                    json={"width": 3840, "height": 2160, "full_stream": True})
+    assert r.status_code == 403
+    assert client.get("/owner-assistant/org/ops").status_code in (401, 403)
+
+
+def test_v30_free_networks_launch_only_legal_boundary():
+    nets = theater.FREE_NETWORKS
+    assert len(nets) == 14
+    counts = theater.free_network_counts()
+    assert counts == {"networks": 14, "launch_only": 12, "inside_sources": 2}
+    names = {n["name"] for n in nets}
+    assert {"Tubi", "The Roku Channel", "Pluto TV", "Plex Free Movies & TV",
+            "Xumo Play", "Sling Freestream", "Kanopy", "hoopla", "PBS"} <= names
+    assert "Crackle" not in names  # defunct Dec 2026, excluded honestly
+    for n in nets:
+        assert n["url"].startswith("https://")
+        assert n["ads"] and n["account"] and n["region"]
+        assert "never claim 4K" in n["resolution_note"]
+        blob = str(n).lower()
+        for bad in ("123movies", "putlocker", "torrent", "camrip", "drm bypass tool"):
+            assert bad not in blob
+    launch = [n for n in nets if n["mode"] == "launch_only"]
+    assert all("nothing is copied" in n["terms_note"] for n in launch)
+    cat = client.get("/v1/theater/catalog").json()
+    assert cat["free_network_counts"]["launch_only"] == 12
+    assert "never charged" in cat["free_networks_note"]

@@ -53,10 +53,14 @@ export default function AgentOrgPanel() {
   const [reply, setReply] = useState<any>(null);
   const [spawnTask, setSpawnTask] = useState("");
   const [listening, setListening] = useState(false);
+  const [ops, setOps] = useState<any>(null);
 
   const load = useCallback(async () => {
     const r = await godGet<any>("owner-assistant/org/teams", true);
-    if (r.live && r.data) setData(r.data);
+    if (r.live && r.data) { setData(r.data);
+      const o = await godGet<any>("owner-assistant/org/ops", true);
+      if (o.live && o.data) setOps(o.data);
+    }
     else setErr(r.error || "Agent organization could not load (owner sign-in required).");
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -196,6 +200,23 @@ export default function AgentOrgPanel() {
         </div>
 
         <div className="mt-5">
+          {ops?.queue && (
+            <div className="mt-6">
+              <h3 className="font-bold">📋 Operations board — standing queue ({ops.areas} areas, {ops.approval_gated} approval-gated)</h3>
+              <p className="text-xs opacity-75">{ops.note}</p>
+              <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+                {ops.queue.map((q: any) => (
+                  <li key={q.id} className="rounded-2xl border border-white/10 bg-white/5 p-3 text-sm">
+                    <b>{q.area}</b> <span className="opacity-70">[{q.division_code} · {q.commander}]</span>
+                    <br />Next: {q.next_action}
+                    <br /><span className={q.status === "approval_gated" ? "text-amber-300" : "text-emerald-300"}>
+                      {q.status === "approval_gated" ? "🔐 " : "▶ "}{q.approval}</span>
+                    <br /><span className="text-xs opacity-70">{q.concurrency}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <h3 className="font-bold">🗺️ 5,000 agents run the whole app — coverage map</h3>
           <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {data.coverage.map((c: any) => (

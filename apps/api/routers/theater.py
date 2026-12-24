@@ -111,6 +111,15 @@ def catalog(db: Session = Depends(get_db),
         "counts": {**th.catalog_counts(len([i for i in premieres if i["section"]=="user_premieres"])),
                    "agent_premieres": len([i for i in premieres if i["section"]=="agent_premieres"])},
         "agent_studio": th.AGENT_STUDIO,
+        "free_networks": th.FREE_NETWORKS,
+        "free_network_counts": th.free_network_counts(),
+        "free_networks_note": ("Free Networks are official launch handoffs "
+                               "(free, launch click never charged): their "
+                               "catalogs/streams are licensed and ad-supported "
+                               "there — never copied, scraped, restreamed, "
+                               "ad-stripped or DRM/geo bypassed here. Watch "
+                               "inside Theater = legal catalog + Magic "
+                               "Originals + user premieres only."),
         "economics": ("Browsing/previews free. Watch session 1 credit "
                       "(legal/originals) or the creator's ticket shown "
                       "first, success-only, owner James free. Monetized "
@@ -482,3 +491,25 @@ def auto_produce(payload: AutoProduceIn,
             "gates": gates, "credits_charged": 0,
             "note": gates["note"] + " Sovereign audit/pause/rollback/"
                     "takedown applies; James can stop the rule anytime."}
+
+
+class RenderProofIn(BaseModel):
+    width: int = Field(ge=16, le=15360)
+    height: int = Field(ge=16, le=8640)
+    upscaled_from: str = Field(default="", max_length=40)
+    full_stream: bool = False
+
+
+@router.post("/agent-studio/render-proof")
+def render_proof(payload: RenderProofIn,
+                 user: m.User = Depends(get_current_user)):
+    """Owner/Sovereign render verification: measured dimensions in,
+    honest badge out. Only a verified 2160p FULL stream earns the
+    native 4K badge; frame proofs/upscales are labelled. No charge."""
+    if not _plans.is_owner(user):
+        raise HTTPException(403, "Render verification runs through "
+                            "James/Sovereign for Theater agent originals.")
+    return {"ok": True, "credits_charged": 0,
+            **prod.verify_render(payload.width, payload.height,
+                                 upscaled_from=payload.upscaled_from,
+                                 full_stream=payload.full_stream)}

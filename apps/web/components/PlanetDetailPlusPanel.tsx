@@ -11,6 +11,8 @@ import { useMemo } from "react";
 import Card from "@/components/Card";
 import PlanetVisualHero from "@/components/PlanetVisualHero";
 import CharacterPortraitPlus from "@/components/CharacterPortraitPlus";
+import LivingFace from "@/components/LivingFace";
+import type { Expression } from "@/lib/livingFace";
 import { planetDetailPlus } from "@/lib/planetDetailPlus";
 import type { PlanetVisualInput } from "@/lib/planetVisuals";
 
@@ -110,8 +112,14 @@ export default function PlanetDetailPlusPanel({
           {cast.map((c) => (
             <li key={c.seed}
               className="flex gap-3 rounded-2xl border border-white/10 bg-white/5 p-3">
-              <CharacterPortraitPlus seedKey={c.seed} name={c.name}
-                role={c.role} size={92} />
+              <div className="flex shrink-0 flex-col items-center gap-1">
+                <CharacterPortraitPlus seedKey={c.seed} name={c.name}
+                  role={c.role} size={92} />
+                <LivingFace seed={c.seed} name={c.name} size={56}
+                  expression={(["curious", "happy", "determined", "playful"] as Expression[])[c.name.length % 4]}
+                  talkingText={c.line} />
+                <span className="text-[10px] text-slate-400">living face · blinks &amp; breathes</span>
+              </div>
               <div className="min-w-0 text-sm text-slate-200">
                 <p className="font-bold text-white">{c.name} · {c.role}</p>
                 <p className="mt-1 italic">“{c.line}”</p>

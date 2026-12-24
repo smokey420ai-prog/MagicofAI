@@ -27,6 +27,7 @@ import { parseVoiceCommand, CompanionAction } from "@/lib/voiceCommands";
 import { chargeLocalTool } from "@/lib/localToolCharge";
 import LivingFace from "@/components/LivingFace";
 import { Expression, expressionForText } from "@/lib/livingFace";
+import type { PlanetScene } from "@/lib/planetScene";
 
 const OBSTACLES: Obstacle[] = [
   { x: 30, y: 22, r: 5, label: "Moon fountain" },
@@ -94,7 +95,21 @@ function Figure({ actor, hue, label, carryingIcon, reduced, seed, expression, ta
   );
 }
 
-export default function AvatarMovementStage() {
+const DEFAULT_SCENE: PlanetScene = {
+  title: "🚶 Avatar & Companion Movement — voice, touch, keys, controller",
+  sky: "linear-gradient(180deg,#1e1b4b 0%,#312e81 45%,#14532d 100%)",
+  places: PLACES, obstacles: OBSTACLES, objects: OBJECTS, citizens: [],
+  keeperName: "Keeper Luma", keeperLines: KEEPER_LINES,
+  seedPrefix: "stage",
+  crowdNote: "Near citizens show full living faces; wider crowds are summarized for phone performance (LOD).",
+};
+
+export default function AvatarMovementStage({ scene: sceneProp }: { scene?: PlanetScene } = {}) {
+  const scene = sceneProp ?? DEFAULT_SCENE;
+  const PLACES = scene.places;
+  const OBSTACLES = scene.obstacles;
+  const KEEPER_LINES = scene.keeperLines;
+  const objectsRef = useRef<WorldObject[]>(scene.objects.map((o) => ({ ...o })));
   const avatar = useRef<Actor>(makeActor(50, 44));
   const companion = useRef<Actor>(makeActor(44, 48));
   const input = useRef<{ x: number; y: number } | null>(null);
@@ -147,7 +162,7 @@ export default function AvatarMovementStage() {
   }
 
   function pickup() {
-    const obj = nearestObject(avatar.current.pos, OBJECTS, taken.current, 8);
+    const obj = nearestObject(avatar.current.pos, objectsRef.current, taken.current, 8);
     if (!obj) { say("Nothing within reach — walk closer to a glowing object, then say pick up."); return; }
     if (obj.questItem) { void collect(obj); return; }
     taken.current.add(obj.id);
@@ -157,18 +172,18 @@ export default function AvatarMovementStage() {
   function drop() {
     const id = avatar.current.carrying;
     if (!id) { say("You're not carrying anything."); return; }
-    const obj = OBJECTS.find((o) => o.id === id);
+    const obj = objectsRef.current.find((o) => o.id === id);
     if (obj) { obj.x = avatar.current.pos.x + 3; obj.y = avatar.current.pos.y + 2; }
     taken.current.delete(id);
     avatar.current = { ...avatar.current, carrying: null };
     say(`You put down the ${obj?.name ?? "item"}.`);
   }
   async function talk() {
-    const k = PLACES.keeper;
+    const k = PLACES.keeper ?? Object.values(PLACES)[0];
     const d = Math.hypot(avatar.current.pos.x - k.x, avatar.current.pos.y - k.y);
     if (d > 14) {
       avatar.current = { ...avatar.current, target: { x: k.x - 4, y: k.y + 3 } };
-      say("Walking to Keeper Luma — say talk again when you arrive.");
+      say(`Walking to ${scene.keeperName} — say talk again when you arrive.`);
       return;
     }
     if (busy.current) return;
@@ -263,13 +278,13 @@ export default function AvatarMovementStage() {
       } catch { /* no gamepad — touch/voice/keys still work */ }
       avatar.current = stepActor(avatar.current, vec, dt, OBSTACLES, run);
       const ct = companionTarget(modeRef.current, companion.current,
-        avatar.current, OBJECTS, taken.current);
+        avatar.current, objectsRef.current, taken.current);
       companion.current = stepActor(
         { ...companion.current, target: ct }, null, dt, OBSTACLES,
         modeRef.current === "fetch" || modeRef.current === "scout");
       // Companion fetch arrival -> collect (quest charge inside).
       if (modeRef.current === "fetch" && !companion.current.carrying) {
-        const obj = nearestObject(companion.current.pos, OBJECTS, taken.current, 4);
+        const obj = nearestObject(companion.current.pos, objectsRef.current, taken.current, 4);
         if (obj) {
           if (obj.questItem) void collect(obj, true);
           else {
@@ -282,7 +297,7 @@ export default function AvatarMovementStage() {
       if (companion.current.carrying &&
           Math.hypot(companion.current.pos.x - avatar.current.pos.x,
                      companion.current.pos.y - avatar.current.pos.y) < 6) {
-        const obj = OBJECTS.find((o) => o.id === companion.current.carrying);
+        const obj = objectsRef.current.find((o) => o.id === companion.current.carrying);
         companion.current = { ...companion.current, carrying: null };
         if (obj) { setInventory((inv) => [...inv, obj]); say(`Companion delivered the ${obj.name} to your inventory.`); }
         setMode("follow");
@@ -332,17 +347,17 @@ export default function AvatarMovementStage() {
 
   const a = avatar.current, c = companion.current;
   const carryIcon = (id: string | null) =>
-    OBJECTS.find((o) => o.id === id)?.icon;
+    objectsRef.current.find((o) => o.id === id)?.icon;
 
   return (
-    <Card title="🚶 Avatar & Companion Movement — voice, touch, keys, controller"
-      sub="Walk and run like a real person, pick up and carry things, command your companion. Movement is free; collecting a quest item or talking to Keeper Luma costs 1 credit on success (owner free forever).">
+    <Card title={scene.title}
+      sub={`Walk and run like a real person on this planet, pick up and carry things, command your companion, meet living-face citizens. Movement is free; collecting a quest item or talking to ${scene.keeperName} costs 1 credit on success (owner free forever).`}>
       <div id="movement" className="space-y-3">
         <div role="application" tabIndex={0}
           aria-label="Movement stage. Use W A S D or arrow keys to walk, Shift to run, E to pick up, Q to drop, T to talk. Or tap a destination, use the joystick, a controller, or voice commands below."
           className="relative w-full overflow-hidden rounded-2xl outline-none ring-1 ring-white/15 focus:ring-violet-400"
           style={{ aspectRatio: "100/62",
-                   background: "linear-gradient(180deg,#1e1b4b 0%,#312e81 45%,#14532d 100%)" }}
+                   background: scene.sky }}
           onClick={(e) => {
             const r = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
             const x = ((e.clientX - r.left) / r.width) * 100;
@@ -362,6 +377,33 @@ export default function AvatarMovementStage() {
           }}
           onKeyUp={(e) => keys.current.delete(e.key.toLowerCase())}
           onBlur={() => keys.current.clear()}>
+          <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full"
+            viewBox="0 0 1000 620" preserveAspectRatio="none">
+            {Array.from({ length: 70 }, (_, i) => {
+              const h = scene.seedPrefix.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+              const x = ((i * 137 + h * 31) % 1000), y = ((i * 89 + h) % 300);
+              return <circle key={i} cx={x} cy={y} r={1 + (i % 3)} fill="#fff" opacity={0.25 + (i % 5) * 0.12} />;
+            })}
+            <ellipse cx="240" cy="660" rx="560" ry="150" fill="rgba(0,0,0,0.28)" />
+            <ellipse cx="820" cy="680" rx="540" ry="170" fill="rgba(0,0,0,0.38)" />
+            {Array.from({ length: 14 }, (_, i) => {
+              const h = scene.seedPrefix.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+              const x = (i * 73 + h) % 960, bh = 60 + ((i * 47 + h) % 130);
+              return (
+                <g key={`b${i}`} opacity="0.55">
+                  <rect x={x} y={430 - bh} width="42" height={bh} rx="6" fill="rgba(10,8,40,0.75)" />
+                  {Array.from({ length: 6 }, (_, w) => (
+                    <rect key={w} x={x + 7 + (w % 3) * 12} y={442 - bh + Math.floor(w / 3) * 26}
+                      width="6" height="8" fill="#ffd97a" opacity={0.35 + ((i + w) % 4) * 0.16} />
+                  ))}
+                </g>
+              );
+            })}
+            <circle cx="880" cy="78" r="34" fill="#ffe9a8" opacity="0.9" />
+            <circle cx="896" cy="66" r="30" fill="rgba(20,16,60,0.85)" />
+            <path d="M0 500 Q 250 460 500 500 T 1000 500 V620 H0 Z" fill="rgba(0,0,0,0.30)" />
+            <path d="M0 560 Q 300 525 620 560 T 1000 555 V620 H0 Z" fill="rgba(0,0,0,0.42)" />
+          </svg>
           {Object.entries(PLACES).map(([name, p]) => (
             <div key={name} className="absolute -translate-x-1/2 -translate-y-1/2 text-center"
               style={{ left: `${p.x}%`, top: `${(p.y / 62) * 100}%` }}>
@@ -375,19 +417,30 @@ export default function AvatarMovementStage() {
               style={{ left: `${o.x}%`, top: `${(o.y / 62) * 100}%`,
                        width: `${o.r * 2}%`, aspectRatio: "1" }} />
           ))}
-          {OBJECTS.filter((o) => !taken.current.has(o.id)).map((o) => (
+          {objectsRef.current.filter((o) => !taken.current.has(o.id)).map((o) => (
             <div key={o.id} className="absolute -translate-x-1/2 -translate-y-1/2 text-xl"
               style={{ left: `${o.x}%`, top: `${(o.y / 62) * 100}%` }}
               aria-label={`${o.name}${o.questItem ? ", quest item, 1 credit to collect" : ""}`}>
               {o.icon}
             </div>
           ))}
+          {scene.citizens.map((cit) => (
+            <div key={cit.seed} className="absolute -translate-x-1/2 -translate-y-full text-center"
+              style={{ left: `${cit.x}%`, top: `${(cit.y / 62) * 100}%`, width: 52, zIndex: Math.round(cit.y) }}
+              aria-label={`${cit.name}, ${cit.role}, feeling ${cit.expression}`}>
+              <LivingFace seed={cit.seed} name={cit.name} size={40}
+                expression={cit.expression} reducedMotion={reduced} />
+              <div className="text-[9px] font-semibold leading-tight text-white drop-shadow">
+                {cit.name.split(" ")[0]}<br /><span className="font-normal opacity-80">{cit.role}</span>
+              </div>
+            </div>
+          ))}
           <Figure actor={c} hue={150} label="Companion" reduced={reduced}
-            seed="companion:stage" carryingIcon={carryIcon(c.carrying)}
+            seed={`companion:${scene.seedPrefix}`} carryingIcon={carryIcon(c.carrying)}
             expression={mode === "fetch" ? "excited" : mode === "guard" ? "determined" : "happy"}
             talkingText={caption.startsWith("Companion") ? caption : ""} />
           <Figure actor={a} hue={265} label="You" reduced={reduced}
-            seed="avatar:stage" carryingIcon={carryIcon(a.carrying)}
+            seed={`avatar:${scene.seedPrefix}`} carryingIcon={carryIcon(a.carrying)}
             expression={a.carrying ? "proud"
               : a.state === "run" ? "determined"
               : a.state === "walk" ? "curious"
@@ -408,7 +461,7 @@ export default function AvatarMovementStage() {
             <div className="flex flex-wrap gap-2">
               <button className="btn-primary min-h-[44px]" onClick={pickup}>✋ Pick up</button>
               <button className="btn-primary min-h-[44px]" onClick={drop}>Drop</button>
-              <button className="btn-primary min-h-[44px]" onClick={() => void talk()}>💬 Talk to Keeper · 1 credit</button>
+              <button className="btn-primary min-h-[44px]" onClick={() => void talk()}>💬 Talk to {scene.keeperName} · 1 credit</button>
               <button className="btn-primary min-h-[44px]"
                 onClick={() => { voiceMove.current = null; avatar.current = { ...avatar.current, target: null }; say("Stopping."); }}>
                 ⏹ Stop
@@ -460,7 +513,7 @@ export default function AvatarMovementStage() {
         <div className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
           <span className="font-semibold text-white">Inventory:</span>
           {inventory.length === 0
-            ? <span>empty — collect the 💎 Star Crystal or 🗝️ Moon Key (quest items, 1 credit each, owner free)</span>
+            ? <span>empty — collect a glowing quest item (1 credit each, owner free)</span>
             : inventory.map((o) => (
               <span key={o.id} className="rounded-full bg-white/10 px-3 py-1">{o.icon} {o.name}</span>))}
         </div>
@@ -472,8 +525,7 @@ export default function AvatarMovementStage() {
           (E pick up, Q drop, T talk), gamepad left stick + A/B/X/Y where the browser
           exposes a controller. Voice listening only runs after you tap the mic in the
           open app — no background or locked-phone wake word is claimed, and nothing is
-          recorded or kept. This plaza is the movement slice wired into your avatar and
-          companion; planet scenes reuse the same engine as they roll out.
+          recorded or kept. {scene.crowdNote}
         </p>
       </div>
     </Card>

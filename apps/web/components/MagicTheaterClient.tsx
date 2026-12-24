@@ -15,6 +15,8 @@ import { godGet, godPost } from "@/lib/god";
 import { chargeLocalTool } from "@/lib/localToolCharge";
 import CreditPackStore from "@/components/CreditPackStore";
 import LivingFace from "@/components/LivingFace";
+import AvatarMovementStage from "@/components/AvatarMovementStage";
+import { planetScene } from "@/lib/planetScene";
 
 type Item = Record<string, any>;
 const SECTIONS: [string, string][] = [
@@ -66,6 +68,45 @@ function OriginalPlayer({ item }: { item: Item }) {
   const [playing, setPlaying] = useState(false);
   const [t, setT] = useState(0);
   const [captions, setCaptions] = useState(true);
+  const [proof, setProof] = useState("");
+  function render2160Proof() {
+    // Real 3840x2160 CPU canvas frame render + measured-dimension
+    // proof. A frame proof is NOT a full-film 4K badge: the title
+    // badge upgrades only after a verified 2160p full stream.
+    const cv = document.createElement("canvas");
+    cv.width = 3840; cv.height = 2160;
+    const ctx = cv.getContext("2d"); if (!ctx) { setProof("Canvas unavailable on this device — no proof faked."); return; }
+    const W = cv.width, H = cv.height, hue = posterHue(item.title);
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, `hsl(${hue} 70% 12%)`); grad.addColorStop(1, `hsl(${(hue + 70) % 360} 75% 30%)`);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 900; i++) {
+      const x = ((i * 137 + (item.seed ?? 1) * 31) % W), y = ((i * 89) % (H - 300));
+      ctx.fillStyle = `hsla(50 100% ${70 + (i % 25)}% / ${0.3 + 0.6 * Math.abs(Math.sin(i))})`;
+      ctx.beginPath(); ctx.arc(x, y, 2 + (i % 4), 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = `hsl(${hue} 60% 20%)`;
+    ctx.beginPath(); ctx.ellipse(W * 0.25, H + 120, W * 0.55, 380, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = `hsl(${(hue + 40) % 360} 55% 16%)`;
+    ctx.beginPath(); ctx.ellipse(W * 0.8, H + 180, W * 0.55, 440, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ffe9a8"; ctx.beginPath(); ctx.arc(W * 0.72, 320, 110, 0, 7); ctx.fill();
+    ctx.fillStyle = `hsl(${hue} 70% 12%)`; ctx.beginPath(); ctx.arc(W * 0.72 + 52, 290, 96, 0, 7); ctx.fill();
+    ctx.textAlign = "center"; ctx.fillStyle = "#fff";
+    ctx.font = "bold 120px system-ui"; ctx.fillText(item.title, W / 2, H - 300, W - 160);
+    ctx.font = "52px system-ui"; ctx.fillStyle = "#e8e4ff";
+    ctx.fillText(`${item.genre} · Magic Original · 3840×2160 frame proof (full-film 4K badge pending verified stream)`, W / 2, H - 200, W - 160);
+    ctx.font = "44px system-ui";
+    ctx.fillText((item.cast ?? []).join(" · "), W / 2, H - 120, W - 160);
+    const measured = `${cv.width}×${cv.height}`;
+    cv.toBlob((blob) => {
+      if (!blob) { setProof("Frame rendered but export failed on this device — nothing claimed."); return; }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${item.id}-2160p-frame-proof.png`;
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      setProof(`✅ Measured ${measured} frame rendered on your CPU and downloaded. Frame proof only — this title's 4K badge still waits for a verified 2160p full stream.`);
+    }, "image/png");
+  }
   const DURATION = 90;
   const lines: string[] = useMemo(() => [
     `${item.cast?.[0] ?? "Our hero"}: Tonight, the whole planet is watching.`,
@@ -130,7 +171,10 @@ function OriginalPlayer({ item }: { item: Item }) {
         <span className="text-sm opacity-80">{Math.floor(t)}s / {DURATION}s preview episode</span>
         <button className="min-h-[44px] rounded-full bg-slate-700 px-4 text-white"
           onClick={() => setCaptions(!captions)}>Captions {captions ? "on" : "off"}</button>
+        <button className="min-h-[44px] rounded-full bg-indigo-700 px-4 text-white"
+          onClick={render2160Proof}>🖼️ Render 2160p frame proof</button>
       </div>
+      {proof && <p role="status" className="mt-2 rounded bg-indigo-500/15 px-3 py-2 text-sm text-indigo-100">{proof}</p>}
       <details className="mt-2 text-sm opacity-90"><summary>Transcript</summary>
         {lines.map((l, i) => <p key={i}>{l}</p>)}</details>
     </div>
@@ -161,6 +205,17 @@ export default function MagicTheaterClient() {
   const [linkUrl, setLinkUrl] = useState("");
   const [linkOk, setLinkOk] = useState(false);
   const [party, setParty] = useState("");
+  const [netQ, setNetQ] = useState("");
+  const [savedNets, setSavedNets] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("moa-theater-networks") || "[]"); } catch { return []; }
+  });
+  function toggleNet(name: string) {
+    setSavedNets((prev) => {
+      const next = prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name];
+      try { localStorage.setItem("moa-theater-networks", JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }
   const ownVideoRef = useRef<HTMLVideoElement>(null);
   const [form, setForm] = useState<any>({
     title: "", kind: "movie", genre: "Family Fantasy", description: "",
@@ -312,7 +367,10 @@ export default function MagicTheaterClient() {
               {selected.year ?? ""} {selected.genre} · {selected.rating} · {(selected.resolutions ?? []).join(" / ")}
               {selected.is_4k ? " · TRUE 4K at source" : ""}</span></h2>
           <div className="mt-3">
-            {selected.embed_url ? (
+            {selected.embed_url && /\.(ogv|mp4|webm)(\?|$)/i.test(selected.embed_url) ? (
+              <video controls playsInline className="aspect-video w-full rounded-xl bg-black"
+                src={selected.embed_url} aria-label={selected.title} />
+            ) : selected.embed_url ? (
               <iframe title={selected.title} src={selected.embed_url} allowFullScreen
                 className="aspect-video w-full rounded-xl bg-black"
                 sandbox="allow-scripts allow-same-origin allow-presentation" />
@@ -329,7 +387,7 @@ export default function MagicTheaterClient() {
             {selected.license && <>License: <b>{selected.license}</b>. {selected.rights_basis}. {selected.attribution}. </>}
             {selected.captions && <>Captions: {selected.captions}. </>}
             {selected.commission_rule}
-            {selected.source_url && <> Source: <a className="underline" href={selected.source_url} target="_blank" rel="noopener noreferrer">Internet Archive item</a> (takedown/report via source + report button).</>}
+            {selected.source_url && <> Source: <a className="underline" href={selected.source_url} target="_blank" rel="noopener noreferrer">{selected.source || "Source"} item</a> (takedown/report via source + report button).</>}
           </p>
           {selected.agent_original && (
             <div className="mt-2 rounded bg-slate-800 p-3 text-sm">
@@ -586,6 +644,57 @@ export default function MagicTheaterClient() {
           <p className="text-sm">🌑 {planet?.three_hidden_moons_clue}</p>
         </div>
       </section>
+
+      <section className="rounded-3xl border p-5" aria-label="Free Networks hub">
+        <h2 className="text-xl font-bold">📡 Free Networks — Tubi, Roku Channel, Pluto TV &amp; more</h2>
+        <p className="mt-1 text-sm opacity-85">
+          {data?.free_networks_note ?? "Official launch handoffs to genuinely free networks. Their movies/TV stay on their licensed, ad-supported players — never copied or restreamed here. Launch is free; ads/account/region shown before you tap."}
+          {" "}Inside-watchable here: {counts?.legal_free ?? 13} legal titles + {counts?.originals_playable_now ?? 8} playable Magic Originals + user premieres.
+          Launch-only networks: {data?.free_network_counts?.launch_only ?? 12} of {data?.free_network_counts?.networks ?? 14}.
+        </p>
+        <input value={netQ} onChange={(e) => setNetQ(e.target.value)}
+          aria-label="Search free networks by name or genre"
+          placeholder="Search networks or genres — horror, live channels, library, kids…"
+          className="mt-3 min-h-[44px] w-full rounded-lg bg-black/40 px-3 py-2 text-white outline-none ring-1 ring-white/15 focus:ring-violet-400" />
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {(data?.free_networks ?? [])
+            .filter((n: any) => !netQ.trim() ||
+              `${n.name} ${n.best_for} ${(n.genres ?? []).join(" ")}`.toLowerCase().includes(netQ.trim().toLowerCase()))
+            .map((n: any) => (
+            <article key={n.name} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+              <h3 className="font-bold">{n.name}</h3>
+              <p className="text-xs font-semibold text-cyan-300">
+                {n.mode === "launch_only" ? "🚀 Launch-only · official site · launch free" : "▶ Inside-watchable source · titles play in Theater"}
+              </p>
+              <p className="mt-1 text-sm opacity-90">{n.best_for}</p>
+              <p className="mt-1 text-xs opacity-75">Genres: {(n.genres ?? []).join(" · ")}</p>
+              <p className="mt-1 text-xs opacity-75">💸 {n.ads}<br />👤 {n.account}<br />🌍 {n.region}</p>
+              <p className="mt-1 text-xs opacity-60">{n.resolution_note} {n.terms_note}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <a href={n.url} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center rounded-full bg-fuchsia-600 px-4 font-semibold text-white">
+                  {n.mode === "launch_only" ? `Open ${n.name} ↗` : `Browse ${n.name} ↗`}
+                </a>
+                <button onClick={() => toggleNet(n.name)} aria-pressed={savedNets.includes(n.name)}
+                  className="min-h-[44px] rounded-full bg-white/10 px-4 text-white">
+                  {savedNets.includes(n.name) ? "⭐ Saved" : "☆ Save network"}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="mt-2 text-xs opacity-70">
+          Account linking, if you want it, happens only on each network&apos;s own official
+          sign-in — Magic of AI never asks for, scrapes, or stores your network passwords.
+          Come back to this tab anytime; your Theater watchlist and own-media room stay here.
+        </p>
+      </section>
+
+      <AvatarMovementStage scene={planetScene({
+        id: "magic-theater-planet", name: "Magic Theater Planet", cls: "movie",
+        genre: "Cinema", hue: 280,
+        districts: ["the Premiere Dome concourse"],
+      })} />
 
       <CreditPackStore worldName="Magic Theater Planet" returnTo="/magic-theater-planet" />
       <p className="text-sm opacity-75">

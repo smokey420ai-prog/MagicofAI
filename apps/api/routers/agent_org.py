@@ -217,3 +217,10 @@ def talk(payload: TalkIn, db: Session = Depends(get_db),
             "voice": agent.get("voice", {"pitch": 1.0, "rate": 1.0}),
             "face_seed": agent.get("face_seed", f"agent-{payload.role_key}"),
             "note": "Role-aware reply; client speaks it speech-to-speech with captions. Real tasks dispatch via Sovereign squads/approvals."}
+
+
+@router.get("/ops")
+def ops(owner: m.User = Depends(require_owner)):
+    """Owner-only operations board: 25-area standing queue with
+    approval gates. Planning states only — never fake completed work."""
+    return {"summary": org.org_summary(0), **org.ops_board()}

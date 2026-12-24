@@ -189,3 +189,49 @@ def org_summary(spawned_count: int = 0) -> dict:
         "coverage_areas": len(COVERAGE),
         "governance": GOVERNANCE,
     }
+
+# --- v30 operations board: visible queue, honest status --------------
+# Deterministic standing queue derived from coverage areas. Statuses
+# are planning states (standby/queued/approval-gated), never claimed
+# completed work; real execution dispatches through Sovereign squad /
+# approval mechanisms and is audit-logged there.
+_NEXT_ACTIONS = {
+    "CMD": "Daily briefing + approvals read-back to James",
+    "BLD": "Draft next planet/feature/skill package for James publish approval",
+    "QAS": "Route/credits/store regression sweep + defect triage",
+    "SEC": "Read-only authz/privacy audit (fixes need James approval)",
+    "RSH": "Brain/RAG research digest with sources + licenses",
+    "TOL": "Search/media lane health + honest degraded-mode labels",
+    "MON": "Read-only economy/marketplace ledger check (Sovereign only)",
+    "SUP": "Moderation/support draft queue (human-reviewed sends)",
+    "CMP": "Home/ship/avatar/companion QA + movement/faces rollout",
+    "VID": "Theater originals auto-production + rights/catalog audit",
+    "MKT": "Promo drafts only — James approves any public posting",
+    "DAT": "Provider/database/sync health + backup verification",
+    "DSN": "Epic detail/graphics pass + accessibility contrast check",
+    "MUS": "Voice/music lane QA + captions sync",
+    "BOK": "Story/quest coherence + Three Hidden Moons echo audit",
+    "ACC": "Accessibility/manual accuracy + summon onboarding check",
+    "EDU": "Learning/Orbit content freshness check",
+}
+_APPROVAL_AREAS = {"SEC", "MON", "MKT"}
+
+def ops_board() -> dict:
+    queue = []
+    for i, (area, division, commander) in enumerate(COVERAGE):
+        gated = division in _APPROVAL_AREAS or "publish = James" in area
+        queue.append({
+            "id": f"ops-{i + 1:02d}", "area": area, "division_code": division,
+            "commander": commander,
+            "next_action": _NEXT_ACTIONS.get(division, "Health check + report"),
+            "status": "approval_gated" if gated else "queued_low_risk",
+            "approval": ("James explicit approval before execution"
+                         if gated else
+                         "Pre-approved low-risk: auto-run logged + rollback"),
+            "concurrency": "standby pool — wakes on dispatch within free quotas/CPU",
+        })
+    return {"queue": queue, "areas": len(queue),
+            "approval_gated": sum(1 for q in queue if q["status"] == "approval_gated"),
+            "note": ("Planning queue only — no completed work is claimed here. "
+                     "Execution dispatches through Sovereign with audit; "
+                     "hard bounds always need James explicitly.")}

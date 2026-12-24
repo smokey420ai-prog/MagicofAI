@@ -129,3 +129,36 @@ def run_gates(production: dict) -> dict:
                      "standing authorization, no per-title approval."
                      if not failed else
                      f"Held draft for auto-fix/retry: {failed}. Not published, not charged.")}
+
+
+def verify_render(width: int, height: int, *, upscaled_from: str = "",
+                  full_stream: bool = False) -> dict:
+    """Resolution-truth badge from measured render dimensions.
+
+    Native 4K badge requires a verified >=3840x2160 FULL stream/file;
+    a single 2160p frame proof or an upscale never earns the title
+    badge. AI-enhanced/upscaled is labelled as such; everything else
+    is honest HD/SD. This is the only path that may set is_4k."""
+    w, h = int(width), int(height)
+    is_2160 = w >= 3840 and h >= 2160
+    if is_2160 and full_stream and not upscaled_from:
+        badge, is_4k, native, enhanced = "Native 4K (verified 2160p stream)", True, True, False
+    elif is_2160 and upscaled_from:
+        badge = f"AI-enhanced to 2160p from {upscaled_from} (not native 4K)"
+        is_4k, native, enhanced = False, False, True
+    elif is_2160:
+        badge = "2160p frame proof verified — full-film 4K badge pending verified stream"
+        is_4k, native, enhanced = False, False, False
+    elif h >= 1080:
+        badge, is_4k, native, enhanced = "Full HD 1080p", False, False, False
+    elif h >= 720:
+        badge, is_4k, native, enhanced = "HD 720p", False, False, False
+    elif h >= 480:
+        badge, is_4k, native, enhanced = "SD 480p", False, False, False
+    else:
+        badge, is_4k, native, enhanced = f"Archival {w}x{h}", False, False, False
+    return {"width": w, "height": h, "badge": badge, "is_4k": is_4k,
+            "native_4k": native, "ai_enhanced_4k": enhanced,
+            "full_stream": bool(full_stream),
+            "rule": ("4K badge only after a verified 2160p full file/stream; "
+                     "frame proofs and upscales are labelled, never badged native 4K.")}

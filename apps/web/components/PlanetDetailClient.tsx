@@ -17,6 +17,8 @@ import PlanetPackagePanel from "@/components/PlanetPackagePanel";
 import PlanetPresencePanel from "@/components/PlanetPresencePanel";
 import CreditPackStore from "@/components/CreditPackStore";
 import PlanetDetailPlusPanel from "@/components/PlanetDetailPlusPanel";
+import AvatarMovementStage from "@/components/AvatarMovementStage";
+import { planetScene } from "@/lib/planetScene";
 import type { PlanetClass } from "@/lib/planetPackage";
 import { godPost } from "@/lib/god";
 import {
@@ -183,6 +185,12 @@ export default function PlanetDetailClient({ id }: { id: string }) {
         art_style: planet.art_style, hue: planet.hue,
         genre_tags: planet.genre_tags, districts: planet.districts,
       }} />
+
+      <AvatarMovementStage scene={planetScene({
+        id: planet.id, name: planet.name, cls: planet.cls,
+        genre: planet.genre, subcollection: planet.subcollection,
+        hue: planet.hue, districts: planet.districts,
+      })} />
 
       <Card title="🎭 All-genres tags · quest difficulty · story characters"
         sub="Every planet carries primary + canonical genre tags; quests tell this planet's own mini storyline feeding the Three Hidden Moons main arc.">
