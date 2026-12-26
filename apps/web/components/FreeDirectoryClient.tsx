@@ -608,7 +608,7 @@ export default function FreeDirectoryClient() {
   return (
     <section className="galaxy-panel p-5">
       <h2 className="font-bold text-white">
-        🌐 Free AI tools — {TOTAL_FREE_TOOLS_LABEL} cataloged directory + in-app tools, inside 250,153 app/tool planets
+        🌐 Free AI tools — {TOTAL_FREE_TOOLS_LABEL} cataloged tools (49,725 directory + 428 in-app — a subset, not the total) inside 250,153 app/tool planets = 200,614 run/open inside + 49,539 launch-only
       </h2>
       <p className="mt-0.5 text-xs text-slate-400">
         One app, honest badges:{" "}

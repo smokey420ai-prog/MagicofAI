@@ -140,6 +140,9 @@ def test_store_on_every_world_template_and_flagships():
     }
     for slug, ret in worlds.items():
         page = (WEB / "app" / "(user)" / slug / "page.tsx").read_text()
+        if slug == "magic-royale":
+            # v41 payload trim: store lives in the lazy inner panel.
+            page += (WEB / "components" / "RoyalePanelsInner.tsx").read_text()
         assert "CreditPackStore" in page, slug
         assert f'returnTo="{ret}"' in page, slug
     store = ((WEB / "components" / "CreditPackStore.tsx").read_text()

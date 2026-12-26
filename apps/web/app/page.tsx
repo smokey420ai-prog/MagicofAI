@@ -30,7 +30,7 @@ const FEATURES = [
 
 const STATS = [
   { value: "154", label: "AI makers" },
-  { value: TOTAL_FREE_TOOLS_LABEL, label: "Free AI tools cataloged" },
+  { value: TOTAL_FREE_TOOLS_LABEL, label: "Cataloged directory + in-app tools (subset of 250,153 app/tool planets)" },
   { value: "24", label: "creator studios" },
   { value: "7 days", label: "free trial" },
   { value: "$5", label: "starting price / month" },
