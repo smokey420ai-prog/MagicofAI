@@ -15,6 +15,15 @@ import {
 } from "@/lib/hdDetail";
 import type { PlanetVisualInput } from "@/lib/planetVisuals";
 
+/* v44 Starlight Immersion fly-in: nested lazy chunk inside this
+ * already IO-gated panel, so planet first load stays in budget. */
+const PlanetFlyIn = dynamic(
+  () => import("@/components/PlanetFlyIn"),
+  { ssr: false, loading: () => (
+    <p role="status" className="mb-3 text-sm text-slate-300">
+      ✨ Summoning the cinematic fly-in…
+    </p>) });
+
 /* v40 AI labels: lazy chunk so planet first load is untouched. */
 const AiLabelSharePanel = dynamic(
   () => import("@/components/AiLabelSharePanel"),
@@ -162,6 +171,10 @@ export default function HdPlanetPanel({
   }
 
   return (
+    <>
+    <div className="mb-4">
+      <PlanetFlyIn planetId={planet.id} planetName={planet.name ?? planet.id} />
+    </div>
     <Card title="🖼️ HD + 4K detail — this planet, every planet"
       sub="Resolution-independent SVG detail sharp at any zoom + adaptive 480/720/1080 renders + measured 3840×2160 exports. Viewing adaptive HD is free; export 1 credit on success, owner James free. Native 4K only where a verified 2160p source/stream exists.">
       <div className="overflow-hidden rounded-3xl border border-white/10"
@@ -307,5 +320,6 @@ export default function HdPlanetPanel({
         {detail.honesty} {detail.creditsNote} {detail.accessibility}
       </p>
     </Card>
+    </>
   );
 }

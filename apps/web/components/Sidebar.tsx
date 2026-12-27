@@ -85,6 +85,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/orbit-life", label: "Orbit Life", icon: "🛰️" },
       { href: "/mirrorforge", label: "Mirrorforge Apps", icon: "🪞" },
       { href: "/starquest", label: "Starquest Nexus", icon: "🌌" },
+      { href: "/starlight-hub", label: "Starlight Hub", icon: "✨" },
       { href: "/movie-planets", label: "Movie-Scene Planets", icon: "🎬" },
       { href: "/scene-worlds", label: "500K Scene Worlds", icon: "🌌" },
       { href: "/tv-worlds", label: "TV Worlds + Mixed Universe", icon: "📺" },

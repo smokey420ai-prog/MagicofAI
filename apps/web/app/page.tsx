@@ -103,6 +103,33 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* Starlight Immersion v44 — neon-galaxy hub + fly-ins */}
+        <section className="mx-auto max-w-7xl px-4 pb-4 sm:px-6" aria-label="Starlight Immersion">
+          <div className="glass epic-card relative overflow-hidden p-6 text-center sm:p-10"
+            style={{ boxShadow: "0 0 44px rgba(139,92,246,.35)" }}>
+            <p className="badge badge-violet mb-4">✨ Starlight Immersion · new in v44</p>
+            <h2 className="text-3xl font-extrabold text-white">
+              Walk the <span className="text-glow">Starlight Hub</span>, step through portals,
+              fly into planets
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl text-slate-300">
+              A walkable neon-galaxy plaza with glowing portal districts, cinematic planet fly-ins
+              over dense lit skylines, your own avatar glow-trail identity, the Three Hidden Moons
+              key-ring HUD, plus two new original flagships — Comet Circuit anti-grav racing and
+              Aurora Drift zero-g club. Rendered on your device, scaled to your phone.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link href="/starlight-hub" className="btn-primary px-6 py-3">✨ Enter Starlight Hub</Link>
+              <Link href="/comet-circuit" className="btn-ghost px-6 py-3">🏁 Comet Circuit</Link>
+              <Link href="/aurora-drift-club" className="btn-ghost px-6 py-3">🪩 Aurora Drift Club</Link>
+              <Link href="/planets" className="btn-ghost px-6 py-3">🪐 1,000,153 planets</Link>
+            </div>
+            <p className="mt-4 text-xs text-slate-500">
+              Walking and previews free · actions cost credits success-only · owner free · exact 1,000,153 base planets
+            </p>
+          </div>
+        </section>
+
         {/* Features */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
           <h2 className="text-center text-3xl font-bold text-white">Everything you need to create</h2>

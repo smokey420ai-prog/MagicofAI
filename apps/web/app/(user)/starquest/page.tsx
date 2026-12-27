@@ -1,3 +1,4 @@
+import Link from "next/link";
 import MixedUniverseClient from "@/components/MixedUniverseClient";
 import StarquestSectionsClient from "@/components/StarquestSectionsClient";
 import CreditPackStore from "@/components/CreditPackStore";
@@ -21,6 +22,19 @@ export const metadata = {
 export default function StarquestPage() {
   return (
     <div className="space-y-4">
+      <section aria-label="Starlight Immersion portals" className="glass rounded-3xl p-4"
+        style={{ boxShadow: "0 0 30px rgba(139,92,246,.3)" }}>
+        <h2 className="font-semibold text-white">✨ Starlight Immersion portals</h2>
+        <p className="mt-1 text-sm text-slate-300">
+          Walk the neon-galaxy Starlight Hub plaza, step through portal districts, and visit the
+          new Comet Circuit race flagship and Aurora Drift zero-g club — inside the exact 1,000,153.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link href="/starlight-hub" className="btn-primary min-h-[44px] px-4 py-2 text-sm">✨ Starlight Hub</Link>
+          <Link href="/comet-circuit" className="btn-ghost min-h-[44px] px-4 py-2 text-sm">🏁 Comet Circuit</Link>
+          <Link href="/aurora-drift-club" className="btn-ghost min-h-[44px] px-4 py-2 text-sm">🪩 Aurora Drift Club</Link>
+        </div>
+      </section>
       <MixedUniverseClient />
       <StarquestSectionsClient scene={flagshipScene("starquest")} />
       <CreditPackStore worldName="Starquest Nexus & The Three Hidden Moons" returnTo="/starquest" />

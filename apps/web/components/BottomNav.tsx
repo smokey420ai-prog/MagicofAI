@@ -198,6 +198,7 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
       { href: "/haven", label: "Heartlight Haven", icon: "💖" },
       { href: "/orbit-life", label: "Orbit Life", icon: "🛰️" },
       { href: "/starquest", label: "Starquest Nexus", icon: "🌌" },
+      { href: "/starlight-hub", label: "Starlight Hub", icon: "✨" },
       { href: "/movie-planets", label: "Movie-Scene Planets", icon: "🎬" },
       { href: "/scene-worlds", label: "500K Scene Worlds", icon: "🌌" },
       { href: "/tv-worlds", label: "TV Worlds + Mixed Universe", icon: "📺" },
