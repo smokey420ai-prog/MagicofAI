@@ -23,7 +23,7 @@ export default function V48TwoDPanel({ planet }: { planet: { id: string; name: s
         </p>
         <div className="relative mt-3 overflow-hidden rounded-2xl" role="img"
           aria-label={`Painted 2D scene: ${w.skyline}, ${w.weather}, ${w.crowd}`}
-          style={{ background: "linear-gradient(180deg,#1b1440 0%,#3a2a7a 45%,#7a4a9a 72%,#1c2a4a 100%)", minHeight: 190 }}>
+          style={{ background: "linear-gradient(180deg,#2a1a5e 0%,#7a3a9a 38%,#c85a9a 62%,#3a6ab0 84%,#1c2a4a 100%)", minHeight: 190 }}>
           <svg viewBox="0 0 800 220" className="block w-full" aria-hidden="true">
             {Array.from({ length: 60 }, (_, i) => (
               <circle key={i} cx={(i * 137) % 800} cy={(i * 53) % 110} r={i % 5 === 0 ? 2 : 1.1} fill="#fff" opacity={0.35 + (i % 4) * 0.15} />
@@ -42,6 +42,8 @@ export default function V48TwoDPanel({ planet }: { planet: { id: string; name: s
                 </g>
               );
             })}
+            {[90,300,520,700].map((x,i)=>(<g key={x}><path d={`M${x} ${52+i*14} l34 -12 l30 12 l-14 22 l-36 0 Z`} fill="#4a3a8a" opacity="0.9"/><rect x={x+26} y={70+i*14} width="7" height={64-i*8} fill="#aee6ff" opacity="0.55"/><circle cx={x+30} cy={44+i*14} r="3" fill="#ffe9ff"/></g>))}
+            {Array.from({length:36},(_,i)=>(<path key={i} d={`M${(i*211)%800} ${(i*67)%150} l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 Z`} fill="#fff0fa" opacity={0.5+(i%3)*0.2}/>))}
             <rect x="0" y="198" width="800" height="22" fill="#120e2e" />
             <ellipse cx="400" cy="204" rx="330" ry="7" fill="#8ad8ff" opacity="0.18" />
           </svg>
@@ -57,6 +59,24 @@ export default function V48TwoDPanel({ planet }: { planet: { id: string; name: s
           <div className="rounded-xl bg-white/5 p-3"><dt className="text-sm font-medium">🏙 Skyline & crowd</dt>
             <dd className="mt-1 text-sm opacity-90">{w.skyline}; {w.crowd}.</dd></div>
         </dl>
+        <div className="mt-3 rounded-xl bg-white/5 p-3" aria-label="Character sheet depth">
+          <p className="text-sm font-medium">🧾 Character-sheet depth (original Magic designs)</p>
+          <p className="mt-1 text-sm opacity-90">
+            Turnaround views · 16 facial expressions · speech phonemes / lip-sync ·
+            action poses idle / walk / run / attack / block / command / kneel ·
+            costume &amp; material detail · weapons &amp; gear · color palette —
+            movable and functional like a human; villagers and citizens carry the
+            same graphics detail. Dreamy cinematic grammar: glowing sparkle skin
+            and jewelry, pastel nebula sky, crescent moon, floating islands with
+            waterfalls and spires, saturated pink / purple / blue cinematic light.
+            Similar quality and detail only — never copied characters, likenesses,
+            costumes or gallery art; family-safe clothing.
+          </p>
+          <div className="mt-2 flex gap-1" aria-hidden="true">
+            {["#f6cfae","#c85a9a","#7a3a9a","#3a6ab0","#aee6ff","#ffe9a8"].map((c)=>(
+              <span key={c} className="h-5 w-9 rounded" style={{background:c}} />))}
+          </div>
+        </div>
         <p className="mt-2 text-xs opacity-70">
           Seeded 2D cast fingerprint {w.fingerprint} — every planet and citizen
           different. Preview free; quests, games, studio and talk actions keep

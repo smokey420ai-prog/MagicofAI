@@ -71,3 +71,25 @@ inside the VR shell and are superseded visually by the 2D layer.
 Preservation verified: no auth/billing/Stripe/DB/pricing files in
 the v48 push set; accounts/credits/creations/sign-in/install/
 withdrawal/owner shield untouched; exact 1,000,153.
+
+## Reference-picture translation (Dec 28 5:18 AM)
+James reference pictures translated similar-not-exact: dreamy
+cinematic fantasy close-up grammar — glowing sparkle skin/jewelry,
+pastel nebula sky, crescent moon, floating islands/waterfalls/
+spires, saturated pink/purple/blue cinematic light — applied to
+planet 2D backdrop + character sparkle jewelry. Character-sheet
+depth in panel: turnaround, 16 expressions, phonemes/lip-sync,
+poses idle/walk/run/attack/block/command/kneel, costume/material,
+weapons/gear, palette; movable/functional human-like, villagers/
+citizens same detail. NOT copied: no named TV character, actor
+likeness, costume, sword, or gallery art; original Magic
+characters/worlds, family-safe clothing. Video regenerated in
+same pastel dreamy palette.
+
+## Every planet different, same quality (Dec 28 5:21 AM)
+Seeded uniqueness per planet (palette hue, weather, skyline form,
+cast identities/traits/outfits/expressions, fingerprint) inside one
+unified cinematic realistic-animation 2D style, so each planet is
+different than the last at the same graphics/detail quality.
+Generator coverage all 1,000,153 + flagship/sampled audit honest;
+full VR gameplay shell unchanged (first-person, controls, screens).

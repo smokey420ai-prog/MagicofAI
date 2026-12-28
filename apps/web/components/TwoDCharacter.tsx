@@ -95,6 +95,10 @@ export default function TwoDCharacter({ c, label, size = 120 }: {
           <ellipse cx="36" cy="59" rx="4.6" ry="2.8" fill="#ff9d9d" opacity="0.35" />
           <ellipse cx="64" cy="59" rx="4.6" ry="2.8" fill="#ff9d9d" opacity="0.35" />
           <path d={MOUTH[c.expression] ?? MOUTH.neutral} stroke="#7a3a3a" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+          {/* sparkle jewelry + glowing skin sparkles (dreamy cinematic) */}
+          <circle cx="50" cy="72" r="2.6" fill="#ffe9ff" stroke={c.accent} strokeWidth="1" />
+          <path d="M38 34 l1.6 3.6 3.6 1.6 -3.6 1.6 -1.6 3.6 -1.6 -3.6 -3.6 -1.6 3.6 -1.6 Z" fill="#fff0fa" opacity="0.9" />
+          <path d="M63 56 l1.2 2.8 2.8 1.2 -2.8 1.2 -1.2 2.8 -1.2 -2.8 -2.8 -1.2 2.8 -1.2 Z" fill="#fff0fa" opacity="0.8" />
           {c.trait === "glow-markings" && <path d="M34 54 q3 3 0 6 M66 54 q-3 3 0 6" stroke={c.accent} strokeWidth="1.8" fill="none" />}
           {/* painted rim light */}
           <path d="M71 34 Q76 58 70 84" stroke={c.accent} strokeWidth="2.4" fill="none" opacity="0.8" strokeLinecap="round" />
