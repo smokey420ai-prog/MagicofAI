@@ -1,7 +1,10 @@
 "use client";
+import { useState } from "react";
 import { v49World } from "@/lib/v49Rebuild";
 export default function V49RebuildPanel({planet}:{planet:{id:string;name:string}}){
  const w=v49World(planet.id,planet.name);
+ const [haptics,setHaptics]=useState(false);
+ const buzz=()=>{if(haptics&&typeof navigator!=="undefined"&&"vibrate" in navigator)navigator.vibrate(30)};
  return <section aria-label="v49 rebuilt VR world" className="epic-card v49-shell" style={{borderRadius:24,padding:20,overflow:"hidden"}}>
   <div className="cinematic-letterbox" role="img" aria-label={`${planet.name}: ${w.biome} under ${w.sky}, first-person VR view`} style={{borderRadius:18,minHeight:260,position:"relative",background:`linear-gradient(160deg,hsl(${w.hue} 85% 72%),hsl(${w.hue2} 80% 45%) 55%,#141033)`}}>
    <div aria-hidden style={{position:"absolute",inset:0,background:"radial-gradient(circle at 78% 22%,rgba(255,240,200,.95),transparent 18%),radial-gradient(circle at 20% 80%,rgba(120,220,255,.5),transparent 30%)"}}/>
@@ -18,6 +21,17 @@ export default function V49RebuildPanel({planet}:{planet:{id:string;name:string}
   <ul>{w.missions.map(m=><li key={m.kind}>{m.kind}: {m.goal} · reward + checkpoint</li>)}</ul>
   <h3>Micro-detail</h3><p>{w.detail.join(" · ")}</p>
   <h3>Reconnected systems</h3><p>{w.systems.join(" · ")}</p>
+  <h3>✨ Hologram avatar + volumetric HUD</h3>
+  <p>Particle hologram avatar effect, floating volumetric HUD/UI panels in first-person, avatar AI assistant + companion controls (stick, buttons, voice, wrist phone, app screen). Realistic-animation throughout.</p>
+  <h3>🪙 Coin loot + outfitter artifacts (original)</h3>
+  <p>Family-safe coin loot drops on defeat — no real-money loss, credit rules unchanged. Outfitter shops with original artifacts: Chrono Cube (time-rewind), Radiant Orb (holy-light burst), Nova Seed (planet-scale spectacle) — renamed/redesigned, no licensed skins, weapons or cameos.</p>
+  <h3>🌙 Three Hidden Moons challenges (original)</h3>
+  <p>Comet race challenge · Starlight hotel mystery · Retro arcade secret — clues only, locations never revealed, no pay-to-win.</p>
+  <h3>👑 Battle Royale planet</h3>
+  <p>Magic Royale: sky-drop, glider, harvest, build or Zero-Build, Nebula Storm, rarity loot, knock/revive, ranked — original feeling, labelled bots, human lobby.</p>
+  <button type="button" aria-pressed={haptics} onClick={()=>{setHaptics(!haptics);buzz()}} style={{minHeight:44,borderRadius:12,padding:"8px 14px"}}>📳 Haptic feedback {haptics?"on":"off"} (opt-in)</button>
+  <h3>🎮 Stylized VR worlds + sector zones</h3>
+  <p>Stylized video-game aesthetic, enlarged expressive avatar eyes, digital-glow skin, massive crowds with LOD, voxel/hologram blue-particle materialize, genre-blending environments. Sector cube zones with custom physics/rules: magic, tech, social-school no-PvP safe hubs. Cross-world inventory, artifacts and vehicles carry with you. Teleport, fuel and skins use existing credits — pricing unchanged. Optional hardcore permadeath mode only; default family-safe respawn, never lose paid credits, creations or subscription.</p>
   <p>Studios district, mini theater, Royale, menu playlists, wrist phone, app screen and controls reconnected through your AI assistant avatar + agent companion. Adaptive HD/4K where measured; browser CPU VR-feeling, not headset/photoreal.</p>
  </section>;
 }

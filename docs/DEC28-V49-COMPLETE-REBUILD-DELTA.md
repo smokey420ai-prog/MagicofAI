@@ -25,3 +25,20 @@ adaptive HD/4K-where-measured; generator+global CSS+sampled
 surfaces, not hand-repaint all files; similar-not-exact original
 art, no film/Fortnite/TV IP; free/cloud/CPU/keyless, Starstream/
 Rewind/R2/B2 key-pending; signed-in phone eyeball real check.
+
+## Research fold-in 6:42 AM (similar-not-exact)
+Hologram particle avatar, volumetric HUD/UI, coin loot on defeat
+(family-safe, no real-money loss), outfitter/original artifacts
+Chrono Cube/Radiant Orb/Nova Seed, haptics opt-in, three Hidden
+Moons challenges race/hotel-mystery/retro-secret, Royale planet.
+Planet-count change HELD pending James tap (300 bigger x20 vs
+keep 1,000,153 +300); counts/pricing unchanged.
+## Research fold-in 6:45 AM
+Stylized game aesthetic, enlarged expressive avatar eyes/glow skin,
+massive crowds LOD, voxel/hologram blue particle materialize,
+genre-blending worlds, sector cube zones custom physics/rules
+magic/tech/social-school no-PvP safe hubs, cross-world inventory/
+artifacts/vehicles, teleport/fuel/skins existing credits pricing
+unchanged, haptics opt-in no pain, optional hardcore permadeath
+only (default respawn, never lose paid credits/creations/sub).
+No licensed names/items/scenes. Count pending.
