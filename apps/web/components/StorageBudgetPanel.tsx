@@ -4,7 +4,7 @@
  * 1-2 GB over visits; install shell stays small (<10 MB target). */
 import { useEffect, useState } from "react";
 import {
-  CACHE_CAP_OPTIONS_MB, INSTALL_SHELL_TARGET_MB, PER_PLANET_CONTENT_BUDGET_GB,
+  CACHE_CAP_OPTIONS_MB, INSTALL_SHELL_TARGET_MB, CLOUD_CONTENT_CAPACITY_TARGET_TB, PER_PLANET_CONTENT_BUDGET_GB,
   cacheCapMb, clearStreamedCache, dataSaverOn, setCacheCapMb, storageUsed, visitStreamCapMb,
 } from "@/lib/contentBudget";
 
@@ -20,7 +20,7 @@ export default function StorageBudgetPanel() {
       <p className="mt-1 text-[13px] text-slate-300">
         The cloud holds the gigabytes and the game streams from the cloud — no separate cloud app to download first. Install stays small (target under {INSTALL_SHELL_TARGET_MB} MB). Each planet can
         stream up to {PER_PLANET_CONTENT_BUDGET_GB} GB of detail, visuals, audio and video
-        over your visits — loaded on demand, never as one giant download.
+        over your visits — loaded on demand, never as one giant download. Cloud capacity target is about {CLOUD_CONTENT_CAPACITY_TARGET_TB} TB logical across shards and generated-on-demand content; today's free cloud quotas are smaller and labelled honestly in the Manual.
         {dataSaverOn() ? ` Data-saver is on: streaming capped at ${visitStreamCapMb()} MB per visit.` : ""}
       </p>
       <p className="mt-1 text-[13px] text-cyan-100" role="status">

@@ -8,6 +8,12 @@
  * streamed-content budget, never a 1-2 GB initial bundle. */
 export const INSTALL_SHELL_TARGET_MB = 10;
 export const PER_PLANET_CONTENT_BUDGET_GB = 2;
+/* Logical cloud content capacity target across shards/object
+ * storage/CDN/generated-on-demand: seeded generation makes content
+ * addressable without storing a terabyte. Current free ceilings
+ * (Vercel/Neon free, R2/B2 key-pending) are far below this target;
+ * no paid storage without James approval. */
+export const CLOUD_CONTENT_CAPACITY_TARGET_TB = 1;
 export const CACHE_CAP_OPTIONS_MB = [250, 500, 750, 1024];
 export const DEFAULT_CACHE_CAP_MB = 750;
 const CAP_KEY = "magic-cache-cap-mb";
