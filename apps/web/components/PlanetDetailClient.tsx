@@ -70,6 +70,12 @@ const SectorCubeMap = dynamic(
 const PlanetStudiosDistrict = dynamic(
   () => import("@/components/PlanetStudiosDistrict"),
   { ssr: false, loading: panelPlaceholder("the studios district", 420) });
+/* v45: mini movie theater building, mounted after the studios
+ * district. Same lazy pattern — walk-in door to Magic Theater
+ * Planet; core tool + Credit Pack Store above stay untouched. */
+const PlanetMiniTheater = dynamic(
+  () => import("@/components/PlanetMiniTheater"),
+  { ssr: false, loading: panelPlaceholder("the mini theater", 520) });
 
 /* v40 payload: IntersectionObserver gate for below-fold panels.
  * The dynamic chunk is not even requested until the placeholder
@@ -286,6 +292,11 @@ export default function PlanetDetailClient({ id }: { id: string }) {
       {/* v45: studios district street, right after the walk-through. */}
       <LazyOnVisible label="the studios district" minHeight={420}>
         <PlanetStudiosDistrict planet={{ id: planet.id, name: planet.name }} />
+      </LazyOnVisible>
+
+      {/* v45: this planet's mini theater, right after the studios. */}
+      <LazyOnVisible label="the mini theater" minHeight={520}>
+        <PlanetMiniTheater planet={{ id: planet.id, name: planet.name }} />
       </LazyOnVisible>
 
       <PlanetDetailPlusPanel planet={panelPlanet} />

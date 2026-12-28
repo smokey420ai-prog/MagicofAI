@@ -152,6 +152,12 @@ copied film or battle-royale IP (names/map/items/skins/trade dress).
   mini-menu Play/Pause/Stop/Skip/Rewind/seek/volume/captions/fullscreen
   auto-next/loop, user videos cinematic letterbox/grade/camera/captions/
   Starlabel honest CPU WebM, avatar still idle continues.
+- **Mini theater every planet + 4K HD honest** (James Dec 28 3:52 AM):
+  seeded theater building/featured title/pick list, personal screen/seat
+  different watch same theater party optional, user movies/TV + Originals/
+  legal catalog, credits success-only James 0 no refunds moderation/
+  rights Free Networks launch-only no piracy; adaptive HD/4K 2160 only
+  measured >=3840x2160 vector resolution-independent phone adaptive.
 - Banner separator fix ("creator 90/10 · v45…"), manual v13,
   version/SW v45. Credits/pricing/packs/no-refunds unchanged;
   Starstream/Rewind key-pending fallback, never faked.
