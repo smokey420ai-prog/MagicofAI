@@ -30,6 +30,8 @@ export const V50_GRAPHICS = [
   "MSAA-style edge smoothing + supersampling, foveated center sharp / edges lighter",
   "Mip/aniso-style texture scaling, ASTC-like compression guidance, standalone vs PCVR profiles",
   "90-120Hz adaptive, no motion blur / depth-of-field sickness effects",
+  "All free AI systems/tools + non-AI tools/features/skills/apps/websites, free/keyless first, no paid/trial/card, similar-not-exact",
+  "Realistic movie-like 4K HD: cinematic letterbox cutscenes, filmic lighting/color, adaptive HD/4K-where-measured",
   "Surface texture everywhere: PBR-style grain/normal/roughness on ground, buildings, clothing, props and UI, LOD/FPS scaled",
 ];
 const A = ["Velvet","Starlit","Ember","Crystal","Aurora","Nebula","Golden","Silent","Crimson","Lunar","Solar","Misty","Radiant","Shadow","Coral","Ivory","Obsidian","Amber","Zephyr","Onyx"];
