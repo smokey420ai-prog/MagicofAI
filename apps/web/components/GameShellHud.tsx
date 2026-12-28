@@ -10,6 +10,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import HiddenMoonsKeyRing from "@/components/HiddenMoonsKeyRing";
 import MenuMusicLibrary, { MENU_MUSIC_SLOT_ID } from "@/components/MenuMusicLibrary";
+import VrVideoScreen from "@/components/VrVideoScreen";
 import { loadProgress } from "@/lib/storyProgressV36";
 import type { Emote, OutfitStyle } from "@/components/LivingAvatar";
 
@@ -401,6 +402,10 @@ export default function GameShellHud({ isOwner = false }: { isOwner?: boolean })
                 portalled in from the always-mounted HUD player so the
                 music keeps playing after this menu closes. */}
             <div id={MENU_MUSIC_SLOT_ID} />
+
+            {/* VR video screen: your saved videos on a translucent
+                screen in front of your eyes, right where you stand. */}
+            <VrVideoScreen isOwner={isOwner} />
 
             {/* Idle animation picker + third-person preview */}
             <h4 className="mt-4 font-semibold text-white">🕺 Idle animation — while you stand</h4>

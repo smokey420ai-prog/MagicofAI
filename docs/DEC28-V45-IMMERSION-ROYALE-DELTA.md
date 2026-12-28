@@ -146,6 +146,12 @@ copied film or battle-royale IP (names/map/items/skins/trade dress).
   skip-chapter/resume/loop-continue/pick title-chapter, earbuds visual
   (music headphones) wrist/HUD first-person, captions/transcript,
   browser voice free Rewind credit/key-pending, listening free James 0.
+- **VR video screen** (James Dec 28 3:47 AM): bluish translucent screen
+  before avatar eyes others see through kind-of, privacy title/thumbnail
+  unless share block invisibility, first-person cinematic, playlist
+  mini-menu Play/Pause/Stop/Skip/Rewind/seek/volume/captions/fullscreen
+  auto-next/loop, user videos cinematic letterbox/grade/camera/captions/
+  Starlabel honest CPU WebM, avatar still idle continues.
 - Banner separator fix ("creator 90/10 · v45…"), manual v13,
   version/SW v45. Credits/pricing/packs/no-refunds unchanged;
   Starstream/Rewind key-pending fallback, never faked.
