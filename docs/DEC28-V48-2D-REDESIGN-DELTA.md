@@ -1,0 +1,53 @@
+# v48 2D Redesign — Dec 28, 2026 (James approved build/push/deploy 5:07 AM EST)
+
+Latest-wins direction (4:54–5:08 AM): very CGI cinematic graphics;
+maximal graphics leap ("100x" as direction, no literal claim);
+redesign characters/villagers from scratch, EVERYTHING 2D instead
+of 3D but 4K HD quality; realistic AND animation design/look —
+2D characters/worlds blend realistic detail (faces/hair/clothing/
+materials/lighting) with expressive animation style (living faces,
+subtle squash/stretch, motion, emotes), cinematic 4K HD honest
+adaptive, tour video same look. Original Magic designs, no IP.
+
+## Built
+- `apps/web/lib/v48TwoD.ts` — seeded 2D character/world engine:
+  kinds villager/citizen/avatar/companion/robot/hologram/keeper/
+  villain/merchant/guardian; skin/hair/clothing palettes, 12 hair
+  styles, 12 species traits, 12 layered outfits, emblems, 16
+  expressions, breath/blink rhythms, per-identity fingerprint;
+  world weather/skyline/crowd/palette + 6-member cast per planet.
+- `apps/web/components/TwoDCharacter.tsx` — layered SVG character:
+  painted gradients, rim light, detailed face (brows, blinking
+  eyes with iris/highlight, nose, cheeks, expression mouth),
+  hair styles, species traits, layered outfit/sash/emblem, arms,
+  breathing + subtle squash/stretch idle, hologram glow, robot
+  faceplate. Resolution-independent vector (sharp any size).
+- `apps/web/components/V48TwoDPanel.tsx` — lazy IO-gated panel on
+  every planet: painted parallax skyline (lit windows, moon,
+  stars, ground glow), seeded cast row, weather/skyline/crowd
+  detail, honest labels. Preview free; credit rules unchanged.
+- `apps/web/components/PlanetDetailClient.tsx` — mounts panel
+  after v47 living detail; core tool + Credit Pack Store untouched.
+- `apps/web/app/globals.css` — v48 breathe/blink keyframes,
+  reduced-motion kills animation.
+- Manual v16 chapter + version/SW `v48-2026-12-28-2d-redesign`;
+  manual v15 draft label corrected to live.
+
+## Kept / honest limits
+Exact 1,000,153; name/orb-galaxy emblem; no Gody UI; pricing/
+trial/packs/no-refunds; owner no subscribe/pay + black shield;
+free/cloud/CPU/keyless; no spending/keys/posting/HQ. VR shell/
+screens/controls/menu/phone/app-screen remain — world art 2D.
+Adaptive HD/4K-where-measured only (2160p only measured
+3840×2160, phone screen never claimed 4K). Browser CPU layered
+2D, not photoreal film CGI/headset VR; seeded generated cast +
+handcrafted flagships, not hand-drawn millions. Sora-like video
+only free/keyless CPU animated/WebM labelled, no fake integration.
+Starstream/Rewind/R2/B2 key-pending. Signed-in phone eyeball is
+the real visual check.
+
+## Tour video
+`~/workspace/your_files/magic-of-ai-multiverse-game-tour-v48.mp4`
++ poster PNG — original CPU animated tour render in the new 2D
+look, captioned scenes, honest label (not screen recording,
+not photoreal, HD not native 4K).

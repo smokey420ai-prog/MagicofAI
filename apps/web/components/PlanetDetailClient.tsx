@@ -80,6 +80,10 @@ const PlanetMiniTheater = dynamic(
 const V47DepthPanel = dynamic(
   () => import("@/components/V47DepthPanel"),
   { ssr: false, loading: panelPlaceholder("living detail", 320) });
+/* v48: layered 2D cinematic redesign cast/world, lazy + IO-gated. */
+const V48TwoDPanel = dynamic(
+  () => import("@/components/V48TwoDPanel"),
+  { ssr: false, loading: panelPlaceholder("2D cinematic redesign", 420) });
 
 /* v40 payload: IntersectionObserver gate for below-fold panels.
  * The dynamic chunk is not even requested until the placeholder
@@ -304,6 +308,10 @@ export default function PlanetDetailClient({ id }: { id: string }) {
 
       <LazyOnVisible label="living detail" minHeight={320}>
         <V47DepthPanel planet={{ id: planet.id, name: planet.name }} />
+      </LazyOnVisible>
+
+      <LazyOnVisible label="2D cinematic redesign" minHeight={420}>
+        <V48TwoDPanel planet={{ id: planet.id, name: planet.name }} />
       </LazyOnVisible>
 
       <PlanetDetailPlusPanel planet={panelPlanet} />

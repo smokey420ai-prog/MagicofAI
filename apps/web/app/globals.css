@@ -1016,3 +1016,10 @@ html.splash-seen .initial-splash{display:none!important}
   .rim-glow { filter: none; }
   .depth-parallax { will-change: auto; }
 }
+
+/* v48 layered 2D animation: breathing + blink + subtle squash/stretch */
+@keyframes v48-breathe { 0%,100% { transform: scaleY(1) scaleX(1); } 50% { transform: scaleY(1.018) scaleX(0.994) translateY(-0.6px); } }
+@keyframes v48-blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+.v48-breathe { animation: v48-breathe 3.6s ease-in-out infinite; }
+.v48-blink { animation: v48-blink 3.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .v48-anim { animation: none !important; } }
