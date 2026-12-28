@@ -94,6 +94,13 @@ copied film or battle-royale IP (names/map/items/skins/trade dress).
   avatar-agents-companion/inventory/quests/map/friends/subscribe-pay
   billing/buy credit packs in menu + stores on worlds/account/library/
   support/safety, zero owner capability. Manual public-safe.
+- **Owner plays like users, menu superset** (James Dec 28 3:14 AM): owner
+  Menu = same full user menu/controls PLUS owner extras server-enforced;
+  James own personal avatar (first wrist-phone contact, customizable
+  categories/living face) + companion agent (customize/swap/more via
+  Menu), walk planets/Royale/quests/friends/studios everything free 0
+  unlimited all planets checkout disabled owner. Verified in code: user
+  menu links unconditional, owner section additive isOwner-only.
 - Banner separator fix ("creator 90/10 · v45…"), manual v13,
   version/SW v45. Credits/pricing/packs/no-refunds unchanged;
   Starstream/Rewind key-pending fallback, never faked.
@@ -111,8 +118,8 @@ apps/web/lib/manual.ts, lib/version.ts, public/sw.js.
 
 ## Honest limits
 Browser CPU/PWA: 3D-feeling cinematic game shell, not headset VR,
-Unreal, or film photoreal CGI. Planet first load 169kB / shared 88.7kB
-— same as v44, still +1/+0.1 over 168/88.6 budget despite lazy chunks,
+Unreal, or film photoreal CGI. Planet first load 173kB / shared 88.8kB after fold-ins
+— over 168/88.6 budget despite lazy chunks (shell/deck/living shared),
 reported plainly. Signed-in phone eyeball (controls/HUD/deck/walk/
 Royale) remains the real check. Two-account call/Royale/voice, QR,
 Stripe Connect, HQ Share→Sync, first real charge remain James steps.
