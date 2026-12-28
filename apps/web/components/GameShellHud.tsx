@@ -65,11 +65,6 @@ const MENU: MenuItem[] = [
   { href: "/my-realm", label: "My Realm", icon: "🏰" },
   { href: "/starquest", label: "Quests — Starquest", icon: "⭐" },
   { href: "/starphone", label: "Friends — Starphone", icon: "📞" },
-  { href: "/subscription", label: "Subscribe / pay billing", icon: "💳" },
-  {
-    href: "/pricing", label: "Buy credit packs", icon: "🛒",
-    note: "Credit Pack Stores are also on every world.",
-  },
   { href: "/profile", label: "Account / library", icon: "👤" },
   { href: "/wallet", label: "Wallet — real credit balance", icon: "👛" },
   { href: "/create", label: "Studios — Create", icon: "🎨" },
@@ -290,6 +285,15 @@ export default function GameShellHud({ isOwner = false }: { isOwner?: boolean })
             ))}
           </nav>
 
+          {!isOwner && (
+            <nav aria-label="Billing menu" className="mt-2 grid grid-cols-1 gap-1.5">
+              <Link href="/subscription" onClick={() => setOpen(false)} className="flex min-h-[44px] items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm text-white hover:bg-white/10">💳 Subscribe / pay billing</Link>
+              <Link href="/pricing" onClick={() => setOpen(false)} className="flex min-h-[44px] items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm text-white hover:bg-white/10">🛒 Buy credit packs<span className="text-xs text-slate-400">Stores also on every world.</span></Link>
+            </nav>
+          )}
+          {isOwner && (
+            <p className="mt-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-100">👑 Owner James: free unlimited, 0 credits — no subscription, no checkout. <Link href="/pricing" onClick={() => setOpen(false)} className="underline">View pricing for oversight (owner-free)</Link></p>
+          )}
           {isOwner && (
             <section aria-label="Owner menu"
               className="mt-3 rounded-2xl border border-amber-300/30 bg-amber-400/5 px-3 py-3">

@@ -101,6 +101,9 @@ copied film or battle-royale IP (names/map/items/skins/trade dress).
   Menu), walk planets/Royale/quests/friends/studios everything free 0
   unlimited all planets checkout disabled owner. Verified in code: user
   menu links unconditional, owner section additive isOwner-only.
+- Owner Menu has NO subscribe/pay/buy-credits actions (James never
+  subscribes/pays, checkout disabled); pricing view labelled owner-free
+  oversight only. Ordinary users keep subscribe/pay + buy credits.
 - Banner separator fix ("creator 90/10 · v45…"), manual v13,
   version/SW v45. Credits/pricing/packs/no-refunds unchanged;
   Starstream/Rewind key-pending fallback, never faked.
