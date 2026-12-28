@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import Starfield from "@/components/Starfield";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import OfflineBanner from "@/components/OfflineBanner";
 import InitialSplash from "@/components/InitialSplash";
-import ServerSyncBridge from "@/components/ServerSyncBridge";
-import CreditShortfallWatcher from "@/components/CreditShortfallWatcher";
-import VoiceCommandBar from "@/components/VoiceCommandBar";
+import dynamic from "next/dynamic";
+const Starfield = dynamic(() => import("@/components/Starfield"));
+const VoiceCommandBar = dynamic(() => import("@/components/VoiceCommandBar"));
+const ServerSyncBridge = dynamic(() => import("@/components/ServerSyncBridge"));
+const CreditShortfallWatcher = dynamic(() => import("@/components/CreditShortfallWatcher"));
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -72,10 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <InitialSplash />
         <ServiceWorkerRegister />
         <OfflineBanner />
-        <ServerSyncBridge />
-        <CreditShortfallWatcher />
-        <VoiceCommandBar />
-        <Starfield />
+        <ServerSyncBridge /><CreditShortfallWatcher /><VoiceCommandBar /><Starfield />
         {children}
       </body>
     </html>

@@ -197,6 +197,10 @@ export default function AvatarAppScreen() {
             className="grid min-h-[44px] min-w-[44px] place-items-center rounded-full bg-white/15">✕</button>
         </div>
         {req.note && <p className="px-3 pb-1 text-xs text-cyan-100/90">{req.note}</p>}
+        <p className="px-3 pb-1 text-xs text-cyan-100/80" aria-live="polite">
+          Your avatar launched this for you. Analog stick = mouse, CLICK = clicker, Esc closes.
+          Actions inside show cost first, charged only on success; owner James 0.
+        </p>
         <div className="relative mx-2 flex-1 overflow-hidden rounded-2xl border border-cyan-100/30 bg-[#0b0620]/85"
           onMouseMove={(e) => {
             const r = (e.currentTarget as HTMLDivElement).getBoundingClientRect();

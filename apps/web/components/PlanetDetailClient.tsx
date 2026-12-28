@@ -76,6 +76,10 @@ const PlanetStudiosDistrict = dynamic(
 const PlanetMiniTheater = dynamic(
   () => import("@/components/PlanetMiniTheater"),
   { ssr: false, loading: panelPlaceholder("the mini theater", 520) });
+/* v47: seeded living-detail depth, lazy + IO-gated like siblings. */
+const V47DepthPanel = dynamic(
+  () => import("@/components/V47DepthPanel"),
+  { ssr: false, loading: panelPlaceholder("living detail", 320) });
 
 /* v40 payload: IntersectionObserver gate for below-fold panels.
  * The dynamic chunk is not even requested until the placeholder
@@ -296,6 +300,10 @@ export default function PlanetDetailClient({ id }: { id: string }) {
       {/* v45: this planet's mini theater, right after the studios. */}
       <LazyOnVisible label="the mini theater" minHeight={520}>
         <PlanetMiniTheater planet={{ id: planet.id, name: planet.name }} />
+      </LazyOnVisible>
+
+      <LazyOnVisible label="living detail" minHeight={320}>
+        <V47DepthPanel planet={{ id: planet.id, name: planet.name }} />
       </LazyOnVisible>
 
       <PlanetDetailPlusPanel planet={panelPlanet} />

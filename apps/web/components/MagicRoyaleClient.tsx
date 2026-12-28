@@ -19,6 +19,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Card from "@/components/Card";
+import { v47RoyaleMutator } from "@/lib/v47Depth";
 
 /* v45: free on-device practice arena (labelled AI bots, no charge),
  * lazy-loaded at the top of the play area. Human lobby / party voice /
@@ -390,6 +391,10 @@ export default function MagicRoyaleClient() {
         1 credit per match shown first, charged on drop-in success (lobby drop is
         server-charged — this arena never charges it twice), owner free; cosmetics only, no pay-to-win, no loot boxes, family-safe
         cartoon magic eliminations. Quick-chat/emotes only — no stranger voice.
+      </p>
+      <p className="mt-3 rounded-2xl border border-cyan-300/30 bg-cyan-500/10 p-3 text-sm text-cyan-50" aria-live="polite">
+        🌀 <b>Today&apos;s mutator: {v47RoyaleMutator().name}</b> — {v47RoyaleMutator().rule}
+        Cosmetics/fun only, no pay-to-win; drop cost unchanged, owner 0.
       </p>
       <RoyaleArenaV45 />
       {lobby && (
