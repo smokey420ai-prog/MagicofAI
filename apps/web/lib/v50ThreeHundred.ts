@@ -32,6 +32,8 @@ export const V50_GRAPHICS = [
   "90-120Hz adaptive, no motion blur / depth-of-field sickness effects",
   "All free AI systems/tools + non-AI tools/features/skills/apps/websites, free/keyless first, no paid/trial/card, similar-not-exact",
   "Realistic movie-like 4K HD: cinematic letterbox cutscenes, filmic lighting/color, adaptive HD/4K-where-measured",
+  "AI animation/VFX: lifelike characters, hyper-real environments, cinematic effects, motion prediction, secondary hair/cloth/physics, facial/lip-sync",
+  "Studios: rotoscope/cleanup/tracking/compositing concepts, virtual production/XR, rendering/asset acceleration",
   "Surface texture everywhere: PBR-style grain/normal/roughness on ground, buildings, clothing, props and UI, LOD/FPS scaled",
 ];
 const A = ["Velvet","Starlit","Ember","Crystal","Aurora","Nebula","Golden","Silent","Crimson","Lunar","Solar","Misty","Radiant","Shadow","Coral","Ivory","Obsidian","Amber","Zephyr","Onyx"];

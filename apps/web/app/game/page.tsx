@@ -44,7 +44,7 @@ export default function GamePage() {
         AI assistant avatar and AI agent companion fully customizable. Lots of maps and towns on each planet,
         one battle royale planet, very few labelled AI citizens per planet — the rest is real users in the open
         universe, opt-in presence, no fake users. First-person phone + PC, all VR platforms design.
-        Install: browser menu → Install app / Add to Home Screen while on this page.
+        A dreamy animated-film feeling with CGI and AI combined — lifelike characters, hyper-real worlds and cinematic effects, original Magic art. Install: browser menu → Install app / Add to Home Screen while on this page.
         Browser CPU VR-feeling on phone/computer, adaptive HD/4K where measured.
       </p>
     </main>
