@@ -48,3 +48,6 @@ Quests/missions, builder submissions, home galaxy/world maker, studios every pla
 
 ## Fold-in 6:48 AM cloud
 2TB+ logical cloud target generated/streamed/sharded, light phone shell+cache cap, honest free quota/R2-B2 key-pending/no paid storage. Count pending.
+
+## Fold-in 6:49 AM
+Capacity target up to 4TB logical cloud, phone light, honest free quota/no paid.
