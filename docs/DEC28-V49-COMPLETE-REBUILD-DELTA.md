@@ -45,3 +45,6 @@ No licensed names/items/scenes. Count pending.
 
 ## Fold-in 6:47 AM
 Quests/missions, builder submissions, home galaxy/world maker, studios every planet, avatar/companion build/edit credits success-only James 0, moderation/90-10. Count pending.
+
+## Fold-in 6:48 AM cloud
+2TB+ logical cloud target generated/streamed/sharded, light phone shell+cache cap, honest free quota/R2-B2 key-pending/no paid storage. Count pending.

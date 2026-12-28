@@ -34,6 +34,8 @@ export default function V49RebuildPanel({planet}:{planet:{id:string;name:string}
   <p>Stylized video-game aesthetic, enlarged expressive avatar eyes, digital-glow skin, massive crowds with LOD, voxel/hologram blue-particle materialize, genre-blending environments. Sector cube zones with custom physics/rules: magic, tech, social-school no-PvP safe hubs. Cross-world inventory, artifacts and vehicles carry with you. Teleport, fuel and skins use existing credits — pricing unchanged. Optional hardcore permadeath mode only; default family-safe respawn, never lose paid credits, creations or subscription.</p>
   <h3>🛠️ Build, submit, create</h3>
   <p>Quests and missions, builder/creator submissions, things you can build in home galaxy and World Maker, studios on every planet. Tell your AI assistant avatar or agent companion to build or edit on command — cost shown first, credits success-only, owner James 0, moderation and 90/10 creator split preserved.</p>
+  <h3>☁️ 2 TB cloud, light phone</h3>
+  <p>Everything in the cloud with a 2 TB logical capacity target and room to grow by sharding, generated and streamed on demand; phone install stays small with a capped cache. Honest label: current free quotas are far below 2 TB and object storage is key-pending, no paid storage.</p>
   <p>Studios district, mini theater, Royale, menu playlists, wrist phone, app screen and controls reconnected through your AI assistant avatar + agent companion. Adaptive HD/4K where measured; browser CPU VR-feeling, not headset/photoreal.</p>
  </section>;
 }
