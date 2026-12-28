@@ -14,6 +14,11 @@ interface Companion extends Preset { memory?: { role: string; content: string }[
 interface Catalog { companions: Preset[]; forms: string[]; voices: string[]; personalities: string[];
   effects: { id: string; name: string; tier: string }[]; unlocked: boolean; tier_note: string }
 
+const displayName = (name?: string | null) =>
+  name === "Gody" ? "Your avatar assistant" : (name ?? "Companion");
+const cleanCopy = (s?: string | null) =>
+  (s ?? "").replace(/\bGody\b/g, "your avatar assistant");
+
 export default function Companions3DClient() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [mine, setMine] = useState<Companion[]>([]);
@@ -81,7 +86,7 @@ export default function Companions3DClient() {
           your conversations and lives in your <Link className="text-fuchsia-300 underline" href="/universe">Universe Library</Link>.
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          {catalog ? catalog.tier_note : "Loading…"} Gody is his realistic cinematic self; other companions are stylized real-time 3D, not rigged photoreal.
+          {catalog ? catalog.tier_note : "Loading…"} Your avatar assistant keeps a realistic cinematic look; other companions are stylized real-time 3D, not rigged photoreal.
           {catalog && !catalog.unlocked && <> You can preview below — creating needs Creator/trial. <Link className="text-fuchsia-300 underline" href="/pricing">See plans</Link></>}
         </p>
       </div>
@@ -94,29 +99,29 @@ export default function Companions3DClient() {
             : <Companion3D name={selected.name} form={selected.form} effect={selected.effect}
                 colors={selected.colors} state={state} />)}
           <div className="galaxy-panel p-4">
-            <h2 className="font-bold text-white">{selected?.name ?? "Companion"}</h2>
+            <h2 className="font-bold text-white">{displayName(selected?.name)}</h2>
             <p className="text-sm text-slate-400">
-              {selected && "tagline" in selected ? selected.tagline : isMine(selected) ? `Remembers ${(selected as Companion).memory_count ?? 0} messages` : ""}
+              {selected && "tagline" in selected ? cleanCopy(selected.tagline) : isMine(selected) ? `Remembers ${(selected as Companion).memory_count ?? 0} messages` : ""}
               {selected && <> · {selected.personality} · voice {selected.voice} · {selected.effect} effect</>}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {!isMine(selected)
                 ? <button className="btn-primary min-h-[48px]" disabled={busy} onClick={() => selected && create(selected as Preset)}>
-                    {busy ? "Creating…" : `Create ${selected?.name ?? ""} as mine`}</button>
-                : <button className="btn-primary min-h-[48px]" onClick={talk}>🎙️ Talk to {selected.name}</button>}
+                    {busy ? "Creating…" : `Create ${displayName(selected?.name)} as mine`}</button>
+                : <button className="btn-primary min-h-[48px]" onClick={talk}>🎙️ Talk to {displayName(selected.name)}</button>}
             </div>
             {isMine(selected) && (
               <>
                 <div className="mt-4 max-h-64 space-y-2 overflow-y-auto">
                   {(chat.length ? chat : selected.memory ?? []).map((t, i) => (
                     <p key={i} className={`rounded-lg p-2 text-sm ${t.role === "user" ? "bg-white/5 text-slate-200" : "bg-violet-500/15 text-white"}`}>
-                      <b>{t.role === "user" ? "You" : selected.name}:</b> {t.content}
+                      <b>{t.role === "user" ? "You" : displayName(selected.name)}:</b> {t.content}
                     </p>))}
-                  {!chat.length && !(selected.memory?.length) && <p className="text-sm text-slate-400">Say hello — {selected.name} will remember this conversation.</p>}
+                  {!chat.length && !(selected.memory?.length) && <p className="text-sm text-slate-400">Say hello — {displayName(selected.name)} will remember this conversation.</p>}
                 </div>
                 <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void sendChat(); }}>
                   <input className="input min-h-[48px] flex-1" value={msg} onChange={(e) => setMsg(e.target.value)}
-                    placeholder={`Chat with ${selected.name}…`} aria-label="Companion chat message" />
+                    placeholder={`Chat with ${displayName(selected.name)}…`} aria-label="Companion chat message" />
                   <button className="btn-primary min-h-[48px]" type="submit" disabled={state === "thinking"}>Send</button>
                 </form>
               </>
@@ -133,11 +138,10 @@ export default function Companions3DClient() {
                   className={`galaxy-panel p-4 text-left ${selected?.id === p.id ? "ring-2 ring-fuchsia-400" : ""}`}>
                   {p.name === "Gody" && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src="/brand/gody-realistic-portrait.webp" alt="Gody — realistic cinematic wizard"
-                      className="mb-2 h-28 w-full rounded-xl object-cover object-[50%_20%]" loading="lazy" />
+                    <span aria-hidden className="text-4xl">🪐</span>
                   )}
-                  <p className="font-bold text-white">{p.name} <span className="badge badge-violet ml-1">{p.name === "Gody" ? "realistic" : p.role}</span></p>
-                  <p className="mt-1 text-sm text-slate-300">{p.tagline}</p>
+                  <p className="font-bold text-white">{displayName(p.name)} <span className="badge badge-violet ml-1">{p.name === "Gody" ? "realistic" : p.role}</span></p>
+                  <p className="mt-1 text-sm text-slate-300">{cleanCopy(p.tagline)}</p>
                   <p className="mt-1 text-xs text-slate-500">{p.form} · {p.personality} · {p.effect}</p>
                 </button>
               ))}

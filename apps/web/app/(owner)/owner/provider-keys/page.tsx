@@ -150,7 +150,7 @@ const PROVIDERS: Provider[] = [
     use: "Model lane — fast free-tier inference",
     verified: "Verified Dec 21, 2026 — 3 models listed, gpt-oss-120b chat OK on free tier.",
     spendGuard: "Free tier daily caps only; only gpt-oss-120b routed until other catalog models are proven free. Never top up.",
-    wiring: "Wired in API (free lane, KeyForge, brain speed/Gody fast chain).",
+    wiring: "Wired in API (free lane, KeyForge, brain speed/your avatar assistant fast chain).",
   },
   {
     name: "Brave Search",

@@ -16,7 +16,7 @@ export default function PrivacyPage() {
           </section>
           <section>
             <h2 className="font-semibold text-white">2. How we use it</h2>
-            <p className="mt-2">To operate your account, generate content you request, remember your projects via Gody&apos;s memory layer, prevent abuse, and improve the platform. We do not sell your personal data.</p>
+            <p className="mt-2">To operate your account, generate content you request, remember your projects via your avatar assistant&apos;s memory layer, prevent abuse, and improve the platform. We do not sell your personal data.</p>
           </section>
           <section>
             <h2 className="font-semibold text-white">3. Voice & likeness</h2>

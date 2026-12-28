@@ -29,7 +29,7 @@ export const CREDIT_ACTION_REGISTRY: CreditAction[] = [
   { action: "tool_launch", label: "Launch handoff to official site", baseCost: 1, surface: "Directory planets" },
   { action: "tool_download", label: "Official download handoff", baseCost: 1, surface: "Directory planets" },
   { action: "search", label: "Internet / memory search with sources", baseCost: 1, surface: "Oracle Lantern / search / memory" },
-  { action: "chat", label: "AI chat message", baseCost: 1, surface: "Gody / companions" },
+  { action: "chat", label: "AI chat message", baseCost: 1, surface: "Your avatar assistant / companions" },
   { action: "character_brain_chat", label: "Talk to a citizen/character brain", baseCost: 1, surface: "Every planet cast + citizens" },
   { action: "quest_play", label: "Accept / play a quest or citizen mini-quest", baseCost: 1, surface: "Every planet" },
   { action: "minigame_play", label: "Play a mini-game", baseCost: 1, surface: "Every planet" },

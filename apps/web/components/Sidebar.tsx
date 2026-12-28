@@ -33,7 +33,7 @@ const USER_SECTIONS: NavSection[] = [
       { href: "/network", label: "Multiverse Network", icon: "🕸️" },
       { href: "/search-planet", label: "Oracle Lantern Search Planet", icon: "🏮" },
       { href: "/command-center", label: "Command Center", icon: "🧠" },
-      { href: "/assistant", label: "Assistant (Gody)", icon: "✨" },
+      { href: "/assistant", label: "Assistant (your avatar)", icon: "✨" },
       { href: "/agents", label: "AI Agents", icon: "🤖", creatorOnly: true, ownerOnly: true },
       { href: "/projects", label: "Project Library", icon: "📁" },
       { href: "/universe", label: "Universe Library", icon: "🌌" },

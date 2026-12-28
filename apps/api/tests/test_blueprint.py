@@ -4,9 +4,11 @@ sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","
 from core import blueprint as bp
 from core.brain_cores import MODULES
 
-def test_72_cores():
-    assert len(bp.CORES)==72
-    assert [c["number"] for c in bp.CORES]==list(range(1,73))
+def test_96_cores():  # v45 Dec 28, 2026: cores 73-96 bounded
+    assert len(bp.CORES)==96
+    assert [c["number"] for c in bp.CORES]==list(range(1,97))
+    assert all(c["status"]=="tested" and "BOUNDED" in c["responsibility"] for c in bp.CORES[72:])
+    assert bp.blueprint_all()["motherboards"]["count"]==4
     assert "universal_creation" in MODULES and "gpu_cloud_catalog" in MODULES
     assert bp.CORES[55]["status"]=="planned"  # GPU catalog-only, cloud-only
 

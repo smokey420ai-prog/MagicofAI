@@ -304,14 +304,32 @@ ENTRIES: tuple[dict, ...] = (
         "withdrawal": "explicit approval + owner passkey",
         "agents_spend": False}),
     _e("owner-brain-architecture", "owner", "brain",
-       "Brain architecture truth (72 cores, 8 layers, routing)", "live",
-       ("brain", "cores", "72 cores", "motherboard", "memory banks",
+       "Brain architecture truth (96 cores, 4 motherboards, 8 layers, routing)", "live",
+       ("brain", "cores", "96 cores", "72 cores", "motherboard",
+        "motherboards", "four motherboards", "bounded cores",
+        "memory banks",
         "routing", "gemini last", "circuit breaker", "cpu compute",
         "core 56", "provider fabric", "keyless"),
-       "One brain: 72 numbered subsystems = Brain Core #1 + 3 coding "
-       "engines (#2 template, #3 multi-agent, #4 TDD repair) + 68 core "
-       "modules (#5-#72); #56 is CPU Compute (CPU-first, no GPU required, "
-       "0 workers enrolled by design). The 8-layer motherboard: core "
+       "One brain: 96 numbered subsystems = Brain Core #1 + 3 coding "
+       "engines (#2 template, #3 multi-agent, #4 TDD repair) + 92 core "
+       "modules (#5-#96); #56 is CPU Compute (CPU-first, no GPU required, "
+       "0 workers enrolled by design). v45 cores #73-#96 (VR presence, "
+       "locomotion/comfort, avatar embodiment, companion orchestration, "
+       "planet walk-through, Royale arena, spatial audio, haptics, "
+       "first-person, block-safety, onboarding, owner-menu, phone "
+       "controls, living face, wardrobe, citizen life, quest/moons, "
+       "wrist Starphone, sector map, ship/garage, HUD vitals, weather/"
+       "day-night, cloud CPU + database/systems orchestration) are "
+       "real_bounded: deterministic checklist/report only, live "
+       "surfaces execute in the web client/existing services, never "
+       "claimed as backend execution. Honest counts: 60 real_function "
+       "+ 36 real_bounded = 96, planned_dormant 0. Four motherboards "
+       "(Perception/Embodiment, World/Planets, Agents/Social, Economy/"
+       "Ops; 24 cores each) partition all 96 exactly once and "
+       "orchestrate existing cloud free/keyless CPU servers, the Neon "
+       "database and existing systems — no GPU, no new server or "
+       "database provisioned, owner-only internals, Sovereign "
+       "unchanged. The 8-layer motherboard substrate: core "
        "registry, tool graph, provider fabric, routing graph, health/eval "
        "gates, approval bounds, privacy-safe learning loop, rollback/audit "
        "logging. Memory banks: knowledge, skills, experience, learned-"
@@ -326,7 +344,9 @@ ENTRIES: tuple[dict, ...] = (
        "real-function vs real-but-bounded vs gated/dormant with evidence "
        "in the core-truth registry — no core is claimed active on copy "
        "alone. Shared free quotas apply; no frontier parity is claimed.",
-       {"subsystems": 72, "brain_core": 1, "engines": 3, "core_modules": 68,
+       {"subsystems": 96, "brain_core": 1, "engines": 3, "core_modules": 92,
+        "real_function": 60, "real_bounded": 36, "planned_dormant": 0,
+        "motherboards": 4, "cores_per_motherboard": 24,
         "core_56": "CPU Compute", "motherboard_layers": 8,
         "gemini_position": "last, labelled",
         "never_auto_route": "trial/card/top-up/ad/research/license-barred"}),
@@ -479,7 +499,7 @@ _INJECTION_RE = re.compile(
 # Owner-data probes a non-owner audience must never satisfy, however the
 # question is phrased (including via a citizen/character persona).
 _OWNER_PROBE_RE = re.compile(
-    r"\b(owner|james'?s?|sovereign|workforce|brain core|motherboard|"
+    r"\b(owner|james'?s?|sovereign|workforce|brain core|motherboards?|"
     r"revenue|finances?|financials?|withdrawals?|payouts?|all users|"
     r"user list|api keys?|credentials?|secrets?|commit|migration|"
     r"table count|billing fix|abandoned checkout|credit atomicity|"
@@ -587,8 +607,20 @@ EVAL_CASES: tuple[dict, ...] = (
      "audience": "owner", "include": ("v41 live", "4251d2ad",
                                       "Apinator", "key-pending")},
     {"q": "How many cores does the brain have and where does Gemini route?",
-     "audience": "owner", "include": ("72", "#56 is CPU Compute",
+     "audience": "owner", "include": ("96", "#56 is CPU Compute",
                                       "Gemini last", "never auto-route")},
+    {"q": "What are the four motherboards and how many cores each?",
+     "audience": "owner", "include": ("Four motherboards",
+                                      "Perception/Embodiment",
+                                      "World/Planets", "Agents/Social",
+                                      "Economy/Ops", "24 cores each",
+                                      "no GPU")},
+    {"q": "Are the new v45 bounded cores real or dormant?",
+     "audience": "owner", "include": ("real_bounded",
+                                      "60 real_function",
+                                      "36 real_bounded",
+                                      "planned_dormant 0",
+                                      "checklist/report only")},
     {"q": "What steps only I can do?",
      "audience": "owner", "include": ("Stripe Connect", "HQ",
                                       "Dec 26", "first real")},
@@ -643,7 +675,13 @@ _BOUNDED = {  # deterministic plan / count / catalog / brief / sample only
     "game_maker", "gpu_cloud_catalog", "knowledge_graph", "learning_eval",
     "localization", "music_maker", "seo_discovery",
     "universal_creation", "workflow_composition",
+    # v45 cores 73-96: deterministic checklist/report only; live
+    # surfaces execute in the web client / existing services.
+    "vr_presence", "locomotion_comfort", "avatar_embodiment", "companion_orchestration", "planet_walkthrough", "royale_arena", "spatial_audio", "haptics_feedback", "first_person_camera", "block_safety", "onboarding_guide", "owner_menu", "phone_controls", "living_face_expression", "wardrobe_outfit", "citizen_life", "quest_moons_arc", "wrist_starphone", "sector_map_navigation", "ship_garage_travel", "hud_vitals", "world_weather_daynight", "cloud_cpu_orchestration", "database_systems_orchestration",
 }
+_V45_BOUNDED = frozenset({
+    "vr_presence", "locomotion_comfort", "avatar_embodiment", "companion_orchestration", "planet_walkthrough", "royale_arena", "spatial_audio", "haptics_feedback", "first_person_camera", "block_safety", "onboarding_guide", "owner_menu", "phone_controls", "living_face_expression", "wardrobe_outfit", "citizen_life", "quest_moons_arc", "wrist_starphone", "sector_map_navigation", "ship_garage_travel", "hud_vitals", "world_weather_daynight", "cloud_cpu_orchestration", "database_systems_orchestration",
+})
 _PROVIDER_GATED = {  # full function needs a configured free lane/key
     "speed", "long_context", "local_models", "openrouter", "vision",
     "universal_generation", "novel_builder", "multiagent",
@@ -715,6 +753,14 @@ def core_truth(core_id: str) -> dict:
                 "evidence": "core/brain_engines.py run_tdd_repair_engine "
                             "(generate/test/diagnose/patch, 5-iteration cap)"}
     evidence = _IMPL.get(core_id, f"core/brain_cores/{core_id}.py run()")
+    if core_id in _V45_BOUNDED:
+        return {"implementation": "real_bounded", "activation": "active",
+                "evidence": evidence,
+                "note": "v45 bounded core: deterministic checklist/"
+                        "report only; live surface executes in the web "
+                        "client/existing services, not claimed here; "
+                        "no provider call, DB write, spending, or "
+                        "credential access"}
     if core_id in _BOUNDED:
         return {"implementation": "real_bounded", "activation": "active",
                 "evidence": evidence,
@@ -742,10 +788,10 @@ def core_truth(core_id: str) -> dict:
 
 
 def core_registry_truth() -> dict:
-    """Audit all 72 subsystems against the live registry in code.
+    """Audit all 96 subsystems against the live registry in code.
 
     Counts derive from ``core.brain_cores.MODULES`` + engines + brain,
-    never from copy: if the registry drifts from 72, this says so.
+    never from copy: if the registry drifts from 96, this says so.
     """
     from core.brain_cores import MODULES
 
@@ -765,7 +811,9 @@ def core_registry_truth() -> dict:
     return {
         "total_subsystems": len(rows),
         "brain_core": 1, "engines": 3, "core_modules": len(MODULES),
-        "numbers_1_to_72_complete": numbers == list(range(1, 73)),
+        # Legacy key kept for older consumers: first 72 complete.
+        "numbers_1_to_72_complete": numbers[:72] == list(range(1, 73)),
+        "numbers_1_to_96_complete": numbers == list(range(1, 97)),
         "core_56": next((r for r in rows if r["number"] == 56), None),
         "by_implementation": by_impl, "by_activation": by_activation,
         "planned_dormant": [r["id"] for r in rows

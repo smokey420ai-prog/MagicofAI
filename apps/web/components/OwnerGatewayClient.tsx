@@ -70,7 +70,7 @@ export default function OwnerGatewayClient() {
       <p className="text-sm text-slate-300">
         James's rule: withdrawals, finances, revenue and seeing all users happen{" "}
         <b className="text-white">only through Sovereign, his owner AI assistant</b> — no standalone
-        pages, and no user hologram assistant, robot agent, companion, character or Gody can access,
+        pages, and no user hologram assistant, robot agent, companion, character or avatar assistant can access,
         query or be talked into these. The capability is absent from their toolsets server-side, not
         just hidden. Direct API calls without the assistant scope return 403 — even for the owner —
         until this step-up is confirmed here.

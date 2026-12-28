@@ -34,7 +34,7 @@ const HUB_TILES: {
   { href: "/images", label: "Nebula Canvas", sub: "AI images · Art & illustration", tone: "neon-tile-pink", icon: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm0 0 5 6 4-4 3 3 5-5" },
   { href: "/avatar", label: "Full-body Avatar", sub: "Your on-screen companion", tone: "neon-tile-cyan", icon: "M12 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM12 8.5c-2.5 0-4 1.2-4 3.5V20h2.5v-5h3v5H16v-8c0-2.3-1.5-3.5-4-3.5ZM8 13l-1.5 6M16 13l1.5 6" },
   { href: "/audiobooks", label: "Lunachapter Tales", sub: "AI audiobooks · Chapter stories, word-highlight narration", tone: "neon-tile-violet", icon: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Zm0 15V18m16 0v2.5M8 7.5h8", creatorOnly: true },
-  { href: "/assistant", label: "Voice Chat", sub: "Talk it out with Gody", tone: "neon-tile-pink", icon: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" },
+  { href: "/assistant", label: "Voice Chat", sub: "Talk it out with your avatar", tone: "neon-tile-pink", icon: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" },
 ];
 
 const GROUPS: { heading: string; items: { href: string; icon: string; name: string; blurb: string; creatorOnly?: boolean; ownerOnly?: boolean }[] }[] = [
@@ -75,7 +75,7 @@ const GROUPS: { heading: string; items: { href: string; icon: string; name: stri
     items: [
       { href: "/ai-network", icon: "🕸️", name: "AI Network", blurb: "Connected AIs, smart routing & agent collaboration" },
       { href: "/my-agents", icon: "🤖", name: "Familiar Forge", blurb: "Build your own private agents from 18 templates (Starter: up to 3)" },
-      { href: "/my-memory", icon: "💭", name: "Personal Memory", blurb: "Pin, search, export & control what Gody remembers" },
+      { href: "/my-memory", icon: "💭", name: "Personal Memory", blurb: "Pin, search, export & control what your avatar assistant remembers" },
       { href: "/learning-sets", icon: "🃏", name: "Flashcards & Quizzes", blurb: "AI learning sets with real scored practice" },
       { href: "/phone", icon: "📱", name: "Phone Studio", blurb: "Galaxy theme packs, icon packs, wallpapers & ringtones" },
     ],
@@ -118,7 +118,7 @@ const GROUPS: { heading: string; items: { href: string; icon: string; name: stri
       { href: "/workbench", icon: "🖥️", name: "Nova Deck Studio", blurb: "Outline → editable themed slides, present mode, HTML export" },
       { href: "/workbench", icon: "📊", name: "Comet Charts", blurb: "CSV → table, stats, bar/line/donut chart" },
       { href: "/workbench", icon: "📣", name: "Starbrand Kit", blurb: "Saved brand profile → taglines, posts, ad, 7-day calendar" },
-      { href: "/workbench", icon: "💻", name: "Spellcode Playground", blurb: "HTML/CSS/JS editor, sandboxed live preview, explain/fix with Gody" },
+      { href: "/workbench", icon: "💻", name: "Spellcode Playground", blurb: "HTML/CSS/JS editor, sandboxed live preview, explain/fix with your avatar" },
     ],
   },
   {

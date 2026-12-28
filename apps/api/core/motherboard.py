@@ -16,7 +16,10 @@ recorded in docs/INTELLIGENCE-SOURCES.md (§17 free tiers, §18
 motherboard technologies).
 
 ONE CENTRAL BRAIN (Dec 8, 2026 consolidation): there is exactly one
-brain. All 72 cores AND all brands (every provider/technology above
+brain. All 96 cores (v45 Dec 28, 2026: cores 73-96 added, all
+real_bounded, partitioned across four motherboards — Perception/
+Embodiment, World/Planets, Agents/Social, Economy/Ops, 24 each —
+under the one Brain Core) AND all brands (every provider/technology above
 plus every KeyForge integration) combine into this one motherboard —
 no separate brains, no parallel brains, no core with its own private
 intelligence. The Brain Core (core/brain.py) is the single front door
@@ -117,9 +120,9 @@ TECHNOLOGIES = [
 # Dec 23, 2026 evolution: bigger motherboard orchestration layers.
 # Owner-only substrate; public surfaces never see this architecture.
 ORCHESTRATION_LAYERS = [
-    {"id": "core_registry", "name": "Core registry (72 cores)",
+    {"id": "core_registry", "name": "Core registry (96 cores, 4 motherboards)",
      "module": "core/brain_cores/__init__.py + core/blueprint.py",
-     "note": "Every core plugs in here; counts derive from code, never copy."},
+     "note": "Every core plugs into one of four motherboards (24 each); counts derive from code, never copy."},
     {"id": "tool_graph", "name": "Tool graph (250,153 app/tool planets, 200,614 inside + 49,539 launch)",
      "module": "core/tool_graph.py",
      "note": "Directory <-> categories/skills <-> in-app equivalents <-> search/Gody/agents/workforce; external steps labeled free/no-credits."},
@@ -142,6 +145,163 @@ ORCHESTRATION_LAYERS = [
      "module": "delta docs + sync records + cost ledger",
      "note": "Every stage documented DEC23-style with tests and live verification; charges only on real success."},
 ]
+# --------------------------------------------------------------------------
+# v45 (Dec 28, 2026): FOUR motherboards under the one Brain Core.
+#
+# The single motherboard substrate above is now partitioned into four
+# boards, 24 subsystems each, covering all 96 numbered subsystems
+# exactly once (Brain Core #1 + engines #2-4 + core modules #5-96).
+# Boards are a registry/orchestration mapping + owner-only status
+# reporting over EXISTING servers/databases/systems/CPUs — they
+# provision no new server or database, spend nothing, need no key,
+# and require no GPU (cloud free/keyless + device CPU only). Cores
+# 73-96 are real_bounded (deterministic checklist/report); their live
+# surfaces execute in the web client / existing services, never
+# claimed here. Owner-only internals: this mapping is exposed only
+# through require_owner brain/motherboard surfaces; Sovereign and
+# Gody are unchanged.
+# --------------------------------------------------------------------------
+
+MOTHERBOARDS = (
+    {"id": "perception_embodiment",
+     "name": "Perception / Embodiment Motherboard",
+     "purpose": "Seeing, hearing, moving and being embodied: VR presence, "
+                "locomotion/comfort, avatar body/face/wardrobe, spatial "
+                "audio, haptics, first-person camera, phone controls, HUD.",
+     "core_ids": (
+         "voice", "vision", "image_media", "speech_to_speech",
+         "avatar_maker", "character_maker", "model_3d_maker",
+         "cartoon_maker", "voice_maker", "ui_maker",
+         "comic_audiobook_maker", "moving_picture_book_maker",
+         "accessibility", "localization",
+         "vr_presence", "locomotion_comfort", "avatar_embodiment",
+         "spatial_audio", "haptics_feedback", "first_person_camera",
+         "phone_controls", "living_face_expression", "wardrobe_outfit",
+         "hud_vitals"),
+     "orchestrates": {
+         "servers": ["Vercel web/API serverless CPU functions (existing)",
+                     "user phone/desktop browser CPU (WebXR/WebAudio/"
+                     "Gamepad/Vibration feature-detected client-side)"],
+         "databases": ["Neon Postgres (existing avatar/companion/settings "
+                       "rows; no new database)"],
+         "systems": ["browser speech + Kokoro/Edge TTS lanes",
+                     "WebXR feature-detect, stereo/gyro fallback",
+                     "LOD scaling by device power, reduced-motion stills"],
+         "cpus": ["device CPU first", "serverless cloud CPU",
+                  "no GPU required, no key required"]},
+     "owner_only": True},
+    {"id": "world_planets",
+     "name": "World / Planets Motherboard",
+     "purpose": "The 1,000,153-planet multiverse: walk-through planets, "
+                "citizens, quests/Three Hidden Moons, Royale arena, "
+                "sector map, ships, weather/day-night, world creation.",
+     "core_ids": (
+         "research", "universal_generation", "long_context",
+         "search_knowledge", "tv_movie_maker", "episode_maker",
+         "audiobook_maker", "novel_builder", "combiner",
+         "world_building", "universal_creation", "data_analytics",
+         "seo_discovery", "game_maker", "music_maker",
+         "knowledge_graph", "recommendation",
+         "planet_walkthrough", "royale_arena", "citizen_life",
+         "quest_moons_arc", "sector_map_navigation",
+         "ship_garage_travel", "world_weather_daynight"),
+     "orchestrates": {
+         "servers": ["Vercel API serverless CPU functions (existing)",
+                     "polling presence truth; Starstream realtime "
+                     "key-pending until free keys pasted, never faked"],
+         "databases": ["Neon Postgres (existing planet/quest/loot/royale "
+                       "tables; seeded 1,000,153 planets, no new DB)"],
+         "systems": ["seeded planet registry + handcrafted flagships",
+                     "citizens/quests instantiate on interaction",
+                     "Royale arena + ranked ladder (bots labelled)"],
+         "cpus": ["serverless cloud CPU", "device CPU seeded rendering",
+                  "no GPU required, free/keyless lanes first"]},
+     "owner_only": True},
+    {"id": "agents_social",
+     "name": "Agents / Social Motherboard",
+     "purpose": "Brain front door, coding engines, companion/agent "
+                "orchestration, onboarding, wrist Starphone, block-safety, "
+                "social/publishing, learning/eval and safety filters.",
+     "core_ids": (
+         "brain", "template", "multiagent", "tdd_repair", "integration",
+         "upgrade", "self_improvement", "self_evolving_healing",
+         "automation_offline", "companion_maker", "social_media",
+         "publishing", "app_connector", "quality_assurance",
+         "agent_orchestration", "tool_graph", "search_synthesis",
+         "workflow_composition", "learning_eval",
+         "quality_safety_filter",
+         "companion_orchestration", "block_safety", "onboarding_guide",
+         "wrist_starphone"),
+     "orchestrates": {
+         "servers": ["Vercel API serverless CPU functions (existing)",
+                     "NEXUS durable job queue (pooled concurrency, "
+                     "visible queues; never thousands of simultaneous "
+                     "model calls)"],
+         "databases": ["Neon Postgres (existing brain/agent/memory-bank "
+                       "tables; owner-scoped, no new database)"],
+         "systems": ["model gateway/provider fabric, keyless first, "
+                     "Gemini last labelled",
+                     "Sovereign + 5,000-agent roster owner-only, unchanged",
+                     "blocking = mutual invisibility/silence, never ban"],
+         "cpus": ["serverless cloud CPU", "browser CPU fallback",
+                  "no GPU required, no spending"]},
+     "owner_only": True},
+    {"id": "economy_ops",
+     "name": "Economy / Ops Motherboard",
+     "purpose": "Money, providers and operations: finance/payment/"
+                "withdrawal (approval+passkey gated), detectors, speed/"
+                "cloud models, provider health, CPU/database systems "
+                "orchestration, owner menu composition.",
+     "core_ids": (
+         "key_detector", "code_gap_detector", "dependency_detector",
+         "performance_detector", "security_health_detector",
+         "financial", "business", "promoting", "tax",
+         "paperwork_documents", "crypto", "speed", "local_models",
+         "openrouter", "payment", "withdrawal", "app_website_maker",
+         "api_maker", "security_copyright", "gpu_cloud_catalog",
+         "provider_health_quota",
+         "owner_menu", "cloud_cpu_orchestration",
+         "database_systems_orchestration"),
+     "orchestrates": {
+         "servers": ["Vercel API serverless CPU functions (existing)",
+                     "Stripe webhook/checkout (existing; money execution "
+                     "approval-gated, agents never spend)"],
+         "databases": ["Neon Postgres (existing ledger/billing/brain "
+                       "tables; cost ledger written once, no refunds)",
+                       "local DB backups; never auto-restore"],
+         "systems": ["KeyForge provider status (configured vs "
+                     "key-pending truth, never values, never top-ups)",
+                     "health/eval gates + rollback/audit logging",
+                     "owner menu = user menu superset, server-enforced"],
+         "cpus": ["serverless cloud CPU (#56 CPU Compute, CPU-first)",
+                  "free/keyless provider lanes",
+                  "no GPU fleet, no hardware, no top-ups"]},
+     "owner_only": True},
+)
+
+BOARD_BY_CORE = {cid: board["id"] for board in MOTHERBOARDS
+                 for cid in board["core_ids"]}
+
+
+def board_for_core(core_id: str) -> str | None:
+    """Motherboard id a subsystem plugs into (None if unregistered)."""
+    return BOARD_BY_CORE.get(core_id)
+
+
+def motherboards_status() -> list[dict]:
+    """Owner-only status view of the four motherboards (static registry
+    mapping; live per-core status rides in ``status()``/brain overview).
+    Counts derive from MOTHERBOARDS, never copy."""
+    return [{"id": b["id"], "name": b["name"], "purpose": b["purpose"],
+             "core_count": len(b["core_ids"]),
+             "core_ids": list(b["core_ids"]),
+             "orchestrates": b["orchestrates"],
+             "owner_only": True,
+             "note": "Registry/orchestration over existing cloud "
+                     "free/keyless CPU systems; provisions no server "
+                     "or database, requires no GPU or key."}
+            for b in MOTHERBOARDS]
+
 
 SUBSTRATE = [
     {"name": "model gateway + smart routing", "module": "core/gateway.py",
@@ -331,6 +491,7 @@ def status(db: Session) -> dict:
         mod = MODULES.get(c["id"])
         core_rows.append({
             "id": c["id"], "number": c.get("number"), "name": c.get("name"),
+            "motherboard": board_for_core(c["id"]),
             "status": c.get("status"), "provider": c.get("key_required"),
             "key_required": c.get("key_required"),
             "key_present": c.get("key_present"),
@@ -353,7 +514,9 @@ def status(db: Session) -> dict:
         "providers": providers,
         "missing_keys": missing_keys,
         "orchestration_layers": ORCHESTRATION_LAYERS,
-        "core_count": 72,
+        "core_count": plugged_in,
+        "motherboard_count": len(MOTHERBOARDS),
+        "motherboards": motherboards_status(),
         "tool_graph": __import__("core.tool_graph", fromlist=["graph_summary"]).graph_summary(),
         "provider_fabric": __import__("core.tool_graph", fromlist=["provider_fabric"]).provider_fabric(),
         "technologies": TECHNOLOGIES,

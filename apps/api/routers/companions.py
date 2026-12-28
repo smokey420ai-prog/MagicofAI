@@ -32,12 +32,11 @@ VOICES = character_options.VOICES
 PERSONALITIES = character_options.PERSONALITIES
 
 CATALOG = [
-    # Gody is REALISTIC (James, Dec 20, 2026) — cinematic portrait,
-    # never the 3D model. Every other companion keeps its 3D form.
-    {"id": "gody", "name": "Gody", "form": "wizard", "personality": "wise", "voice": "warm-narrator",
-     "effect": "arcane", "role": "Galaxy Wizard", "look": "realistic",
-     "portrait": "/brand/gody-realistic-portrait.webp",
-     "tagline": "Your realistic wizard guide to the whole galaxy.",
+    # v45 (James, Dec 28, 2026): public guide is the user's own AI
+    # assistant avatar + companion; orb-galaxy emblem, no character guide.
+    {"id": "avatar-assistant", "name": "Your AI Assistant Avatar", "form": "explorer", "personality": "wise", "voice": "warm-narrator",
+     "effect": "cosmic", "role": "Avatar Assistant", "look": "living-avatar",
+     "tagline": "Your fully customizable avatar assistant, first wrist-phone contact.",
      "colors": {"primary": "#4c1d95", "accent": "#22d3ee"}},
     {"id": "nova", "name": "Nova", "form": "explorer", "personality": "curious", "voice": "bright-hero",
      "effect": "cosmic", "role": "Galaxy Guide", "tagline": "Star-chart navigator, always asking what's next.",

@@ -9,13 +9,13 @@ import { TOTAL_FREE_TOOLS_LABEL } from "@/lib/toolCatalog";
 
 export const metadata = {
   alternates: { canonical: "/" },
-  description: "Magic of AI Multiverse — 24 studios, 154 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody, your realistic wizard. 7-day free trial, plans $5/$10/$20/$50/$70/$100. All sales final — no refunds.",
+  description: "Magic of AI Multiverse — 24 studios, 154 AI makers, companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk with your own AI assistant avatar + companion. 7-day free trial, plans $5/$10/$20/$50/$70/$100. All sales final — no refunds.",
 };
 
 const FEATURES = [
-  { icon: "✨", title: "Gody, your realistic wizard assistant", text: "A realistic cinematic wizard who remembers your projects and helps across every studio by text or voice — talk to him anywhere." },
+  { icon: "✨", title: "Your AI assistant avatar + companion", text: "Your own AI assistant avatar — customize its look, it remembers your projects and helps across every studio by text or voice. Say “I summon Magic of AI”, “Magic of AI, I summon you” or “Magic of AI summon” to call your avatar assistant anywhere." },
   { icon: "🎨", title: "24 studios + 154 AI Makers", text: "Logos, stickers, memes, wallpapers, poems, recipes, resumes and 140+ more makers — plus 24 creator studios for stories, images, music, voice, comics, games and more, from a single prompt." },
-  { icon: "🧑‍🚀", title: "Companions + talk-to-talk", text: "Interactive 3D and 2D companions with memory, chat and voice — and speech-to-speech talk-to-talk with Gody everywhere." },
+  { icon: "🧑‍🚀", title: "Companions + talk-to-talk", text: "Interactive 3D and 2D companions with memory, chat and voice — and speech-to-speech talk-to-talk with your avatar assistant everywhere." },
   { icon: "🎬", title: "TV Show & Movie Makers", text: "Seasons, episodes, acts and scenes with scripts, storyboards, voiceover and trailers." },
   { icon: "🪙", title: "Crypto agents (paper only)", text: "Investment & trading agent team on live CoinGecko prices with simulated $100,000 paper trading — no real money, ever." },
   { icon: "🛍️", title: "Digital Marketplace", text: "Characters, voices, avatar packs, backgrounds and templates with instant delivery." },
@@ -42,7 +42,7 @@ const JSON_LD = {
   name: "Magic of AI Multiverse",
   applicationCategory: "MultimediaApplication",
   operatingSystem: "Web, Android, iOS (PWA)",
-  description: "24 studios, 154 AI makers, Gody the realistic wizard assistant, companions, music, TV & movie makers, crypto agents (paper trading) and a digital marketplace in one galaxy-themed platform.",
+  description: "24 studios, 154 AI makers, your own AI assistant avatar + companion, companions, music, TV & movie makers, crypto agents (paper trading) and a digital marketplace in one galaxy-themed platform.",
   offers: [
     { "@type": "Offer", name: "Starter", price: "5.00", priceCurrency: "USD" },
     { "@type": "Offer", name: "Creator", price: "10.00", priceCurrency: "USD" },
@@ -63,8 +63,8 @@ export default function LandingPage() {
         <section className="relative mx-auto max-w-7xl px-4 pb-20 pt-20 text-center sm:px-6 sm:pt-28">
           <ShaderBackground variant="hero" />
           <div className="relative">
-          {/* Hero lockup — the full wizard artwork (baked-in text is
-              the wordmark here), floating over the nebula. */}
+          {/* Hero lockup — the orb-galaxy emblem + live wordmark,
+              floating over the nebula. */}
           <div className="epic-wizard-halo epic-rise mb-8 flex justify-center">
             <Logo variant="lockup" size="lg" />
           </div>
@@ -77,8 +77,8 @@ export default function LandingPage() {
           </p>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-400">
             Magic of AI Multiverse unifies 24 studios, 154 AI makers, companions, TV &amp; movie makers,
-            crypto agents (paper trading), a social feed, talk-to-talk Gody the realistic wizard
-            assistant and a digital marketplace in one galaxy-themed platform.
+            crypto agents (paper trading), a social feed, talk-to-talk with your own AI assistant avatar + companion
+            and a digital marketplace in one galaxy-themed platform.
           </p>
           <div className="epic-rise epic-rise-2 mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/register" className="btn-primary px-8 py-3 text-base">
@@ -163,7 +163,7 @@ export default function LandingPage() {
                 </Link>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                {["🎵 Nebula Songforge", "🎬 Starframe Cinema", "📚 Audiobook", "🎧 Echo Orbit", "📺 TV Show", "🎬 Movie", "🖼️ Image", "🧙 Companions"].map((s) => (
+                {["🎵 Nebula Songforge", "🎬 Starframe Cinema", "📚 Audiobook", "🎧 Echo Orbit", "📺 TV Show", "🎬 Movie", "🖼️ Image", "✨ Companions"].map((s) => (
                   <div key={s} className="glass epic-card p-4 text-center text-sm font-medium text-slate-200">
                     {s}
                   </div>
@@ -179,7 +179,7 @@ export default function LandingPage() {
             Your next creation is <span className="text-glow">7 days of free trial</span> away
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-slate-400">
-            Be among the first creators building stories, art, music and voices with Gody at their side.
+            Be among the first creators building stories, art, music and voices with their own AI assistant avatar + companion at their side.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/register" className="btn-primary px-10 py-3.5 text-base">

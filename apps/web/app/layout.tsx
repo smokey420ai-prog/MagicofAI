@@ -22,14 +22,14 @@ export const metadata: Metadata = {
     template: "%s · Magic of AI Multiverse",
   },
   description:
-    "One platform for AI-powered creation — social feed, Gody the realistic wizard assistant, creator studios, and marketplace.",
+    "One platform for AI-powered creation — social feed, your own AI assistant avatar + companion, creator studios, and marketplace.",
   openGraph: {
     title: "Magic of AI Multiverse",
     description:
       "Create entire worlds with your AI companion — stories, art, music, voices, audiobooks and avatars in one galaxy-themed platform.",
     siteName: "Magic of AI Multiverse",
     type: "website",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Magic of AI Multiverse — Gody the wizard" }],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Magic of AI Multiverse — orb-galaxy emblem" }],
   },
   twitter: {
     card: "summary_large_image",

@@ -1,13 +1,16 @@
 "use client";
 
 /*
- * The Magic of AI Multiverse wizard — the face of the on-screen AI assistant
- * everywhere in the app (confirmed Dec 7, 2026). Use this component for
- * the assistant's avatar in chat views, agent run views, pipeline status
- * and voice UI — never a generic avatar or a different character.
- * Dec 20, 2026 (James): Gody is REALISTIC, not 3D — this uses the
- * text-free realistic portrait crop everywhere (chat, talk, nav).
+ * Your AI assistant avatar — the orb-galaxy emblem mark for the
+ * on-screen assistant everywhere in the app (chat views, agent run
+ * views, pipeline status and voice UI). Latest-wins (v45): there is
+ * no fixed public character; the guide is the user's own AI
+ * assistant avatar + companion, so this renders the original Magic
+ * Multiverse orb-galaxy emblem (inline SVG, no character image).
+ * File name, default export and props are unchanged for importers.
  */
+
+import { MagicOrbEmblem } from "./Logo";
 
 const SIZES = {
   sm: "h-10 w-10",
@@ -17,19 +20,22 @@ const SIZES = {
 
 export default function WizardAvatar({
   size = "md",
-  label = "Gody, the realistic Magic of AI Multiverse wizard",
+  label = "Your AI assistant avatar",
 }: {
   size?: keyof typeof SIZES;
   label?: string;
 }) {
   return (
-    <img
-      src="/brand/gody-realistic-portrait.webp"
-      alt={label}
-      width={80}
-      height={80}
-      className={`${SIZES[size]} shrink-0 rounded-full border border-violet-400/40 object-cover object-[50%_20%]`}
-      style={{ boxShadow: "var(--acol-glow-violet)" }}
-    />
+    <span
+      role="img"
+      aria-label={label}
+      className={`${SIZES[size]} inline-block shrink-0 overflow-hidden rounded-full border border-violet-400/40`}
+      style={{
+        boxShadow: "var(--acol-glow-violet)",
+        background: "radial-gradient(circle at 50% 42%, rgba(124,58,237,.45), #0b0620 80%)",
+      }}
+    >
+      <MagicOrbEmblem className="block h-full w-full" />
+    </span>
   );
 }

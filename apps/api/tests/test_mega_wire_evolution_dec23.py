@@ -1,5 +1,5 @@
 """Dec 23, 2026 mega-wire + evolution: tool graph, provider fabric,
-72 cores (7 new functional), motherboard layers, privacy-safe learning,
+96 cores since v45 Dec 28, 2026 (72 at Dec 23: 7 new functional), motherboard layers, privacy-safe learning,
 brain-runtime tool_graph/workflow capabilities (planning 2 credits, owner free, no bypass).
 """
 from core import blueprint, tool_graph
@@ -85,9 +85,9 @@ def test_learning_privacy():
     assert own["mode"] == "owner_full"
 
 
-def test_72_cores_new_functional():
-    assert len(blueprint.CORES) == 72
-    assert [c["number"] for c in blueprint.CORES] == list(range(1, 73))
+def test_96_cores_new_functional():  # 72 at Dec 23, 96 since v45
+    assert len(blueprint.CORES) == 96
+    assert [c["number"] for c in blueprint.CORES] == list(range(1, 97))
     for i, cid in enumerate(NEW, start=66):
         assert cid in MODULES
         assert MODULES[cid].META["number"] == i

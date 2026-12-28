@@ -7,8 +7,22 @@
  * real balance lives in the Wallet. Viewing this HUD is free. */
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import HiddenMoonsKeyRing from "@/components/HiddenMoonsKeyRing";
+import MenuMusicLibrary, { MENU_MUSIC_SLOT_ID } from "@/components/MenuMusicLibrary";
 import { loadProgress } from "@/lib/storyProgressV36";
+import type { Emote, OutfitStyle } from "@/components/LivingAvatar";
+
+/* Third-person idle preview, lazy: only fetched when the menu opens. */
+const LivingAvatar = dynamic(() => import("@/components/LivingAvatar"), {
+  ssr: false,
+  loading: () => (
+    <div role="status" aria-label="Loading your avatar preview"
+      className="grid min-h-[160px] place-items-center text-sm text-slate-300">
+      ✨ Summoning your avatar…
+    </div>
+  ),
+});
 
 interface Vitals {
   health: number; maxHealth: number;
@@ -72,6 +86,54 @@ const MENU: MenuItem[] = [
   { href: "/support", label: "Support / safety", icon: "🛟" },
   { href: "/manual", label: "Manual & Help", icon: "📖" },
 ];
+
+/* Menu Library (v45): your own creations, one tap from anywhere.
+ * Routes verified in app/(user): /music /videos /images /projects
+ * /profile. Opening your library is free. */
+const LIBRARY: MenuItem[] = [
+  { href: "/music", label: "My music", icon: "🎵", note: "Nebula Songforge — listen where you stand" },
+  { href: "/videos", label: "My videos", icon: "🎬", note: "Starframe Cinema — watch where you stand" },
+  { href: "/images", label: "My pictures", icon: "🖼️", note: "Nebula Canvas — your painted pictures" },
+  { href: "/projects", label: "My projects", icon: "🗂️", note: "Everything you are making, in one place" },
+  { href: "/profile", label: "My profile & library", icon: "👤", note: "Your account and saved creations" },
+];
+
+/* Idle animation picker (v45): what your avatar does while you stand
+ * in a menu or studio. Choice persists on this device only. Idle
+ * animations are always free — no credits, ever. */
+const IDLE_STORAGE_KEY = "moa-idle-anim-v45";
+type IdleAnim =
+  | "still" | "dance" | "karate" | "cross-arms" | "instrument"
+  | "outfit-switch" | "superhero" | "sparkle-spin" | "moonlight-aura";
+const IDLE_OPTIONS: { id: IdleAnim; label: string; icon: string; emote: Emote; note: string }[] = [
+  { id: "still", label: "Stand easy", icon: "🧍", emote: "none", note: "Breathing, blinking, looking around" },
+  { id: "dance", label: "Dance", icon: "💃", emote: "dance", note: "A happy idle dance loop" },
+  { id: "karate", label: "Karate practice", icon: "🥋", emote: "cheer", note: "Slow, friendly kata moves" },
+  { id: "cross-arms", label: "Cross arms & look around", icon: "🤔", emote: "bow", note: "Arms crossed, scanning the street" },
+  { id: "instrument", label: "Play an instrument", icon: "🎻", emote: "wave", note: "Mimes a starlight instrument" },
+  { id: "outfit-switch", label: "Fast outfit switch", icon: "👗", emote: "dance", note: "Flips between your two chosen outfits" },
+  { id: "superhero", label: "Superhero transformation", icon: "🦸", emote: "cheer", note: "Transforms with effects, then switches back" },
+  { id: "sparkle-spin", label: "Sparkle spin", icon: "✨", emote: "dance", note: "A slow spin in a ring of sparkles" },
+  { id: "moonlight-aura", label: "Moonlight aura", icon: "🌙", emote: "bow", note: "A calm moonlit glow while you wait" },
+];
+const IDLE_OUTFITS: OutfitStyle[] = [
+  "fantasy", "armor", "casual", "formal", "robes",
+  "sci-fi", "steampunk", "cyber", "neon", "royal",
+];
+interface IdleChoice { anim: IdleAnim; outfitA: OutfitStyle; outfitB: OutfitStyle }
+const DEFAULT_IDLE: IdleChoice = { anim: "still", outfitA: "fantasy", outfitB: "armor" };
+
+function loadIdleChoice(): IdleChoice {
+  try {
+    const raw = JSON.parse(localStorage.getItem(IDLE_STORAGE_KEY) || "null");
+    if (!raw || typeof raw !== "object") return DEFAULT_IDLE;
+    return {
+      anim: IDLE_OPTIONS.some((o) => o.id === raw.anim) ? raw.anim : DEFAULT_IDLE.anim,
+      outfitA: IDLE_OUTFITS.includes(raw.outfitA) ? raw.outfitA : DEFAULT_IDLE.outfitA,
+      outfitB: IDLE_OUTFITS.includes(raw.outfitB) ? raw.outfitB : DEFAULT_IDLE.outfitB,
+    };
+  } catch { return DEFAULT_IDLE; }
+}
 
 /* Owner menu: rendered only when isOwner is true; nothing from this
  * list (or any hint of it) is rendered for anyone else. Hiding links
@@ -146,6 +208,9 @@ export default function GameShellHud({ isOwner = false }: { isOwner?: boolean })
   const [echoes, setEchoes] = useState(0);
   const [planets, setPlanets] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [idle, setIdle] = useState<IdleChoice>(DEFAULT_IDLE);
+  /* Preview flip phase for outfit-switch / superhero transform-back. */
+  const [idlePhase, setIdlePhase] = useState(false);
 
   useEffect(() => {
     const refresh = () => {
@@ -157,6 +222,7 @@ export default function GameShellHud({ isOwner = false }: { isOwner?: boolean })
       } catch { /* tracker stays at defaults */ }
     };
     refresh();
+    setIdle(loadIdleChoice());
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
     const onMq = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
@@ -204,6 +270,33 @@ export default function GameShellHud({ isOwner = false }: { isOwner?: boolean })
     }
   };
 
+  /* Idle choice: saved on this device only, free, takes effect in the
+   * preview below right away. */
+  const chooseIdle = (next: IdleChoice) => {
+    setIdle(next);
+    try { localStorage.setItem(IDLE_STORAGE_KEY, JSON.stringify(next)); } catch { /* choice still applies this session */ }
+  };
+
+  /* Outfit-switch flips between the two chosen outfits; superhero
+   * transforms, holds, then switches back. Reduced motion holds one
+   * calm pose instead of flipping. */
+  useEffect(() => {
+    if (!open || reducedMotion) { setIdlePhase(false); return; }
+    if (idle.anim !== "outfit-switch" && idle.anim !== "superhero") return;
+    const t = window.setInterval(() => setIdlePhase((p) => !p), 1600);
+    return () => window.clearInterval(t);
+  }, [open, reducedMotion, idle.anim]);
+
+  const idleOption = IDLE_OPTIONS.find((o) => o.id === idle.anim) ?? IDLE_OPTIONS[0];
+  const idleLookOverride =
+    idle.anim === "outfit-switch"
+      ? { outfit: idlePhase ? idle.outfitB : idle.outfitA }
+      : idle.anim === "superhero" && idlePhase
+        ? { outfit: "armor" as OutfitStyle, accessory: "cape" as const, emblem: "bolt" as const, aura: "#f59e0b" }
+        : idle.anim === "moonlight-aura"
+          ? { aura: "#93c5fd" }
+          : undefined;
+
   return (
     <div className="fixed left-3 top-[4.5rem] z-40 flex max-w-[min(92vw,340px)] flex-col items-start gap-2">
       <div className="flex items-center gap-2">
@@ -219,6 +312,13 @@ export default function GameShellHud({ isOwner = false }: { isOwner?: boolean })
           <span aria-hidden className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-emerald-300 ring-2 ring-[#0b1b33]" />
         </Link>
       </div>
+
+      {/* Music player: mounted here, outside the open/closed dialog,
+          so your own songs keep playing while you play with the menu
+          closed. Its full library UI portals into the Menu Library
+          section below when the menu opens; a compact 🎧 player bar
+          stays under the Menu button otherwise. */}
+      <MenuMusicLibrary menuOpen={open} isOwner={isOwner} />
 
       {open && (
         <div role="dialog" aria-label="Game menu"
@@ -268,6 +368,111 @@ export default function GameShellHud({ isOwner = false }: { isOwner?: boolean })
               : "Begin on any planet — finish its first quest to gather your first story echo toward the Three Hidden Moons."}{" "}
             <Link href="/starquest" className="text-cyan-200 underline">Open Starquest</Link>
           </p>
+
+          {/* Menu Library: your creations, playable right where you stand */}
+          <section aria-label="Menu library — my music, videos, pictures and projects"
+            className="mt-3 rounded-2xl border border-violet-300/25 bg-violet-400/5 px-3 py-3">
+            <h3 className="font-semibold text-white">📚 Library — yours, anywhere</h3>
+            <p className="mt-1 text-[13px] text-slate-300">
+              Open your music and videos and listen or watch right where
+              you are standing — no need to travel back to a studio.
+              While you are in a menu or studio screen your avatar stands
+              still for you, and anyone nearby who can see you sees it
+              alive: breathing, blinking, facial expressions and looking
+              around, plus the idle animation you pick below.
+            </p>
+            <nav aria-label="Library links" className="mt-2 grid grid-cols-1 gap-1.5">
+              {LIBRARY.map((m) => (
+                <Link key={m.href + m.label} href={m.href} onClick={() => setOpen(false)}
+                  aria-label={m.note ? `${m.label} — ${m.note}` : m.label}
+                  className="flex min-h-[48px] items-center gap-3 rounded-2xl bg-white/5 px-3 py-2 font-medium hover:bg-violet-600/40">
+                  <span aria-hidden>{m.icon}</span>
+                  <span>
+                    {m.label}
+                    {m.note && (
+                      <span className="block text-[11px] font-normal text-slate-400">{m.note}</span>
+                    )}
+                  </span>
+                </Link>
+              ))}
+            </nav>
+
+            {/* Menu music library: playlists of your own studio songs,
+                portalled in from the always-mounted HUD player so the
+                music keeps playing after this menu closes. */}
+            <div id={MENU_MUSIC_SLOT_ID} />
+
+            {/* Idle animation picker + third-person preview */}
+            <h4 className="mt-4 font-semibold text-white">🕺 Idle animation — while you stand</h4>
+            <p className="mt-1 text-[13px] text-slate-300">
+              Pick what your avatar does while you browse menus and
+              studios. This preview is third-person so you can see
+              yourself; in first-person view you cannot see your own
+              avatar, but people nearby still see the idle you chose.
+              Idle animations are free — no credits, ever.
+            </p>
+            <div className="relative mt-2 overflow-hidden rounded-2xl bg-[#0b0620] px-2 py-1"
+              role="img"
+              aria-label={`Third-person preview of your avatar doing: ${idleOption.label}`}>
+              {(idle.anim === "sparkle-spin" || (idle.anim === "superhero" && idlePhase)) && (
+                <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center text-3xl opacity-70">
+                  {idle.anim === "superhero" ? "💥 ✨ ⚡ ✨ 💥" : "✨ 🌟 ✨ 🌟 ✨"}
+                </span>
+              )}
+              <div className="relative flex justify-center">
+                <LivingAvatar size={160}
+                  emote={reducedMotion ? "none" : idleOption.emote}
+                  lookOverride={idleLookOverride}
+                  label={`Your avatar preview — ${idleOption.label}`} />
+              </div>
+              <p className="relative pb-1 text-center text-[12px] text-slate-300" role="status">
+                {idleOption.icon} {idleOption.label}
+                {idle.anim === "outfit-switch" &&
+                  ` — now wearing outfit ${idlePhase ? "B" : "A"} (${idlePhase ? idle.outfitB : idle.outfitA})`}
+                {idle.anim === "superhero" &&
+                  (idlePhase ? " — transformed! Switching back in a moment…" : " — back to everyday form")}
+                {reducedMotion && " — held still for reduced motion"}
+              </p>
+            </div>
+            <div className="mt-2 grid grid-cols-1 gap-1.5" role="group" aria-label="Choose your idle animation">
+              {IDLE_OPTIONS.map((o) => (
+                <button key={o.id} type="button" aria-pressed={idle.anim === o.id}
+                  aria-label={`Idle animation: ${o.label} — ${o.note}. Free.`}
+                  onClick={() => chooseIdle({ ...idle, anim: o.id })}
+                  className={`flex min-h-[48px] items-center gap-3 rounded-2xl px-3 py-2 text-left font-medium ${idle.anim === o.id ? "bg-violet-600/70 text-white" : "bg-white/5 hover:bg-violet-600/40"}`}>
+                  <span aria-hidden>{o.icon}</span>
+                  <span>
+                    {o.label}{idle.anim === o.id ? " ✓" : ""}
+                    <span className="block text-[11px] font-normal text-slate-300">{o.note}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {idle.anim === "outfit-switch" && (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {(["outfitA", "outfitB"] as const).map((slot, i) => (
+                  <label key={slot} className="text-[12px] text-slate-300">
+                    Chosen outfit {i === 0 ? "A" : "B"}
+                    <select value={idle[slot]}
+                      aria-label={`Chosen outfit ${i === 0 ? "A" : "B"} for fast outfit switch`}
+                      onChange={(e) => chooseIdle({ ...idle, [slot]: e.target.value as OutfitStyle })}
+                      className="mt-1 min-h-[48px] w-full rounded-2xl bg-white/10 px-3 py-2 text-sm text-white">
+                      {IDLE_OUTFITS.map((o) => (
+                        <option key={o} value={o} className="bg-[#120826]">{o}</option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+            )}
+            <p className="mt-2 text-[11px] text-slate-400">
+              Presence-safe: your idle only shows where your presence is
+              already visible. Blocking someone keeps you invisible and
+              silent to each other — no idle, no exceptions — and
+              reduced-motion settings hold your avatar in one calm pose
+              instead of animating. Your choice is saved on this device.
+            </p>
+          </section>
 
           <nav aria-label="Game menu links" className="mt-3 grid grid-cols-1 gap-1.5">
             {MENU.map((m) => (

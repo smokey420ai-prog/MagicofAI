@@ -64,6 +64,12 @@ const PlanetWalkThrough = dynamic(
 const SectorCubeMap = dynamic(
   () => import("@/components/SectorCubeMap"),
   { ssr: false, loading: panelPlaceholder("the sector cube map", 420) });
+/* v45: walk-in studios district, mounted after the walk-through.
+ * Same lazy pattern — core tool + Credit Pack Store above stay
+ * front-center and untouched in the first load. */
+const PlanetStudiosDistrict = dynamic(
+  () => import("@/components/PlanetStudiosDistrict"),
+  { ssr: false, loading: panelPlaceholder("the studios district", 420) });
 
 /* v40 payload: IntersectionObserver gate for below-fold panels.
  * The dynamic chunk is not even requested until the placeholder
@@ -275,6 +281,11 @@ export default function PlanetDetailClient({ id }: { id: string }) {
           chunk loads only when it nears the viewport. */}
       <LazyOnVisible label="the planet walk-through" minHeight={520}>
         <PlanetWalkThrough planet={panelPlanet} />
+      </LazyOnVisible>
+
+      {/* v45: studios district street, right after the walk-through. */}
+      <LazyOnVisible label="the studios district" minHeight={420}>
+        <PlanetStudiosDistrict planet={{ id: planet.id, name: planet.name }} />
       </LazyOnVisible>
 
       <PlanetDetailPlusPanel planet={panelPlanet} />

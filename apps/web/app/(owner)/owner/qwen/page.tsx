@@ -6,7 +6,7 @@ export default function QwenPage(){
   const [c,setC]=useState<C|null>(null);
   useEffect(()=>{backendGet<C>("/qwen/catalog").then(r=>setC(r.data));},[]);
   return <div className="space-y-6"><div><h1 className="page-title">🐉 Qwen (Alibaba)</h1>
-  <p className="page-sub">DashScope trial adapter, OpenRouter/Hugging Face status, and the free Qwen routes already powering Gody, brain, and coding.</p></div>
+  <p className="page-sub">DashScope trial adapter, OpenRouter/Hugging Face status, and the free Qwen routes already powering your avatar assistant, brain, and coding.</p></div>
   {c && <><section className="galaxy-panel p-5"><h2 className="font-bold text-white">DashScope {c.dashscope.configured?"✅ configured":"🔑 key pending"}</h2>
   <p className="text-sm text-amber-300">{c.dashscope.free_terms}</p>
   <p className="text-sm text-slate-400">Slots: {c.dashscope.slots.join(" · ")} (Vercel env, never chat)</p>

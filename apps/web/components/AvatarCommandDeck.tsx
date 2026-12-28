@@ -1,7 +1,8 @@
 "use client";
 /* Avatar command deck (v45): fixed collapsible panel for your avatar
- * and companion. Type or speak a command — travel, search, build, buy,
- * quest, call — and the deck shows where it would take you and asks
+ * and companion. Type or speak a command — open/use any tool or app
+ * (via the registry/launcher), travel, search, build, buy, quest,
+ * call — and the deck shows where it would take you and asks
  * first. It only navigates to existing pages; it never charges
  * anything itself. Actions on the destination page show their cost
  * first, are charged only on success, and owner James is always 0. */
@@ -14,7 +15,20 @@ const COST_NOTE =
   "Nothing is charged here. Actions on the next page show their cost first, " +
   "are charged only on success, and owner James is always 0.";
 
-interface Pending { label: string; href: string }
+/* Tool/app commands: avatar and companion can reach every app and tool
+ * through the planet registry and the tool launcher. Tools that run
+ * inside open inside; launch-only tools are labelled launch-only and
+ * hand off to the tool's official site — never faked as running here. */
+const TOOL_NOTE =
+  "Your avatar and companion can access all apps and tools through the " +
+  "registry and launcher: inside tools open inside, and launch-only tools " +
+  "are labelled launch-only and hand off to the tool's official site. " +
+  "Nothing is charged here; the open/launch handoff on the next page " +
+  "shows its cost first (1 credit), is charged only on success, owner " +
+  "James is always 0, and the external tool itself is free at its " +
+  "official site.";
+
+interface Pending { label: string; href: string; note?: string }
 interface Line { who: "you" | "deck"; text: string }
 
 function namesFromDevice(): { avatar: string; companion: string } {
@@ -43,6 +57,72 @@ function routeCommand(raw: string): Pending | null {
     const m = text.match(re);
     return m ? m[1].trim().replace(/[.!?]+$/, "") : "";
   };
+  /* "open/use/launch/run <tool or app>" — checked before the generic
+   * verbs below so "use the image editor" reaches the tool registry /
+   * launcher instead of falling through. Known in-app destinations
+   * keep their own pages; a target naming a planet/world goes to the
+   * planet registry, everything else to the tool launcher search.
+   * Both `search=` (the command contract) and `q=` (what the registry
+   * and directory pages read) are carried so the filter really lands.
+   * Confirmation + cost note happen in submit, as for every route. */
+  const toolTarget = after(
+    /\b(?:open|use|launch|run|start)\s+(?:the\s+|a\s+|an\s+|my\s+)?(.+)/,
+  )
+    .replace(/\s+(?:please|app|tool)$/, "")
+    .replace(/\s+to\s+.+$/, "")
+    .trim();
+  if (toolTarget) {
+    if (/\b(store|pricing|credits?|packs?|plans?|subscription)\b/.test(toolTarget))
+      return { label: "Open the Store — plans & credit packs", href: "/pricing" };
+    if (/\b(starphone|phone|call|messages?)\b/.test(toolTarget))
+      return { label: "Open Starphone to call or message friends", href: "/starphone" };
+    if (/\b(workbench|editor hub)\b/.test(toolTarget))
+      return { label: "Open the Galaxy Workbench to edit and make changes", href: "/workbench" };
+    if (/\b(studios?|creator)\b/.test(toolTarget))
+      return { label: "Open the Creator Studios to build and make", href: "/create" };
+    if (/\b(avatar|companion)\b/.test(toolTarget))
+      return { label: "Open Avatar & companion", href: "/avatar-creator" };
+    if (/\bmanual\b/.test(toolTarget))
+      return { label: "Open the Manual", href: "/manual" };
+    if (/\b(quest|mission|starquest)\b/.test(toolTarget))
+      return { label: "Open Starquest for quests", href: "/starquest" };
+    if (/^(planets?|planet registry|all planets)$/.test(toolTarget))
+      return {
+        label: "Open the planet registry — every app/tool planet",
+        href: "/planets",
+        note: TOOL_NOTE,
+      };
+    if (/^(all\s+)?(apps?|tools?|app\/tool planets?|tool directory|directory|registry|launcher)$/.test(toolTarget))
+      return {
+        label: "Open the tool launcher — all apps & tools",
+        href: "/tools",
+        note: TOOL_NOTE,
+      };
+    const enc = encodeURIComponent(toolTarget);
+    if (/\b(planet|world|galaxy|universe)\b/.test(toolTarget) || toolTarget.endsWith(" planet"))
+      return {
+        label: `Find the “${toolTarget}” planet in the registry`,
+        href: `/planets?search=${enc}&q=${enc}`,
+        note: TOOL_NOTE,
+      };
+    return {
+      label: `Open/use “${toolTarget}” in the tool launcher`,
+      href: `/tools?search=${enc}&q=${enc}`,
+      note: TOOL_NOTE,
+    };
+  }
+  /* "a tool/app for X" and "search tools/apps for X" → launcher search,
+   * before the planet-search branch below claims the word "search". */
+  const toolFor = after(/\b(?:tools?|apps?)\b[^.]*\bfor\s+(.+)/);
+  if (toolFor) {
+    const q = toolFor.replace(/\s+please$/, "");
+    const enc = encodeURIComponent(q);
+    return {
+      label: `Find a tool/app for “${q}” in the launcher`,
+      href: `/tools?search=${enc}&q=${enc}`,
+      note: TOOL_NOTE,
+    };
+  }
   /* Edit/change first, so "call my avatar and edit this" or "make a
    * change" routes to making, not phoning — except changing a plan,
    * which is billing. Every route still asks for on-screen
@@ -70,7 +150,7 @@ function routeCommand(raw: string): Pending | null {
     const q = after(/\b(?:travel|fly|go|visit|teleport|take me)(?: to)?\s+(.+)/);
     return {
       label: q ? `Travel toward “${q}” — pick the planet to land` : "Open the planet map to travel",
-      href: q ? `/planets?search=${encodeURIComponent(q)}` : "/planets",
+      href: q ? `/planets?search=${encodeURIComponent(q)}&q=${encodeURIComponent(q)}` : "/planets",
     };
   }
   return null;
@@ -113,8 +193,10 @@ export default function AvatarCommandDeck() {
       { who: "deck", text: `Calling your avatar… ${who} is here.` },
       {
         who: "deck",
-        text: "Talk speech-to-speech or type: ask me to make changes, build, edit, " +
-          "search, travel, buy, quest, or call a friend. I confirm on screen before " +
+        text: "Talk speech-to-speech or type: ask me to open or use any tool or app, " +
+          "make changes, build, edit, search, travel, buy, quest, or call a friend. " +
+          "Your avatar and companion can access all apps and tools through the " +
+          "registry and launcher. I confirm on screen before " +
           "anything consequential, costs show first and charge only on success " +
           "(owner James always 0), and purchases or withdrawals are never voice-only.",
       },
@@ -148,12 +230,12 @@ export default function AvatarCommandDeck() {
     const routed = routeCommand(text);
     if (routed) {
       setPending(routed);
-      say("deck", `${routed.label}? ${COST_NOTE}`);
+      say("deck", `${routed.label}? ${routed.note ?? COST_NOTE}`);
     } else {
       setPending(null);
       say("deck",
-        "I can route travel, search, build, edit, change, make, buy, quest, and call commands. " +
-        "For everything else, ask Gody or open the Manual below.");
+        "I can route open/use a tool or app, travel, search, build, edit, change, make, buy, quest, and call commands. " +
+        "For everything else, ask your avatar or open the Manual below.");
     }
   };
 
@@ -227,10 +309,14 @@ export default function AvatarCommandDeck() {
       </div>
 
       <p className="mt-2 text-sm text-slate-300">
-        Talk speech-to-speech or type. Tell {names.avatar} what to do: “make a change…”,
-        “edit…”, “build…”, “travel to…”, “search…”, “buy credits”, “quest”, or “call a
-        friend”. I confirm on screen before anything consequential — purchases and
-        withdrawals are never voice-only. {COST_NOTE}
+        Talk speech-to-speech or type. Tell {names.avatar} what to do: “open/use
+        &lt;tool or app&gt;”, “make a change…”, “edit…”, “build…”, “travel to…”,
+        “search…”, “buy credits”, “quest”, or “call a friend”. {names.avatar} and{" "}
+        {names.companion} can access all apps and tools through the registry and
+        launcher — inside tools open inside, launch-only tools are labelled
+        launch-only and hand off to the official site. I confirm on screen before
+        anything consequential — purchases and withdrawals are never voice-only.{" "}
+        {COST_NOTE}
       </p>
 
       {/* captions / transcript */}
@@ -262,7 +348,7 @@ export default function AvatarCommandDeck() {
       <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); submit(draft); }}>
         <label className="sr-only" htmlFor="moa-command-input">Command for your avatar</label>
         <input id="moa-command-input" value={draft} onChange={(e) => setDraft(e.target.value)}
-          placeholder="edit… / build… / travel to… / call…"
+          placeholder="open/use tool… / edit… / travel to… / call…"
           className="min-h-[48px] min-w-0 flex-1 rounded-full border border-white/20 bg-white/10 px-4 text-white placeholder:text-slate-500" />
         <button type="button" onClick={listen} aria-label="Speak a command"
           aria-pressed={listening}
@@ -276,7 +362,9 @@ export default function AvatarCommandDeck() {
       {micNote && <p className="mt-1 text-xs text-amber-200">{micNote}</p>}
 
       <p className="mt-2 flex flex-wrap gap-x-3 text-sm">
-        <Link href="/assistant" className="min-h-[48px] content-center text-cyan-200 underline">Ask Gody</Link>
+        <Link href="/assistant" className="min-h-[48px] content-center text-cyan-200 underline">Ask your avatar</Link>
+        <Link href="/tools" className="min-h-[48px] content-center text-cyan-200 underline">All apps &amp; tools</Link>
+        <Link href="/planets" className="min-h-[48px] content-center text-cyan-200 underline">Planet registry</Link>
         <Link href="/manual" className="min-h-[48px] content-center text-cyan-200 underline">Manual</Link>
         <Link href="/avatar-creator" className="min-h-[48px] content-center text-cyan-200 underline">Avatar &amp; companion</Link>
       </p>

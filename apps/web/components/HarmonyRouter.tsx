@@ -23,13 +23,13 @@ const RULES: { keys: RegExp; steps: Step[] }[] = [
   ]},
   { keys: /habit|goal|journal|planner|routine|meeting notes|action items|second brain|trip|travel|itinerary|family|kids|what if|simulate|tutor|study plan/i, steps: [
     { icon: "🛰️", name: "Orbit Life", href: "/orbit-life", where: "Runs inside", cost: "Free–1", why: "Life OS, tutor, meeting moon, knowledge nebula, journey, family, what-if" },
-    { icon: "🌌", name: "Galaxy Workbench", href: "/workbench", where: "Runs inside", cost: "1–Gody", why: "Write, slides, charts, flashcards, campaign, code, access" },
+    { icon: "🌌", name: "Galaxy Workbench", href: "/workbench", where: "Runs inside", cost: "1–avatar chat", why: "Write, slides, charts, flashcards, campaign, code, access" },
     { icon: "👑", name: "My Realm", href: "/my-realm", where: "Runs inside", cost: "Estimate first", why: "Scheduled goals + approvals with your team" },
   ]},
   { keys: /song|music|beat|album|rap|melody|track/i, steps: [
     { icon: "🎵", name: "Nebula Songforge", href: "/music", where: "Runs inside", cost: "10/take", why: "Lyrics + style, 2 takes, extend/remix/cover" },
     { icon: "🎬", name: "Starframe Cinema", href: "/videos", where: "Runs inside", cost: "25 base", why: "Turn the song into a music video" },
-    { icon: "📣", name: "Starbrand Kit", href: "/workbench", where: "Runs inside", cost: "Gody chat", why: "Release posts + 7-day promo calendar" },
+    { icon: "📣", name: "Starbrand Kit", href: "/workbench", where: "Runs inside", cost: "Avatar chat", why: "Release posts + 7-day promo calendar" },
   ]},
   { keys: /video|movie|film|trailer|episode|show|cartoon|anime|clip/i, steps: [
     { icon: "🎬", name: "Starframe Cinema", href: "/videos", where: "Runs inside", cost: "25 base", why: "Storyboard, characters, captions, browser render" },
@@ -43,9 +43,9 @@ const RULES: { keys: RegExp; steps: Step[] }[] = [
     { icon: "🎬", name: "Trailer in Starframe Cinema", href: "/videos", where: "Runs inside", cost: "25 base", why: "Book trailer from your chapters" },
   ]},
   { keys: /business|brand|logo|sell|shop|marketing|ad |ads|social|post|promo|customer/i, steps: [
-    { icon: "📣", name: "Starbrand Kit", href: "/workbench", where: "Runs inside", cost: "Gody chat", why: "Taglines, posts, ad, 7-day calendar in your voice" },
+    { icon: "📣", name: "Starbrand Kit", href: "/workbench", where: "Runs inside", cost: "Avatar chat", why: "Taglines, posts, ad, 7-day calendar in your voice" },
     { icon: "✦", name: "Logo & brand makers", href: "/makers?maker=brand_kit", where: "Runs inside", cost: "5 base", why: "Logo, banner, palette, full brand ZIP" },
-    { icon: "🖥️", name: "Pitch deck", href: "/workbench", where: "Runs inside", cost: "1–Gody", why: "Editable slides, present mode, HTML export" },
+    { icon: "🖥️", name: "Pitch deck", href: "/workbench", where: "Runs inside", cost: "1–avatar chat", why: "Editable slides, present mode, HTML export" },
     { icon: "💸", name: "Publish & earn 90/10", href: "/creator-commission", where: "Runs inside", cost: "Free to view", why: "Monetize what you make; you keep 90%" },
   ]},
   { keys: /app|website|game|code|software|tool|build/i, steps: [
@@ -70,8 +70,8 @@ const RULES: { keys: RegExp; steps: Step[] }[] = [
     { icon: "🧑‍🎤", name: "Character Forge", href: "/characters", where: "Runs inside", cost: "5 base", why: "Give art a character, voice and story" },
   ]},
   { keys: /write|essay|email|resume|blog|letter|speech|document|slides|presentation|data|chart|spreadsheet/i, steps: [
-    { icon: "✍️", name: "Inkstar Canvas", href: "/workbench", where: "Runs inside", cost: "Gody chat", why: "Draft with AI rewrite/tone + version history" },
-    { icon: "🖥️", name: "Nova Deck", href: "/workbench", where: "Runs inside", cost: "1–Gody", why: "Outline → editable themed deck" },
+    { icon: "✍️", name: "Inkstar Canvas", href: "/workbench", where: "Runs inside", cost: "Avatar chat", why: "Draft with AI rewrite/tone + version history" },
+    { icon: "🖥️", name: "Nova Deck", href: "/workbench", where: "Runs inside", cost: "1–avatar chat", why: "Outline → editable themed deck" },
     { icon: "📊", name: "Comet Charts", href: "/workbench", where: "Runs inside", cost: "1", why: "CSV → chart + stats" },
   ]},
 ];

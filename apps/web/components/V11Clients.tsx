@@ -290,7 +290,7 @@ export function MyAgentsClient() {
         <p className="text-sm text-slate-400">
           18 templates — researcher, writer, tutor, coder and more. Your agents
           are private to you{limit !== null ? ` (your plan: up to ${limit})` : ""}.
-          Or ask Gody: “make me an agent named Nova Scout, a researcher”. Credits: 10 to create, 5 per chat run (higher tiers pay less; owner free).
+          Or ask your avatar: “make me an agent named Nova Scout, a researcher”. Credits: 10 to create, 5 per chat run (higher tiers pay less; owner free).
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
@@ -443,7 +443,7 @@ export function MyAssistantsClient() {
         <p className="text-sm text-slate-400">
           12 templates — daily helper, study buddy, writing coach and more. Your assistants
           are private to you{limit !== null ? ` (your plan: up to ${limit})` : ""}.
-          Or ask Gody: “make me an agent named Nova Helper, a researcher”. Credits: 10 to create, 2 per chat (higher tiers pay less; owner free).
+          Or ask your avatar: “make me an agent named Nova Helper, a researcher”. Credits: 10 to create, 2 per chat (higher tiers pay less; owner free).
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
@@ -701,7 +701,7 @@ export function LearningSetsClient() {
         <button className="btn-primary btn-sm" disabled={busy || !topic.trim()} onClick={create}>
           {busy ? "Generating…" : "Generate"}
         </button>
-        <p className="text-xs text-slate-500">Or ask Gody in chat: “make me flashcards about space”.</p>
+        <p className="text-xs text-slate-500">Or ask your avatar in chat: “make me flashcards about space”.</p>
       </section>
 
       {sets.map((set) => (
@@ -812,7 +812,7 @@ export function PhoneThemesClient() {
         Want a full home-screen theme? Open the AI Makers and try the
         <strong className="text-white"> Phone Launcher Theme Maker</strong> —
         one download with wallpaper, matching icons and widget styling — or
-        ask Gody: “make me a launcher theme of galaxy wizards”. Theme packs
+        ask your avatar: “make me a launcher theme of galaxy wizards”. Theme packs
         above are free for everyone, and every user can generate a custom
         AI background in Settings.
       </p>

@@ -54,7 +54,7 @@ export default function WorkbenchClient() {
     try {
       const r = await chatAssistant(prompt, []);
       const reply = (r.reply || "").trim();
-      if (!reply || r.brain?.stub) { setMsg("Gody's AI lane is unavailable right now — nothing extra charged by Workbench. Local tools still work."); return ""; }
+      if (!reply || r.brain?.stub) { setMsg("Your avatar assistant's AI lane is unavailable right now — nothing extra charged by Workbench. Local tools still work."); return ""; }
       return reply;
     } finally { setBusy(false); }
   }
@@ -80,7 +80,7 @@ export default function WorkbenchClient() {
       {tab === "templates" && <TemplatesTab setTab={setTab} />}
       <p className="text-xs text-slate-500">
         Galaxy Workbench runs inside Magic of AI Multiverse. Manual editing, presenting, flipping cards and read-aloud are free;
-        local generations cost 1 credit on success and AI edits use Gody&apos;s normal chat cost. Owner always free.
+        local generations cost 1 credit on success and AI edits use your avatar assistant&apos;s normal chat cost. Owner always free.
         Your drafts save on this device only unless you export or publish them.
       </p>
     </div>
@@ -251,7 +251,7 @@ function SlidesTab({ ai, busy, charge, setMsg }: { ai: AiFn; busy: boolean; char
     );
   }
   return (
-    <Card title="🖥️ Nova Deck Studio" sub="Outline first, then editable slide cards, themes, present mode and export. AI outline uses Gody's chat cost; building from your own outline is 1 credit.">
+    <Card title="🖥️ Nova Deck Studio" sub="Outline first, then editable slide cards, themes, present mode and export. AI outline uses your avatar assistant's chat cost; building from your own outline is 1 credit.">
       <div className="flex flex-wrap gap-2">
         <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Deck topic — e.g. Pitch my bakery app to investors"
           className="min-w-64 flex-1 rounded-lg bg-black/40 px-3 py-2 text-white outline-none ring-1 ring-white/10 focus:ring-violet-500" />
@@ -503,7 +503,7 @@ function CampaignTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <button disabled={busy} onClick={() => void generate()} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white disabled:opacity-50">
-          {busy ? "Creating…" : "Generate campaign kit (Gody)"}</button>
+          {busy ? "Creating…" : "Generate campaign kit (your avatar)"}</button>
         <Link href="/makers?maker=logo" className="rounded-lg bg-white/10 px-4 py-2 text-white">Logo maker</Link>
         <Link href="/makers?maker=brand_kit" className="rounded-lg bg-white/10 px-4 py-2 text-white">Full brand kit ZIP</Link>
         <Link href="/social-maker" className="rounded-lg bg-white/10 px-4 py-2 text-white">Social Maker</Link>
@@ -545,7 +545,7 @@ function CodeTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s: st
     else { const clean = out.replace(/^```(?:html)?\n?/i, "").replace(/\n?```$/, ""); setCode(clean); setRunCode(clean); setMsg("Fixed code applied and running in preview."); }
   }
   return (
-    <Card title="💻 Spellcode Playground" sub="Write HTML/CSS/JS, run it in a sandboxed preview (your code can't touch your account), ask Gody to explain or fix.">
+    <Card title="💻 Spellcode Playground" sub="Write HTML/CSS/JS, run it in a sandboxed preview (your code can't touch your account), ask your avatar to explain or fix.">
       <div className="mb-3 flex flex-wrap gap-2">
         {Object.keys(CODE_STARTERS).map((name) => (
           <button key={name} className="rounded-full bg-white/10 px-3 py-1.5 text-sm text-slate-200"
@@ -560,8 +560,8 @@ function CodeTab({ ai, busy, setMsg }: { ai: AiFn; busy: boolean; setMsg: (s: st
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         <button onClick={() => setRunCode(code)} className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white">▶ Run</button>
-        <button disabled={busy} onClick={() => void ask("explain")} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white disabled:opacity-50">Explain with Gody</button>
-        <button disabled={busy} onClick={() => void ask("fix")} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white disabled:opacity-50">Fix with Gody</button>
+        <button disabled={busy} onClick={() => void ask("explain")} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white disabled:opacity-50">Explain with your avatar</button>
+        <button disabled={busy} onClick={() => void ask("fix")} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white disabled:opacity-50">Fix with your avatar</button>
         <button onClick={() => download("magic-of-ai-page.html", code, "text/html")} className="rounded-lg bg-white/10 px-4 py-2 text-white">Download .html</button>
         <Link href="/app-builder" className="rounded-lg bg-white/10 px-4 py-2 text-white">AI App Builder →</Link>
       </div>

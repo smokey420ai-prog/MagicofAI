@@ -1,7 +1,7 @@
 import AssistantSection from "@/components/AssistantSection";
 import { getSession } from "@/lib/auth";
 
-export const metadata = { title: "Gody Assistant" };
+export const metadata = { title: "Your Avatar Assistant" };
 
 export default function AssistantPage() {
   // Owner-exclusivity (Dec 7, 2026): the agent workforce is invisible to
@@ -18,7 +18,7 @@ export default function AssistantPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
-        <h1 className="page-title">Gody</h1>
+        <h1 className="page-title">Your Avatar Assistant</h1>
         <p className="page-sub">Your AI companion across the platform</p>
       </div>
       <AssistantSection isOwner={isOwner} />

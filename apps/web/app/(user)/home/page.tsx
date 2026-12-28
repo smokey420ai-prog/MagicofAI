@@ -111,7 +111,7 @@ export default function HomePage() {
       if (res.conversation_id) setGodyConversationId(res.conversation_id);
       setReply(res.reply);
     } catch {
-      setReplyError("Gody couldn't be reached — try again, or open the Command Center below.");
+      setReplyError("Your avatar assistant couldn't be reached — try again, or open the Command Center below.");
     } finally {
       setSending(false);
     }
@@ -132,7 +132,7 @@ export default function HomePage() {
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           What are we <span className="galaxy-heading">making</span> today?
         </h1>
-        <p className="page-sub">Describe it — Gody routes your idea to the right studio.</p>
+        <p className="page-sub">Describe it — your avatar assistant routes your idea to the right studio.</p>
 
         <form onSubmit={ask} className="relative mt-5">
           <input
@@ -140,13 +140,13 @@ export default function HomePage() {
             placeholder="Describe your film, or ask anything…"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            aria-label="Describe what you want to make, or ask Gody anything"
+            aria-label="Describe what you want to make, or ask your avatar anything"
           />
           <button
             type="submit"
             disabled={!prompt.trim() || sending}
             className="send-btn absolute right-2.5 top-1/2 -translate-y-1/2"
-            aria-label="Ask Gody"
+            aria-label="Ask your avatar"
           >
             {sending ? (
               <span className="flex gap-1" aria-hidden="true">
@@ -189,7 +189,7 @@ export default function HomePage() {
             🧭 Open Command Center
           </Link>
           <Link href="/assistant" className="btn-ghost btn-sm min-h-[48px]">
-            🧙 Chat with Gody
+            🧙 Chat with your avatar
           </Link>
           <Link href="/create" className="btn-ghost btn-sm min-h-[48px]">
             ✨ Create anything
@@ -198,11 +198,11 @@ export default function HomePage() {
 
         {reply && (
           <div className="galaxy-panel mt-4 p-5">
-            <p className="text-xs font-semibold uppercase tracking-widest text-fuchsia-300">Gody</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-fuchsia-300">Your Avatar Assistant</p>
             <p className="mt-2 text-sm leading-relaxed text-slate-200">{reply}</p>
             <span className="mt-3 flex flex-wrap gap-4">
               <Link href="/assistant" className="text-sm font-medium text-cyan-300 hover:text-cyan-200">
-                Continue with Gody →
+                Continue with your avatar →
               </Link>
               <Link href="/command-center" className="text-sm font-medium text-cyan-300 hover:text-cyan-200">
                 Open Command Center →
@@ -217,7 +217,7 @@ export default function HomePage() {
 
       {/* Gody, realistic wizard — reacts to the prompt bar:
           thinking while Gody answers, speaking + spell-burst on a reply. */}
-      <section aria-label="Gody, your AI assistant">
+      <section aria-label="Your AI assistant avatar">
         <GodyRealistic
           state={sending ? "thinking" : reply ? "speaking" : "idle"}
           burstKey={burstKey}

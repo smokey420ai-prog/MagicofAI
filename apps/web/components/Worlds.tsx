@@ -85,7 +85,7 @@ export interface StudioWorld {
 }
 export const STUDIO_WORLDS: StudioWorld[] = [
   { name: "Nebula Songforge", descriptor: "Music studio world", href: "/music", icon: "🎵",
-    guide: "Gody hums here — lyrics, style, two takes, remix, then portal your song into a music video.",
+    guide: "Your avatar assistant hums here — lyrics, style, two takes, remix, then portal your song into a music video.",
     portals: [{ label: "🎬 Starframe Cinema", href: "/videos" }, { label: "🎧 Echo Orbit", href: "/audio" }, { label: "📣 Starbrand Kit", href: "/workbench" }] },
   { name: "Starframe Cinema", descriptor: "Video studio world", href: "/videos", icon: "🎬",
     guide: "Storyboard scenes orbit here — frames, camera moves, captions and a real browser render.",

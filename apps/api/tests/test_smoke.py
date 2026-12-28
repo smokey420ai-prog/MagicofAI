@@ -2249,7 +2249,7 @@ def _seed_snapshot(symbol, price_usd):
         db.close()
 
 
-def test_brain_overview_all_54():  # 72 cores since Dec 23, 2026 evolution
+def test_brain_overview_all_54():  # 96 cores since v45 Dec 28, 2026 (72 at Dec 23)
     h = _brain_owner()
     r = client.get("/v1/brain/overview", headers=h)
     assert r.status_code == 200, r.text
@@ -2260,7 +2260,7 @@ def test_brain_overview_all_54():  # 72 cores since Dec 23, 2026 evolution
     assert engines["template"]["number"] == 2 and engines["multiagent"]["number"] == 3
     assert engines["tdd_repair"]["number"] == 4
     cores = {c["id"]: c for c in data["cores"]}
-    assert len(cores) == 68, sorted(cores)
+    assert len(cores) == 92, sorted(cores)
     for cid, num in (("research", 5), ("upgrade", 7), ("crypto", 21), ("speed", 22),
                      ("automation_offline", 30), ("payment", 31), ("withdrawal", 32),
                      ("speech_to_speech", 33), ("avatar_maker", 34), ("character_maker", 35),
@@ -2279,17 +2279,18 @@ def test_brain_overview_all_54():  # 72 cores since Dec 23, 2026 evolution
     assert cores["speed"]["free_tier"] and "gemini" in cores["speed"]["free_tier"]["provider"]
     assert cores["openrouter"]["free_tier"] and "50 req/day" in cores["openrouter"]["free_tier"]["limit"]
     r = client.get("/v1/brain/cores", headers=h)
-    assert r.status_code == 200 and len(r.json()["cores"]) == 68, r.text
+    assert r.status_code == 200 and len(r.json()["cores"]) == 92, r.text
     r = client.get("/v1/brain/engines", headers=h)
     assert r.status_code == 200 and len(r.json()["engines"]) == 3, r.text
     assert [e for e in r.json()["engines"] if e["id"] == "multiagent"][0]["status"] == "needs_setup"
     assert [e for e in r.json()["engines"] if e["id"] == "multiagent"][0]["key_present"] is False
-    # Motherboard: all 72 plugged in.
+    # Motherboard: all 96 plugged in across 4 motherboards (v45).
     r = client.get("/v1/brain/motherboard", headers=h)
     assert r.status_code == 200, r.text
     mb = r.json()
-    assert mb["plugged_in"] == 72, mb
-    assert len(mb["cores"]) == 68 and len(mb["engines"]) == 3 and mb["brain"]["number"] == 1
+    assert mb["plugged_in"] == 96, mb
+    assert mb["motherboard_count"] == 4 and [len(b["core_ids"]) for b in mb["motherboards"]] == [24, 24, 24, 24]
+    assert len(mb["cores"]) == 92 and len(mb["engines"]) == 3 and mb["brain"]["number"] == 1
     assert mb["live"] >= 0 and isinstance(mb["live"], int)
     assert any(t["provider"] == "google_ai" for t in mb["technologies"])
     assert any(t["provider"] == "pollinations" for t in mb["technologies"])
@@ -2456,9 +2457,10 @@ def test_brain_motherboard():
     r = client.get("/v1/brain/motherboard", headers=h)
     assert r.status_code == 200, r.text
     mb = r.json()
-    assert mb["plugged_in"] == 72
+    assert mb["plugged_in"] == 96
+    assert mb["motherboard_count"] == 4
     assert mb["brain"]["id"] == "brain" and mb["brain"]["module"] == "core/brain.py"
-    assert len(mb["engines"]) == 3 and len(mb["cores"]) == 68
+    assert len(mb["engines"]) == 3 and len(mb["cores"]) == 92
     assert all(c["module"].startswith("core/brain_cores/") for c in mb["cores"])
     assert any(p["provider"] == "google_ai" for p in mb["providers"])
     # "google_ai" is the KeyForge provider id for Gemini (Dec 10, 2026
@@ -2487,6 +2489,22 @@ def test_brain_core_modules_self_contained():
         "ui_maker", "companion_maker", "combiner", "world_building", "security_copyright",
         "social_media", "publishing", "app_connector",
         "universal_creation", "gpu_cloud_catalog",
+        "quality_assurance", "data_analytics", "seo_discovery",
+        "accessibility", "localization", "game_maker", "music_maker",
+        "knowledge_graph", "agent_orchestration", "tool_graph",
+        "search_synthesis", "workflow_composition",
+        "provider_health_quota", "learning_eval", "quality_safety_filter",
+        "recommendation",
+        # v45 cores 73-96 (bounded)
+        "vr_presence", "locomotion_comfort", "avatar_embodiment",
+        "companion_orchestration", "planet_walkthrough", "royale_arena",
+        "spatial_audio", "haptics_feedback", "first_person_camera",
+        "block_safety", "onboarding_guide", "owner_menu",
+        "phone_controls", "living_face_expression", "wardrobe_outfit",
+        "citizen_life", "quest_moons_arc", "wrist_starphone",
+        "sector_map_navigation", "ship_garage_travel", "hud_vitals",
+        "world_weather_daynight", "cloud_cpu_orchestration",
+        "database_systems_orchestration",
     }
     assert set(MODULES) == expected, set(MODULES) ^ expected
     for cid, mod in sorted(MODULES.items()):

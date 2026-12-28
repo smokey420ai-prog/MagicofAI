@@ -6,7 +6,7 @@ export default function CerebrasPage(){
   const [c,setC]=useState<C|null>(null);
   useEffect(()=>{backendGet<C>("/cerebras/catalog").then(r=>setC(r.data));},[]);
   return <div className="space-y-6"><div><h1 className="page-title">⚡ Cerebras</h1>
-  <p className="page-sub">Very fast inference wired into Speed Core and Gody's fast chain.</p></div>
+  <p className="page-sub">Very fast inference wired into Speed Core and your avatar assistant's fast chain.</p></div>
   {c && <section className="galaxy-panel p-5"><h2 className="font-bold text-white">{c.configured?"✅ configured":"🔑 key pending"}</h2>
   <p className="text-sm text-amber-300">{c.free_terms}</p>
   <p className="text-sm text-slate-400">Slot: {c.slots.join(" · ")} (Vercel env, never chat) · {c.routing}</p>

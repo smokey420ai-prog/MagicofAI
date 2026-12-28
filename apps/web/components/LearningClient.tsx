@@ -66,7 +66,7 @@ export default function LearningClient() {
             </button>
           ))}
           <p className="text-sm text-slate-400">Progress: {done.length} of {LESSONS.length} lessons completed (this browser).</p>
-          <Link href="/assistant" className="btn-ghost min-h-[48px]">Ask Gody a question →</Link>
+          <Link href="/assistant" className="btn-ghost min-h-[48px]">Ask your avatar a question →</Link>
         </div>
 
         <article className="galaxy-panel p-5 lg:col-span-2">

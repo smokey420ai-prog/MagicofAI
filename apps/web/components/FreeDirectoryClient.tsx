@@ -148,7 +148,7 @@ function godyGuide(t: DirTool, galaxy: string) {
   const portal = t.runs_inside
     ? "This planet runs right here inside Magic of AI Multiverse, so you never leave the multiverse."
     : "This planet is a launch portal: the tool lives on its maker's official site under its real name, free there — Magic of AI Multiverse just opens the gate for you.";
-  return `🧙 Gody: “Welcome to ${t.name} Planet, traveler — ${realm}. ${portal}”`;
+  return `🧙 Your avatar assistant: “Welcome to ${t.name} Planet, traveler — ${realm}. ${portal}”`;
 }
 
 export default function FreeDirectoryClient() {

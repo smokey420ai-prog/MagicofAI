@@ -23,7 +23,7 @@ const FACES: { seed: string; name: string; role: string }[] = [
   { seed: "keeper:luma", name: "Keeper Luma", role: "Moon clue keeper" },
   { seed: "citizen:cartoon", name: "Cartoon Citizen", role: "TV Cartoon planet" },
   { seed: "citizen:horror", name: "Horror Citizen", role: "Horror planet" },
-  { seed: "gody:wizard", name: "Gody", role: "wizard guide (stylized face layer)" },
+  { seed: "gody:wizard", name: "Your avatar assistant", role: "wizard guide (stylized face layer)" },
   { seed: "sovereign:owner", name: "Sovereign", role: "owner assistant" },
   { seed: "robot:crew", name: "Robot Crew", role: "ship AI face screen" },
 ];
@@ -131,7 +131,7 @@ export default function EpicDetailShowcase() {
   return (
     <div className="space-y-6">
       <Card title="😊 Living Faces — expressions, talking movement, blink & breathe"
-        sub="Avatar, companion, characters, citizens, Gody, Sovereign, and robot face screens share this system. Faces match personality and feelings, move while talking, and stay alive idle. Ambient face life is free; talking/actions keep shown credit costs, owner free.">
+        sub="Avatar, companion, characters, citizens, your avatar assistant, Sovereign, and robot face screens share this system. Faces match personality and feelings, move while talking, and stay alive idle. Ambient face life is free; talking/actions keep shown credit costs, owner free.">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Choose an expression">
           {EXPRESSIONS.map((e) => (
             <button key={e} onClick={() => setExpression(e)}

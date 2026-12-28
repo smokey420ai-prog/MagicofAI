@@ -49,7 +49,7 @@ function BrainPanel({ brain, isOwner }: { brain: AssistantBrain; isOwner: boolea
         className="flex w-full items-center justify-between gap-2 text-left"
       >
         <span className="font-semibold" style={{ color: "var(--acol-cyan)" }}>
-          ✦ How Gody worked {open ? "▾" : "▸"}
+          ✦ How your avatar assistant worked {open ? "▾" : "▸"}
         </span>
         <span
           className="shrink-0 rounded-full border px-2 py-0.5"
@@ -175,7 +175,7 @@ export default function ChatUI({
     {
       id: "welcome",
       role: "assistant",
-      text: "Hey, I'm Gody — your AI companion across the platform. Ask me anything: brainstorm a story, find a marketplace asset, or check your billing.",
+      text: "Hey, I'm your AI assistant avatar and companion across the platform. Ask me anything: brainstorm a story, find a marketplace asset, or check your billing.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -329,9 +329,9 @@ export default function ChatUI({
     <div className="glass flex h-[70vh] min-h-[480px] flex-col overflow-hidden">
       <div className="flex items-center justify-between border-b divider px-5 py-3">
         <div className="flex items-center gap-3">
-          <WizardAvatar size="sm" label="Gody, the Magic of AI Multiverse wizard" />
+          <WizardAvatar size="sm" label="your AI assistant avatar" />
           <div>
-            <p className="font-semibold text-white">Gody</p>
+            <p className="font-semibold text-white">Your Avatar Assistant</p>
             <p className="text-xs text-slate-400">
               {busy ? "thinking…" : "online"} · remembers your projects
               {lastBrain ? (lastBrain.stub ? " · demo stub — no model connected" : isOwner ? ` · real model (${lastBrain.provider})` : " · real model") : ""}
@@ -500,7 +500,7 @@ export default function ChatUI({
         <div className="flex gap-2">
           <input
             className="input"
-            placeholder="Ask Gody anything…"
+            placeholder="Ask your avatar anything…"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}

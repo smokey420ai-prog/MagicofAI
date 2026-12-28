@@ -2,13 +2,13 @@ import Link from "next/link";
 import { PublicHeader, PublicFooter } from "@/components/Public";
 import Card from "@/components/Card";
 
-export const metadata = { title: "Features", description: "24 studios, 154 AI makers, 250,153 app/tool planets in one app (200,614 run/open inside: 428 ours + 186 embedded-verified + 200,000 original generated AI app worlds; 49,539 directory tools are launch-only, launching from the app for a 1-credit launcher handoff, free at their official sites; 80 skills; creator apps/websites split 90% creator / 10% Magic of AI Multiverse), planet allowances by plan (Starter 1,000/mo up to Universe 45,000/mo, Multiverse ALL planets unlimited; trial = Universe 45,000 planets + 15,000 credits), companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk Gody the realistic wizard in one galaxy-themed platform.", alternates: { canonical: "/features" } };
+export const metadata = { title: "Features", description: "24 studios, 154 AI makers, 250,153 app/tool planets in one app (200,614 run/open inside: 428 ours + 186 embedded-verified + 200,000 original generated AI app worlds; 49,539 directory tools are launch-only, launching from the app for a 1-credit launcher handoff, free at their official sites; 80 skills; creator apps/websites split 90% creator / 10% Magic of AI Multiverse), planet allowances by plan (Starter 1,000/mo up to Universe 45,000/mo, Multiverse ALL planets unlimited; trial = Universe 45,000 planets + 15,000 credits), companions, TV & movie makers, crypto agents (paper trading) and talk-to-talk with your own AI assistant avatar + companion in one galaxy-themed platform.", alternates: { canonical: "/features" } };
 
 const GROUPS = [
   {
     icon: "✨",
-    title: "Gody — realistic wizard assistant",
-    points: ["Remembers your projects across sessions", "Text + voice chat", "Routes tasks to the right studio for you"],
+    title: "Your AI assistant avatar + companion",
+    points: ["Your own AI assistant avatar — customize its look and companion style", "Remembers your projects across sessions", "Text + voice chat", "Routes tasks to the right studio for you", "Summon it anytime: “I summon Magic of AI” · “Magic of AI, I summon you” · “Magic of AI summon”"],
   },
   {
     icon: "🎨",
@@ -17,12 +17,12 @@ const GROUPS = [
       "Starframe Cinema: storyboard timeline, character consistency, camera moves, captions, voice+music, real browser render (GPU limits labelled)",
       "Lunachapter Tales: chapter stories with choices, word-highlight narration, voice cast, bedtime/language modes, cover + export",
       "Echo Orbit: Voice, Podcast record/cleanup/transcript/show notes, Sound FX synth, Editor trim/fade/master",
-      "One pipeline: song → music video, story → audiobook → trailer, character → voice → avatar video, publish 90/10", "Cartoon & Anime, Phone Studio, Starcut Editor and Universe Library", "Every studio saves to your Universe — talk to Gody to control it by voice"],
+      "One pipeline: song → music video, story → audiobook → trailer, character → voice → avatar video, publish 90/10", "Cartoon & Anime, Phone Studio, Starcut Editor and Universe Library", "Every studio saves to your Universe — talk to your avatar assistant to control it by voice"],
   },
   {
-    icon: "🧙",
+    icon: "🪐",
     title: "Companions + talk-to-talk",
-    points: ["AI 3D Companions and 2D characters with memory, chat and voice", "Speech-to-speech talk-to-talk with Gody and your companions", "Character Forge, Avatar Maker, World Maker and signature effects"],
+    points: ["AI 3D Companions and 2D characters with memory, chat and voice", "Speech-to-speech talk-to-talk with your avatar assistant and your companions", "Character Forge, Avatar Maker, World Maker and signature effects"],
   },
   {
     icon: "🎬",
@@ -75,7 +75,7 @@ export default function FeaturesPage() {
         <h1 className="page-title text-center">Features</h1>
         <p className="mx-auto mt-2 max-w-2xl text-center text-slate-400">
           24 studios, 154 AI makers, companions, TV &amp; movie makers, crypto agents
-          (paper trading) and talk-to-talk Gody — all in one galaxy-themed platform.
+          (paper trading) and talk-to-talk with your own AI assistant avatar + companion — all in one galaxy-themed platform.
           Every plan includes a monthly planet allowance (1,000–45,000 new planets,
           Multiverse ALL planets unlimited) plus monthly credits that roll over.
         </p>

@@ -24,11 +24,11 @@ export default function ManualClient() {
   function runTest(raw: string) {
     const r = detectSummon(raw);
     setTestResult(r.summoned
-      ? `✨ Summoned! “${raw}” works.${r.remainder ? ` Command heard too: “${r.remainder}”.` : " Gody would appear and listen for your command."}`
+      ? `✨ Summoned! “${raw}” works.${r.remainder ? ` Command heard too: “${r.remainder}”.` : " Your avatar assistant would appear and listen for your command."}`
       : `Not a summon phrase yet. Say one exactly: ${SUMMON_PHRASES.map((p) => `“${p}”`).join(" · ")}`);
     if (r.summoned) {
       try {
-        const u = new SpeechSynthesisUtterance("Gody summoned! Magic of AI is listening.");
+        const u = new SpeechSynthesisUtterance("Your avatar assistant summoned! Magic of AI is listening.");
         u.pitch = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u);
       } catch { /* text result remains */ }
     }
@@ -54,7 +54,7 @@ export default function ManualClient() {
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
       <header className="rounded-3xl bg-gradient-to-br from-indigo-950 via-fuchsia-950 to-amber-900 p-6 text-center text-white">
         <div className="flex justify-center">
-          <LivingFace seed="gody-manual" name="Gody" size={96} expression="excited"
+          <LivingFace seed="gody-manual" name="Your avatar assistant" size={96} expression="excited"
             talkingText="I summon Magic of AI" />
         </div>
         <h1 className="mt-2 text-3xl font-black">📖 Summon Manual</h1>
@@ -64,7 +64,7 @@ export default function ManualClient() {
           <p key={p} className="text-xl font-black text-amber-200">“{p}”</p>
         ))}
         <p className="mt-2 text-sm text-fuchsia-100">
-          App open + mic enabled → Gody appears and listens. All three work equally.
+          App open + mic enabled → Your avatar assistant appears and listens. All three work equally.
           Voice never buys/pays/withdraws. Listening only while you enable it; nothing recorded or kept.
         </p>
       </header>
@@ -119,8 +119,8 @@ export default function ManualClient() {
           <Link className="underline" href="/legal/creator-commission">Creator Commission</Link> ·{" "}
           <Link className="underline" href="/pricing">Pricing</Link> ·{" "}
           <Link className="underline" href="/faq">FAQ</Link></p>
-        <p className="mt-2 opacity-80">Gody answers from this manual and cites the chapter.
-          Ask: “Magic of AI summon, help” — or open Gody and ask about summoning, credits, Theater, or rules.</p>
+        <p className="mt-2 opacity-80">Your avatar assistant answers from this manual and cites the chapter.
+          Ask: “Magic of AI summon, help” — or open your avatar assistant and ask about summoning, credits, Theater, or rules.</p>
       </footer>
     </div>
   );

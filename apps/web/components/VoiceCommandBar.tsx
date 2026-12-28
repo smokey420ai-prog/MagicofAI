@@ -55,7 +55,7 @@ export default function VoiceCommandBar() {
         setOpen(true); setSummoned(Date.now()); dismissOnboarding();
         try {
           const u = new SpeechSynthesisUtterance(
-            "Gody summoned! Magic of AI is listening. What shall we do?");
+            "Your avatar assistant summoned! Magic of AI is listening. What shall we do?");
           u.pitch = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u);
         } catch { /* captions remain */ }
         if (cmd.remainder) {
@@ -140,9 +140,9 @@ export default function VoiceCommandBar() {
           </div>
           <div className="mt-2 rounded-xl bg-violet-600/25 p-3 text-center">
             <div className={summoned ? "animate-pulse" : ""} key={summoned}>
-              <LivingFace seed="gody-summon" name="Gody" size={72}
+              <LivingFace seed="gody-summon" name="Your avatar assistant" size={72}
                 expression={summoned ? "excited" : "happy"}
-                talkingText={summoned ? "Gody summoned! Magic of AI is listening." : ""} />
+                talkingText={summoned ? "Your avatar assistant summoned! Magic of AI is listening." : ""} />
             </div>
             <p className="mt-1 text-sm font-bold text-white">✨ Summon Magic of AI — say any one:</p>
             {SUMMON_PHRASES.map((phrase) => (
@@ -193,7 +193,7 @@ export default function VoiceCommandBar() {
           )}
           <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
             {VOICE_HONEST_LIMITS} Tip: after installing, long-press the app icon for
-            shortcuts (Planets, Move Avatar, Gody), or add an OS assistant/shortcut
+            shortcuts (Planets, Move Avatar, Assistant), or add an OS assistant/shortcut
             phrase that opens Magic of AI Multiverse, then tap the mic here.
           </p>
         </div>
@@ -206,7 +206,7 @@ export default function VoiceCommandBar() {
           {SUMMON_PHRASES.map((phrase) => (
             <p key={phrase} className="text-center text-lg font-black text-amber-200">“{phrase}”</p>
           ))}
-          <p className="text-xs text-slate-300">Gody appears and listens for your command — navigate,
+          <p className="text-xs text-slate-300">Your avatar assistant appears and listens for your command — navigate,
             search, move your avatar, command your companion, open the Theater or store.
             Listening only while the app is open and you enable the mic; nothing recorded or kept.
             Voice never buys/pays/withdraws.</p>

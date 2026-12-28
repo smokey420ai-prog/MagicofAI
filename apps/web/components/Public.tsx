@@ -91,7 +91,7 @@ export function PublicFooter() {
           <Logo size="sm" animated={false} />
           <p className="mt-2 text-sm text-slate-400">
             24 studios, 154 AI makers, companions, TV &amp; movie makers, crypto agents
-            (paper trading) and talk-to-talk Gody — one galaxy-themed platform.
+            (paper trading) and talk-to-talk with your avatar assistant — one galaxy-themed platform.
           </p>
           <div className="mt-4">
             <ShareButton menuAlign="left" />

@@ -86,8 +86,14 @@ export async function POST(request: NextRequest) {
         brain?: unknown;
         conversation_id?: string;
       };
+      // Assistant identity: the user's own AI assistant avatar + companion
+      // (Sovereign remains owner-only, unchanged). Strip the legacy fixed
+      // name from replies until the backend prompt catches up.
+      const reply = (data?.message?.content ?? "")
+        .replace(/\bGody's\b/g, "your avatar's")
+        .replace(/\bGody\b/g, "your avatar assistant");
       return NextResponse.json({
-        reply: data?.message?.content ?? "",
+        reply,
         brain: data?.brain ?? null,
         conversation_id: data?.conversation_id ?? null,
       });
@@ -98,7 +104,7 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json(
     {
-      reply: "Gody's brain is unreachable right now — no reply was generated. Please try again in a moment.",
+      reply: "Your avatar assistant's brain is unreachable right now — no reply was generated. Please try again in a moment.",
       brain: {
         stub: true, provider: null, model: null, plan_steps: [], citations: [],
         explanation: ["Backend not connected or unreachable — honest unavailable state, no demo reply."],

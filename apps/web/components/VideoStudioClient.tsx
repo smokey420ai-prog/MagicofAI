@@ -32,8 +32,8 @@ let seq = 0;
 const newScene = (prompt = ""): Scene => ({ id: `s${++seq}-${Date.now()}`, prompt, caption: "", camera: CAMERAS[0], seconds: 3 });
 
 export default function VideoStudioClient() {
-  const [idea, setIdea] = useState("A wizard named Gody opens a portal over a nebula city at dawn");
-  const [character, setCharacter] = useState("Gody: realistic cinematic adult wizard, silver beard, violet robe, glowing orb staff — same face, outfit and staff in every scene");
+  const [idea, setIdea] = useState("Your AI assistant avatar opens a portal over a nebula city at dawn");
+  const [character, setCharacter] = useState("Your AI assistant avatar: realistic cinematic adult wizard, silver beard, violet robe, glowing orb staff — same face, outfit and staff in every scene");
   const [style, setStyle] = useState(STYLES[0]);
   const [aspect, setAspect] = useState<"16:9" | "9:16" | "1:1">("16:9");
   const [scenes, setScenes] = useState<Scene[]>(() => TEMPLATES[0].scenes.map((s) => newScene(s)));

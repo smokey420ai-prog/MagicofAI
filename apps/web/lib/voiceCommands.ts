@@ -82,11 +82,11 @@ export const VOICE_ROUTES: Record<string, { route: string; label: string }> = {
   "credits": { route: "/credits", label: "Credits" },
   "profile": { route: "/profile", label: "Profile" },
   "home": { route: "/home", label: "Home" },
-  "gody": { route: "/assistant", label: "Gody" },
+  "gody": { route: "/assistant", label: "Your avatar assistant" },
   "manual": { route: "/manual", label: "Summon Manual" },
   "summon manual": { route: "/manual", label: "Summon Manual" },
   "rules": { route: "/manual#rules", label: "Rules & Regulations" },
-  "assistant": { route: "/assistant", label: "Gody" },
+  "assistant": { route: "/assistant", label: "Your avatar assistant" },
 };
 
 /** The three equal summon phrases (James, Dec 24 2026). Any one
@@ -137,7 +137,7 @@ export function parseVoiceCommand(raw: string): VoiceCommand {
   const summon = detectSummon(raw);
   if (summon.summoned) {
     return { kind: "summon", remainder: summon.remainder,
-             label: "✨ Gody summoned! Magic of AI is listening — say a command: open planets, walk forward, companion fetch, open magic theater, search wizard, help, or mute. Voice never buys/pays/withdraws." };
+             label: "✨ Your avatar assistant summoned! Magic of AI is listening — say a command: open planets, walk forward, companion fetch, open magic theater, search wizard, help, or mute. Voice never buys/pays/withdraws." };
   }
   const text = ` ${raw.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim()} `;
   const has = (...phrases: string[]) => phrases.some((p) => text.includes(` ${p} `) || text.includes(` ${p}`));

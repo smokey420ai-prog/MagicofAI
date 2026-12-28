@@ -35,7 +35,7 @@ export default function MakersPage() {
           workout plans, resumes, outfits, translations, brand kits, a daily idea,
           dream journals, presentations, social calendars, and comic pages —
           describe it, pick a style, and it lands in your gallery. Or just ask
-          Gody in chat to make one for you.
+          your avatar in chat to make one for you.
         </p>
       </section>
 

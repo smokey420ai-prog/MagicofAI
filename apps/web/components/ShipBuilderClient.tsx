@@ -50,7 +50,7 @@ interface Ship {
 const DEFAULT_SHIP: Ship = {
   name: "Moonberry Voyager", hull: HULLS[1], nose: NOSES[0], wings: WINGS[0], engine: ENGINES[0],
   material: MATERIALS[1], decal: DECALS[0], interior: INTERIORS[0], color: "#7c3aed", glow: "#f59e0b",
-  crew: { pilot: "Your Avatar", engineer: "Companion", navigator: "Planet Guide", storyteller: "Gody (guide)" },
+  crew: { pilot: "Your Avatar", engineer: "Companion", navigator: "Planet Guide", storyteller: "Your avatar assistant (guide)" },
 };
 
 function ShipSvg({ ship, angle }: { ship: Ship; angle: number }) {

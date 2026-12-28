@@ -38,6 +38,8 @@ const LADDER = [
   { name: "Nebula", at: 600 }, { name: "Aurora", at: 1000 }, { name: "Starlight Champion", at: 1600 },
 ];
 const RANK_KEY = "magic-royale-v45-ranked-on-device";
+type ViewMode = "first" | "third";
+const VIEW_KEY = "magic-view-mode-v45";
 
 type Phase = "briefing" | "dropping" | "playing" | "ended";
 type Piece = "wall" | "ramp" | "floor";
@@ -62,6 +64,9 @@ export default function RoyaleArenaV45() {
   const [piece, setPiece] = useState<Piece>("wall");
   const [ranked, setRanked] = useState({ points: 0, wins: 0, matches: 0 });
   const [stickKnob, setStickKnob] = useState({ x: 0, y: 0 });
+  const [viewMode, setViewMode] = useState<ViewMode>("third");
+  const viewRef = useRef<ViewMode>("third"); // draw loop reads the ref
+  const firstPerson = viewMode === "first";
   const [hud, setHud] = useState({
     hp: 100, shield: 0, alive: 0, kills: 0, wood: 0, stone: 0, crystal: 0,
     weapon: "Spark Wand (Common)", rarityColor: RARITIES[0].color as string,
@@ -86,6 +91,9 @@ export default function RoyaleArenaV45() {
   useEffect(() => {
     reduced.current = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     try {
+      if (localStorage.getItem(VIEW_KEY) === "first") {
+        viewRef.current = "first"; setViewMode("first");
+      }
       const raw = localStorage.getItem(RANK_KEY);
       if (raw) setRanked({ points: 0, wins: 0, matches: 0, ...JSON.parse(raw) });
     } catch { /* ignore */ }
@@ -95,6 +103,13 @@ export default function RoyaleArenaV45() {
   }, []);
 
   const setPhaseBoth = (p: Phase) => { phaseRef.current = p; setPhase(p); };
+  const chooseView = useCallback((mode: ViewMode) => {
+    viewRef.current = mode; setViewMode(mode);
+    try { localStorage.setItem(VIEW_KEY, mode); } catch { /* on-device best effort */ }
+    setHud((h) => ({ ...h, status: mode === "first"
+      ? "👁️ First-person: looking through your avatar's eyes — hands and wrist phone below, crosshair centered. Everyone else still sees your customized character."
+      : "🧑 Third-person: your customized character is on screen, features and style visible to everyone else too." }));
+  }, []);
   const say = (status: string) => setHud((h) => ({ ...h, status }));
 
   const syncHud = useCallback(() => {
@@ -262,6 +277,9 @@ export default function RoyaleArenaV45() {
     const down = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && ["INPUT", "SELECT", "TEXTAREA"].includes(t.tagName)) return;
+      if (e.key.toLowerCase() === "v") {
+        chooseView(viewRef.current === "first" ? "third" : "first"); return;
+      }
       if (phaseRef.current !== "playing") return;
       const k = e.key.toLowerCase();
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
@@ -284,7 +302,7 @@ export default function RoyaleArenaV45() {
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
-  }, [act]);
+  }, [act, chooseView]);
 
   /* ---- game loop ---- */
   const loop = useCallback(() => {
@@ -431,6 +449,15 @@ export default function RoyaleArenaV45() {
       ctx.fillStyle = `rgba(255,255,255,${0.25 + ((i * 37) % 10) / 14})`;
       ctx.fillRect((i * 97) % W, (i * 61) % H, 1.6, 1.6);
     }
+    // First-person: zoom in centered on your avatar (its body is
+    // hidden below — you look through its eyes). The sky-drop stays
+    // wide, like looking down at the island while gliding.
+    const first = viewRef.current === "first";
+    const zoomed = first && phaseRef.current !== "dropping";
+    if (zoomed) {
+      ctx.save();
+      ctx.translate(W / 2, H / 2); ctx.scale(1.9, 1.9); ctx.translate(-s.me.x, -s.me.y);
+    }
     const isle = ctx.createRadialGradient(W / 2, H / 2 - 30, 60, W / 2, H / 2, 380);
     isle.addColorStop(0, "#2c5f4f"); isle.addColorStop(0.7, "#1e4638"); isle.addColorStop(1, "#c2a15c");
     ctx.beginPath(); ctx.ellipse(W / 2, H / 2, 345, 222, 0, 0, Math.PI * 2);
@@ -502,8 +529,11 @@ export default function RoyaleArenaV45() {
     ctx.fillText(s.pal.knocked ? "💫🐉" : "🐉", s.pal.x, s.pal.y + 7);
     ctx.font = "600 9px system-ui"; ctx.fillStyle = "#a7f3d0";
     ctx.fillText(s.pal.knocked ? "Pocket Dragon KNOCKED" : "Pocket Dragon (companion)", s.pal.x, s.pal.y - 16);
-    // player (jump lifts the sprite off its shadow)
+    // Player: shown in third-person (customized character); in
+    // first-person the body is hidden — you are behind its eyes.
+    // Jump lifts the sprite off its shadow.
     const lift = s.me.jumpT > 0 ? Math.sin((22 - s.me.jumpT) / 22 * Math.PI) * 20 : 0;
+    if (!first) {
     ctx.beginPath(); ctx.ellipse(s.me.x, s.me.y + 14, 13, 5, 0, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fill();
     ctx.beginPath(); ctx.arc(s.me.x, s.me.y - lift, 15, 0, Math.PI * 2);
@@ -511,7 +541,11 @@ export default function RoyaleArenaV45() {
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.stroke();
     ctx.font = "14px serif"; ctx.fillText(s.me.knocked ? "💫" : "🧑‍🚀", s.me.x, s.me.y - lift + 5);
     ctx.font = "700 10px system-ui"; ctx.fillStyle = "#fff";
-    ctx.fillText(s.me.knocked ? "You — KNOCKED" : "You (Avatar)", s.me.x, s.me.y - lift - 22);
+    ctx.fillText(s.me.knocked ? "You — KNOCKED" : "You (your customized character)", s.me.x, s.me.y - lift - 22);
+    } else if (s.me.knocked) {
+      ctx.font = "700 11px system-ui"; ctx.fillStyle = "#fda4af";
+      ctx.fillText("💫 KNOCKED — Pocket Dragon, help!", s.me.x, s.me.y - 30);
+    }
     if (s.emoteT > 0 && s.emote) {
       ctx.font = "600 12px system-ui";
       const wdt = ctx.measureText(s.emote).width + 16;
@@ -523,6 +557,7 @@ export default function RoyaleArenaV45() {
       ctx.beginPath(); ctx.arc(sh.x, sh.y, 4, 0, Math.PI * 2);
       ctx.fillStyle = sh.from === 0 ? "#fbbf24" : "#f472b6"; ctx.fill();
     }
+    if (zoomed) ctx.restore();
     // sky-drop intro: ship + glider
     if (phaseRef.current === "dropping") {
       const p = Math.min(1, s.dropT / 150);
@@ -531,7 +566,7 @@ export default function RoyaleArenaV45() {
       ctx.font = "600 11px system-ui"; ctx.fillStyle = "#e2e8f0";
       ctx.fillText("Starship Aurora", sx, sy - 26);
       const gx = sx + (s.poi.x - sx) * p, gy = sy + 30 + (s.poi.y - sy - 30) * p;
-      ctx.font = "26px serif"; ctx.fillText("🪂", gx, gy);
+      if (!first) { ctx.font = "26px serif"; ctx.fillText("🪂", gx, gy); }
       ctx.strokeStyle = "rgba(253,230,138,.8)"; ctx.setLineDash([5, 5]);
       ctx.beginPath(); ctx.moveTo(gx, gy + 8); ctx.lineTo(s.poi.x, s.poi.y); ctx.stroke();
       ctx.setLineDash([]);
@@ -544,7 +579,7 @@ export default function RoyaleArenaV45() {
     }
   }, [hud.placement]);
 
-  useEffect(() => { draw(); }, [draw, phase]);
+  useEffect(() => { draw(); }, [draw, phase, viewMode]);
 
   /* ---- analog stick ---- */
   const stickMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -607,6 +642,26 @@ export default function RoyaleArenaV45() {
           {nextTier ? ` · next ${nextTier.name} at ${nextTier.at}` : " · top tier!"}
         </span>
       </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="Camera view">
+        <span className="text-xs font-bold text-white">👁️ View:</span>
+        <button type="button" aria-pressed={firstPerson} onClick={() => chooseView("first")}
+          className={`min-h-[48px] min-w-[48px] rounded-full px-4 text-xs font-black focus:outline-none focus:ring-2 focus:ring-cyan-300 ${firstPerson ? "bg-cyan-300 text-black" : "bg-white/10 text-white"}`}>
+          First-person
+        </button>
+        <button type="button" aria-pressed={!firstPerson} onClick={() => chooseView("third")}
+          className={`min-h-[48px] min-w-[48px] rounded-full px-4 text-xs font-black focus:outline-none focus:ring-2 focus:ring-cyan-300 ${!firstPerson ? "bg-cyan-300 text-black" : "bg-white/10 text-white"}`}>
+          Third-person
+        </button>
+        <span className="text-[11px] text-slate-300">
+          {firstPerson ? "Through your avatar's eyes — hands + wrist phone below." : "Your customized character on screen."} (V toggles)
+        </span>
+      </div>
+      <p className="mt-1 text-[11px] text-slate-300">
+        In first-person you look through your avatar&apos;s eyes and see your
+            hands and wrist phone; everyone else still sees your customized character
+            features and style. Blocked people are completely invisible to each other —
+            mutually — and blocking never kicks or bans anyone.
+      </p>
       <ol className="mt-1 flex flex-wrap gap-1 text-[10px] text-slate-400" aria-label="Ranked ladder tiers">
         {LADDER.map((l) => (
           <li key={l.name} className={`rounded-full px-2 py-0.5 ${l.name === tier.name ? "bg-violet-500 font-black text-white" : "bg-white/5"}`}>
@@ -659,7 +714,34 @@ export default function RoyaleArenaV45() {
       <div className="relative mt-2 overflow-hidden rounded-3xl border border-fuchsia-300/25">
         <canvas ref={canvasRef} width={W} height={H} className="block w-full touch-none"
           role="img"
-          aria-label="Practice arena island, top-down view. Move with the analog stick or W A S D. Buttons: Jump, Attack to harvest, Hold to revive your companion, Run, Pick Up loot, Shoot, Talk. Nebula Storm ring shrinks over time." />
+          aria-label={`Practice arena island, ${firstPerson ? "first-person view through your avatar's eyes" : "third-person view of your customized character"}. Move with the analog stick or W A S D. Buttons: Jump, Attack to harvest, Hold to revive your companion, Run, Pick Up loot, Shoot, Talk. V switches view. Nebula Storm ring shrinks over time.`} />
+        {firstPerson && (
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            {/* Crosshair, dead center */}
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+              <div className="absolute left-1/2 top-1/2 h-[2px] w-6 -translate-x-1/2 -translate-y-1/2 rounded bg-white/90 shadow" />
+              <div className="absolute left-1/2 top-1/2 h-6 w-[2px] -translate-x-1/2 -translate-y-1/2 rounded bg-white/90 shadow" />
+              <div className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-300" />
+            </div>
+            <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white">
+              👁️ First-person — your avatar&apos;s eyes
+            </span>
+            {/* Left hand with wrist phone */}
+            <div className="absolute -bottom-3 left-3 flex items-end gap-1">
+              <span className="text-6xl drop-shadow-lg" style={{ transform: "rotate(18deg)" }}>🖐️</span>
+              <div className="mb-7 w-[86px] rotate-[-8deg] rounded-xl border-2 border-slate-200/80 bg-slate-950/90 p-1.5 shadow-xl">
+                <p className="text-[9px] font-black uppercase tracking-wide text-cyan-300">Wrist phone</p>
+                <p className="text-[10px] font-bold text-white">❤️ {hud.hp} · 🛡️ {hud.shield}</p>
+                <p className="truncate text-[10px]" style={{ color: hud.rarityColor }}>{hud.weapon}</p>
+              </div>
+            </div>
+            {/* Right hand, wand ready */}
+            <div className="absolute -bottom-3 right-3 flex items-end gap-1">
+              <span className="mb-8 text-2xl drop-shadow-[0_0_10px_rgba(251,191,36,0.95)]">🔮</span>
+              <span className="text-6xl drop-shadow-lg" style={{ transform: "rotate(-18deg) scaleX(-1)" }}>🖐️</span>
+            </div>
+          </div>
+        )}
         {phase === "ended" && hud.placement === 1 && (
           <div className="pointer-events-none absolute inset-x-3 top-3 rounded-2xl bg-amber-400/95 px-4 py-3 text-center text-black shadow-xl motion-safe:animate-bounce">
             <p className="text-lg font-black">🏆 VICTORY CEREMONY 🏆</p>
@@ -721,7 +803,7 @@ export default function RoyaleArenaV45() {
       </div>
       <p className="mt-2 text-[11px] text-slate-400">
         Keyboard: WASD/arrows move · Space jump · J attack/harvest · K shoot · E pick up · B build ·
-        Q cycle piece · Shift run · T talk · 1–4 emotes. Bots are device-run AI, labelled in-arena;
+        Q cycle piece · Shift run · T talk · 1–4 emotes · V first/third-person view. Bots are device-run AI, labelled in-arena;
         your companion Pocket Dragon follows, can be knocked, and can revive you once per match.
       </p>
     </section>

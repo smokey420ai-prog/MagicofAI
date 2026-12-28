@@ -1,5 +1,6 @@
 """Expanded Master Blueprint (Dec 20, 2026) — GOD AI orchestration,
-72-core registry, native skills lifecycle, GENESIS continuity,
+96-core registry (v45 Dec 28, 2026: cores 73-96 bounded, four
+motherboards in core/motherboard.py), native skills lifecycle, GENESIS continuity,
 business marketplace engine, NEXUS status, and the honest
 implementation ledger. Cloud-only; canonical overrides applied:
 pricing $5/$10/$20/$50/$70/$100 (Universe = all features; Multiverse = all features + most credits/lowest costs/highest caps) + 7-day trial, Stripe only (no PayPal),
@@ -25,7 +26,9 @@ TASK_STATES = ["created","analyzing","planned","awaiting_approval","queued","run
 ORCHESTRATION_MODES = ["single_agent","sequential","parallel","supervisor",
  "research_and_review","production_pipeline","human_approval"]
 
-# 72 cores: (number,id,name,responsibility,status)
+# 96 cores: (number,id,name,responsibility,status). 1-72 as before;
+# 73-96 v45 bounded cores (status tested = deterministic
+# checklist/report verified by tests, not live-surface execution).
 _CORES = [
 (1,"brain","Brain Core","Front door: intent, deliverable, department, complexity, inputs, dependencies, tools, privacy, cost, approval; coordinates workflow","operational"),
 (2,"template","Template & Scaffold Synthesis","Reusable structures for software/documents/creative, versioned, no silent overwrite","operational"),
@@ -99,6 +102,30 @@ _CORES = [
 (70,"learning_eval","Learning & Eval Core","Privacy-safe outcome learning into routing/recommendations; owner full, users anonymous/consented, opt-out, no private content","operational"),
 (71,"quality_safety_filter","Quality & Safety Filter Core","Adult/face-swap/paid leakage guard over directory+catalog, strengthened sweep","operational"),
 (72,"recommendation","Recommendation Core","Goal-to-tool recommendations: directory + in-app equivalents + makers/studios/search, honest costs","operational"),
+(73,"vr_presence","VR Presence Core","BOUNDED (v45): VR presence planning: WebXR feature-detect, stereo/gyro fallback, scale/lighting/weather response, instant exit; honest VR-feeling vs headset labels; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(74,"locomotion_comfort","Locomotion & Comfort Core","BOUNDED (v45): locomotion/comfort planning: smooth + teleport movement, snap turn 30/45, comfort vignette, seated/recenter, sickness safeguards; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(75,"avatar_embodiment","Avatar Embodiment Core","BOUNDED (v45): avatar embodiment planning: first-person body, hands/grab/aim/climb/steer intents, wrist menu/inventory anchoring; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(76,"companion_orchestration","Companion Orchestration Core","BOUNDED (v45): companion orchestration planning: customize/swap companion agent, follow/assist intents, cost-first confirm, tier caps; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(77,"planet_walkthrough","Planet Walk-Through Core","BOUNDED (v45): planet walk-through planning: districts/skyline/weather/day-night, citizens talk + mini-quest, loot/targets, core tool front-center never quest-gated; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(78,"royale_arena","Magic Royale Arena Core","BOUNDED (v45): Royale arena planning: sky-drop/glider, harvest/build + Zero-Build, rarity loot, shrinking storm, knock/revive, labelled bots, ranked ladder; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(79,"spatial_audio","Spatial Audio Core","BOUNDED (v45): spatial audio planning: positional voices/effects via WebAudio, distance falloff, captions, mute/opt-in controls; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(80,"haptics_feedback","Haptics & Feedback Core","BOUNDED (v45): haptics planning: opt-in vibration patterns for pickup/hit/confirm, gamepad rumble where supported, reduced-motion respect; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(81,"first_person_camera","First-Person Camera Core","BOUNDED (v45): first-person camera planning: eye-height camera, orientation look-around opt-in, FOV/comfort settings, third-person fallback; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(82,"block_safety","Block & Safety Core","BOUNDED (v45): block-safety planning: blocking = mutual invisibility/silence only (never kick/ban), report flow, appear-offline respected; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(83,"onboarding_guide","Onboarding Guide Core","BOUNDED (v45): onboarding planning: guided make-avatar + make-agents first, skippable defaults, owner straight in, Menu back anytime; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(84,"owner_menu","Owner Menu Core","BOUNDED (v45): owner-menu composition report: user menu superset plus owner extras (Sovereign/workforce/finances) server-enforced, invisible to others; no subscribe/pay actions for owner; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(85,"phone_controls","Phone Controls Core","BOUNDED (v45): phone-controls planning: analog stick deflection walk/run, Jump/Attack/Hold/Run/Pick Up/Shoot/Talk, >=48px targets, left-handed + size persisted, keyboard parity; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(86,"living_face_expression","Living Face & Expression Core","BOUNDED (v45): living-face planning: breathing, blinking, gaze, expression set, lip-sync talking for avatars/citizens/companions/cast; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(87,"wardrobe_outfit","Wardrobe & Outfit Core","BOUNDED (v45): wardrobe planning: layered outfits/armor/robes, colors/patterns/accessories/wings/tails/horns/auras/props/emblems, starter categories, save multiple looks; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(88,"citizen_life","Citizen Life Core","BOUNDED (v45): citizen-life planning: 500+ citizens per planet instantiate on interaction with personality/brain/mini-quest; dormant citizens summarized, not simulated; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(89,"quest_moons_arc","Quest & Three Hidden Moons Core","BOUNDED (v45): quest planning: main/side quests feeding the Three Hidden Moons arc, checkpoints/health/mana, loot, core never quest-gated; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(90,"wrist_starphone","Wrist Starphone Core","BOUNDED (v45): wrist Starphone planning: avatar first contact, friends code/QR/invite, text/voice-note/call/group charge-on-connect, presence opt-in; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(91,"sector_map_navigation","Sector Map & Navigation Core","BOUNDED (v45): sector-map planning: planet to system to galaxy to multiverse zoom, zone badges, fly-to-planet routing, minimap/quest tracker; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(92,"ship_garage_travel","Ship & Garage Travel Core","BOUNDED (v45): ship/garage planning: 50 buyable ships or build-your-own cheaper (owner free), robot crew + hologram assistant, fly-ins to planets; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(93,"hud_vitals","HUD & Vitals Core","BOUNDED (v45): HUD planning: collapsible health/mana/shield/XP/level/minimap/quest tracker/Three Hidden Moons key-ring; on-device vitals labelled, real balance never faked; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(94,"world_weather_daynight","World Weather & Day-Night Core","BOUNDED (v45): world-atmosphere planning: seeded weather, day-night cycle, particles, portal/ship lanes, LOD by phone power, reduced-motion/data-saver stills; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(95,"cloud_cpu_orchestration","Cloud CPU Orchestration Core","BOUNDED (v45): cloud CPU orchestration report: serverless API/web CPU + device CPU, free/keyless lanes first, provider fallback, no GPU dependency, no top-ups; deterministic checklist/report only, live surface in web client/existing services","tested"),
+(96,"database_systems_orchestration","Database & Systems Orchestration Core","BOUNDED (v45): database/systems orchestration report: Neon Postgres prod, NEXUS durable jobs, cost ledger, memory banks, backups; owner-only internals; deterministic checklist/report only, live surface in web client/existing services","tested"),
 ]
 CORES = [{"number":n,"id":i,"name":nm,"responsibility":r,"status":s,"version":"3.0","upgraded":"2026-12-23","owner_only":True} for n,i,nm,r,s in _CORES]
 
@@ -269,7 +296,7 @@ def ledger():
     """Implementation ledger: planned/built/tested/operational, honest."""
     rows=[
      ("GOD AI orchestration","operational","Plan/QC/memory/continuity engines + task states; execution via workforce/brain"),
-     ("65 Brain cores","operational","64 operational/tested; #56 GPU catalog-only by cloud-only rule; cores 57-65 added Dec 21, 2026"),
+     ("96 Brain cores","tested","60 real_function + 36 real_bounded (cores 73-96 v45 bounded checklist/report); #56 CPU Compute catalog-only by cloud-only rule; four motherboards (24 cores each) in core/motherboard.py; owner-only"),
      ("Native skills library","operational",f"{len(skills_library())} skills, lifecycle proposed→retired"),
      ("Model ecosystem/Motherboard","operational","234+ free models, capability routing, evals"),
      ("GENESIS creative projects","operational","Shared project/characters/world/assets/versions/delivery + continuity"),
@@ -300,7 +327,9 @@ def blueprint_all():
     return {"title":"Magic of AI 2.0 — Expanded Master Blueprint","canonical_overrides":CANONICAL,
       "god_ai":{"task_states":TASK_STATES,"orchestration_modes":ORCHESTRATION_MODES,
         "memory_kinds":MEMORY_KINDS,"qc":"quality_check engine"},
-      "cores":CORES,"core_count":len(CORES),"skills":skills_library(),
+      "cores":CORES,"core_count":len(CORES),
+      "motherboards":{"count":4,"boards":["perception_embodiment","world_planets","agents_social","economy_ops"],"cores_per_board":24,"module":"core/motherboard.py MOTHERBOARDS","note":"Registry/orchestration over existing cloud free/keyless CPU servers, Neon DB and systems; no GPU, no new server/database; owner-only, Sovereign unchanged"},
+      "skills":skills_library(),
       "skill_lifecycle":SKILL_LIFECYCLE,"model_ecosystem":model_ecosystem(),
       "genesis":{"project_areas":CREATIVE_PROJECT_AREAS,"continuity":"official/proposed/retired facts"},
       "business_services":BUSINESS_SERVICES,"nexus":nexus_status(),"ledger":ledger()}

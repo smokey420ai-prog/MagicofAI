@@ -26,14 +26,18 @@ export async function GET(_request: NextRequest) {
       }
       const res = await fetch(`${serverBackendBase()}/assistant/status`, { headers, cache: "no-store" });
       if (res.ok) {
-        return NextResponse.json(await res.json());
+        const data = await res.json();
+        if (data && typeof data === "object" && "wizard" in data) {
+          data.wizard = "Your avatar assistant";
+        }
+        return NextResponse.json(data);
       }
     } catch {
       /* fall through to the offline shape below */
     }
   }
   return NextResponse.json({
-    wizard: "Gody",
+    wizard: "Your avatar assistant",
     real_model_connected: false,
     fast: {
       available: false,

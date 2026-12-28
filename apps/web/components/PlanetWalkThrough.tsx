@@ -8,6 +8,14 @@
  * floating targets (sparkles only, no gore), seeded weather and
  * day/night, and a letterbox cinematic intro toggle.
  *
+ * View: First-person / Third-person toggle (persisted on-device).
+ * First-person looks through the avatar's eyes — avatar body hidden,
+ * hands + wrist phone overlay at the bottom, crosshair centered;
+ * third-person shows the customized character. Everyone else still
+ * sees your customized character features/style either way. Blocked
+ * people are completely invisible to each other, mutually; blocking
+ * never kicks or bans anyone.
+ *
  * Controls: embedded analog stick + Jump / Attack / Hold / Run /
  * Pick Up / Shoot / Talk buttons (>=48px, labelled), keyboard
  * WASD + Space (jump) + Shift (run) + E (pick up) + F (shoot) +
@@ -30,6 +38,9 @@ export interface WalkThroughPlanet {
   setting?: string;
   districts?: string[];
 }
+
+type ViewMode = "first" | "third";
+const VIEW_KEY = "magic-view-mode-v45";
 
 const WORLD_W = 2600;
 const GROUND = 0; // avatar y is height above ground
@@ -82,6 +93,22 @@ export default function PlanetWalkThrough({ planet }: { planet: WalkThroughPlane
   const [holding, setHolding] = useState(false);
   const [district, setDistrict] = useState("");
   const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const [viewMode, setViewMode] = useState<ViewMode>("third");
+  const firstPerson = viewMode === "first";
+
+  // View preference: persisted on-device, shared across scenes.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(VIEW_KEY) === "first") setViewMode("first");
+    } catch { /* on-device best effort */ }
+  }, []);
+  const chooseView = useCallback((mode: ViewMode) => {
+    setViewMode(mode);
+    try { localStorage.setItem(VIEW_KEY, mode); } catch { /* on-device best effort */ }
+    setHint(mode === "first"
+      ? "First-person: looking through your avatar's eyes — hands and wrist phone below, crosshair centered. Everyone else still sees your customized character."
+      : "Third-person: your customized character is on screen, features and style visible to everyone else too.");
+  }, []);
 
   const hue = planet.hue ?? 270;
   const world = useMemo(() => {
@@ -185,8 +212,17 @@ export default function PlanetWalkThrough({ planet }: { planet: WalkThroughPlane
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const s = state.current;
     const groundY = H - 64;
-    s.camX = Math.max(0, Math.min(WORLD_W - W, s.x - W / 2));
+    // First-person: eye stays centered (camera may pass the world edge);
+    // third-person keeps the clamped follow camera.
+    s.camX = firstPerson ? s.x - W / 2
+      : Math.max(0, Math.min(WORLD_W - W, s.x - W / 2));
     const cam = s.camX;
+    if (firstPerson) {
+      // Zoom in around eye height so the street fills your view.
+      const eyeY = groundY - 86 - s.y;
+      ctx.save();
+      ctx.translate(W / 2, eyeY); ctx.scale(1.5, 1.5); ctx.translate(-W / 2, -eyeY);
+    }
     // Sky: seeded day/night.
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     if (world.night) {
@@ -302,8 +338,10 @@ export default function PlanetWalkThrough({ planet }: { planet: WalkThroughPlane
     ctx.beginPath(); ctx.roundRect(compX - 34, compY - 36, 68, 15, 7); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.font = "600 10px system-ui";
     ctx.fillText(s.hold ? "Companion · holding" : "Companion", compX, compY - 25);
-    // Avatar (third-person-ish: larger, foreground).
+    // Avatar: shown in third-person (customized character); in
+    // first-person the body is hidden — you are behind its eyes.
     const ax = s.x - cam; const ay = groundY - s.y;
+    if (!firstPerson) {
     ctx.fillStyle = "rgba(0,0,0,0.3)";
     ctx.beginPath(); ctx.ellipse(ax, groundY + 8, 20, 5, 0, 0, Math.PI * 2); ctx.fill();
     const stride = still ? 0 : Math.sin(s.t / (s.run ? 110 : 170)) * 8;
@@ -322,6 +360,10 @@ export default function PlanetWalkThrough({ planet }: { planet: WalkThroughPlane
     ctx.beginPath(); ctx.arc(ax + s.facing * 5 + 4, ay - 88, 2.2, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#1e1b2e"; ctx.lineWidth = 1.8; ctx.beginPath();
     ctx.arc(ax + s.facing * 4, ay - 82, 6, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    // Customized style marker: star hairpin in the planet hue.
+    ctx.fillStyle = `hsl(${(hue + 140) % 360} 90% 68%)`;
+    ctx.font = "13px serif"; ctx.fillText("✦", ax - s.facing * 11, ay - 96);
+    }
     if (s.attackUntil > s.t) { // family-safe sparkle arc
       ctx.strokeStyle = "hsla(48 100% 70% / 0.95)"; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(ax + s.facing * 30, ay - 58, 26,
@@ -351,13 +393,14 @@ export default function PlanetWalkThrough({ planet }: { planet: WalkThroughPlane
         ctx.beginPath(); ctx.arc(px, py, world.weather === "golden mist" ? 9 : 2, 0, Math.PI * 2); ctx.fill();
       }
     }
+    if (firstPerson) ctx.restore();
     // Letterbox cinematic bars.
     if (cinematic) {
       ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, 44); ctx.fillRect(0, H - 44, W, 44);
       ctx.fillStyle = "#fff"; ctx.font = "600 14px system-ui"; ctx.textAlign = "center";
       ctx.fillText(`${planet.name} — ${districtAt(s.x)}`, W / 2, H - 18);
     }
-  }, [cinematic, districtAt, hue, lod, planet.id, planet.name, still, world]);
+  }, [cinematic, districtAt, firstPerson, hue, lod, planet.id, planet.name, still, world]);
 
   const burst = useCallback((x: number, y: number, n: number) => {
     if (still) return;
@@ -418,7 +461,7 @@ export default function PlanetWalkThrough({ planet }: { planet: WalkThroughPlane
     return () => cancelAnimationFrame(raf);
   }, [draw, step, still]);
 
-  useEffect(() => { if (still) draw(); }, [cinematic, draw, still]);
+  useEffect(() => { if (still) draw(); }, [cinematic, draw, still, viewMode]);
 
   const jump = useCallback(() => {
     const s = state.current;
@@ -507,6 +550,7 @@ export default function PlanetWalkThrough({ planet }: { planet: WalkThroughPlane
       if (k === "f") shoot();
       if (k === "j") attack();
       if (k === "t") talk();
+      if (k === "v") chooseView(firstPerson ? "third" : "first");
     };
     const up = (e: KeyboardEvent) => {
       state.current.keys.delete(e.key.toLowerCase());
@@ -515,7 +559,7 @@ export default function PlanetWalkThrough({ planet }: { planet: WalkThroughPlane
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
-  }, [attack, draw, jump, pickUp, shoot, step, still, talk]);
+  }, [attack, chooseView, draw, firstPerson, jump, pickUp, shoot, step, still, talk]);
 
   const stickMove = (clientX: number, clientY: number) => {
     const el = stickRef.current; if (!el) return;
@@ -545,11 +589,58 @@ export default function PlanetWalkThrough({ planet }: { planet: WalkThroughPlane
   return (
     <Card title={`🚶 Walk through ${planet.name}`}
       sub="A living street on this planet: districts, named citizens, your companion at your side. Exploration here is free.">
+      <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Camera view">
+        <span className="text-xs font-bold text-white">👁️ View:</span>
+        <button type="button" aria-pressed={firstPerson} onClick={() => chooseView("first")}
+          className={`min-h-[48px] min-w-[48px] rounded-full px-4 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-cyan-300 ${firstPerson ? "bg-cyan-300 text-black" : "bg-white/10 text-white"}`}>
+          First-person
+        </button>
+        <button type="button" aria-pressed={!firstPerson} onClick={() => chooseView("third")}
+          className={`min-h-[48px] min-w-[48px] rounded-full px-4 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-cyan-300 ${!firstPerson ? "bg-cyan-300 text-black" : "bg-white/10 text-white"}`}>
+          Third-person
+        </button>
+        <span className="text-xs text-slate-300">
+          {firstPerson ? "Through your avatar's eyes — hands + wrist phone below." : "Your customized character on screen."} (V toggles)
+        </span>
+      </div>
+      <p className="mb-3 text-xs text-slate-300">
+        In first-person you look through your avatar&apos;s eyes and see your
+            hands and wrist phone; everyone else still sees your customized character
+            features and style. Blocked people are completely invisible to each other —
+            mutually — and blocking never kicks or bans anyone.
+      </p>
       <div ref={wrapRef} className="relative overflow-hidden rounded-3xl border border-white/10"
         tabIndex={0} role="application"
-        aria-label={`Walkable scene on ${planet.name}. Use WASD to walk, Space to jump, Shift to run, E to pick up, F to shoot a star bolt, T to talk.`}>
+        aria-label={`Walkable scene on ${planet.name}, ${firstPerson ? "first-person view through your avatar's eyes" : "third-person view of your customized character"}. Use WASD to walk, Space to jump, Shift to run, E to pick up, F to shoot a star bolt, T to talk, V to switch view.`}>
         <canvas ref={canvasRef} role="img"
           aria-label={`${planet.name} street scene, ${world.night ? "night" : "day"}, weather: ${world.weather}, district ${district || world.districts[0]}`} />
+        {firstPerson && (
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            {/* Crosshair, dead center */}
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+              <div className="absolute left-1/2 top-1/2 h-[2px] w-6 -translate-x-1/2 -translate-y-1/2 rounded bg-white/90 shadow" />
+              <div className="absolute left-1/2 top-1/2 h-6 w-[2px] -translate-x-1/2 -translate-y-1/2 rounded bg-white/90 shadow" />
+              <div className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-300" />
+            </div>
+            <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white">
+              👁️ First-person — your avatar&apos;s eyes
+            </span>
+            {/* Left hand with wrist phone */}
+            <div className="absolute -bottom-3 left-3 flex items-end gap-1">
+              <span className="text-6xl drop-shadow-lg" style={{ transform: "rotate(18deg)" }}>🖐️</span>
+              <div className="mb-7 w-[74px] rotate-[-8deg] rounded-xl border-2 border-slate-200/80 bg-slate-950/90 p-1.5 shadow-xl">
+                <p className="text-[9px] font-black uppercase tracking-wide text-cyan-300">Wrist phone</p>
+                <p className="truncate text-[10px] font-bold text-white">📍 {district || world.districts[0]}</p>
+                <p className="text-[10px] text-slate-200">🎒 {inventory} orbs · ⭐ {score}</p>
+              </div>
+            </div>
+            {/* Right hand, star bolt ready */}
+            <div className="absolute -bottom-3 right-3 flex items-end gap-1">
+              <span className="mb-8 text-2xl drop-shadow-[0_0_10px_rgba(253,224,71,0.95)]">⭐</span>
+              <span className="text-6xl drop-shadow-lg" style={{ transform: "rotate(-18deg) scaleX(-1)" }}>🖐️</span>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-300">
@@ -620,7 +711,7 @@ export default function PlanetWalkThrough({ planet }: { planet: WalkThroughPlane
       </div>
       <p className="mt-6 text-xs text-slate-400">
         Keyboard: WASD walk · Space jump · Shift run · E pick up · F shoot star bolt ·
-        T talk · J sparkle attack. Star bolts only pop floating targets into sparkles —
+        T talk · J sparkle attack · V first/third-person view. Star bolts only pop floating targets into sparkles —
         no gore, ever. Loot inventory is saved on this device for this planet.
       </p>
     </Card>

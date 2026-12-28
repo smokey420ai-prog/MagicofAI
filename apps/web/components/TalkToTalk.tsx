@@ -132,31 +132,32 @@ export default function TalkToTalk() {
   const stopAll = () => { setLoop(false); stopListening();
     if ("speechSynthesis" in window) speechSynthesis.cancel(); setPhase("idle"); };
 
+  const displayName = agent.name === "Gody" ? "your avatar" : agent.name;
   if (!open) return (
-    <button onClick={() => setOpen(true)} aria-label="Talk to Gody — voice chat"
+    <button onClick={() => setOpen(true)} aria-label="Talk to your avatar — voice chat"
       className="fixed bottom-24 right-4 z-50 flex min-h-[56px] items-center gap-2 rounded-full bg-violet-600 py-2 pl-2 pr-4 font-semibold text-white shadow-glow lg:bottom-6">
-      <WizardAvatar size="sm" label="Gody, the realistic wizard" /> Talk to Gody
+      <WizardAvatar size="sm" label="your AI assistant avatar" /> Talk to your avatar
     </button>
   );
   return (
-    <div className="fixed bottom-24 right-4 z-50 w-[min(92vw,380px)] rounded-2xl border border-white/15 bg-[#120826]/95 p-4 shadow-glow backdrop-blur lg:bottom-6" role="dialog" aria-label={`Talk to ${agent.name}`}>
+    <div className="fixed bottom-24 right-4 z-50 w-[min(92vw,380px)] rounded-2xl border border-white/15 bg-[#120826]/95 p-4 shadow-glow backdrop-blur lg:bottom-6" role="dialog" aria-label={`Talk to ${displayName}`}>
       <div className="flex items-center justify-between">
         <p className="flex items-center gap-2 font-bold text-white">
           {agent.name === "Gody"
-            ? <WizardAvatar size="sm" label="Gody, the realistic wizard" />
+            ? <WizardAvatar size="sm" label="your AI assistant avatar" />
             : <span aria-hidden="true">🎙️</span>}
-          Talk to {agent.name}{agent.name === "Gody" ? " · realistic wizard" : ""}
+          Talk to {displayName}{agent.name === "Gody" ? " · your AI assistant avatar" : ""}
         </p>
         <button className="btn-ghost btn-sm min-h-[40px]" onClick={() => { stopAll(); setOpen(false); }} aria-label="Close voice chat">✕</button>
       </div>
       <p className="mt-1 text-xs text-slate-400">
         {phase === "listening" ? "Listening… tap Stop when done (auto-stops in 12s)."
-          : phase === "thinking" ? `${agent.name} is thinking…`
-          : phase === "speaking" ? `${agent.name} is speaking…`
+          : phase === "thinking" ? `${displayName} is thinking…`
+          : phase === "speaking" ? `${displayName} is speaking…`
           : "Tap the mic and talk — replies come back in voice, everywhere in the app."}
       </p>
       {heard && <p className="mt-2 rounded-lg bg-white/5 p-2 text-sm text-slate-200">You: {heard}</p>}
-      {reply && <p className="mt-2 rounded-lg bg-violet-500/15 p-2 text-sm text-white">{agent.name}: {reply}</p>}
+      {reply && <p className="mt-2 rounded-lg bg-violet-500/15 p-2 text-sm text-white">{displayName}: {reply}</p>}
       {error && <p className="mt-2 rounded-lg bg-red-500/15 p-2 text-sm text-red-200">{error}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {phase === "listening"

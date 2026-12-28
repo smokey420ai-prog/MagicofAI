@@ -15,10 +15,10 @@ import { summarizeText, makeSubtitles, grammarCheck, optimizePrompt,
   formatJson, testRegex, csvJsonConvert } from "../../../lib/realTools";
 
 const TOOLS = [
-  ["summarize", "📝 Text & Article Summarizer", "Extractive summary — picks the key sentences from your text. For AI-written summaries use Gody."],
+  ["summarize", "📝 Text & Article Summarizer", "Extractive summary — picks the key sentences from your text. For AI-written summaries use your avatar assistant."],
   ["subtitles", "🎬 Subtitles Generator", "One line per subtitle → downloadable .srt / .vtt for your own videos. Pair with Starvoice Studio transcription."],
   ["grammar", "✍️ Grammar & Clarity Checker", "Rule-based fixes (repeats, spacing, capitalization). Deeper checks: Creator Tools → LanguageTool."],
-  ["prompt", "🎯 Prompt Optimizer", "Turns a rough idea into a structured prompt for Gody and the makers."],
+  ["prompt", "🎯 Prompt Optimizer", "Turns a rough idea into a structured prompt for your avatar assistant and the makers."],
   ["background", "🖼️ Background Remover", "Removes a solid corner-color background → transparent PNG. Best on plain backgrounds; own/licensed photos only."],
   ["study", "🎓 Study Mode Flashcards", "Paste notes (Term: definition lines work best) → flashcards you can flip through."],
   ["calendar", "📅 AI Calendar Planner", "Task list → scheduled blocks as a .ics file for your calendar app."],
@@ -175,7 +175,7 @@ export default function RealToolsPage() {
         are never charged; browsing this page is free). Cataloged third-party names stay honestly labeled in the tool catalog;
         these are the real in-app equivalents. More: <Link className="underline" href="/tools">Creator Tools</Link>,{" "}
         <Link className="underline" href="/media-editor">Starcut Editor</Link>, <Link className="underline" href="/search">AI Search</Link>,{" "}
-        <Link className="underline" href="/assistant">Ask Gody</Link>.</p>
+        <Link className="underline" href="/assistant">Ask your avatar</Link>.</p>
       <div className="mt-5 flex flex-wrap gap-2">
         {TOOLS.map(([id, label]) => (
           <button key={id} onClick={() => { setTool(id); setOut(""); setCards([]); }}

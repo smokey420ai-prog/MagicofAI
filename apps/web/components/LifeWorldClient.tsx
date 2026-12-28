@@ -142,7 +142,7 @@ export default function LifeWorldClient() {
       const r = await chatAssistant(prompt, []);
       const reply = (r.reply || "").trim();
       if (!reply || r.brain?.stub) {
-        setMsg("Gody's AI lane is unavailable right now — the local Orbit Life result still works and nothing extra was charged.");
+        setMsg("Your avatar assistant's AI lane is unavailable right now — the local Orbit Life result still works and nothing extra was charged.");
         return "";
       }
       return reply;
@@ -174,7 +174,7 @@ export default function LifeWorldClient() {
         Orbit Life runs inside Magic of AI Multiverse. Manual tracking — goals, habits, journal, day planner, notes,
         recipes and family settings — is free and saved on this device only. Local generations (life plan,
         tutor pack, explain prompt, meeting pack, journey plan, family pack, simulation) cost 1 credit on success; owner always free.
-        Optional Gody AI help uses the normal chat cost. Export anything you want to keep beyond this device.
+        Optional avatar assistant AI help uses the normal chat cost. Export anything you want to keep beyond this device.
       </p>
     </div>
   );
@@ -586,7 +586,7 @@ function TutorTab({ charge, ai, busy, setMsg }: { charge: ChargeFn; ai: AiFn; bu
     const built = `${style[audience]}\n\nTopic: ${t}${notes.trim() ? `\n\nUse only these notes as your source:\n${notes.trim().slice(0, 3000)}` : ""}`;
     if (!(await charge("orbit-explain"))) return;
     setExplainPrompt(built);
-    setMsg("Explain-it prompt built locally — copy it anywhere, or ask Gody below.");
+    setMsg("Explain-it prompt built locally — copy it anywhere, or ask your avatar below.");
   }
   const score = quiz.filter((q, i) => picked[i] === q.answer).length;
 
@@ -652,7 +652,7 @@ function TutorTab({ charge, ai, busy, setMsg }: { charge: ChargeFn; ai: AiFn; bu
         </Card>
       )}
 
-      <Card title="💡 Explain it like…" sub="Builds a ready-to-use prompt locally (1 credit on success, owner free). Optionally send it to Gody's AI lane (normal chat cost; honest fallback if unavailable).">
+      <Card title="💡 Explain it like…" sub="Builds a ready-to-use prompt locally (1 credit on success, owner free). Optionally send it to your avatar assistant's AI lane (normal chat cost; honest fallback if unavailable).">
         <div className="flex flex-wrap items-end gap-3">
           <Field label="Explain like I'm…">
             <select className={IN} value={audience} onChange={(e) => setAudience(e.target.value)}>
@@ -662,11 +662,11 @@ function TutorTab({ charge, ai, busy, setMsg }: { charge: ChargeFn; ai: AiFn; bu
           <button className={BTN} onClick={() => void buildExplain()}>Build prompt · 1 credit</button>
           <button className={GHOST} disabled={busy || !explainPrompt}
             onClick={async () => { const out = await ai(explainPrompt); if (out) setAiOut(out); }}>
-            {busy ? "Asking Gody…" : "✨ Ask Gody with this prompt"}
+            {busy ? "Asking your avatar…" : "✨ Ask your avatar with this prompt"}
           </button>
         </div>
         <Output text={explainPrompt} name="tutor-orbit-explain-prompt.txt" setMsg={setMsg} />
-        {aiOut && <><p className="mt-4 text-sm font-semibold text-violet-200">Gody&apos;s explanation:</p>
+        {aiOut && <><p className="mt-4 text-sm font-semibold text-violet-200">Your avatar assistant&apos;s explanation:</p>
           <Output text={aiOut} name="tutor-orbit-explanation.txt" setMsg={setMsg} /></>}
       </Card>
     </div>
@@ -847,7 +847,7 @@ const PORTALS: [string, string][] = [
   ["/workbench", "🛠️ Galaxy Workbench"], ["/create", "✨ Create hub"], ["/images", "🖼️ Images"],
   ["/music", "🎵 Nebula Songforge"], ["/videos", "🎬 Videos"], ["/audiobooks", "📚 Lunachapter Tales"],
   ["/stories", "📖 Stories"], ["/business", "💼 Business"], ["/learning", "🎓 Learning"],
-  ["/search", "🔎 Search"], ["/tools", "🧰 Tools"], ["/assistant", "🧙 Gody assistant"],
+  ["/search", "🔎 Search"], ["/tools", "🧰 Tools"], ["/assistant", "🧙 your avatar assistant"],
   ["/my-realm", "👑 My Realm (agents/scheduler)"], ["/orbit-life", "🪐 Orbit Life"],
 ];
 const step = (text: string, href: string): RecipeStep => ({ id: uid(), text, href });
@@ -857,7 +857,7 @@ const RECIPE_TEMPLATES: Omit<Recipe, "id">[] = [
     output: "One published post + one short video + notes for next week",
     steps: [
       step("Brain-dump 5 ideas into Knowledge Nebula with tags", "/orbit-life"),
-      step("Draft the strongest idea in Inkstar Canvas; ask Gody to tighten it", "/workbench"),
+      step("Draft the strongest idea in Inkstar Canvas; ask your avatar to tighten it", "/workbench"),
       step("Make a cover image", "/images"),
       step("Turn the draft into a 30-second script and video", "/videos"),
       step("Post, then journal what worked in Life OS", "/orbit-life"),

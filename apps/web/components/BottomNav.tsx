@@ -132,7 +132,7 @@ const MORE_SECTIONS: { heading: string; items: { href: string; label: string; ic
       { href: "/my-agents", label: "Familiar Forge", icon: "🤖" },
       { href: "/assistant-maker", label: "Companion Forge", icon: "🧑‍🤝‍🧑" },
       { href: "/my-memory", label: "Personal Memory", icon: "💭" },
-      { href: "/assistant", label: "Assistant (Gody)", icon: "✨" },
+      { href: "/assistant", label: "Assistant (your avatar)", icon: "✨" },
       { href: "/projects", label: "Project Library", icon: "📁" },
       { href: "/analytics", label: "Analytics", icon: "📈" },
       { href: "/planning", label: "Planning", icon: "🗓️" },

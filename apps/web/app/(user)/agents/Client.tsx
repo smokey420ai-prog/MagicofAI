@@ -101,7 +101,7 @@ export default function AgentsPageClient() {
           <textarea
             id="agent-task"
             className="input min-h-24"
-            placeholder="e.g. Write the opening of a story about Gody, a lighthouse keeper on Mars"
+            placeholder="e.g. Write the opening of a story about a lighthouse keeper on Mars"
             value={task}
             onChange={(e) => setTask(e.target.value)}
           />

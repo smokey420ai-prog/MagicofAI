@@ -19,7 +19,7 @@ export default function OwnerN8nPage(){
     setOut(r.data??{error:"Trigger refused or API not deployed yet",status:r.status});
   };
   return <div className="space-y-6"><div><h1 className="page-title">🧠 n8n AI Intelligence — Owner</h1>
-  <p className="page-sub">Workflow automation for Gody, promo approval, brain cycles, notifications, and storage archive plans. Owner-only, signed webhooks, nothing bought.</p></div>
+  <p className="page-sub">Workflow automation for your avatar assistant, promo approval, brain cycles, notifications, and storage archive plans. Owner-only, signed webhooks, nothing bought.</p></div>
   {status && <section className="galaxy-panel p-5 space-y-2">
   <h2 className="font-bold text-white"><span className="badge">{status.state}</span> {status.configured?`Connected host: ${status.base_host}`:"Not configured yet"}</h2>
   <p className="text-sm text-amber-300">{status.honest}</p>
@@ -33,7 +33,7 @@ export default function OwnerN8nPage(){
   <select className="input" value={templateId} onChange={e=>setTemplateId(e.target.value)}>
   {templates.map(t=><option key={t.id} value={t.id}>{t.name}{t.requires_approval?" (approval-gated)":""}</option>)}
   </select>
-  <input className="input flex-1" value={payload} onChange={e=>setPayload(e.target.value)} placeholder='{"message":"hello Gody"}'/>
+  <input className="input flex-1" value={payload} onChange={e=>setPayload(e.target.value)} placeholder='{"message":"hello avatar assistant"}'/>
   <label className="text-sm text-slate-300"><input type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/> I approve this trigger</label>
   <button className="btn-primary" onClick={trigger}>Send signed webhook</button></div>
   <p className="text-xs text-slate-500">Credentials are never typed here and never sent to n8n webhooks. Spending, publishing, deleting, credentials, and money actions cannot run from a webhook.</p>

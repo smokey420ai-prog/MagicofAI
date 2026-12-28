@@ -108,8 +108,8 @@ export default function FreeToolsClient() {
       <h2 className="font-bold text-white">🛠️ AI tools — by subscription tier</h2>
       <p className="mt-0.5 text-xs text-slate-400">
         {live.length} keyless tools live now (translate, grammar, Wikipedia,
-        dictionary, books, papers, maps, weather, music, anime, code packages, QR, CC media, FX and more), wired into Gody, the brain, makers, companions, video,
-        studios and Gody (200,614 run/open inside: 428 in-app + 186 embedded-verified + 200,000 original generated AI app worlds; 49,539 external free tools launch from the directory above; 250,153 app/tool planets total). Tools are tier-gated: Starter basics,
+        dictionary, books, papers, maps, weather, music, anime, code packages, QR, CC media, FX and more), wired into your avatar assistant, the brain, makers, companions, video,
+        studios and your avatar assistant (200,614 run/open inside: 428 in-app + 186 embedded-verified + 200,000 original generated AI app worlds; 49,539 external free tools launch from the directory above; 250,153 app/tool planets total). Tools are tier-gated: Starter basics,
         Creator research/media, Pro code/vision, Studio model/crypto,
         Universe all features (trial included); Multiverse all features + most credits/lowest costs/highest caps. 1 credit per successful run, owner free.
         {tier ? ` Your tier: ${tier}.` : ""} {pending.length} key-pending

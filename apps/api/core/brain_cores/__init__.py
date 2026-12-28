@@ -1,7 +1,13 @@
 # Copyright (c) 2026 Magic of AI — James Fannin. All rights reserved.
 # Licensed for use within Magic of AI. Generated artifacts carry the
 # "Magic of AI" watermark. See core/brain_cores/security_copyright.py.
-"""Motherboard registry: every core module (ids 5–53) plugs in here.
+"""Motherboard registry: every core module (ids 5-96) plugs in here.
+
+v45 (Dec 28, 2026): cores 73-96 added, all real_bounded
+(deterministic checklist/report; live surfaces execute in the web
+client / existing services). Cores plug into four motherboards
+(core/motherboard.py MOTHERBOARDS, 24 cores each) under one Brain
+Core; owner-only, Sovereign unchanged.
 
 Each entry is one self-contained module with its own ``META``,
 ``run()`` and ``build_code()``. No core imports another core's module;
@@ -80,6 +86,32 @@ from core.brain_cores import learning_eval
 from core.brain_cores import quality_safety_filter
 from core.brain_cores import recommendation
 
+# v45 immersion/Royale cores 73-96 (bounded; see each module).
+from core.brain_cores import vr_presence
+from core.brain_cores import locomotion_comfort
+from core.brain_cores import avatar_embodiment
+from core.brain_cores import companion_orchestration
+from core.brain_cores import planet_walkthrough
+from core.brain_cores import royale_arena
+from core.brain_cores import spatial_audio
+from core.brain_cores import haptics_feedback
+from core.brain_cores import first_person_camera
+from core.brain_cores import block_safety
+from core.brain_cores import onboarding_guide
+from core.brain_cores import owner_menu
+from core.brain_cores import phone_controls
+from core.brain_cores import living_face_expression
+from core.brain_cores import wardrobe_outfit
+from core.brain_cores import citizen_life
+from core.brain_cores import quest_moons_arc
+from core.brain_cores import wrist_starphone
+from core.brain_cores import sector_map_navigation
+from core.brain_cores import ship_garage_travel
+from core.brain_cores import hud_vitals
+from core.brain_cores import world_weather_daynight
+from core.brain_cores import cloud_cpu_orchestration
+from core.brain_cores import database_systems_orchestration
+
 MODULES = {
     "research": research,
     "integration": integration,
@@ -149,10 +181,35 @@ MODULES = {
     "learning_eval": learning_eval,
     "quality_safety_filter": quality_safety_filter,
     "recommendation": recommendation,
+    "vr_presence": vr_presence,
+    "locomotion_comfort": locomotion_comfort,
+    "avatar_embodiment": avatar_embodiment,
+    "companion_orchestration": companion_orchestration,
+    "planet_walkthrough": planet_walkthrough,
+    "royale_arena": royale_arena,
+    "spatial_audio": spatial_audio,
+    "haptics_feedback": haptics_feedback,
+    "first_person_camera": first_person_camera,
+    "block_safety": block_safety,
+    "onboarding_guide": onboarding_guide,
+    "owner_menu": owner_menu,
+    "phone_controls": phone_controls,
+    "living_face_expression": living_face_expression,
+    "wardrobe_outfit": wardrobe_outfit,
+    "citizen_life": citizen_life,
+    "quest_moons_arc": quest_moons_arc,
+    "wrist_starphone": wrist_starphone,
+    "sector_map_navigation": sector_map_navigation,
+    "ship_garage_travel": ship_garage_travel,
+    "hud_vitals": hud_vitals,
+    "world_weather_daynight": world_weather_daynight,
+    "cloud_cpu_orchestration": cloud_cpu_orchestration,
+    "database_systems_orchestration": database_systems_orchestration,
 }
 
 META = {cid: {**mod.META, "version": mod.META.get("version", "2.0"),
-              "upgraded": "2026-12-23", "owner_only": True}
+              "upgraded": mod.META.get("upgraded", "2026-12-23"),
+              "owner_only": True}
         for cid, mod in MODULES.items()}
 
 CORE_IDS = tuple(MODULES)

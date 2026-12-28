@@ -202,24 +202,33 @@ def run_eval_suite(db=None) -> dict:
                                       "trial": 15000},
               f"credits {_cr.MONTHLY_CREDITS}")
         from routers.companions import CATALOG as _comp_cat
-        _gody = next(c for c in _comp_cat if c["id"] == "gody")
-        check("gody_realistic_not_3d",
-              _gody.get("look") == "realistic"
-              and _gody.get("portrait", "").endswith("gody-realistic-portrait.webp")
-              and all(c.get("look") != "realistic" for c in _comp_cat if c["id"] != "gody"),
-              "Gody realistic portrait; other companions stay 3D")
+        check("avatar_assistant_guide_no_character_guide",
+              any(c["id"] == "avatar-assistant" for c in _comp_cat)
+              and all(c["id"] != "gody" and c.get("name") != "Gody" for c in _comp_cat),
+              "v45: avatar assistant guide, no character guide in catalog")
     except Exception as exc:  # noqa: BLE001
         check("monthly_credits_exact", False, str(exc)[:120])
-        check("gody_realistic_not_3d", False, str(exc)[:120])
+        check("avatar_assistant_guide_no_character_guide", False, str(exc)[:120])
 
-    # Daily workforce cycle (Dec 22, 2026): brain core count gate so
-    # public/owner copy (72 cores) cannot silently drift from code.
+    # Daily workforce cycle (Dec 22, 2026; v45 Dec 28, 2026): brain
+    # core count gate so owner copy (96 cores, 4 motherboards) cannot
+    # silently drift from code. Cores 73-96 are real_bounded.
     try:
         from core import blueprint as _bp
-        check("brain_cores_72", len(_bp.CORES) == 72,
+        from core import motherboard as _mb
+        check("brain_cores_96", len(_bp.CORES) == 96,
               f"{len(_bp.CORES)} brain cores")
+        _board_ids = [cid for b in _mb.MOTHERBOARDS
+                      for cid in b["core_ids"]]
+        check("motherboards_4_partition_96",
+              len(_mb.MOTHERBOARDS) == 4
+              and sorted(_board_ids) == sorted(c["id"] for c in _bp.CORES)
+              and len(_board_ids) == len(set(_board_ids)) == 96,
+              f"{len(_mb.MOTHERBOARDS)} motherboards, "
+              f"{len(_board_ids)} core slots")
     except Exception as exc:  # noqa: BLE001
-        check("brain_cores_72", False, str(exc)[:120])
+        check("brain_cores_96", False, str(exc)[:120])
+        check("motherboards_4_partition_96", False, str(exc)[:120])
 
     # Research + learning pipeline (Dec 21, 2026): multi-source
     # dedupe/rank, distillation citations + originality gate, secret

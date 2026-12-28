@@ -3,7 +3,7 @@
 "Save everything in the AI brain" + "upgrade the brain and update the
 brain" for v40/v41: structured memory-bank entries (public Gody-safe
 vs owner-only Sovereign), deterministic retrieval evals, core-truth
-registry (72 = 1 + 3 + 68, #56 CPU Compute), health-aware routing
+registry (96 = 1 + 3 + 92 since v45 Dec 28, 2026; 72 at Dec 24, #56 CPU Compute), health-aware routing
 plan (Gemini last labelled, never-auto-route unchanged), learning
 privacy, Sovereign briefing accuracy, workforce proof states,
 citizen coherence sample, and prompt-injection / owner-data denial.
@@ -81,7 +81,7 @@ def test_entries_public_owner_separated_exact_facts():
 def test_retrieval_evals_all_pass():
     out = bk.run_evals()
     assert out["all_passed"], [r for r in out["results"] if not r["passed"]]
-    assert out["total"] >= 16
+    assert out["total"] == 20  # 18 at Dec 24 + 2 v45 motherboard/bounded cases
 
 
 def test_public_answers_never_owner_facts():
@@ -128,12 +128,14 @@ def test_owner_gateway_matrix_denies_gody_users_citizens():
 
 # --- core-truth registry ----------------------------------------------
 
-def test_core_registry_truth_72_with_evidence():
+def test_core_registry_truth_96_with_evidence():  # 72 at Dec 24, 96 since v45
     truth = bk.core_registry_truth()
-    assert truth["total_subsystems"] == 72
+    assert truth["total_subsystems"] == 96
     assert truth["brain_core"] == 1 and truth["engines"] == 3
-    assert truth["core_modules"] == 68
+    assert truth["core_modules"] == 92
     assert truth["numbers_1_to_72_complete"]
+    assert truth["numbers_1_to_96_complete"]
+    assert truth["by_implementation"] == {"real_function": 60, "real_bounded": 36}
     assert truth["core_56"]["id"] == "gpu_cloud_catalog"
     assert "CPU" in truth["core_56"]["name"]
     assert truth["by_implementation"]["real_function"] >= 55
@@ -158,11 +160,15 @@ def test_brain_overview_and_core_status_carry_truth():
     from core import brain
     db, _owner, _user = _db()
     overview = brain.overview(db)
-    assert overview["registry_truth"]["total_subsystems"] == 72
+    assert overview["registry_truth"]["total_subsystems"] == 96
     assert overview["registry_truth"]["numbers_1_to_72_complete"]
+    assert overview["registry_truth"]["numbers_1_to_96_complete"]
+    assert overview["registry_truth"]["motherboard_count"] == 4
+    assert len(overview["motherboards"]) == 4
     assert overview["knowledge"]["entries"] == len(bk.ENTRIES)
     assert overview["brain"]["truth"]["implementation"] == "real_function"
-    assert len(overview["cores"]) == 68
+    assert len(overview["cores"]) == 92
+    assert all(c["motherboard"] for c in overview["cores"])
     for core in overview["cores"]:
         assert core["truth"]["evidence"], core["id"]
 
@@ -261,7 +267,7 @@ def test_sovereign_briefing_from_entries():
     assert brief["pricing"]["tiers_usd"] == [5, 10, 20, 50, 70, 100]
     assert brief["pricing"]["owner_credits_charged"] == 0
     assert "key-pending" in brief["building"]
-    assert brief["brain"]["subsystems"] == 72
+    assert brief["brain"]["subsystems"] == 96
     steps = " ".join(brief["james_steps"])
     for needle in ("Stripe Connect", "HQ", "2026-12-26", "QR",
                    "first real charge"):

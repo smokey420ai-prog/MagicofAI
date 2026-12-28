@@ -1,18 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import LoadingScreen from "./LoadingScreen";
+import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 
-/** First-open splash: wizard flying on a dragon, once per session.
+type SequenceProps = { onSkip: () => void; onComplete: () => void };
+
+/** First-open splash: the VrLoadingSequence cinematic montage, once
+ *  per session. The sequence component is lazy-loaded (code-split) so
+ *  it never weighs down the main bundle; until its chunk arrives a
+ *  light poster with its own Skip button stands in.
  *  No-flash: an inline script in the root layout adds `splash-seen`
  *  to <html> before first paint on repeat visits, and CSS hides this
  *  wrapper instantly — the session check no longer waits for hydration.
- *  Timing: shows at least 1.6s (so the dragon flight reads), fades once
- *  the window has loaded, hard cap 2.4s — never blocks the app longer.
- *  Reduced motion: brief 400ms static hold. */
+ *  Timing: the sequence runs its 8 scenes (~4.5s; a still poster for
+ *  ~0.9s under reduced motion / data saver), then fades once the
+ *  window has loaded. Skip fades immediately. A 7s hard cap means the
+ *  splash can never block the app, even if the chunk stalls. */
 export default function InitialSplash() {
   const [show, setShow] = useState(true);
   const [fade, setFade] = useState(false);
+  const [Sequence, setSequence] = useState<ComponentType<SequenceProps> | null>(null);
+  const fadingRef = useRef(false);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const beginFade = useCallback(() => {
+    if (fadingRef.current) return;
+    fadingRef.current = true;
+    setFade(true);
+    timersRef.current.push(setTimeout(() => setShow(false), 450));
+  }, []);
+
+  /* Sequence finished: fade now if the page is loaded, else on load,
+   * with a short cap so a slow asset can't hold the splash hostage. */
+  const handleComplete = useCallback(() => {
+    if (document.readyState === "complete") { beginFade(); return; }
+    window.addEventListener("load", beginFade, { once: true });
+    timersRef.current.push(setTimeout(beginFade, 2500));
+  }, [beginFade]);
 
   useEffect(() => {
     try {
@@ -24,43 +47,49 @@ export default function InitialSplash() {
     } catch {
       /* private mode — still show briefly */
     }
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const minHold = reduced ? 400 : 1600;
-    const maxHold = reduced ? 700 : 2400;
-    const started = performance.now();
-    let fadeTimer: ReturnType<typeof setTimeout>;
-    let hideTimer: ReturnType<typeof setTimeout>;
-    const beginFade = () => {
-      setFade(true);
-      hideTimer = setTimeout(() => setShow(false), 450);
-    };
-    const schedule = () => {
-      const wait = Math.max(0, minHold - (performance.now() - started));
-      fadeTimer = setTimeout(beginFade, wait);
-    };
-    if (document.readyState === "complete") schedule();
-    else window.addEventListener("load", schedule, { once: true });
-    const cap = setTimeout(beginFade, maxHold);
+    let cancelled = false;
+    import("./VrLoadingSequence")
+      .then((mod) => { if (!cancelled) setSequence(() => mod.default); })
+      .catch(() => { if (!cancelled) beginFade(); });
+    const cap = setTimeout(beginFade, 7000);
+    timersRef.current.push(cap);
+    const timers = timersRef.current;
     return () => {
-      window.removeEventListener("load", schedule);
-      clearTimeout(fadeTimer);
-      clearTimeout(hideTimer);
-      clearTimeout(cap);
+      cancelled = true;
+      window.removeEventListener("load", beginFade);
+      timers.forEach(clearTimeout);
     };
-  }, []);
+  }, [beginFade]);
 
   if (!show) return null;
   return (
     <div
       className="initial-splash"
-      aria-hidden="true"
       style={{
         opacity: fade ? 0 : 1,
         transition: "opacity 450ms ease",
         pointerEvents: fade ? "none" : "auto",
       }}
     >
-      <LoadingScreen />
+      {Sequence ? (
+        <Sequence onSkip={beginFade} onComplete={handleComplete} />
+      ) : (
+        <div className="fixed inset-0 z-[90] grid place-items-center bg-[#070313] px-4 text-center text-white"
+          role="dialog" aria-modal="false" aria-label="Entering Magic of AI Multiverse">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-cyan-200">
+              Magic of AI Multiverse
+            </p>
+            <p aria-live="polite" className="mt-2 text-sm text-slate-300">
+              Entering your universe…
+            </p>
+            <button type="button" onClick={beginFade}
+              className="mt-4 min-h-[48px] min-w-[120px] rounded-full border border-white/40 bg-black/50 px-6 font-semibold text-white hover:bg-black/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">
+              Skip intro
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

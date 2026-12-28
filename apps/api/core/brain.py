@@ -1,6 +1,6 @@
 """Brain Core (id ``brain``, #1) — the single front door for all app AI.
 
-ONE BIG AI BRAIN — seventy-two numbered subsystems, one entry point, one
+ONE BIG AI BRAIN — ninety-six numbered subsystems, one entry point, one
 shared state (canon graph + knowledge base + NEXUS jobs + cost ledger +
 KeyForge status, read/written through this module, no per-core state
 stores), one shared verification rule (no code is "working" without a
@@ -88,6 +88,41 @@ ROSTER
 70  learning_eval            Learning & Eval Core (privacy-safe)
 71  quality_safety_filter    Quality & Safety Filter Core
 72  recommendation           Recommendation Core
+73  vr_presence              VR Presence Core (bounded)
+74  locomotion_comfort       Locomotion & Comfort Core (bounded)
+75  avatar_embodiment        Avatar Embodiment Core (bounded)
+76  companion_orchestration  Companion Orchestration Core (bounded)
+77  planet_walkthrough       Planet Walk-Through Core (bounded)
+78  royale_arena             Magic Royale Arena Core (bounded)
+79  spatial_audio            Spatial Audio Core (bounded)
+80  haptics_feedback         Haptics & Feedback Core (bounded)
+81  first_person_camera      First-Person Camera Core (bounded)
+82  block_safety             Block & Safety Core (bounded)
+83  onboarding_guide         Onboarding Guide Core (bounded)
+84  owner_menu               Owner Menu Core (bounded)
+85  phone_controls           Phone Controls Core (bounded)
+86  living_face_expression   Living Face & Expression Core (bounded)
+87  wardrobe_outfit          Wardrobe & Outfit Core (bounded)
+88  citizen_life             Citizen Life Core (bounded)
+89  quest_moons_arc          Quest & Three Hidden Moons Core (bounded)
+90  wrist_starphone          Wrist Starphone Core (bounded)
+91  sector_map_navigation    Sector Map & Navigation Core (bounded)
+92  ship_garage_travel       Ship & Garage Travel Core (bounded)
+93  hud_vitals               HUD & Vitals Core (bounded)
+94  world_weather_daynight   World Weather & Day-Night Core (bounded)
+95  cloud_cpu_orchestration  Cloud CPU Orchestration Core (bounded)
+96  database_systems_orchestration  Database & Systems Orchestration Core (bounded)
+
+v45 (Dec 28, 2026): cores 73-96 are real_bounded — deterministic
+checklist/report cores; their live surfaces execute in the web client
+/ existing services and are never claimed as backend execution. The
+96 subsystems partition across four motherboards (Perception/
+Embodiment, World/Planets, Agents/Social, Economy/Ops; 24 each, see
+core/motherboard.py MOTHERBOARDS) under this one Brain Core,
+orchestrating existing cloud free/keyless CPU servers, Neon database
+and systems — no GPU, no new server/database, owner-only internals,
+Sovereign unchanged. Honest counts: 60 real_function + 36
+real_bounded = 96 (see core/brain_knowledge.py core_registry_truth).
 
 WHAT IT CAN DO WITH ZERO KEYS: templates, rules, planning, local
 intelligence, RAG, paper trading, offline automation, Pollinations
@@ -198,7 +233,7 @@ CORE_META = {
                    {"provider": "stripe", "limit": "Payouts via Stripe only (business account daily settlement + debit card); queued until real payout credentials exist."}),
 }
 
-# Cores 33-72: metadata comes from each core's own module (the
+# Cores 33-96: metadata comes from each core's own module (the
 # motherboard registry) so the roster can never drift from the modules.
 for _cid in ("speech_to_speech", "avatar_maker", "character_maker", "model_3d_maker",
              "cartoon_maker", "voice_maker", "app_website_maker", "tv_movie_maker",
@@ -207,7 +242,8 @@ for _cid in ("speech_to_speech", "avatar_maker", "character_maker", "model_3d_ma
              "companion_maker", "combiner", "world_building", "security_copyright",
              "social_media", "publishing", "app_connector", "universal_creation", "gpu_cloud_catalog",
              "quality_assurance", "data_analytics", "seo_discovery", "accessibility", "localization", "game_maker", "music_maker", "knowledge_graph", "agent_orchestration",
-             "tool_graph", "search_synthesis", "workflow_composition", "provider_health_quota", "learning_eval", "quality_safety_filter", "recommendation"):
+             "tool_graph", "search_synthesis", "workflow_composition", "provider_health_quota", "learning_eval", "quality_safety_filter", "recommendation",
+             "vr_presence", "locomotion_comfort", "avatar_embodiment", "companion_orchestration", "planet_walkthrough", "royale_arena", "spatial_audio", "haptics_feedback", "first_person_camera", "block_safety", "onboarding_guide", "owner_menu", "phone_controls", "living_face_expression", "wardrobe_outfit", "citizen_life", "quest_moons_arc", "wrist_starphone", "sector_map_navigation", "ship_garage_travel", "hud_vitals", "world_weather_daynight", "cloud_cpu_orchestration", "database_systems_orchestration"):
     _mm = _CORE_MODULE_META[_cid]
     CORE_META[_cid] = (_mm["number"], _mm["name"], _mm["method"],
                        _mm["key_required"], _mm.get("free_tier"))
@@ -493,6 +529,7 @@ def core_status(db: Session) -> list[dict]:
             "status": status, "key_required": key_required, "key_present": present,
             "last_verification": last,
             "free_tier": _free_tier_for_core(core_id),
+            "motherboard": motherboard.board_for_core(core_id),
             "truth": _bk.core_truth(core_id),
         })
     return out
@@ -520,10 +557,13 @@ def overview(db: Session) -> dict:
         "registry_truth": {
             "total_subsystems": _truth["total_subsystems"],
             "numbers_1_to_72_complete": _truth["numbers_1_to_72_complete"],
+            "numbers_1_to_96_complete": _truth["numbers_1_to_96_complete"],
+            "motherboard_count": len(motherboard.MOTHERBOARDS),
             "by_implementation": _truth["by_implementation"],
             "by_activation": _truth["by_activation"],
             "planned_dormant": _truth["planned_dormant"],
         },
+        "motherboards": motherboard.motherboards_status(),
         "parallel": __import__("core.brain_parallel", fromlist=["status"]).status(),
     }
 
@@ -594,21 +634,10 @@ def task_detail_out(db: Session, task: m.BrainTask) -> dict:
     # Per-kind sections, merged from the latest core run detail.
     for run in core_runs:
         detail = run.detail or {}
-        for key in ("financial", "business", "promoting", "tax", "paperwork", "crypto",
-                    "speed", "long_context", "local_models", "openrouter", "voice", "vision",
-                    "image_media", "search_knowledge", "automation_offline", "research",
-                    "integration", "upgrade", "self_improvement", "self_healing", "generation",
-                    "payment", "withdrawal",
-                    "key_detector", "code_gap_detector", "dependency_detector",
-                    "performance_detector", "security_health_detector",
-                    "speech_to_speech", "avatar_maker", "character_maker", "model_3d_maker",
-                    "cartoon_maker", "voice_maker", "app_website_maker", "tv_movie_maker",
-                    "episode_maker", "audiobook_maker", "comic_audiobook_maker",
-                    "moving_picture_book_maker", "novel_builder", "api_maker", "ui_maker",
-                    "companion_maker", "combiner", "world_building", "security_copyright",
-                    "social_media", "publishing", "app_connector", "universal_creation", "gpu_cloud_catalog",
-             "quality_assurance", "data_analytics", "seo_discovery", "accessibility", "localization", "game_maker", "music_maker", "knowledge_graph", "agent_orchestration",
-             "tool_graph", "search_synthesis", "workflow_composition", "provider_health_quota", "learning_eval", "quality_safety_filter", "recommendation"):
+        # Section keys derive from the registry (all core ids +
+        # legacy aliases) so new cores can never drift out.
+        for key in (*CORE_META, "self_healing", "generation",
+                    "paperwork"):
             if key in detail:
                 out[key] = detail[key]
         if "publishing" in detail:

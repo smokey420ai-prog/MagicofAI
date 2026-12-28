@@ -105,7 +105,7 @@ export function getAssistantStatus(): Promise<AssistantStatus> {
     "/api/assistant/status",
     { method: "GET" },
     () => ({
-      wizard: "Gody",
+      wizard: "Your avatar assistant",
       real_model_connected: false,
       fast: {
         available: false,
@@ -138,7 +138,7 @@ export function chatAssistant(
       }),
     },
     () => ({
-      reply: "Gody's brain is unreachable right now — no reply was generated. Please try again in a moment.",
+      reply: "Your avatar assistant's brain is unreachable right now — no reply was generated. Please try again in a moment.",
       brain: { stub: true, provider: null, model: null, plan_steps: [], citations: [], explanation: ["Backend unreachable — honest unavailable state, no demo reply."], intent: "unavailable" },
       conversation_id: null,
     })

@@ -42,8 +42,8 @@ export default function CharacterOptionsPanel() {
       <p className="mt-0.5 text-xs text-slate-400">
         New in Cycle 5 — use these in Character Forge, Companion Maker
         and Avatar Maker; they save with your character and shape its
-        art, chat personality and memory. {options.gody_note}{" "}
-        {options.voice_note}
+        art, chat personality and memory. {options.gody_note.replace(/\bGody\b/g, "your avatar assistant")}{" "}
+        {options.voice_note.replace(/\bGody\b/g, "your avatar assistant")}
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {GROUPS.map((g) => (

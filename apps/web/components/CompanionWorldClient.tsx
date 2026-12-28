@@ -564,8 +564,8 @@ export default function CompanionWorldClient() {
           const r = await chatAssistant(persona, history);
           const aiReply = (r.reply || "").trim();
           if (aiReply && !r.brain?.stub) { reply = aiReply; source = "ai"; }
-          else setMsg("Gody's AI lane is unavailable right now — your companion replied locally instead (free, no Haven charge).");
-        } catch { setMsg("Gody's AI lane could not be reached — your companion replied locally instead (free, no Haven charge)."); }
+          else setMsg("Your avatar assistant's AI lane is unavailable right now — your companion replied locally instead (free, no Haven charge).");
+        } catch { setMsg("Your avatar assistant's AI lane could not be reached — your companion replied locally instead (free, no Haven charge)."); }
       }
       const now = new Date().toISOString();
       setState((s) => {
@@ -873,11 +873,11 @@ export default function CompanionWorldClient() {
 
       {tab === "chat" && active && (
         <Card title={`Chat with ${active.name}`}
-          sub="Local companion brain is free and private on this device. The optional Gody AI lane uses its normal chat cost and falls back to local replies honestly if unavailable.">
+          sub="Local companion brain is free and private on this device. The optional avatar assistant AI lane uses its normal chat cost and falls back to local replies honestly if unavailable.">
           <div className="mb-4 flex flex-wrap items-center gap-4 text-sm text-slate-300">
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} className="h-4 w-4 accent-fuchsia-500" />
-              Use Gody AI lane (persona sent; normal chat cost)
+              Use the avatar assistant AI lane (persona sent; normal chat cost)
             </label>
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={autoSpeak} onChange={(e) => setAutoSpeak(e.target.checked)} className="h-4 w-4 accent-fuchsia-500" />
@@ -897,7 +897,7 @@ export default function CompanionWorldClient() {
                   <p className="whitespace-pre-wrap">{line.text}</p>
                   {line.role === "companion" && (
                     <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-                      <span>{line.source === "ai" ? "✨ Gody AI lane" : line.source === "safety" ? "💛 Haven safety reply" : "🏠 Local companion (free)"}</span>
+                      <span>{line.source === "ai" ? "✨ Avatar assistant AI lane" : line.source === "safety" ? "💛 Haven safety reply" : "🏠 Local companion (free)"}</span>
                       <button type="button" className="underline hover:text-white" aria-label={`Hear ${active.name} say this reply`}
                         onClick={() => speak(line.text, active)}>🔊 Hear it</button>
                     </p>
@@ -1140,7 +1140,7 @@ export default function CompanionWorldClient() {
       <p className="text-xs text-slate-500">
         Heartlight Haven companions are original fictional adult characters for friendship, mentorship, coaching, creative partnership and story guiding —
         never romantic partners, never minors, never real people. Creating a companion or generating a scene card costs 1 credit (owner free, nothing charged on failure);
-        local chat, memory, check-ins, quests and editing are free, and the optional Gody AI lane uses its own chat cost.
+        local chat, memory, check-ins, quests and editing are free, and the optional avatar assistant AI lane uses its own chat cost.
         Everything is stored on this device unless you export it. {active ? <>Currently with <strong className="text-slate-300">{active.name}</strong>.</> : "Create your first companion above to begin."}
       </p>
     </div>

@@ -15,7 +15,7 @@ export const metadata = {
 };
 
 const OFFLINE_OK = ["Home feed", "Discover", "Create hub", "My Movies / Projects", "Rewards"];
-const NEEDS_CONNECTION = ["AI generation & studios", "Gody live chat & voice", "Marketplace checkout"];
+const NEEDS_CONNECTION = ["AI generation & studios", "Avatar assistant live chat & voice", "Marketplace checkout"];
 
 export default function OfflinePage() {
   return (

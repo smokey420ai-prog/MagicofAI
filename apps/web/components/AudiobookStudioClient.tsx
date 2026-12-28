@@ -49,7 +49,7 @@ export default function AudiobookStudioClient() {
   const [title, setTitle] = useState("The Galaxy Wizard and the Lost Star");
   const [genre, setGenre] = useState("adventure");
   const [topic, setTopic] = useState("A young wizard and a brave cat sail a starship to find a lost star");
-  const [characters, setCharacters] = useState("Gody the wizard, Nova the cat, Captain Zara");
+  const [characters, setCharacters] = useState("Your AI assistant avatar, Nova the cat, Captain Zara");
   const [age, setAge] = useState("all ages");
   const [values, setValues] = useState("kindness, courage, curiosity");
   const [language, setLanguage] = useState("English");
@@ -60,7 +60,7 @@ export default function AudiobookStudioClient() {
   const [cast, setCast] = useState<CastVoice[]>(DEFAULT_CAST);
   const [activeRole, setActiveRole] = useState("Narrator");
   const [browserVoices, setBrowserVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [pronunciation, setPronunciation] = useState("Gody = GOH-dee\nNova = NOH-vah");
+  const [pronunciation, setPronunciation] = useState("Nova = NOH-vah");
   const [emotion, setEmotion] = useState("warm");
   const [speed, setSpeed] = useState(1);
   const [sleepMin, setSleepMin] = useState(0);

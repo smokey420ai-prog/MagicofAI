@@ -43,7 +43,7 @@ export default function RegisterPage({ searchParams }: { searchParams?: { next?:
             <h1 className="mt-4 text-2xl font-bold text-white">Create your account</h1>
             <p className="mt-1 text-sm text-slate-400">
               7-day free trial with EVERYTHING (same as Universe $70) · no card required · then Starter $5, Creator $10, Pro $20, Studio $50, Universe $70/mo (all features) or Multiverse $100/mo (all features + most credits/lowest costs/highest caps).
-              Gody the wizard guides you from your first creation.
+              Your own AI assistant avatar + companion guides you from your first creation — say “I summon Magic of AI”, “Magic of AI, I summon you” or “Magic of AI summon” to call your avatar assistant anytime.
             </p>
             {plan && planLabel && (
               <p className="mt-3 rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/10 px-3 py-2 text-sm text-fuchsia-100">
