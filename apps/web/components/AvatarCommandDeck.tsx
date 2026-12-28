@@ -8,7 +8,6 @@
  * first, are charged only on success, and owner James is always 0. */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import LivingAvatar from "@/components/LivingAvatar";
 
 const COST_NOTE =
@@ -158,7 +157,6 @@ function routeCommand(raw: string): Pending | null {
 
 
 export default function AvatarCommandDeck() {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [names, setNames] = useState({ avatar: "Explorer", companion: "Companion" });
   const [draft, setDraft] = useState("");
@@ -334,9 +332,16 @@ export default function AvatarCommandDeck() {
       {pending && (
         <div className="mt-2 flex gap-2">
           <button type="button"
-            onClick={() => { const href = pending.href; setPending(null); setOpen(false); router.push(href); }}
+            onClick={() => {
+              const p = pending; setPending(null); setOpen(false);
+              /* v46: avatar auto-launches on the translucent VR app
+                 screen in front of your eyes (stick = mouse, bottom
+                 button = clicker, mini keyboard). Full-page open
+                 stays one tap inside the screen. */
+              window.dispatchEvent(new CustomEvent("moa:app-screen", { detail: p }));
+            }}
             className="min-h-[48px] flex-1 rounded-full bg-violet-600 px-4 font-semibold text-white">
-            ✅ Yes — {pending.label}
+            🖥️ Launch on my screen — {pending.label}
           </button>
           <button type="button" onClick={() => { setPending(null); say("deck", "Okay, staying here."); }}
             className="min-h-[48px] rounded-full bg-white/10 px-4 font-semibold">

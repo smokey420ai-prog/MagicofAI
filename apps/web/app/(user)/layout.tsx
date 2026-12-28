@@ -14,6 +14,9 @@ import StarphoneHud from "@/components/StarphoneHud";
  * (bottom-left), both collapsible and free to view. */
 const GameShellHud = dynamic(() => import("@/components/GameShellHud"), { ssr: false });
 const AvatarCommandDeck = dynamic(() => import("@/components/AvatarCommandDeck"), { ssr: false });
+/* v46: translucent VR app screen + portal transition + framed guard,
+ * lazy chunks so signed-in bundles stay lean. */
+const AvatarAppScreen = dynamic(() => import("@/components/AvatarAppScreen"), { ssr: false });
 /* v45 first-run guide: new users make avatar + agents/companion, then
  * enter the world (skippable to defaults). Owner never sees it. */
 const OnboardingAvatarAgents = dynamic(
@@ -54,6 +57,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
       <StarphoneHud />
       <GameShellHud isOwner={session.role === "owner"} />
       <AvatarCommandDeck />
+      <AvatarAppScreen />
       <OnboardingAvatarAgents isOwner={session.role === "owner"} />
     </div>
   );

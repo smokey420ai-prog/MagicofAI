@@ -6,6 +6,8 @@
 // runtime + shader canvases), blob/data media (generated images,
 // audio, workers), https images/media (provider + stock URLs), and
 // Stripe checkout form posts. No third-party script origins.
+// v46: frame-ancestors 'self' / SAMEORIGIN so the avatar VR app
+// screen can embed our own pages; third-party framing stays blocked.
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
@@ -16,7 +18,7 @@ const csp = [
   "connect-src 'self' https: wss:",
   "worker-src 'self' blob:",
   "frame-src 'self' https: blob:",
-  "frame-ancestors 'none'",
+  "frame-ancestors 'self'",
   "base-uri 'self'",
   "form-action 'self' https://checkout.stripe.com",
   "object-src 'none'",
@@ -30,7 +32,7 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), geolocation=(), payment=(self \"https://js.stripe.com\"), microphone=(self)",
   },
-  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
 ];
 
 const nextConfig = {

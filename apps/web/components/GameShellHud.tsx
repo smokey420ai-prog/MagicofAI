@@ -5,11 +5,13 @@
  * quest tracker, and the Three Hidden Moons key ring. Vitals are
  * on-device echoes only — server credits are never faked here; the
  * real balance lives in the Wallet. Viewing this HUD is free. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import HiddenMoonsKeyRing from "@/components/HiddenMoonsKeyRing";
 import MenuMusicLibrary, { MENU_MUSIC_SLOT_ID } from "@/components/MenuMusicLibrary";
+import StorageBudgetPanel from "@/components/StorageBudgetPanel";
 import VrVideoScreen from "@/components/VrVideoScreen";
 import { loadProgress } from "@/lib/storyProgressV36";
 import type { Emote, OutfitStyle } from "@/components/LivingAvatar";
@@ -202,7 +204,30 @@ function Bar({ label, value, max, color }: { label: string; value: number; max: 
 
 const STARPHONE_INVITE_URL = "https://magic-of-ai-ai-open-world.vercel.app/starphone";
 
+const PORTAL_SCENES = ["🪐 Planet fly-in", "🌌 Starlight Hub", "🎬 Mini theater", "🏆 Royale drop", "🎙️ Avatar + companion", "⌚ Wrist phone"];
 export default function GameShellHud({ isOwner = false }: { isOwner?: boolean }) {
+  /* v46 one-VR-game portal transition + framed guard (merged into the
+     HUD chunk for payload): area changes flash loading scenes, HUD/
+     Menu/Phone persist; reduced-motion/data-saver instant; tap skips.
+     Inside the avatar app screen frame, outer shell chrome hides. */
+  const pathname = usePathname();
+  const firstPath = useRef(true);
+  const [portal, setPortal] = useState(false);
+  const [portalScene, setPortalScene] = useState(0);
+  useEffect(() => {
+    try { if (window.self !== window.top) document.body.dataset.vrFramed = "1"; }
+    catch { document.body.dataset.vrFramed = "1"; }
+  }, []);
+  useEffect(() => {
+    if (firstPath.current) { firstPath.current = false; return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    setPortalScene(Math.floor(Math.random() * PORTAL_SCENES.length));
+    setPortal(true);
+    const flip = setInterval(() => setPortalScene((v) => (v + 1) % PORTAL_SCENES.length), 220);
+    const done = setTimeout(() => { setPortal(false); clearInterval(flip); }, 680);
+    return () => { clearTimeout(done); clearInterval(flip); };
+  }, [pathname]);
   const [open, setOpen] = useState(false);
   const [inviteNote, setInviteNote] = useState("");
   const [vitals, setVitals] = useState<Vitals>(DEFAULT_VITALS);
@@ -300,6 +325,18 @@ export default function GameShellHud({ isOwner = false }: { isOwner?: boolean })
 
   return (
     <div className="fixed left-3 top-[4.5rem] z-40 flex max-w-[min(92vw,340px)] flex-col items-start gap-2">
+      <style>{`body[data-vr-framed="1"] header,body[data-vr-framed="1"] aside,body[data-vr-framed="1"] nav[class*="fixed"],body[data-vr-framed="1"] [class~="bottom-24"]{display:none!important}`}</style>
+      {portal && (
+        <button type="button" aria-label="Skip portal transition" onClick={() => setPortal(false)}
+          className="fixed inset-0 z-[65] grid place-items-center bg-[#07031a]/92 text-white backdrop-blur-sm">
+          <span className="text-center">
+            <span aria-hidden className="block text-6xl motion-safe:animate-pulse">🌀</span>
+            <span className="mt-3 block text-lg font-bold">Portal travelling…</span>
+            <span aria-live="polite" className="mt-1 block text-cyan-200">{PORTAL_SCENES[portalScene]}</span>
+            <span className="mt-2 block text-xs text-slate-400">Tap to skip · VR-feeling on phone/computer</span>
+          </span>
+        </button>
+      )}
       <div className="flex items-center gap-2">
         <button type="button" aria-label="Game menu" aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
@@ -406,6 +443,7 @@ export default function GameShellHud({ isOwner = false }: { isOwner?: boolean })
             {/* VR video screen: your saved videos on a translucent
                 screen in front of your eyes, right where you stand. */}
             <VrVideoScreen isOwner={isOwner} />
+            <StorageBudgetPanel />
 
             {/* Idle animation picker + third-person preview */}
             <h4 className="mt-4 font-semibold text-white">🕺 Idle animation — while you stand</h4>
@@ -527,6 +565,17 @@ export default function GameShellHud({ isOwner = false }: { isOwner?: boolean })
                   </Link>
                 ))}
               </nav>
+              {/* v46 cloud multi-server/data shards (owner-only labels):
+                  logical stores + CDN/cache/service-worker + Neon/
+                  Vercel serverless. Game streams from cloud; phone
+                  installs only the small PWA shell. No paid servers. */}
+              <h4 className="mt-3 font-semibold text-white">☁️ Cloud servers &amp; data shards</h4>
+              <ul aria-label="Cloud data shards" className="mt-1 space-y-1 text-[12px] text-slate-300">
+                {["Identity & Billing shard — Neon Postgres", "Planet Registry + catalog shards — formula-addressable + CDN cache", "Citizen Brain / Quest / Home Galaxy shards", "Social & Presence shard — polling truth, Starstream key-pending", "Marketplace & Creator / Credit Economy shards", "Media & Object storage — R2/B2 key-pending, on-device library labelled", "Brain Memory / Search Index / Moderation shards", "Web + API — Vercel serverless cloud, service-worker shell cache"].map((row) => (
+                  <li key={row}>🟢 {row}</li>
+                ))}
+              </ul>
+              <p className="mt-1 text-[11px] text-slate-400">Logical multi-server architecture on free cloud — no physical servers, no spending. Health detail lives in Owner controls / Provider Health.</p>
             </section>
           )}
 

@@ -35,7 +35,7 @@ function panelPlaceholder(label: string, minHeight = 220) {
   };
 }
 const AvatarMovementStage = dynamic(
-  () => import("@/components/AvatarMovementStage"),
+  () => import("@/components/PlanetSceneStage"),
   { ssr: false, loading: panelPlaceholder("the walkable planet scene", 420) });
 const PlanetCast = dynamic(() => import("@/components/PlanetCast"),
   { ssr: false, loading: panelPlaceholder("the planet cast") });
@@ -115,7 +115,6 @@ function LazyOnVisible({ label, minHeight = 220, children }: {
     </div>
   );
 }
-import { planetScene } from "@/lib/planetScene";
 import type { PlanetClass } from "@/lib/planetPackage";
 import { godPost } from "@/lib/god";
 import {
@@ -302,11 +301,11 @@ export default function PlanetDetailClient({ id }: { id: string }) {
       <PlanetDetailPlusPanel planet={panelPlanet} />
 
       <LazyOnVisible label="the walkable planet scene" minHeight={420}>
-        <AvatarMovementStage scene={planetScene({
+        <AvatarMovementStage planet={{
           id: planet.id, name: planet.name, cls: planet.cls,
           genre: planet.genre, subcollection: planet.subcollection,
           hue: planet.hue, districts: planet.districts,
-        })} />
+        }} />
       </LazyOnVisible>
 
       <Card title="🎭 All-genres tags · quest difficulty · story characters"
