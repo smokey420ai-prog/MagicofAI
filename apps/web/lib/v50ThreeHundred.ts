@@ -30,6 +30,7 @@ export const V50_GRAPHICS = [
   "MSAA-style edge smoothing + supersampling, foveated center sharp / edges lighter",
   "Mip/aniso-style texture scaling, ASTC-like compression guidance, standalone vs PCVR profiles",
   "90-120Hz adaptive, no motion blur / depth-of-field sickness effects",
+  "Surface texture everywhere: PBR-style grain/normal/roughness on ground, buildings, clothing, props and UI, LOD/FPS scaled",
 ];
 const A = ["Velvet","Starlit","Ember","Crystal","Aurora","Nebula","Golden","Silent","Crimson","Lunar","Solar","Misty","Radiant","Shadow","Coral","Ivory","Obsidian","Amber","Zephyr","Onyx"];
 const B = ["Harbor","Kingdom","Isles","Vale","Citadel","Garden","Reach","Depths","Spires","Meadows","Forge","Archive","Lagoon","Summit","Hollow","Market","Temple","Drift","Crown","Wilds"];

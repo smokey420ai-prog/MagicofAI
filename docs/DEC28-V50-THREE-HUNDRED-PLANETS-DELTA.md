@@ -49,3 +49,5 @@ Servers/databases/systems, fully customizable avatar+companion, up to
 5TB logical cloud target honest free quota, maps/towns each planet,
 one battle royale planet, very few labelled AI citizens, rest real
 users opt-in presence no fake users, first-person phone+PC.
+Surface texture everywhere PBR-style grain/normal/roughness ground/
+buildings/clothing/props/UI LOD/FPS.
