@@ -25,6 +25,11 @@ export const V50_GRAPHICS = [
   "Render scale up to 200% + sharpening", "90/120Hz where display supports, IPD sweet-spot guide",
   "PCVR streaming guidance", "Adaptive HD/4K where measured, honest labels",
   "Plain free tools + similar features/skills from other apps, original Magic names/designs, within 200,000 cap",
+  "PBR-style materials: albedo/normal/roughness/metallic/AO simulated layered gradients + texture grain",
+  "Baked-lighting gradients + simulated reflection probes, subtle bloom/color grade/tone map",
+  "MSAA-style edge smoothing + supersampling, foveated center sharp / edges lighter",
+  "Mip/aniso-style texture scaling, ASTC-like compression guidance, standalone vs PCVR profiles",
+  "90-120Hz adaptive, no motion blur / depth-of-field sickness effects",
 ];
 const A = ["Velvet","Starlit","Ember","Crystal","Aurora","Nebula","Golden","Silent","Crimson","Lunar","Solar","Misty","Radiant","Shadow","Coral","Ivory","Obsidian","Amber","Zephyr","Onyx"];
 const B = ["Harbor","Kingdom","Isles","Vale","Citadel","Garden","Reach","Depths","Spires","Meadows","Forge","Archive","Lagoon","Summit","Hollow","Market","Temple","Drift","Crown","Wilds"];

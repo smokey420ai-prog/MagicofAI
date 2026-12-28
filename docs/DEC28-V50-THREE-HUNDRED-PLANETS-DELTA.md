@@ -20,6 +20,13 @@ same quality; battle royale planet included (planet 300).
 Plain tools fold-in: plain free tools plus similar features/skills
 from other apps to improve game/graphics/detail/texture, original
 Magic names/designs, no copied IP/assets, within 200,000 cap.
+Top-tier VR graphics fold-in: web equivalents of PBR material maps
+(albedo/normal/roughness/metallic/AO simulated), baked-lighting
+gradients, simulated reflection probes, subtle bloom/grade/tone map,
+MSAA-style smoothing/supersampling, foveated rendering, mip/aniso
+texture scaling, ASTC-like compression guidance, standalone vs PCVR
+profiles, 90-120Hz adaptive, no motion blur/DOF. No engine switch —
+web/PWA/money/auth preserved, similar-not-exact free research only.
 ## Preserved
 Money/sign-in/register/install/owner/withdrawal/subscription prices/
 packs/trial/no-refunds/accounts/credits/creations/Stripe, apps/tools/
