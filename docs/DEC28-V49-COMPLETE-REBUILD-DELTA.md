@@ -51,3 +51,6 @@ Quests/missions, builder submissions, home galaxy/world maker, studios every pla
 
 ## Fold-in 6:49 AM
 Capacity target up to 4TB logical cloud, phone light, honest free quota/no paid.
+
+## Fold-in 6:54 AM
+WebXR render scale/supersampling, texture/material detail, sweet-spot calibration, sharpness, adaptive FPS; no Fresnel claim phone/computer. Count pending.

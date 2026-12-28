@@ -36,6 +36,8 @@ export default function V49RebuildPanel({planet}:{planet:{id:string;name:string}
   <p>Quests and missions, builder/creator submissions, things you can build in home galaxy and World Maker, studios on every planet. Tell your AI assistant avatar or agent companion to build or edit on command — cost shown first, credits success-only, owner James 0, moderation and 90/10 creator split preserved.</p>
   <h3>☁️ Up to 4 TB cloud, light phone</h3>
   <p>Everything in the cloud with a up to 4 TB logical capacity target, generated/streamed/sharded, generated and streamed on demand; phone install stays small with a capped cache. Honest label: current free quotas are far below 4 TB and object storage is key-pending, no paid storage.</p>
+  <h3>🔍 Headset sharpness + textures</h3>
+  <p>WebXR/headset detection with render-scale and super-sampling where supported (targeting high per-eye resolution such as 1832×1920-class headsets), texture detail layers and material grain, center sweet-spot calibration guide, sharpness settings, adaptive FPS. Honest label: phone/computer has no Fresnel lens — lens sharpness applies only in a real headset.</p>
   <p>Studios district, mini theater, Royale, menu playlists, wrist phone, app screen and controls reconnected through your AI assistant avatar + agent companion. Adaptive HD/4K where measured; browser CPU VR-feeling, not headset/photoreal.</p>
  </section>;
 }
