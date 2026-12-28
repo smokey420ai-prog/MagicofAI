@@ -965,3 +965,54 @@ html.splash-seen .initial-splash{display:none!important}
     animation: none !important;
   }
 }
+
+/* ---- v45 cinematic shared utilities (append-only) ----
+   Original Magic film-game feeling for characters + planets:
+   letterbox framing, seeded rim glow (set --rim-glow-color inline),
+   and gentle depth parallax. Pure CSS, CPU-cheap, no assets.
+   Reduced-motion + data-saver friendly: parallax/letterbox are
+   static-safe and all animation below is disabled on request. */
+.cinematic-letterbox {
+  position: relative;
+  isolation: isolate;
+}
+.cinematic-letterbox::before,
+.cinematic-letterbox::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: clamp(10px, 4.5%, 28px);
+  background: linear-gradient(180deg, rgba(2, 2, 10, 0.92), rgba(2, 2, 10, 0.55) 70%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+.cinematic-letterbox::before { top: 0; }
+.cinematic-letterbox::after {
+  bottom: 0;
+  transform: scaleY(-1);
+}
+.rim-glow {
+  --rim-glow-color: rgba(168, 85, 247, 0.55);
+  filter:
+    drop-shadow(0 0 6px var(--rim-glow-color))
+    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+}
+.depth-parallax {
+  --parallax-x: 0px;
+  --parallax-y: 0px;
+  transform: translate3d(var(--parallax-x), var(--parallax-y), 0);
+  will-change: transform;
+}
+.depth-parallax > svg { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .depth-parallax {
+    transform: none !important;
+    will-change: auto;
+  }
+  .rim-glow { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4)); }
+}
+@media (prefers-reduced-data: reduce) {
+  .rim-glow { filter: none; }
+  .depth-parallax { will-change: auto; }
+}

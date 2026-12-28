@@ -14,6 +14,11 @@ import Link from "next/link";
 const CinematicExtras = dynamic(
   () => import("@/components/CinematicExtras"),
   { ssr: false });
+/* v45: VR experience panel (honest WebXR + phone-browser look-around),
+ * lazy so the hub plaza paints first. */
+const VrExperiencePanel = dynamic(
+  () => import("@/components/VrExperiencePanel"),
+  { ssr: false });
 import {
   PORTAL_DISTRICTS, GLOW_IDENTITIES, GLOW_STORAGE_KEY,
   glowColor, immersionTier, loadGlow, seededRand, type GlowId,
@@ -216,6 +221,7 @@ export default function StarlightHub() {
         game-world feeling rendered on your device CPU, scaled to your phone. It is not film photoreal CGI,
         and no film names, characters or scenes are copied. Exact 1,000,153 base planets unchanged.
       </p>
+      <VrExperiencePanel />
       <CinematicExtras />
     </div>
   );

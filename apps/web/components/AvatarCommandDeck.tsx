@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import LivingAvatar from "@/components/LivingAvatar";
 
 const COST_NOTE =
   "Nothing is charged here. Actions on the next page show their cost first, " +
@@ -42,14 +43,22 @@ function routeCommand(raw: string): Pending | null {
     const m = text.match(re);
     return m ? m[1].trim().replace(/[.!?]+$/, "") : "";
   };
+  /* Edit/change first, so "call my avatar and edit this" or "make a
+   * change" routes to making, not phoning — except changing a plan,
+   * which is billing. Every route still asks for on-screen
+   * confirmation before navigating (see submit). */
+  if (/\b(change|upgrade|downgrade)\b[^.]*\b(plan|subscription|tier)\b/.test(text))
+    return { label: "Open the Store — plans & credit packs", href: "/pricing" };
+  if (/\b(edit|change|rewrite|revise|fix|update|workbench)\b/.test(text))
+    return { label: "Open the Galaxy Workbench to edit and make changes", href: "/workbench" };
+  if (/\b(buy|shop|store|credits?|packs?|subscribe|plan)\b/.test(text))
+    return { label: "Open the Store — plans & credit packs", href: "/pricing" };
+  if (/\b(build|create|make|design|studio)\b/.test(text))
+    return { label: "Open the Creator Studios to build and make", href: "/create" };
   if (/\b(call|phone|ring|message|text)\b/.test(text))
     return { label: "Open Starphone to call or message friends", href: "/starphone" };
   if (/\b(quest|mission|adventure|starquest)\b/.test(text))
     return { label: "Open Starquest for quests", href: "/starquest" };
-  if (/\b(buy|shop|store|credits?|packs?|subscribe|plan)\b/.test(text))
-    return { label: "Open the Store — plans & credit packs", href: "/pricing" };
-  if (/\b(build|create|make|design|studio)\b/.test(text))
-    return { label: "Open the Creator Studios", href: "/create" };
   if (/\b(search|find|look for)\b/.test(text)) {
     const q = after(/\b(?:search|find|look for)(?: for)?\s+(.+)/);
     return {
@@ -67,25 +76,6 @@ function routeCommand(raw: string): Pending | null {
   return null;
 }
 
-function Face({ seed, label }: { seed: string; label: string }) {
-  const hues = [265, 190, 320, 150, 35, 210];
-  let h = 0;
-  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) % hues.length;
-  const hue = hues[h];
-  return (
-    <svg width="52" height="52" viewBox="0 0 52 52" role="img" aria-label={label}
-      className="shrink-0 rounded-full border border-white/25">
-      <circle cx="26" cy="26" r="26" fill={`hsl(${hue} 60% 22%)`} />
-      <circle cx="26" cy="29" r="14" fill={`hsl(${hue} 70% 78%)`} />
-      <path d="M12 26a14 14 0 0 1 28 0l-3-9a16 16 0 0 0-22 0z" fill={`hsl(${hue} 65% 45%)`} />
-      <circle cx="21" cy="29" r="2" fill="#1e1b2e" />
-      <circle cx="31" cy="29" r="2" fill="#1e1b2e" />
-      <path d="M21 36q5 4 10 0" stroke="#1e1b2e" strokeWidth="2" fill="none" strokeLinecap="round" />
-      <circle cx="17" cy="34" r="2.4" fill={`hsl(${hue} 90% 70%)`} opacity=".7" />
-      <circle cx="35" cy="34" r="2.4" fill={`hsl(${hue} 90% 70%)`} opacity=".7" />
-    </svg>
-  );
-}
 
 export default function AvatarCommandDeck() {
   const router = useRouter();
@@ -96,13 +86,59 @@ export default function AvatarCommandDeck() {
   const [lines, setLines] = useState<Line[]>([]);
   const [listening, setListening] = useState(false);
   const [micNote, setMicNote] = useState("");
+  /* Avatar lip-syncs while its transcript reply is "speaking". */
+  const [speaking, setSpeaking] = useState(false);
   const recognition = useRef<{ stop: () => void } | null>(null);
+  const speakTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const callHandled = useRef(false);
   useEffect(() => { setNames(namesFromDevice()); }, []);
-  useEffect(() => () => { try { recognition.current?.stop(); } catch { /* already stopped */ } }, []);
 
-  const say = (who: Line["who"], text: string) =>
+  /* First-contact call: arriving with ?call=avatar (the Starphone
+   * "Call your avatar" button) auto-opens the deck with a greeting in
+   * the captions. Speech-to-speech or text from here; consequential
+   * actions still confirm on screen, and purchases/withdrawals are
+   * never voice-only. */
+  useEffect(() => {
+    if (callHandled.current) return;
+    let isCall = false;
+    try {
+      isCall = new URLSearchParams(window.location.search).get("call") === "avatar";
+    } catch { isCall = false; }
+    if (!isCall) return;
+    callHandled.current = true;
+    const who = namesFromDevice().avatar;
+    setOpen(true);
+    setLines([
+      { who: "deck", text: `Calling your avatar… ${who} is here.` },
+      {
+        who: "deck",
+        text: "Talk speech-to-speech or type: ask me to make changes, build, edit, " +
+          "search, travel, buy, quest, or call a friend. I confirm on screen before " +
+          "anything consequential, costs show first and charge only on success " +
+          "(owner James always 0), and purchases or withdrawals are never voice-only.",
+      },
+    ]);
+    setSpeaking(true);
+    if (speakTimer.current) clearTimeout(speakTimer.current);
+    speakTimer.current = setTimeout(() => setSpeaking(false), 6000);
+  }, []);
+  useEffect(() => () => {
+    try { recognition.current?.stop(); } catch { /* already stopped */ }
+    if (speakTimer.current) clearTimeout(speakTimer.current);
+  }, []);
+
+  const say = (who: Line["who"], text: string) => {
     setLines((prev) => [...prev.slice(-5), { who, text }]);
+    if (who === "deck") {
+      setSpeaking(true);
+      if (speakTimer.current) clearTimeout(speakTimer.current);
+      speakTimer.current = setTimeout(
+        () => setSpeaking(false),
+        Math.min(6000, 1200 + text.length * 28),
+      );
+    }
+  };
 
   const submit = (raw: string) => {
     const text = raw.trim();
@@ -116,7 +152,7 @@ export default function AvatarCommandDeck() {
     } else {
       setPending(null);
       say("deck",
-        "I can route travel, search, build, buy, quest, and call commands. " +
+        "I can route travel, search, build, edit, change, make, buy, quest, and call commands. " +
         "For everything else, ask Gody or open the Manual below.");
     }
   };
@@ -161,7 +197,7 @@ export default function AvatarCommandDeck() {
       <button type="button" aria-label={`Open avatar command deck for ${names.avatar} and ${names.companion}`}
         aria-expanded={false} onClick={() => setOpen(true)}
         className="fixed bottom-24 left-3 z-40 flex min-h-[48px] items-center gap-2 rounded-full border border-cyan-300/40 bg-[#160b33]/90 py-1 pl-1 pr-4 font-semibold text-white shadow-glow backdrop-blur">
-        <Face seed={names.avatar} label="" />
+        <LivingAvatar size={44} talking={speaking} label={`Avatar ${names.avatar}`} />
         <span className="max-w-[9rem] truncate">{names.avatar}</span>
         <span aria-hidden>🎙️</span>
       </button>
@@ -172,20 +208,29 @@ export default function AvatarCommandDeck() {
     <section aria-label="Avatar command deck"
       className="fixed bottom-24 left-3 z-40 w-[min(92vw,340px)] rounded-3xl border border-white/15 bg-[#120826]/95 p-4 text-white shadow-2xl backdrop-blur">
       <div className="flex items-center gap-3">
-        <Face seed={names.avatar} label={`Avatar ${names.avatar}`} />
+        <LivingAvatar size={58} talking={speaking}
+          lookOverride={listening ? { expression: "thinking" } : undefined}
+          label={`Avatar ${names.avatar}${speaking ? ", speaking" : ""}`} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold">{names.avatar}</p>
           <p className="truncate text-xs text-slate-400">with {names.companion} 🐾</p>
+          {speaking && <p className="text-xs text-cyan-200">🗣️ speaking…</p>}
+          {listening && <p className="text-xs text-red-200">👂 listening…</p>}
         </div>
-        <Face seed={names.companion} label={`Companion ${names.companion}`} />
+        <LivingAvatar size={58} talking={listening}
+          emote={speaking ? "cheer" : "none"}
+          lookOverride={{ expression: listening ? "excited" : "happy", accessory: "wings", aura: "#22d3ee" }}
+          label={`Companion ${names.companion}`} />
         <button type="button" aria-label="Close avatar command deck" aria-expanded={true}
           onClick={() => setOpen(false)}
           className="grid min-h-[48px] min-w-[48px] place-items-center rounded-full bg-white/10 text-lg">✕</button>
       </div>
 
       <p className="mt-2 text-sm text-slate-300">
-        Tell {names.avatar} where to go: “travel to…”, “search…”, “build…”, “buy credits”,
-        “quest”, or “call a friend”. I confirm before moving — {COST_NOTE}
+        Talk speech-to-speech or type. Tell {names.avatar} what to do: “make a change…”,
+        “edit…”, “build…”, “travel to…”, “search…”, “buy credits”, “quest”, or “call a
+        friend”. I confirm on screen before anything consequential — purchases and
+        withdrawals are never voice-only. {COST_NOTE}
       </p>
 
       {/* captions / transcript */}
@@ -217,7 +262,7 @@ export default function AvatarCommandDeck() {
       <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); submit(draft); }}>
         <label className="sr-only" htmlFor="moa-command-input">Command for your avatar</label>
         <input id="moa-command-input" value={draft} onChange={(e) => setDraft(e.target.value)}
-          placeholder="travel to… / search… / quest / call…"
+          placeholder="edit… / build… / travel to… / call…"
           className="min-h-[48px] min-w-0 flex-1 rounded-full border border-white/20 bg-white/10 px-4 text-white placeholder:text-slate-500" />
         <button type="button" onClick={listen} aria-label="Speak a command"
           aria-pressed={listening}

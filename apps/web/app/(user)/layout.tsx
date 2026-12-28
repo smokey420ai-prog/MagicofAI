@@ -14,6 +14,10 @@ import StarphoneHud from "@/components/StarphoneHud";
  * (bottom-left), both collapsible and free to view. */
 const GameShellHud = dynamic(() => import("@/components/GameShellHud"), { ssr: false });
 const AvatarCommandDeck = dynamic(() => import("@/components/AvatarCommandDeck"), { ssr: false });
+/* v45 first-run guide: new users make avatar + agents/companion, then
+ * enter the world (skippable to defaults). Owner never sees it. */
+const OnboardingAvatarAgents = dynamic(
+  () => import("@/components/OnboardingAvatarAgents"), { ssr: false });
 
 /** User App shell: sidebar + top bar (with owner role switcher) around every user page.
  *  BottomNav is the persistent Cinely-style floating nav (Home / Explore /
@@ -48,8 +52,9 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
       <BottomNav isOwner={session.role === "owner"} />
       <TalkToTalk />
       <StarphoneHud />
-      <GameShellHud />
+      <GameShellHud isOwner={session.role === "owner"} />
       <AvatarCommandDeck />
+      <OnboardingAvatarAgents isOwner={session.role === "owner"} />
     </div>
   );
 }

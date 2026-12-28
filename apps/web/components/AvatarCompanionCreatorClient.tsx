@@ -22,6 +22,26 @@ import EmblemCostumeForge from "@/components/EmblemCostumeForge";
  * platform label steps + caption for screenshots/renders of the
  * look; the emblem forge below embeds disclosure in its paid
  * PNG export. */
+/* v45 Living Avatar Studio: lazy chunk mounted at the top so the
+ * breathing/blinking/lip-syncing avatar leads the creator. It saves
+ * only the device look key; the synced looks below are untouched. */
+const LivingAvatarStudio = dynamic(
+  () => import("@/components/LivingAvatarStudio"),
+  { ssr: false, loading: () => (
+    <p role="status" className="text-sm text-slate-300">
+      ✨ Waking your living avatar…
+    </p>) });
+
+/* v45 Companion Agent Studio: lazy chunk — fully customize or swap
+ * the companion agent (any created agent/robot/character). Saves are
+ * device-only under its own keys; synced looks below are untouched. */
+const CompanionAgentStudio = dynamic(
+  () => import("@/components/CompanionAgentStudio"),
+  { ssr: false, loading: () => (
+    <p role="status" className="text-sm text-slate-300">
+      🤖 Waking your companion agents…
+    </p>) });
+
 const AiLabelSharePanel = dynamic(
   () => import("@/components/AiLabelSharePanel"),
   { ssr: false, loading: () => (
@@ -203,6 +223,7 @@ export default function AvatarCompanionCreatorClient() {
 
   return (
     <div className="space-y-4">
+    <LivingAvatarStudio />
     <Card title="🧑‍🚀 Avatar & Companion Creator — look like whatever you want">
       <p className="text-sm text-slate-300">
         Virtual-world freedom, Magic of AI Multiverse originals: <b className="text-white">{combos} combinations</b> of
@@ -297,6 +318,7 @@ export default function AvatarCompanionCreatorClient() {
         exportHint="Posting a screenshot or render of this look? Use the exact AI-label step for that app above and paste the caption line — both free. PNG exports from the Emblem Forge below and HD planet exports embed the disclosure in the file itself."
       />
     </Card>
+    <CompanionAgentStudio />
     <EmblemCostumeForge context={`${look.kind} ${look.form}`} />
     </div>
   );

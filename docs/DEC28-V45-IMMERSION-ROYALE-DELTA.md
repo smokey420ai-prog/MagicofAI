@@ -41,17 +41,73 @@ copied film or battle-royale IP (names/map/items/skins/trade dress).
   drop 1cr success-only owner 0; no fake 100-human/server-authoritative.
 - Cinematic extras on Starlight Hub: scoreboard (on-device/opt-in
   labelled), artifacts, garage/workshop links, Creator Archive.
+- **Living Avatar** (James Dec 28 2:49 AM fold-in): fully customizable
+  form/species/body, wear anything (layered outfits/armor/robes/casual/
+  formal/fantasy/sci-fi/steampunk/cyber/neon/royal, colors/patterns/
+  accessories/wings/tails/horns/auras/props/emblems), hairstyle/color/
+  length; human-like idle/walk/run/jump/turn/gestures/emotes/dances,
+  breathing chest rise/fall, blinking, gaze, 16-expression living face
+  detailed features, lip-sync talking. Avatar Creator studio + Command
+  Deck (every signed-in screen incl. hub/planets/Royale), device-saved,
+  free core, premium generation credits success-only James 0.
+- **Avatar Creator starter categories** (James Dec 28 2:51 AM): Fantasy,
+  Sci-Fi, Horror (family-safe spooky intensity-labelled no gore), Funny
+  Looking, Crazy Looking, Epic Looking, Superhero/Storybook/Cartoon/
+  Robot-Cyborg/Alien/Monster/Dragon/Wizard-Knight/Sky-Pirate/Royal/
+  Steampunk/Cyber-Neon/Animal-Beast/Elemental/Ghost-Spirit/Cute/
+  Realistic Human/Mixed-Blend — 3 original presets each, fully
+  customizable, randomize/mix categories, save multiple looks, free core.
+- **Full cinematic upgrade, shared generators** (James Dec 28 2:54 AM):
+  all characters/citizens/companions/cast/villains/robots/holograms —
+  detailed faces, breathing/blinking/expressions/lip-sync/gaze, human-
+  like movement/gestures, layered species-fit clothing/emblems/
+  hairstyles, signature glow, rim-light/depth, LOD near/mid/far;
+  all planets VR-cinematic depth parallax/dense skylines/districts/
+  crowds/weather/day-night/particles/portal-ship lanes/walk-through/
+  fly-ins HD-4K honest, CPU/LOD lazy. Seeded + handcrafted honest.
+  Via LivingFace/CharacterPortraitPlus/PlanetVisualHero/globals.css.
+- **Wrist Multiverse phone** (James Dec 28 2:56 AM): Phone button beside
+  Menu, wrist-phone visual on avatar, Starphone friends code/QR/invite,
+  text/voice-note/call/group charge-on-connect James 0, presence opt-in
+  block=invisibility report, speech-to-speech companion/avatar/people,
+  social invite only via official share links user taps (no scraping/
+  auto-post/credentials).
+- **Call your avatar + free VR tech** (James Dec 28 2:58 AM): avatar first
+  Starphone contact, wrist-phone call speech-to-speech/text to change/
+  build/make/edit via makers/tools/agents cost-first success-only James 0
+  confirm consequential never voice-only purchases/withdrawals; WebXR
+  feature-detect enter-VR only when real, orientation look-around opt-in,
+  stereo split view, gaze/tap/gamepad, spatial audio, haptics opt-in,
+  360 skybox CPU, honest VR-feeling vs headset labels, instant exit.
+- **Companion/agent customization + onboarding** (James Dec 28 2:59 AM):
+  customize/swap companion to any agent/robot/character, all categories,
+  look/outfit/hairstyle/face/personality/voice/brain/skills/name living
+  face/movement; new-user guided make-avatar + make-agents first,
+  skippable defaults owner straight in; Menu back anytime, multiple
+  saved agents/looks, tier caps, create credits success-only James 0.
+- **Owner Menu vs user Menu** (James Dec 28 3:02 AM): only James owner
+  straight through skip onboarding/trial free unlimited 0; owner Menu
+  (server-enforced, invisible/unadvertised to others) Sovereign/
+  workforce-brain/finances-revenue-all-users-withdrawals via Sovereign
+  scope+passkey/feature-provider-pricing-display/moderation/deployment-
+  health/Hidden Moons locations. Everyone else Menu: own settings/
+  avatar-agents-companion/inventory/quests/map/friends/subscribe-pay
+  billing/buy credit packs in menu + stores on worlds/account/library/
+  support/safety, zero owner capability. Manual public-safe.
 - Banner separator fix ("creator 90/10 · v45…"), manual v13,
   version/SW v45. Credits/pricing/packs/no-refunds unchanged;
   Starstream/Rewind key-pending fallback, never faked.
 
-## Exact files (16)
-New (7 + delta): PhoneGameControls, GameShellHud, AvatarCommandDeck,
-PlanetWalkThrough, SectorCubeMap, RoyaleArenaV45, CinematicExtras
-(apps/web/components/), plus this delta.
-Edited (8): apps/web/app/(user)/layout.tsx, apps/web/app/sign-in/page.tsx,
+## Exact files (27 across two pushes, same v45)
+New (9 + delta): PhoneGameControls, GameShellHud, AvatarCommandDeck,
+PlanetWalkThrough, SectorCubeMap, RoyaleArenaV45, CinematicExtras,
+LivingAvatar, LivingAvatarStudio, VrExperiencePanel, CompanionAgentStudio,
+OnboardingAvatarAgents (apps/web/components/), plus this delta.
+Edited (14): apps/web/app/(user)/layout.tsx, apps/web/app/sign-in/page.tsx,
 apps/web/components/PlanetDetailClient.tsx, MagicRoyaleClient.tsx,
-StarlightHub.tsx, apps/web/lib/manual.ts, lib/version.ts, public/sw.js.
+StarlightHub.tsx, AvatarCompanionCreatorClient.tsx, AvatarCommandDeck.tsx,
+LivingFace.tsx, CharacterPortraitPlus.tsx, PlanetVisualHero.tsx, globals.css,
+apps/web/lib/manual.ts, lib/version.ts, public/sw.js.
 
 ## Honest limits
 Browser CPU/PWA: 3D-feeling cinematic game shell, not headset VR,
