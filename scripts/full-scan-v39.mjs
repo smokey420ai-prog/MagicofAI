@@ -323,7 +323,7 @@ for (const m of read("apps/web/lib/creditPolicy.ts").matchAll(/action:\s*"([a-z0
   const IDS = ["starter", "creator", "pro", "studio", "universe", "multiverse"];
   const EXPECT_CENTS = { starter: 500, creator: 1000, pro: 2000, studio: 5000, universe: 7000, multiverse: 10000 };
   const EXPECT_CREDITS = { starter: 500, creator: 1500, pro: 4000, studio: 10000, universe: 15000, multiverse: 30000 };
-  const EXPECT_PLANETS = { starter: 1000, creator: 5000, pro: 15000, studio: 30000, universe: 45000, multiverse: null };
+  const EXPECT_PLANETS = { starter: 10, creator: 30, pro: 75, studio: 150, universe: 225, multiverse: null };
   const web = {};
   for (const id of IDS) {
     const block = tiersTs.match(new RegExp(`id:\\s*"${id}",[\\s\\S]{0,400}?planets:\\s*(null|\\d+)`));
@@ -372,8 +372,8 @@ for (const m of read("apps/web/lib/creditPolicy.ts").matchAll(/action:\s*"([a-z0
     `web=${JSON.stringify(Object.fromEntries(IDS.map((i) => [i, web[i].monthlyCredits])))} api=${JSON.stringify(monthly)}`, "high");
   const planetsOk = IDS.every((id) => web[id].planets === EXPECT_PLANETS[id] &&
     (allowance[id] === EXPECT_PLANETS[id] || allowance[id] === undefined));
-  if (planetsOk) A.pass("planet allowances 1000/5000/15000/30000/45000/all", `api PLANET_ALLOWANCE=${JSON.stringify(allowance)}`);
-  else A.fail("planet allowances 1000/5000/15000/30000/45000/all",
+  if (planetsOk) A.pass("planet allowances 10/30/75/150/225/all300", `api PLANET_ALLOWANCE=${JSON.stringify(allowance)}`);
+  else A.fail("planet allowances 10/30/75/150/225/all300",
     `web=${JSON.stringify(Object.fromEntries(IDS.map((i) => [i, web[i].planets])))} api=${JSON.stringify(allowance)}`, "high");
   const packsOk = webPacks.length === 10 && pyPacks.length === 10 &&
     webPacks.every((p, i) => pyPacks[i] && pyPacks[i].credits === p.credits && pyPacks[i].priceCents === p.priceUsd * 100);

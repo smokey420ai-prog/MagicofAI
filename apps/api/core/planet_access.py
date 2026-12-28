@@ -40,12 +40,12 @@ from . import credits, plans
 PLANET_ALLOWANCE: dict[str, int | None] = {
     "locked": 0,
     "free": 0,
-    "starter": 1000,
-    "creator": 5000,
-    "pro": 15000,
-    "studio": 30000,
-    "universe": 45000,
-    "trial": 45000,       # 7-day trial = Universe allowance
+    "starter": 10,
+    "creator": 30,
+    "pro": 75,
+    "studio": 150,
+    "universe": 225,
+    "trial": 225,       # 7-day trial = Universe allowance
     "multiverse": None,   # unlimited / all planets
     "owner": None,        # unlimited, free forever
 }

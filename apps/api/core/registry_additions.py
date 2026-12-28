@@ -170,31 +170,36 @@ def _dynamic_counts_uncached(db: Session) -> dict:
     features = published_rows(db, "feature")
     skills = published_rows(db, "skill")
     out = reg.counts()
-    by_class = dict(reg.COUNTS)
+    by_class = {"app_tool": 75, "movie": 75, "game": 75, "tv": 75}  # v50: 300 planets
     additions_by_class: dict[str, int] = {}
     for p in planets:
         additions_by_class[p["cls"]] = additions_by_class.get(p["cls"], 0) + 1
         by_class[p["cls"]] = by_class.get(p["cls"], 0) + 1
     out.update({
         "registry_version": "2026.12.23-registry-v2-james-additions",
-        "base_total": reg.TOTAL_PLANETS,
-        "total": reg.TOTAL_PLANETS + len(planets),
-        "public_total": reg.TOTAL_PLANETS + len(planets),
+        "base_total": 300,
+        "total": 300 + len(planets),
+        "public_total": 300 + len(planets),
+        "planets_total": 300, "worlds_per_planet": 20, "worlds_total": 6000,
+        "catalog_total": 200000, "catalog_inside": 150461,
+        "catalog_launch_only": 49539,
+        "catalog_note": "App/tool/skill catalog capped at exactly 200,000 across 300 planets x 20 worlds; paid tools out.",
+        "legacy_million_mapped": True,
         "by_class": by_class,
-        "base_by_class": dict(reg.COUNTS),
+        "base_by_class": {"app_tool": 75, "movie": 75, "game": 75, "tv": 75},
         "james_published_additions": {
             "planets": len(planets),
             "features": len(features),
             "skills": len(skills),
             "planets_by_class": additions_by_class,
             "rule": ("Only James-published Sovereign additions extend the "
-                     "1,000,153 base; drafts/proposals/rolled-back records "
+                     "300-planet base; drafts/proposals/rolled-back records "
                      "never count."),
         },
         "skills_total": len(_skills.SKILLS) + len(skills),
         "classes": [
-            {**c, "count": by_class.get(c["id"], c.get("count", 0)),
-             "base_count": reg.COUNTS.get(c["id"], 0),
+            {**c, "count": by_class.get(c["id"], 75),
+             "base_count": 75,
              "james_published_count": additions_by_class.get(c["id"], 0)}
             for c in out["classes"]
         ] + ([{
@@ -286,6 +291,15 @@ def browse(db: Session, q: str = "", cls: str = "", genre: str = "",
 
 def detail(db: Session, planet_id: str) -> dict | None:
     pid = (planet_id or "").strip().lower()
+    _pm = re.fullmatch(r"planet-(\d+)", pid)
+    if _pm and 1 <= int(_pm.group(1)) <= 300:
+        _n = int(_pm.group(1)); _cls = ("app_tool", "movie", "game", "tv")[(_n - 1) // 75]
+        _rep = reg.detail(reg.planet_id(_cls, ((_n - 1) % 75) + 1))
+        if _rep:
+            _rep = dict(_rep); _rep["v50_planet"] = _n; _rep["worlds_per_planet"] = 20
+            _rep["worlds_total"] = 6000; _rep["catalog_total"] = 200000
+            return _rep
+        return None
     if pid.startswith("james-"):
         slug = pid.removeprefix("james-")
         rows = published_rows(db, "planet")
@@ -351,6 +365,15 @@ def detail(db: Session, planet_id: str) -> dict | None:
 
 def resolve_summary(db: Session, planet_id: str) -> dict | None:
     pid = (planet_id or "").strip().lower()
+    _pm = re.fullmatch(r"planet-(\d+)", pid)
+    if _pm and 1 <= int(_pm.group(1)) <= 300:
+        _n = int(_pm.group(1)); _cls = ("app_tool", "movie", "game", "tv")[(_n - 1) // 75]
+        _rep = reg.detail(reg.planet_id(_cls, ((_n - 1) % 75) + 1))
+        if _rep:
+            _rep = dict(_rep); _rep["v50_planet"] = _n; _rep["worlds_per_planet"] = 20
+            _rep["worlds_total"] = 6000; _rep["catalog_total"] = 200000
+            return _rep
+        return None
     if pid.startswith("james-"):
         found = detail(db, pid)
         return found
@@ -436,39 +459,21 @@ def audit(db: Session, sample: int = 250) -> dict:
 
 
 def sitemap_shards(db: Session) -> dict:
-    shards = []
-    per = 5000
-    for cls, total in reg.COUNTS.items():
-        count = (total + per - 1) // per
-        for i in range(count):
-            shards.append({
-                "id": f"{cls}-{i + 1}", "cls": cls,
-                "start": i * per + 1,
-                "end": min(total, (i + 1) * per),
-                "urls": min(per, total - i * per),
-                "xml_path": f"/planets/sitemap/{cls}-{i + 1}.xml",
-                "api_xml_path": f"/v1/planets/sitemap/{cls}-{i + 1}.xml",
-            })
     additions = planet_summaries(db)
+    shards = [{"id": "planets-1", "cls": "planet", "start": 1, "end": 300,
+               "urls": 300, "xml_path": "/planets/sitemap/planets-1.xml",
+               "api_xml_path": "/v1/planets/sitemap/planets-1.xml"}]
     if additions:
-        shards.append({
-            "id": "james-published-1", "cls": "james_published",
-            "start": 1, "end": len(additions), "urls": len(additions),
-            "xml_path": "/planets/sitemap/james-published-1.xml",
-            "api_xml_path": "/v1/planets/sitemap/james-published-1.xml",
-        })
-    return {
-        "total": reg.TOTAL_PLANETS + len(additions),
-        "base_total": reg.TOTAL_PLANETS,
-        "james_published_planets": len(additions),
-        "shard_size": per,
-        "shards": shards,
-        "index_xml_path": "/planets/sitemap.xml",
-        "api_index_xml_path": "/v1/planets/sitemap.xml",
-        "note": ("Public planet previews only; entry/actions follow "
-                 "allowance and credits. Owner/home-galaxy/private data "
-                 "never listed."),
-    }
+        shards.append({"id": "james-published-1", "cls": "james_published",
+                       "start": 1, "end": len(additions), "urls": len(additions),
+                       "xml_path": "/planets/sitemap/james-published-1.xml",
+                       "api_xml_path": "/v1/planets/sitemap/james-published-1.xml"})
+    return {"total": 300 + len(additions), "base_total": 300,
+            "worlds_total": 6000, "catalog_total": 200000,
+            "james_published_planets": len(additions), "shard_size": 5000,
+            "shards": shards, "index_xml_path": "/planets/sitemap.xml",
+            "api_index_xml_path": "/v1/planets/sitemap.xml",
+            "note": "300 planets x 20 worlds public previews only."}
 
 
 def sitemap_index_xml(db: Session) -> str:
@@ -488,6 +493,8 @@ def sitemap_shard_xml(db: Session, shard_id: str) -> str | None:
         urls = [p["detail_path"] for p in planet_summaries(db)]
         if not urls:
             return None
+    elif shard_id == "planets-1":
+        urls = [f"/planets/planet-{n}" for n in range(1, 301)]
     else:
         match = re.fullmatch(r"(app_tool|movie|game|tv)-(\d+)", shard_id)
         if not match:

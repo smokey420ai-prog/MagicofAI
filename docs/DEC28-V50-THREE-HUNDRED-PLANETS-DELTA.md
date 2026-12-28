@@ -1,0 +1,31 @@
+# v50 Three Hundred Planets — Dec 28, 2026 (James approved 7:02 AM EST)
+300 bigger planets x 20 walk-in worlds = 6,000 worlds, replacing the
+million. Each planet/world different story/quests/missions/graphics,
+same quality; battle royale planet included (planet 300).
+## Built
+- lib/v50ThreeHundred.ts seeded 300x20 engine, legacy id mapping,
+  catalog cap exactly 200,000 (150,461 inside + 49,539 launch-only,
+  paid tools out), allowances, graphics feature list.
+- V50ThreeHundredPanel lazy on every planet: 20 worlds, catalog,
+  graphics detail. Planet detail API planet-1..300; legacy ids still
+  resolve and map. Counts API exact 300/6,000/200,000; sitemap 300.
+- Allowances rescaled prices/credits unchanged: Starter 10, Creator
+  30, Pro 75, Studio 150, Universe/trial 225, Multiverse all 300,
+  owner all free. Web tiers + backend planet_access aligned.
+- Quest-quality graphics fold-in similar-not-exact original Magic:
+  textures/dynamic shadows/anisotropic crisp/reflections/zero pop-in/
+  enhanced rendering/terrain/draw distance/volumetric/particles/
+  diegetic gear/architecture/crowds/HD+ profiles/PCVR/IPD.
+- Manual v18, SW v50, tour video v50.
+Plain tools fold-in: plain free tools plus similar features/skills
+from other apps to improve game/graphics/detail/texture, original
+Magic names/designs, no copied IP/assets, within 200,000 cap.
+## Preserved
+Money/sign-in/register/install/owner/withdrawal/subscription prices/
+packs/trial/no-refunds/accounts/credits/creations/Stripe, apps/tools/
+skills inside worlds, avatar/companion/controls/VR shell.
+## Honest limits
+Seeded generated worlds + handcrafted flagships, not hand-built 6,000;
+browser CPU VR-feeling not headset/photoreal; legacy registry content
+mapped into worlds, catalog capped not every legacy entry individually
+re-audited; Starstream/Rewind/R2/B2 key-pending; signed-in eyeball.

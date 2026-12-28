@@ -87,6 +87,9 @@ const V48TwoDPanel = dynamic(
 const V49RebuildPanel = dynamic(
   () => import("@/components/V49RebuildPanel"),
   { ssr: false, loading: panelPlaceholder("v49 rebuilt VR world", 520) });
+const V50ThreeHundredPanel = dynamic(
+  () => import("@/components/V50ThreeHundredPanel"),
+  { ssr: false, loading: panelPlaceholder("300 planets x 20 worlds", 520) });
 
 /* v40 payload: IntersectionObserver gate for below-fold panels.
  * The dynamic chunk is not even requested until the placeholder
@@ -319,6 +322,10 @@ export default function PlanetDetailClient({ id }: { id: string }) {
 
       <LazyOnVisible label="v49 rebuilt VR world" minHeight={520}>
         <V49RebuildPanel planet={{ id: planet.id, name: planet.name }} />
+      </LazyOnVisible>
+
+      <LazyOnVisible label="300 planets x 20 worlds" minHeight={520}>
+        <V50ThreeHundredPanel planet={{ id: planet.id, name: planet.name }} />
       </LazyOnVisible>
 
       <PlanetDetailPlusPanel planet={panelPlanet} />
