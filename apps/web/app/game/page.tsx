@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { v50Planet, V50_CATALOG_TOTAL } from "@/lib/v50ThreeHundred";
+import GameLightingControls from "@/components/GameLightingControls";
 export const metadata: Metadata = {
   title: "Magic of AI Multiverse Game — 300 Planets × 20 Worlds",
   description: "Separate VR game app: 300 planets, 6,000 worlds, avatar assistant and companion, shared Magic of AI Multiverse account and earnings.",
@@ -26,6 +27,7 @@ export default function GamePage() {
         <Link className="btn-ghost px-5 py-3" href="/avatar-creator">🧑‍🎨 Avatar Creator</Link>
         <Link className="btn-ghost px-5 py-3" href="/">← Magic of AI Multiverse app</Link>
       </div>
+      <GameLightingControls />
       <h2 className="mt-10 text-2xl font-bold">Featured planets</h2>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {featured.map((p) => (

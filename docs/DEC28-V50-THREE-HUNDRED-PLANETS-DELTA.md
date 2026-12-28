@@ -41,3 +41,7 @@ Separate app (James corrected 7:11 AM): Magic of AI Multiverse Game
 own entry /game, own installable PWA manifest/scope/home screen,
 shared sign-in/account/money/subscriptions/packs/owner backend,
 main app remains, linked both ways.
+Changeable lighting in Game app: presets/time/sun-moon/temp/intensity/
+shadows/bloom per planet/world/home, saved prefs, voice, safeguards,
+basic free premium success-only James 0. Persistent avatar universe
+sectors/zones/hub/race/club/hangouts/HUD/quests/economy similar-not-exact.
