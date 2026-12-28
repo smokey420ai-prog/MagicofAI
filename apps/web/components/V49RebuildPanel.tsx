@@ -38,6 +38,8 @@ export default function V49RebuildPanel({planet}:{planet:{id:string;name:string}
   <p>Everything in the cloud with a up to 4 TB logical capacity target, generated/streamed/sharded, generated and streamed on demand; phone install stays small with a capped cache. Honest label: current free quotas are far below 4 TB and object storage is key-pending, no paid storage.</p>
   <h3>🔍 Headset sharpness + textures</h3>
   <p>WebXR/headset detection with render-scale and super-sampling where supported (targeting high per-eye resolution such as 1832×1920-class headsets), texture detail layers and material grain, center sweet-spot calibration guide, sharpness settings, adaptive FPS. Honest label: phone/computer has no Fresnel lens — lens sharpness applies only in a real headset.</p>
+  <h3>⚙️ Menu VR quality — HD+ profiles</h3>
+  <p>Render resolution up to 200% with sharpening, texture sizes, CPU levels, 90/120 Hz where your display supports it, brightness and black levels, IPD lens-spacing guide, PCVR streaming guidance, battery-saver-off tip for best quality. Headset-class quality target for phone and computer, no Developer Mode or sideloading, CPU-first with no GPU requirement, honest device limits.</p>
   <p>Studios district, mini theater, Royale, menu playlists, wrist phone, app screen and controls reconnected through your AI assistant avatar + agent companion. Adaptive HD/4K where measured; browser CPU VR-feeling, not headset/photoreal.</p>
  </section>;
 }

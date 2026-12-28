@@ -54,3 +54,6 @@ Capacity target up to 4TB logical cloud, phone light, honest free quota/no paid.
 
 ## Fold-in 6:54 AM
 WebXR render scale/supersampling, texture/material detail, sweet-spot calibration, sharpness, adaptive FPS; no Fresnel claim phone/computer. Count pending.
+
+## Fold-in 6:55 AM
+HD+ profiles render scale 200% sharpening/textures/CPU/90-120Hz/brightness/black/IPD/PCVR guidance, Menu VR quality, no dev-mode/sideload, CPU-first, no third-party branding UI. Count pending.
