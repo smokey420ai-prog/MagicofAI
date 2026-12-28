@@ -101,3 +101,10 @@ missions — each planet own story different than last, rewards +
 checkpoints, credits success-only James 0. Layered on existing
 12-chapter/side/citizen/faction/daily/weekly story systems;
 generator + sampled audit honest.
+
+## Maximal detail (Dec 28 5:25 AM)
+"1000x more detail/graphics" as direction, no literal claim:
+seeded micro-detail set per planet (windows, runes, embroidery,
+textures, mist, sparkles, folds, glyphs, reflections, signage,
+props, sky bands) layered over characters/buildings/sky/quests/
+stories; LOD/FPS/payload lazy, audits sampled/generator.

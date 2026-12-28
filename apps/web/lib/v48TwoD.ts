@@ -115,3 +115,9 @@ export function v48Missions(planetId: string): V48Mission[] {
     reward: ["XP + checkpoint shrine","loot + friendship","stars + emblem progress","reputation + cosmetic","map reveal + collectible","daily stars","weekly trophy progress","companion bond"][i],
   }));
 }
+
+const MICRO = ["lit-window patterns","carved door runes","embroidered trim","painted stone texture","lantern glow halos","waterfall mist","sparkle jewelry","hair strand highlights","clothing folds/shadow","emblem engraving","rooftop gardens","portal ring glyphs","crowd silhouettes","weather particles","ground reflections","signage lettering","prop clutter","sky gradient bands","moon crater shading","ship-lane lights"] as const;
+export function v48MicroDetail(planetId: string): string[] {
+  const h = hash(planetId + ":micro");
+  return Array.from({length:8},(_,i)=>pick(MICRO,h,401+i*13));
+}

@@ -5,11 +5,12 @@
 import { useMemo } from "react";
 import Card from "@/components/Card";
 import TwoDCharacter from "@/components/TwoDCharacter";
-import { v48World, v48Missions, V48_HONEST } from "@/lib/v48TwoD";
+import { v48World, v48Missions, v48MicroDetail, V48_HONEST } from "@/lib/v48TwoD";
 
 export default function V48TwoDPanel({ planet }: { planet: { id: string; name: string } }) {
   const w = useMemo(() => v48World(planet.id), [planet.id]);
   const missions = useMemo(() => v48Missions(planet.id), [planet.id]);
+  const micro = useMemo(() => v48MicroDetail(planet.id), [planet.id]);
   const labels = ["Villager", "Citizen", "Keeper", "Merchant", "Companion", "Guardian"];
   return (
     <Card>
@@ -90,6 +91,7 @@ export default function V48TwoDPanel({ planet }: { planet: { id: string; name: s
               </li>))}
           </ul>
         </div>
+        <p className="mt-3 text-sm opacity-90"><strong>🔍 Micro-detail here:</strong> {micro.join(" · ")} — maximal layered detail across planets, characters, buildings, sky, props, clothing, quests and stories, scaled by device LOD/FPS and lazy-loaded so phones stay fast.</p>
         <p className="mt-2 text-xs opacity-70">
           Seeded 2D cast fingerprint {w.fingerprint} — every planet and citizen
           different. Preview free; quests, games, studio and talk actions keep
