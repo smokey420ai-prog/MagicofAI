@@ -2,6 +2,9 @@ import Link from "next/link";
 import { PublicHeader, PublicFooter } from "@/components/Public";
 import EmailAuthForm from "@/components/EmailAuthForm";
 import InstallAppButton from "@/components/InstallAppButton";
+import dynamic from "next/dynamic";
+/* v46 rotating gameplay scene background, lazy chunk. */
+const AuthSceneBackground = dynamic(() => import("@/components/AuthSceneBackground"), { ssr: false });
 import Logo from "@/components/Logo";
 import { demoSigninEnabled } from "@/lib/demoSignin";
 import { safeNext } from "@/lib/safeNext";
@@ -35,6 +38,7 @@ export default function RegisterPage({ searchParams }: { searchParams?: { next?:
 
   return (
     <>
+      <AuthSceneBackground />
       <PublicHeader animatedLogo={false} />
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-md px-4 py-16 sm:px-6">
         <div className="galaxy-panel glass-strong p-8">
