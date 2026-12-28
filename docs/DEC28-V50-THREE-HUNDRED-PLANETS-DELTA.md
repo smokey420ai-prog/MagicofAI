@@ -59,3 +59,8 @@ AI animation/VFX lifelike/hyper-real/cinematic, motion prediction,
 secondary hair/cloth/physics, facial/lip-sync, studio rotoscope/
 cleanup/tracking/compositing, virtual production/XR, animated-film
 feeling CGI+AI original Magic no studio IP/names UI.
+Reference pictures fold-in similar-not-exact original Magic: AI/VFX
+dragon/brain/hologram/robot hand, spire city waterfalls, surreal
+creator world, wizard robot lightning orb, coral river sunset, cozy
+companion room, expressive creature waterfall bokeh, black dragon
+scales/eye, alpine lake reflections. No copied characters.

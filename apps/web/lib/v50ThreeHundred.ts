@@ -34,6 +34,8 @@ export const V50_GRAPHICS = [
   "Realistic movie-like 4K HD: cinematic letterbox cutscenes, filmic lighting/color, adaptive HD/4K-where-measured",
   "AI animation/VFX: lifelike characters, hyper-real environments, cinematic effects, motion prediction, secondary hair/cloth/physics, facial/lip-sync",
   "Studios: rotoscope/cleanup/tracking/compositing concepts, virtual production/XR, rendering/asset acceleration",
+  "Reference look: dragon/brain/hologram/robot-hand VFX, spire city waterfalls, surreal creator world, wizard robot lightning orb",
+  "Coral river sunset, cozy companion room, expressive creature waterfall bokeh, black dragon scales/eye, alpine lake reflections",
   "Surface texture everywhere: PBR-style grain/normal/roughness on ground, buildings, clothing, props and UI, LOD/FPS scaled",
 ];
 const A = ["Velvet","Starlit","Ember","Crystal","Aurora","Nebula","Golden","Silent","Crimson","Lunar","Solar","Misty","Radiant","Shadow","Coral","Ivory","Obsidian","Amber","Zephyr","Onyx"];
