@@ -123,6 +123,7 @@ export default function LandingPage() {
               <Link href="/comet-circuit" className="btn-ghost px-6 py-3">🏁 Comet Circuit</Link>
               <Link href="/aurora-drift-club" className="btn-ghost px-6 py-3">🪩 Aurora Drift Club</Link>
               <Link href="/planets" className="btn-ghost px-6 py-3">🪐 300 planets × 20 worlds</Link>
+              <Link href="/game" className="btn-ghost px-6 py-3">🎮 Magic of AI Multiverse Game</Link>
             </div>
             <p className="mt-4 text-xs text-slate-500">
               Walking and previews free · actions cost credits success-only · owner free · exact 300 planets · 6,000 worlds · 200,000 catalog

@@ -36,3 +36,8 @@ Seeded generated worlds + handcrafted flagships, not hand-built 6,000;
 browser CPU VR-feeling not headset/photoreal; legacy registry content
 mapped into worlds, catalog capped not every legacy entry individually
 re-audited; Starstream/Rewind/R2/B2 key-pending; signed-in eyeball.
+
+Separate app (James corrected 7:11 AM): Magic of AI Multiverse Game
+own entry /game, own installable PWA manifest/scope/home screen,
+shared sign-in/account/money/subscriptions/packs/owner backend,
+main app remains, linked both ways.
