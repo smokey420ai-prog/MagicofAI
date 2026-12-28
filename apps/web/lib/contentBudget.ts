@@ -13,7 +13,7 @@ export const PER_PLANET_CONTENT_BUDGET_GB = 2;
  * addressable without storing a terabyte. Current free ceilings
  * (Vercel/Neon free, R2/B2 key-pending) are far below this target;
  * no paid storage without James approval. */
-export const CLOUD_CONTENT_CAPACITY_TARGET_TB = 1;
+export const CLOUD_CONTENT_CAPACITY_TARGET_TB = 2;
 export const CACHE_CAP_OPTIONS_MB = [250, 500, 750, 1024];
 export const DEFAULT_CACHE_CAP_MB = 750;
 const CAP_KEY = "magic-cache-cap-mb";

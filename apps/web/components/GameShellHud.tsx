@@ -575,7 +575,7 @@ export default function GameShellHud({ isOwner = false }: { isOwner?: boolean })
                   <li key={row}>🟢 {row}</li>
                 ))}
               </ul>
-              <p className="mt-1 text-[11px] text-slate-400">Logical multi-server architecture on free cloud — no physical servers, no spending. Capacity target ~1 TB logical (seeded generated/streamed, not stored); current free ceilings: Vercel/Neon free quotas, R2/B2 key-pending — paid storage needs your approval. Health detail lives in Owner controls / Provider Health.</p>
+              <p className="mt-1 text-[11px] text-slate-400">Logical multi-server architecture on free cloud — no physical servers, no spending. Capacity target ~2 TB logical (seeded generated/streamed, not stored); current free ceilings: Vercel/Neon free quotas, R2/B2 key-pending — paid storage needs your approval. Health detail lives in Owner controls / Provider Health.</p>
             </section>
           )}
 
