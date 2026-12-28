@@ -42,3 +42,6 @@ artifacts/vehicles, teleport/fuel/skins existing credits pricing
 unchanged, haptics opt-in no pain, optional hardcore permadeath
 only (default respawn, never lose paid credits/creations/sub).
 No licensed names/items/scenes. Count pending.
+
+## Fold-in 6:47 AM
+Quests/missions, builder submissions, home galaxy/world maker, studios every planet, avatar/companion build/edit credits success-only James 0, moderation/90-10. Count pending.

@@ -32,6 +32,8 @@ export default function V49RebuildPanel({planet}:{planet:{id:string;name:string}
   <button type="button" aria-pressed={haptics} onClick={()=>{setHaptics(!haptics);buzz()}} style={{minHeight:44,borderRadius:12,padding:"8px 14px"}}>📳 Haptic feedback {haptics?"on":"off"} (opt-in)</button>
   <h3>🎮 Stylized VR worlds + sector zones</h3>
   <p>Stylized video-game aesthetic, enlarged expressive avatar eyes, digital-glow skin, massive crowds with LOD, voxel/hologram blue-particle materialize, genre-blending environments. Sector cube zones with custom physics/rules: magic, tech, social-school no-PvP safe hubs. Cross-world inventory, artifacts and vehicles carry with you. Teleport, fuel and skins use existing credits — pricing unchanged. Optional hardcore permadeath mode only; default family-safe respawn, never lose paid credits, creations or subscription.</p>
+  <h3>🛠️ Build, submit, create</h3>
+  <p>Quests and missions, builder/creator submissions, things you can build in home galaxy and World Maker, studios on every planet. Tell your AI assistant avatar or agent companion to build or edit on command — cost shown first, credits success-only, owner James 0, moderation and 90/10 creator split preserved.</p>
   <p>Studios district, mini theater, Royale, menu playlists, wrist phone, app screen and controls reconnected through your AI assistant avatar + agent companion. Adaptive HD/4K where measured; browser CPU VR-feeling, not headset/photoreal.</p>
  </section>;
 }
