@@ -1023,3 +1023,14 @@ html.splash-seen .initial-splash{display:none!important}
 .v48-breathe { animation: v48-breathe 3.6s ease-in-out infinite; }
 .v48-blink { animation: v48-blink 3.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .v48-anim { animation: none !important; } }
+
+/* v48 graphics rebuild: painted 2D cinematic treatment on every
+   card/screen surface (home/login/hub/planets/flagships/studios/
+   theater/royale/avatar/companion/citizens/ship/home/menu/screens).
+   Layered gradient + rim-light edge + soft cinematic shadow;
+   contrast preserved, reduced-motion unaffected (static paint). */
+.epic-card {
+  background-image: linear-gradient(160deg, rgba(122,74,200,.16), rgba(28,42,90,.10) 45%, rgba(10,10,30,.18));
+  box-shadow: inset 0 1px 0 rgba(170,220,255,.22), inset 0 -18px 34px rgba(0,0,0,.28), 0 14px 34px rgba(0,0,0,.35);
+  border: 1px solid rgba(150,190,255,.18);
+}

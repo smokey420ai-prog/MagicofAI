@@ -51,3 +51,23 @@ the real visual check.
 + poster PNG — original CPU animated tour render in the new 2D
 look, captioned scenes, honest label (not screen recording,
 not photoreal, HD not native 4K).
+
+## Graphics surface audit (Dec 28 5:13 AM fold-in)
+Audited surfaces: home, login/register backgrounds, Starlight Hub,
+planet detail/walk-through/studios district/mini theater, eight
+genre flagships, studios, Magic Theater, Magic Royale, avatar
+creator/command deck, companion, citizens/characters, ship, home
+galaxy/My Realm, Menu/Phone/app-screen/video screens, loading
+sequence, tour video. Rebuild applied as: (1) new seeded layered
+2D character/world engine + cast panel inherited by every planet
+(generator coverage, sampled flagships inherit planet template
+panels), (2) global painted 2D cinematic card/screen treatment in
+globals.css reaching every Card surface app-wide, (3) breathing/
+blink/squash-stretch animation utilities, (4) tour video rendered
+in the same 2D look. Honest coverage: generator + global CSS +
+sampled surfaces — not a hand-repaint of every one of 392 tsx
+files; legacy 3D-named components remain only where they render
+inside the VR shell and are superseded visually by the 2D layer.
+Preservation verified: no auth/billing/Stripe/DB/pricing files in
+the v48 push set; accounts/credits/creations/sign-in/install/
+withdrawal/owner shield untouched; exact 1,000,153.
