@@ -17,7 +17,15 @@
  * Core tool = battle + loadout creator front and center; cast,
  * quests and mini-games orbit on top, never gate the match. */
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Card from "@/components/Card";
+
+/* v45: free on-device practice arena (labelled AI bots, no charge),
+ * lazy-loaded at the top of the play area. Human lobby / party voice /
+ * credits copy above and below is untouched. */
+const RoyaleArenaV45 = dynamic(
+  () => import("@/components/RoyaleArenaV45"),
+  { ssr: false });
 import PlanetQuestLayer from "@/components/PlanetQuestLayer";
 import FlagshipDepthPanel from "@/components/FlagshipDepthPanel";
 import AvatarMovementStage from "@/components/AvatarMovementStage";
@@ -383,6 +391,7 @@ export default function MagicRoyaleClient() {
         server-charged — this arena never charges it twice), owner free; cosmetics only, no pay-to-win, no loot boxes, family-safe
         cartoon magic eliminations. Quick-chat/emotes only — no stranger voice.
       </p>
+      <RoyaleArenaV45 />
       {lobby && (
         <p className="mt-3 rounded-2xl border border-fuchsia-300/30 bg-fuchsia-500/10 p-3 text-sm text-fuchsia-50" aria-live="polite">
           👥 Human lobby <b>{lobby.code}</b> · {lobby.mode}

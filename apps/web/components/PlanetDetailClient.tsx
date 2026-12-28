@@ -55,6 +55,15 @@ const PlanetCoopPanel = dynamic(() => import("@/components/PlanetCoopPanel"),
 const PlanetPresencePanel = dynamic(
   () => import("@/components/PlanetPresencePanel"),
   { ssr: false, loading: panelPlaceholder("planet presence") });
+/* v45 Part B: walk-through street + sector cube map. Same lazy
+ * pattern — dynamic ssr:false chunks behind the IntersectionObserver
+ * gate below, so planet first load stays header/core/store only. */
+const PlanetWalkThrough = dynamic(
+  () => import("@/components/PlanetWalkThrough"),
+  { ssr: false, loading: panelPlaceholder("the planet walk-through", 520) });
+const SectorCubeMap = dynamic(
+  () => import("@/components/SectorCubeMap"),
+  { ssr: false, loading: panelPlaceholder("the sector cube map", 420) });
 
 /* v40 payload: IntersectionObserver gate for below-fold panels.
  * The dynamic chunk is not even requested until the placeholder
@@ -261,6 +270,13 @@ export default function PlanetDetailClient({ id }: { id: string }) {
 
       <CreditPackStore worldName={planet.name} returnTo={`/planets/${planet.id}`} />
 
+      {/* v45: walk-through near the top, right after core + store.
+          Core tool above stays front-center and never gated; this
+          chunk loads only when it nears the viewport. */}
+      <LazyOnVisible label="the planet walk-through" minHeight={520}>
+        <PlanetWalkThrough planet={panelPlanet} />
+      </LazyOnVisible>
+
       <PlanetDetailPlusPanel planet={panelPlanet} />
 
       <LazyOnVisible label="the walkable planet scene" minHeight={420}>
@@ -323,11 +339,15 @@ export default function PlanetDetailClient({ id }: { id: string }) {
           equivalent={planet.equivalent || "/create"} />
       </LazyOnVisible>
 
-      <LazyOnVisible label="the full planet package" minHeight={320}>
-        <PlanetPackagePanel cls={cls} name={planet.name} genre={planet.genre}
-          setting={planet.setting} coreLabel={planet.core.label}
-          skillLabels={planet.skill_labels} />
-      </LazyOnVisible>
+      {/* Existing quest layer; the walk-through's mini-quest accept
+          routes here via #planet-quests. */}
+      <div id="planet-quests" className="scroll-mt-24">
+        <LazyOnVisible label="the full planet package" minHeight={320}>
+          <PlanetPackagePanel cls={cls} name={planet.name} genre={planet.genre}
+            setting={planet.setting} coreLabel={planet.core.label}
+            skillLabels={planet.skill_labels} />
+        </LazyOnVisible>
+      </div>
 
       <LazyOnVisible label="inside stories">
         <InsideStoriesPanel planet={panelPlanet} />
@@ -347,6 +367,10 @@ export default function PlanetDetailClient({ id }: { id: string }) {
 
       <LazyOnVisible label="planet presence">
         <PlanetPresencePanel planetId={planet.id} planetName={planet.name} />
+      </LazyOnVisible>
+
+      <LazyOnVisible label="the sector cube map" minHeight={420}>
+        <SectorCubeMap planet={panelPlanet} />
       </LazyOnVisible>
 
       <Card title="🕸️ Multiverse Network card"

@@ -6,7 +6,14 @@
  * inside worlds follow normal credits, owner James 0. Original
  * Magic look; CPU canvas LOD by phone power, reduced-motion still. */
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+
+/* v45: cinematic extras (letterbox, opt-in on-device scoreboard,
+ * artifacts, garage/workshop, Creator Archive), lazy at hub bottom. */
+const CinematicExtras = dynamic(
+  () => import("@/components/CinematicExtras"),
+  { ssr: false });
 import {
   PORTAL_DISTRICTS, GLOW_IDENTITIES, GLOW_STORAGE_KEY,
   glowColor, immersionTier, loadGlow, seededRand, type GlowId,
@@ -209,6 +216,7 @@ export default function StarlightHub() {
         game-world feeling rendered on your device CPU, scaled to your phone. It is not film photoreal CGI,
         and no film names, characters or scenes are copied. Exact 1,000,153 base planets unchanged.
       </p>
+      <CinematicExtras />
     </div>
   );
 }

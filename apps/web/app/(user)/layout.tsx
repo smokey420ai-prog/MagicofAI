@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import Sidebar from "@/components/Sidebar";
@@ -7,6 +8,12 @@ import AppBackground from "@/components/AppBackground";
 import TalkToTalk from "@/components/TalkToTalk";
 import LockedGate from "@/components/LockedGate";
 import StarphoneHud from "@/components/StarphoneHud";
+
+/* v45 game shell: lazy client-only chunks so every signed-in page
+ * keeps its bundle lean — Menu HUD (top-left) + avatar command deck
+ * (bottom-left), both collapsible and free to view. */
+const GameShellHud = dynamic(() => import("@/components/GameShellHud"), { ssr: false });
+const AvatarCommandDeck = dynamic(() => import("@/components/AvatarCommandDeck"), { ssr: false });
 
 /** User App shell: sidebar + top bar (with owner role switcher) around every user page.
  *  BottomNav is the persistent Cinely-style floating nav (Home / Explore /
@@ -41,6 +48,8 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
       <BottomNav isOwner={session.role === "owner"} />
       <TalkToTalk />
       <StarphoneHud />
+      <GameShellHud />
+      <AvatarCommandDeck />
     </div>
   );
 }

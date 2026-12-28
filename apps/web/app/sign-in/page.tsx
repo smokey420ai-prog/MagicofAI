@@ -45,7 +45,7 @@ export default function SignInPage({
               <Link href="/pricing" className="font-semibold underline underline-offset-2">
                 Multiverse $100
               </Link>{" "}
-              · creator 90/10
+              · creator 90/10{" · "}
               <span className="mt-1 block font-semibold text-white">{APP_VERSION_LABEL}</span>
               <Link href="/update" className="mt-1 block font-semibold underline underline-offset-2">
                 Seeing the old version? Tap to force update
