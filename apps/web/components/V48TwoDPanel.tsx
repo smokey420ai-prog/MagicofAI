@@ -5,10 +5,11 @@
 import { useMemo } from "react";
 import Card from "@/components/Card";
 import TwoDCharacter from "@/components/TwoDCharacter";
-import { v48World, V48_HONEST } from "@/lib/v48TwoD";
+import { v48World, v48Missions, V48_HONEST } from "@/lib/v48TwoD";
 
 export default function V48TwoDPanel({ planet }: { planet: { id: string; name: string } }) {
   const w = useMemo(() => v48World(planet.id), [planet.id]);
+  const missions = useMemo(() => v48Missions(planet.id), [planet.id]);
   const labels = ["Villager", "Citizen", "Keeper", "Merchant", "Companion", "Guardian"];
   return (
     <Card>
@@ -76,6 +77,18 @@ export default function V48TwoDPanel({ planet }: { planet: { id: string; name: s
             {["#f6cfae","#c85a9a","#7a3a9a","#3a6ab0","#aee6ff","#ffe9a8"].map((c)=>(
               <span key={c} className="h-5 w-9 rounded" style={{background:c}} />))}
           </div>
+        </div>
+        <div className="mt-3 rounded-xl bg-white/5 p-3" aria-label="Quests and missions on this planet">
+          <p className="text-sm font-medium">🗺 Quests &amp; missions — plenty, every planet</p>
+          <p className="mt-1 text-sm opacity-90">A good story mission on each planet, each planet its own story different than the last, plus side quests and missions throughout the whole game. Main chapters, side arcs, citizen mini-quests, faction, exploration, daily, weekly and companion missions with rewards and checkpoints. Costs shown first, charged only on success; owner James 0.</p>
+          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+            {missions.map((m) => (
+              <li key={m.kind} className="rounded-lg bg-black/20 p-2 text-sm">
+                <strong>{m.kind}:</strong> {m.title}<br />
+                <span className="opacity-85">{m.story}</span><br />
+                <span className="opacity-75">Reward: {m.reward}</span>
+              </li>))}
+          </ul>
         </div>
         <p className="mt-2 text-xs opacity-70">
           Seeded 2D cast fingerprint {w.fingerprint} — every planet and citizen

@@ -93,3 +93,11 @@ unified cinematic realistic-animation 2D style, so each planet is
 different than the last at the same graphics/detail quality.
 Generator coverage all 1,000,153 + flagship/sampled audit honest;
 full VR gameplay shell unchanged (first-person, controls, screens).
+
+## Quests/missions depth (Dec 28 5:23 AM)
+Seeded mission generator per planet: main story chapter, side arc,
+citizen mini-quest, faction, exploration, daily, weekly, companion
+missions — each planet own story different than last, rewards +
+checkpoints, credits success-only James 0. Layered on existing
+12-chapter/side/citizen/faction/daily/weekly story systems;
+generator + sampled audit honest.

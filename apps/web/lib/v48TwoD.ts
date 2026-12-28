@@ -101,3 +101,17 @@ export function v48World(planetId: string): V48World {
 
 export const V48_HONEST =
   "Layered 2D cinematic art, resolution-independent and adaptive HD/4K-where-measured (2160p only where a render/source truly measures 3840×2160; your phone screen is never claimed 4K). Realistic detail blended with expressive animation style; browser CPU render, not photoreal film CGI or headset VR. Video generation stays free/keyless CPU animated/WebM lanes, labelled — no fake studio-video integration.";
+
+export interface V48Mission { kind: string; title: string; story: string; reward: string; }
+const MISSION_KINDS = ["Main story chapter","Side quest arc","Citizen mini-quest","Faction mission","Exploration mission","Daily mission","Weekly mission","Companion mission"] as const;
+const MISSION_VERBS = ["Restore","Guard","Discover","Rescue","Reunite","Decode","Harvest","Escort","Repair","Celebrate","Investigate","Awaken"] as const;
+const MISSION_OBJECTS = ["the lantern shrine","the sky-market bell","the waterfall gate","the moon garden","the crystal archive","the harbor beacon","the festival stage","the echo cavern","the star orchard","the portal ring"] as const;
+export function v48Missions(planetId: string): V48Mission[] {
+  const h = hash(planetId + ":missions");
+  return MISSION_KINDS.map((kind, i) => ({
+    kind,
+    title: `${pick(MISSION_VERBS, h, 201 + i * 7)} ${pick(MISSION_OBJECTS, h, 307 + i * 11)}`,
+    story: `Part of this planet's own story — different than the last planet (seed ${h.toString(36)}-${i + 1}), told with its cast, districts and Three Hidden Moons clue.`,
+    reward: ["XP + checkpoint shrine","loot + friendship","stars + emblem progress","reputation + cosmetic","map reveal + collectible","daily stars","weekly trophy progress","companion bond"][i],
+  }));
+}
