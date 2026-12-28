@@ -534,13 +534,17 @@ export default function GameShellHud({ isOwner = false }: { isOwner?: boolean })
           </nav>
 
           {!isOwner && (
+            <p className="mt-2 rounded-xl bg-cyan-400/10 px-3 py-2 text-xs text-cyan-100">🖥️ Your menu is a translucent VR screen in front of your eyes; nearby users can kind of see it, per your privacy settings. Blocked users see nothing of you.</p>
+          )}
+          {!isOwner && (
             <nav aria-label="Billing menu" className="mt-2 grid grid-cols-1 gap-1.5">
               <Link href="/subscription" onClick={() => setOpen(false)} className="flex min-h-[44px] items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm text-white hover:bg-white/10">💳 Subscribe / pay billing</Link>
               <Link href="/pricing" onClick={() => setOpen(false)} className="flex min-h-[44px] items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm text-white hover:bg-white/10">🛒 Buy credit packs<span className="text-xs text-slate-400">Stores also on every world.</span></Link>
             </nav>
           )}
           {isOwner && (
-            <p className="mt-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-100">👑 Owner James: free unlimited, 0 credits — no subscription, no checkout. <Link href="/pricing" onClick={() => setOpen(false)} className="underline">View pricing for oversight (owner-free)</Link></p>
+            <p role="status" aria-label="Owner privacy shield on — other users see a blacked-out screen"
+              className="mt-2 rounded-xl bg-black px-3 py-2 text-xs text-amber-100 ring-1 ring-amber-300/40">⬛ Privacy shield ON: this owner screen pops in front of your eyes only — every other user sees a BLACKED OUT screen, no owner content or titles leak. 👑 Owner James: free unlimited, 0 credits — no subscription, no checkout. <Link href="/pricing" onClick={() => setOpen(false)} className="underline">View pricing for oversight (owner-free)</Link></p>
           )}
           {isOwner && (
             <section aria-label="Owner menu"
