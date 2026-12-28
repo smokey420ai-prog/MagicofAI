@@ -39,6 +39,11 @@ export default function GamePage() {
         ))}
       </ul>
       <p className="mt-8 text-sm opacity-70">
+        Servers, databases and AI systems run in the cloud — up to 5 TB logical
+        full-game memory target (generated/streamed/sharded, honest free quota today, light phone install).
+        AI assistant avatar and AI agent companion fully customizable. Lots of maps and towns on each planet,
+        one battle royale planet, very few labelled AI citizens per planet — the rest is real users in the open
+        universe, opt-in presence, no fake users. First-person phone + PC, all VR platforms design.
         Install: browser menu → Install app / Add to Home Screen while on this page.
         Browser CPU VR-feeling on phone/computer, adaptive HD/4K where measured.
       </p>

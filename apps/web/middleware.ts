@@ -19,6 +19,7 @@ const PUBLIC_PREFIXES = [
   "/reset-password",
   "/offline",
   "/planets", // public planet previews (actions auth/credit gated)
+  "/game", // separate Magic of AI Multiverse Game app entry/install page
   "/network", // Multiverse Network hub preview
   "/api/registry", // public read-only registry BFF
   "/update",

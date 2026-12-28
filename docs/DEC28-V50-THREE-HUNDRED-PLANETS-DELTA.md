@@ -45,3 +45,7 @@ Changeable lighting in Game app: presets/time/sun-moon/temp/intensity/
 shadows/bloom per planet/world/home, saved prefs, voice, safeguards,
 basic free premium success-only James 0. Persistent avatar universe
 sectors/zones/hub/race/club/hangouts/HUD/quests/economy similar-not-exact.
+Servers/databases/systems, fully customizable avatar+companion, up to
+5TB logical cloud target honest free quota, maps/towns each planet,
+one battle royale planet, very few labelled AI citizens, rest real
+users opt-in presence no fake users, first-person phone+PC.
